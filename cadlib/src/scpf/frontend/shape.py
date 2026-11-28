@@ -359,16 +359,19 @@ class Shape:
         return other
 
     def __and__(self, other):
-        return Shape("intersection", (self, self._csg_operand(other, "&")))
+        from .operations import BooleanShape
+        return BooleanShape("intersect", self, self._csg_operand(other, "&"))
 
     def __add__(self, other):
-        return Shape("union", (self, self._csg_operand(other, "+")))
+        from .operations import BooleanShape
+        return BooleanShape("join", self, self._csg_operand(other, "+"))
 
     def __or__(self, other):
         return self + other
 
     def __sub__(self, other):
-        return Shape("difference", (self, self._csg_operand(other, "-")))
+        from .operations import BooleanShape
+        return BooleanShape("cut", self, self._csg_operand(other, "-"))
 
     def configure(self, *, active, columns, rows, drives=None):
         """Attach editable configuration intent to this final model.
@@ -421,7 +424,8 @@ class Shape:
             raise ValueError("move() requires finite coordinates")
         if self.kind in ("fillet", "shell", "rectangular_pattern", "circular_pattern"):
             raise ValueError("move() currently supports only primitive and CSG shapes")
-        return Shape("translated", (self, offsets))
+        from .operations import TranslationShape
+        return TranslationShape(self, offsets)
 
     def transform(
         self,
@@ -466,9 +470,13 @@ class Shape:
             Axis.Y: (0.0, 1.0, 0.0),
             Axis.Z: (0.0, 0.0, 1.0),
         }[principal]
-        return Shape(
-            "solid_transform",
-            (self, translation, axis_vector, angle, rotation_origin),
+        from .operations import SolidTransformShape
+        return SolidTransformShape(
+            self,
+            translation,
+            axis_vector,
+            angle,
+            rotation_origin,
         )
 
     def taper(self, *, from_z, inset):
@@ -485,7 +493,8 @@ class Shape:
             raise ValueError("taper from_z must lie within the box depth")
         if not 0 < _pv(inset) * 2 < min(_pv(width), _pv(height)):
             raise ValueError("taper inset must be below half the footprint")
-        return Shape("tapered_box", (self, from_z, inset))
+        from .operations import TaperedBoxShape
+        return TaperedBoxShape(self, from_z, inset)
 
     def contour_flange(
         self,
@@ -973,9 +982,11 @@ class Shape:
             rounded = body.fillet(3, edges=Edges.VERTICAL)
         """
         _pv(radius)
-        return Shape(
-            "fillet",
-            (self, radius, _feature_edge_selection(edges, operation="fillet")),
+        from .modifiers import FilletShape
+        return FilletShape(
+            self,
+            radius,
+            _feature_edge_selection(edges, operation="fillet"),
         )
 
     def chamfer(
@@ -1022,15 +1033,13 @@ class Shape:
             raise TypeError("chamfer flip must be True or False")
         if flip and distance2 is None:
             raise ValueError("chamfer flip requires distance2")
-        return Shape(
-            "chamfer",
-            (
-                self,
-                distance,
-                _feature_edge_selection(edges, operation="chamfer"),
-                distance2,
-                flip,
-            ),
+        from .modifiers import ChamferShape
+        return ChamferShape(
+            self,
+            distance,
+            _feature_edge_selection(edges, operation="chamfer"),
+            distance2,
+            flip,
         )
 
     def shell(self, thickness, *, open=Faces.TOP):
@@ -1061,7 +1070,8 @@ class Shape:
                 raise ValueError("shell open faces must use Faces values") from exc
         else:
             raise ValueError("shell open must be a Faces value or non-empty sequence")
-        return Shape("shell", (self, thickness, faces))
+        from .modifiers import ShellShape
+        return ShellShape(self, thickness, faces)
 
     def with_material(self, name, *, density_g_cm3, color=None):
         """Assign one design-owned physical material to the final body."""
@@ -1073,7 +1083,8 @@ class Shape:
                                   len(color) != 7 or color[0] != "#" or
                                   any(c not in "0123456789abcdefABCDEF" for c in color[1:])):
             raise ValueError("material color must be a #RRGGBB hex string")
-        return Shape("material_assignment", (self, name, density_g_cm3, color))
+        from .presentation import MaterialAssignmentShape
+        return MaterialAssignmentShape(self, name, density_g_cm3, color)
 
     def with_appearance(self, color):
         """Assign a fixed display appearance color to the final body.
@@ -1096,7 +1107,8 @@ class Shape:
             or any(c not in "0123456789abcdefABCDEF" for c in color[1:])
         ):
             raise ValueError("appearance color must be a #RRGGBB hex string")
-        return Shape("appearance_assignment", (self, color.upper()))
+        from .presentation import AppearanceAssignmentShape
+        return AppearanceAssignmentShape(self, color.upper())
 
     def at(self, x=0, y=0, z=0, *, anchor=Anchor.CENTER, child=Anchor.CENTER):
         """Place a shape at absolute coordinates or align it to another Shape.
@@ -1160,12 +1172,12 @@ class Shape:
             "lip", "snap_fit", "boss", "rest",
         ):
             raise ValueError("at() does not support this shape")
-        return Shape(
-            "placed3d" if self.kind in (
-                "cylinder", "hole", "lip", "snap_fit", "boss", "rest"
-            ) else "positioned",
-            (self, x, y, z),
-        )
+        from .operations import PlacedShape, PositionedShape
+        if self.kind in (
+            "cylinder", "hole", "lip", "snap_fit", "boss", "rest"
+        ):
+            return PlacedShape(self, (x, y, z))
+        return PositionedShape(self, (x, y, z))
 
     def rectangular_pattern(
         self,
@@ -1235,15 +1247,20 @@ class Shape:
         if not isinstance(reversed, bool) or not isinstance(reversed2, bool):
             raise TypeError("rectangular_pattern reversed flags must be bool")
 
-        return Shape(
-            "rectangular_pattern",
-            (
-                self, sources,
-                dir1, count, spacing,
-                dir2, count2, spacing2,
-                alignment, alignment2,
-                reversed, reversed2,
-            ),
+        from .patterns import RectangularPatternShape
+        return RectangularPatternShape(
+            self,
+            sources,
+            dir1,
+            count,
+            spacing,
+            dir2,
+            count2,
+            spacing2,
+            alignment,
+            alignment2,
+            reversed,
+            reversed2,
         )
 
     def circular_pattern(
@@ -1291,17 +1308,15 @@ class Shape:
             )
         if not isinstance(reversed, bool):
             raise TypeError("circular_pattern reversed must be bool")
-        return Shape(
-            "circular_pattern",
-            (
-                self,
-                sources,
-                axis_spec,
-                count,
-                angle,
-                alignment,
-                reversed,
-            ),
+        from .patterns import CircularPatternShape
+        return CircularPatternShape(
+            self,
+            sources,
+            axis_spec,
+            count,
+            angle,
+            alignment,
+            reversed,
         )
 
     def on(self, target, *, face=Faces.TOP, offset=(0, 0)):
