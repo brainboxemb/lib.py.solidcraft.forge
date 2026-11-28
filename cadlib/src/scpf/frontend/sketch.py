@@ -6,10 +6,9 @@ so authoring a sketch remains distinct from extruding/cutting it.
 from contextvars import ContextVar
 from math import isclose, isfinite
 
-from .selectors import Anchor, Axis, AxisLine
+from .selectors import Anchor, Axis, AxisLine, Depth
 from .shape import Shape, TypedShape
 from .scalars import command_value, parameters_in, _pv as pv
-from ..core import Depth
 
 _ACTIVE_SKETCH = ContextVar("scpf_active_sketch", default=None)
 
