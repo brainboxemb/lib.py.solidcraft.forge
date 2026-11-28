@@ -4,7 +4,99 @@ from math import isfinite
 
 from .selectors import Edges
 from .scalars import Expression, Parameter, _pv, half, left, right
-from .shape import Shape, feature
+from .shape import Shape, TypedShape, feature
+
+
+class ProfileShape(TypedShape):
+    """Base for immutable typed 2D authoring profiles."""
+
+
+class TextProfileShape(ProfileShape):
+    def __init__(self, text, height, font):
+        object.__setattr__(self, "text", text)
+        object.__setattr__(self, "height", height)
+        object.__setattr__(self, "font", font)
+        super().__init__("text", (text, height, font))
+
+
+class RectangleProfileShape(ProfileShape):
+    def __init__(self, width, depth):
+        object.__setattr__(self, "width", width)
+        object.__setattr__(self, "depth", depth)
+        super().__init__("rectangle", (width, depth))
+
+
+class RoundedRectangleProfileShape(ProfileShape):
+    def __init__(self, width, depth, radius):
+        object.__setattr__(self, "width", width)
+        object.__setattr__(self, "depth", depth)
+        object.__setattr__(self, "radius", radius)
+        super().__init__("rounded_rectangle", (width, depth, radius))
+
+
+class SlotCenterToCenterProfileShape(ProfileShape):
+    def __init__(self, start, end, width):
+        start, end = tuple(start), tuple(end)
+        object.__setattr__(self, "start", start)
+        object.__setattr__(self, "end", end)
+        object.__setattr__(self, "width", width)
+        super().__init__("slot_center_to_center", (start, end, width))
+
+
+class SlotOverallProfileShape(ProfileShape):
+    def __init__(self, start, end, width):
+        start, end = tuple(start), tuple(end)
+        object.__setattr__(self, "start", start)
+        object.__setattr__(self, "end", end)
+        object.__setattr__(self, "width", width)
+        super().__init__("slot_overall", (start, end, width))
+
+
+class SlotCenterPointProfileShape(ProfileShape):
+    def __init__(self, center, end, width):
+        center, end = tuple(center), tuple(end)
+        object.__setattr__(self, "center", center)
+        object.__setattr__(self, "end", end)
+        object.__setattr__(self, "width", width)
+        super().__init__("slot_center_point", (center, end, width))
+
+
+class SlotArcThreePointProfileShape(ProfileShape):
+    def __init__(self, start, through, end, width):
+        start, through, end = tuple(start), tuple(through), tuple(end)
+        object.__setattr__(self, "start", start)
+        object.__setattr__(self, "through", through)
+        object.__setattr__(self, "end", end)
+        object.__setattr__(self, "width", width)
+        super().__init__("slot_arc_three_point", (start, through, end, width))
+
+
+class SlotArcCenterProfileShape(ProfileShape):
+    def __init__(self, center, start, end, sweep, width):
+        center, start = tuple(center), tuple(start)
+        end = None if end is None else tuple(end)
+        object.__setattr__(self, "center", center)
+        object.__setattr__(self, "start", start)
+        object.__setattr__(self, "end", end)
+        object.__setattr__(self, "sweep", sweep)
+        object.__setattr__(self, "width", width)
+        super().__init__("slot_arc_center", (center, start, end, sweep, width))
+
+
+class CircleProfileShape(ProfileShape):
+    def __init__(self, diameter):
+        object.__setattr__(self, "diameter", diameter)
+        super().__init__("circle", (diameter,))
+
+
+class PolygonProfileShape(ProfileShape):
+    def __init__(self, points, plane, ids):
+        points = tuple(tuple(point) for point in points)
+        ids = None if ids is None else tuple(ids)
+        object.__setattr__(self, "points", points)
+        object.__setattr__(self, "plane", plane)
+        object.__setattr__(self, "ids", ids)
+        super().__init__("polygon", (points, plane, ids))
 
 def Text2D(text, *, height=6.0, font="DejaVu Sans Bold"):
     """Editable sketch lettering (height is capital height, in mm)."""
@@ -14,8 +106,8 @@ def Text2D(text, *, height=6.0, font="DejaVu Sans Bold"):
         raise ValueError("Text2D requires a font family")
     if _pv(height) <= 0:
         raise ValueError("Text2D height must be positive")
-    from ..explicit_sketch import register_profile
-    return register_profile(Shape("text", (text, height, font)))
+    from .sketch import register_profile
+    return register_profile(TextProfileShape(text, height, font))
 
 def Rectangle2D(width, depth):
     """Create a rectangular 2D profile.
@@ -35,8 +127,8 @@ def Rectangle2D(width, depth):
     Example:
         Rectangle2D(80, 50)
     """
-    from ..explicit_sketch import register_profile
-    return register_profile(Shape("rectangle", (width, depth)))
+    from .sketch import register_profile
+    return register_profile(RectangleProfileShape(width, depth))
 
 def RoundedRectangle2D(width, depth, radius):
     """Create a native rounded-rectangle 2D profile.
@@ -61,8 +153,8 @@ def RoundedRectangle2D(width, depth, radius):
         raise ValueError("RoundedRectangle2D width and depth must be positive")
     if not 0 < _pv(radius) * 2 < min(_pv(width), _pv(depth)):
         raise ValueError("RoundedRectangle2D radius must be below half the shorter side")
-    from ..explicit_sketch import register_profile
-    return register_profile(Shape("rounded_rectangle", (width, depth, radius)))
+    from .sketch import register_profile
+    return register_profile(RoundedRectangleProfileShape(width, depth, radius))
 
 def _slot_point(name, value, *, allow_symbolic=False):
     if not isinstance(value, (tuple, list)) or len(value) != 2:
@@ -127,9 +219,9 @@ def SlotCenterToCenter2D(p0, p1, width):
     p1 = _slot_point("p1", p1, allow_symbolic=True)
     if _slot_points_equal(p0, p1):
         raise ValueError("center-to-center Slot endpoints must differ")
-    from ..explicit_sketch import register_profile
+    from .sketch import register_profile
     return register_profile(
-        Shape("slot_center_to_center", (p0, p1, _slot_width(width)))
+        SlotCenterToCenterProfileShape(p0, p1, _slot_width(width))
     )
 
 def SlotOverall2D(p0, p1, width):
@@ -158,8 +250,8 @@ def SlotOverall2D(p0, p1, width):
     length = sum((_pv(b) - _pv(a)) ** 2 for a, b in zip(p0, p1)) ** 0.5
     if length <= _pv(width):
         raise ValueError("overall Slot length must be larger than its width")
-    from ..explicit_sketch import register_profile
-    return register_profile(Shape("slot_overall", (p0, p1, width)))
+    from .sketch import register_profile
+    return register_profile(SlotOverallProfileShape(p0, p1, width))
 
 def SlotCenterPoint2D(center, end, width):
     """Create a straight Slot from its centre and one round-end centre.
@@ -184,9 +276,9 @@ def SlotCenterPoint2D(center, end, width):
     end = _slot_point("end", end, allow_symbolic=True)
     if _slot_points_equal(center, end):
         raise ValueError("center-point Slot end must differ from its centre")
-    from ..explicit_sketch import register_profile
+    from .sketch import register_profile
     return register_profile(
-        Shape("slot_center_point", (center, end, _slot_width(width)))
+        SlotCenterPointProfileShape(center, end, _slot_width(width))
     )
 
 def SlotArcThreePoint2D(start, through, end, width):
@@ -211,9 +303,9 @@ def SlotArcThreePoint2D(start, through, end, width):
     end = _slot_point("end", end)
     if len({start, through, end}) != 3:
         raise ValueError("three-point arc Slot requires three distinct points")
-    from ..explicit_sketch import register_profile
+    from .sketch import register_profile
     return register_profile(
-        Shape("slot_arc_three_point", (start, through, end, _slot_width(width)))
+        SlotArcThreePointProfileShape(start, through, end, _slot_width(width))
     )
 
 def SlotArcCenter2D(center, start, width, *, end=None, sweep=None):
@@ -248,9 +340,9 @@ def SlotArcCenter2D(center, start, width, *, end=None, sweep=None):
             raise TypeError("arc Slot sweep must be a numeric angle in degrees")
         if not isfinite(sweep) or not 0 < sweep < 360:
             raise ValueError("arc Slot sweep must be between 0 and 360 degrees")
-    from ..explicit_sketch import register_profile
+    from .sketch import register_profile
     return register_profile(
-        Shape("slot_arc_center", (center, start, end, sweep, _slot_width(width)))
+        SlotArcCenterProfileShape(center, start, end, sweep, _slot_width(width))
     )
 
 def Circle2D(*, d=None, r=None):
@@ -271,8 +363,8 @@ def Circle2D(*, d=None, r=None):
     """
     if (d is None) == (r is None):
         raise ValueError("Circle2D requires exactly one of d= or r=")
-    from ..explicit_sketch import register_profile
-    return register_profile(Shape("circle", (d if d is not None else r * 2,)))
+    from .sketch import register_profile
+    return register_profile(CircleProfileShape(d if d is not None else r * 2))
 
 def Polygon2D(points, *, plane="XY", ids=None, world=False):
     """Create a closed named or unnamed polygon profile.
@@ -330,5 +422,31 @@ def Polygon2D(points, *, plane="XY", ids=None, world=False):
         if len(set(ids)) != len(ids):
             raise ValueError("polygon ids must be unique")
         ids = tuple(ids)
-    from ..explicit_sketch import register_profile
-    return register_profile(Shape("polygon", (coordinates, plane, ids)))
+    from .sketch import register_profile
+    return register_profile(PolygonProfileShape(coordinates, plane, ids))
+
+
+__all__ = [
+    "ProfileShape",
+    "TextProfileShape",
+    "RectangleProfileShape",
+    "RoundedRectangleProfileShape",
+    "SlotCenterToCenterProfileShape",
+    "SlotOverallProfileShape",
+    "SlotCenterPointProfileShape",
+    "SlotArcThreePointProfileShape",
+    "SlotArcCenterProfileShape",
+    "CircleProfileShape",
+    "PolygonProfileShape",
+    "Text2D",
+    "Rectangle2D",
+    "RoundedRectangle2D",
+    "SlotCenterToCenter2D",
+    "SlotOverall2D",
+    "SlotCenterPoint2D",
+    "SlotArcThreePoint2D",
+    "SlotArcCenter2D",
+    "Circle2D",
+    "Polygon2D",
+    "feature",
+]
