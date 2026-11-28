@@ -66,25 +66,29 @@ Redundant when a feature handle is already typed by the object itself.
 
 ### `ConfigRule(...)`, `Always()`, `DriveParameter(...)`, `rules=`
 
-These expose one SolidCraft mechanism rather than generic Forge CAD intent.
+These remain rejected as public backend-shaped vocabulary.
 
-The old `configuration-installed-state` qualification model depended on this
-surface and is removed rather than preserved as compatibility-driven design.
+The concrete HUB75 consumer does, however, justify one semantic public concept:
+a named independent checkbox that drives one already-configured Parameter. That
+is authored through `model.configure(..., drives={...})`; Forge lowers it to
+the native rule mechanism privately.
 
 ## Do not introduce
 
-The current use case does not justify separate public:
+The current use case still does not justify separate public:
 
 ~~~text
 State
 Toggle
 Bind
 FeatureGroup
+ConfigRule
+Always
+DriveParameter
 ~~~
 
-Do not add another abstraction until a concrete CAD model demonstrates a
-semantic requirement that direct parameters, feature identity and
-`model.configure(...)` cannot express.
+The concrete requirement is covered inside final-model configuration by the
+small `drives={name: (Parameter, value)}` mapping.
 
 ## Backend evidence
 
@@ -108,7 +112,7 @@ Parameter
 feature(name, suppressed=...)
 authored feature handle
 occurrence.feature(name)
-model.configure(...)
+model.configure(..., drives=...)
 ~~~
 
 Everything else must justify itself independently.

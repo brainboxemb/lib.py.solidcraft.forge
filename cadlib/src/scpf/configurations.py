@@ -18,10 +18,18 @@ class _SuppressionColumn:
 
 
 @dataclass(frozen=True)
+class _ParameterDrive:
+    name: str
+    parameter: str
+    expression: str
+
+
+@dataclass(frozen=True)
 class _Configuration:
     active: str
     columns: tuple
     rows: tuple
+    drives: tuple = ()
 
 
 def _configuration_column(value):
@@ -40,7 +48,7 @@ def _configuration_column(value):
     )
 
 
-def _configure_model(design, *, active, columns, rows):
+def _configure_model(design, *, active, columns, rows, drives=None):
     """Attach one configuration definition to an already-built final model."""
     from .model_objects import Assembly, ModelInstance
 
@@ -107,10 +115,68 @@ def _configure_model(design, *, active, columns, rows):
     if active not in rows:
         raise ValueError("active configuration must name a declared row")
 
+    if drives is None:
+        drives = {}
+    if not isinstance(drives, dict):
+        raise TypeError("configuration drives must be a mapping")
+
+    parameter_columns = {
+        column.name
+        for column in normalized_columns
+        if isinstance(column, _ParameterColumn)
+    }
+    normalized_drives = []
+    driven_parameters = set()
+    for drive_name, drive in drives.items():
+        if (
+            not isinstance(drive_name, str)
+            or not drive_name.strip()
+            or drive_name != drive_name.strip()
+        ):
+            raise ValueError("configuration drive names must be non-empty text")
+        if (
+            not isinstance(drive, (tuple, list))
+            or len(drive) != 2
+        ):
+            raise TypeError(
+                "configuration drive values must be (Parameter, value) pairs"
+            )
+        parameter, value = drive
+        if not isinstance(parameter, Parameter):
+            raise TypeError("configuration drive target must be a Parameter")
+        if parameter.name not in parameter_columns:
+            raise ValueError(
+                "configuration drive target must also be a parameter column"
+            )
+        if parameter.name in driven_parameters:
+            raise ValueError("a parameter may be driven by only one checkbox")
+        driven_parameters.add(parameter.name)
+
+        if isinstance(value, str) and value.strip():
+            expression = value
+        elif (
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and isfinite(value)
+        ):
+            expression = number_text(value)
+        else:
+            raise TypeError(
+                "configuration drive value requires a finite number or expression"
+            )
+        normalized_drives.append(
+            _ParameterDrive(
+                name=drive_name,
+                parameter=parameter.name,
+                expression=expression,
+            )
+        )
+
     configuration = _Configuration(
         active=active,
         columns=normalized_columns,
         rows=tuple(normalized_rows),
+        drives=tuple(normalized_drives),
     )
     object.__setattr__(design, "_configuration", configuration)
     return design
@@ -377,6 +443,27 @@ def _configuration_commands(design, configuration, name, commands):
             update["bind"] = row_binding(variable, row)
             row_refs[row] = variable
         commands.append(update)
+
+    for drive in configuration.drives:
+        drive_id = hashlib.sha256(
+            drive.name.encode("utf-8")
+        ).hexdigest()[:16]
+        commands.append(
+            command(
+                "config.rule",
+                rule={
+                    "id": f"drive_{drive_id}",
+                    "name": drive.name,
+                    "enabled": False,
+                    "condition": {"type": "always"},
+                    "effect": {
+                        "type": "drive_parameter",
+                        "parameter": drive.parameter,
+                        "expression": drive.expression,
+                    },
+                },
+            )
+        )
 
     commands.append(
         command("config.activate", row=row_refs[configuration.active])

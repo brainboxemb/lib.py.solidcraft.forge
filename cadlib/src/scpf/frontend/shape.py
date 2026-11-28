@@ -370,8 +370,17 @@ class Shape:
     def __sub__(self, other):
         return Shape("difference", (self, self._csg_operand(other, "-")))
 
-    def configure(self, *, active, columns, rows):
-        """Attach one editable configuration definition to this final model.
+    def configure(self, *, active, columns, rows, drives=None):
+        """Attach editable configuration intent to this final model.
+
+        Parameters:
+            active: Name of the active row.
+            columns: Existing Parameter or authored feature handles.
+            rows: Ordered mapping of row names to cells.
+            drives: Optional mapping of checkbox names to (Parameter, value)
+                pairs. A drive is disabled by default; when enabled it drives
+                that configured Parameter to the given value, and when disabled
+                the active row owns the value again.
 
         Configuration is final-model presentation/behavior metadata. The Shape
         itself remains the return value so normal model code can build first,
@@ -383,6 +392,7 @@ class Shape:
             active=active,
             columns=columns,
             rows=rows,
+            drives=drives,
         )
 
     def export_feature(self, name):

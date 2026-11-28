@@ -268,6 +268,11 @@ def _normalize_configuration(configured, feature_resolver) -> ConfigurationIR:
 
     if not isinstance(configured, _Configuration):
         raise TypeError("configuration normalization requires _Configuration")
+    if configured.drives:
+        raise ValueError(
+            "configuration parameter drives are currently qualified only "
+            "through the SolidCraft backend"
+        )
 
     columns = []
     for column in configured.columns:
