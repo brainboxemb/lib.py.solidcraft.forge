@@ -5,6 +5,7 @@ uses one type matrix; type-specific geometry semantics remain in their normal
 frontend/IR tests.
 """
 import copy
+from dataclasses import is_dataclass
 import json
 import unittest
 
@@ -34,11 +35,19 @@ from scpf.ir import (
     serialize_model_ir,
 )
 from scpf.core import Shape
+import scpf.ir.serialization as ir_serialization
 
 from ._support import fixture_text, persisted_model
 
 
 class SemanticIRSerializationTests(unittest.TestCase):
+    def test_serialization_registry_contains_only_concrete_dataclasses(self):
+        for node_type in ir_serialization._NODE_TYPES:
+            with self.subTest(node_type=node_type):
+                self.assertIsInstance(node_type, type)
+                self.assertTrue(is_dataclass(node_type))
+                self.assertIsNot(node_type, LegacyShapeIR)
+
     def test_persisted_fixtures_round_trip_to_identical_canonical_json(self):
         for fixture in (
             "simple_box",
