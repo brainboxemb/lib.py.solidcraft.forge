@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from functools import singledispatch
 
-from ...frontend.operations import (
+from ...frontend.placement import (
     PlacedBoxShape,
     PlacedShape,
     TranslationShape,
