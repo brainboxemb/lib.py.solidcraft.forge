@@ -10,7 +10,7 @@ from scpf.compiler import ModelError
 from scpf.runner import run_script
 from scpf import Sketch
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 class CoreSemantics(unittest.TestCase):
     def test_anchor_directions_have_vectors_and_aliases(self):

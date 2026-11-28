@@ -4,7 +4,7 @@ from pathlib import Path
 from scpf.backends import BackendAdapter, backend_ids, get_backend
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SIMPLE_BOX = ROOT / "models/simple-box/scpf/model.py"
 REVOLUTE_JOINT = ROOT / "models/revolute-joint/scpf/model.py"
 
