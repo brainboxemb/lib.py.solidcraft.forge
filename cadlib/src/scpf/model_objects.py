@@ -487,7 +487,7 @@ class ModelInstance:
     )
 
     def configure(self, *, active, columns, rows, drives=None):
-        """Attach one editable configuration definition to this final model."""
+        """Attach rows and optional Parameter drives to this final model."""
         from .configurations import _configure_model
         return _configure_model(
             self,
@@ -1126,7 +1126,7 @@ class Assembly:
     )
 
     def configure(self, *, active, columns, rows, drives=None):
-        """Attach one editable configuration definition to this final model."""
+        """Attach rows and optional Parameter drives to this final model."""
         from .configurations import _configure_model
         return _configure_model(
             self,
