@@ -730,7 +730,14 @@ def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
 
     operations = []
     for index, operation in enumerate(sketch._operations):
-        source = operation.data[0]
+        source = (
+            operation.source
+            if isinstance(
+                operation,
+                (SketchRectangularPatternShape, SketchMirrorShape),
+            )
+            else operation.data[0]
+        )
         source_ref = references.get(id(source))
         if source_ref is None:
             raise ValueError(
@@ -738,19 +745,31 @@ def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
             )
 
         if operation.kind == "sketch_pattern_rectangular":
-            (
-                _source,
-                count,
-                spacing,
-                direction,
-                count2,
-                spacing2,
-                direction2,
-                alignment,
-                alignment2,
-                reversed1,
-                reversed2,
-            ) = operation.data
+            if isinstance(operation, SketchRectangularPatternShape):
+                count = operation.count
+                spacing = operation.spacing
+                direction = operation.direction
+                count2 = operation.count2
+                spacing2 = operation.spacing2
+                direction2 = operation.direction2
+                alignment = operation.alignment
+                alignment2 = operation.alignment2
+                reversed1 = operation.reversed
+                reversed2 = operation.reversed2
+            else:
+                (
+                    _source,
+                    count,
+                    spacing,
+                    direction,
+                    count2,
+                    spacing2,
+                    direction2,
+                    alignment,
+                    alignment2,
+                    reversed1,
+                    reversed2,
+                ) = operation.data
             semantic = SketchRectangularPatternIR(
                 source=source_ref,
                 count=count,
@@ -769,7 +788,11 @@ def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
                 reversed2=reversed2,
             )
         elif operation.kind == "sketch_mirror":
-            _source, axis = operation.data
+            axis = (
+                operation.axis
+                if isinstance(operation, SketchMirrorShape)
+                else operation.data[1]
+            )
             semantic = SketchMirrorIR(
                 source=source_ref,
                 axis=axis,
