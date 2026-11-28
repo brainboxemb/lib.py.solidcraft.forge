@@ -5,7 +5,8 @@ Private normalization module behind :mod:`scpf.ir`.
 from __future__ import annotations
 
 from ...frontend.modifiers import ChamferShape, FilletShape, ShellShape
-from ...frontend.operations import BooleanShape, TranslationShape
+from ...frontend.operations import BooleanShape
+from ...frontend.placement import TranslationShape
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
 from ...frontend.shape import Shape
 from ..base import BodyIR
