@@ -57,7 +57,8 @@ It verifies:
 
 1. rule disabled -> Clamp equals FreeTarget;
 2. rule enabled -> Clamp equals InstalledTarget;
-3. the saved evidence remains in the Installed state so the persisted Sketch\n   coordinates and enabled rule can be inspected directly.
+3. the saved evidence remains in the Installed state so the persisted Sketch
+   coordinates and enabled rule can be inspected directly.
 
 If this passes, the HUB75 Installed state does not need a reprofile/deformation
 history feature at all. It is ordinary parametric recomputation driven by one
@@ -70,3 +71,17 @@ SolidCraft rules are evaluated when the configuration row is applied. The probe
 therefore enables the Installed rule and then activates `Normal` again. This
 must apply the rule-driven `installed = 1` value and rebuild the parameterized
 Sketch/Extrude.
+
+
+## Qualified result
+
+Run `46187509022` is green after applying the native sequence
+`enable Installed -> activate Normal`.
+
+The saved SolidCraft cache evaluates the live `ClampProfile` at the calculated
+Installed coordinates exactly. Checked outer endpoint, inner endpoint and
+lip-centre coordinates have maximum error `0.0` against the independent
+Ø10.0 / 99° target.
+
+This closes the geometry question for the 0/1 parameter model: one parameter
+drive is sufficient.
