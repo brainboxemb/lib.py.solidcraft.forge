@@ -1,4 +1,8 @@
-"""Legacy cross-boundary compatibility helpers retained during Block A.\n\nThese helpers intentionally span authoring, semantic IR and backend lowering.\nThey live outside tests/ir so the pure IR unit layer cannot depend on them.\n"""
+"""Legacy cross-boundary compatibility helpers retained during Block A.
+
+These helpers intentionally span authoring, semantic IR and backend lowering.
+They live outside tests/ir so the pure IR unit layer cannot depend on them.
+"""
 import unittest
 
 from scpf import (
