@@ -487,6 +487,12 @@
       }
     },
     {
+      "command": "config.activate",
+      "params": {
+        "row": "Normal"
+      }
+    },
+    {
       "command": "inspect.compare",
       "params": {
         "a": "Clamp",
