@@ -19,7 +19,7 @@ class LibraryLayoutTests(unittest.TestCase):
                 )
                 self.assertTrue((root / "pyproject.toml").is_file())
                 self.assertTrue(any((root / "src").rglob("*.py")))
-                self.assertTrue(any((root / "tests").glob("test_*.py")))
+                self.assertTrue(any((root / "tests").rglob("test_*.py")))
         self.assertTrue(Path("models/README.md").is_file())
         self.assertTrue(Path("models/simple-box/model.yml").is_file())
         self.assertFalse(Path("examples").exists())
