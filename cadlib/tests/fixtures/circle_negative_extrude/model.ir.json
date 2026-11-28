@@ -1,0 +1,120 @@
+{
+  "format": "scpf-semantic-ir",
+  "model": {
+    "$type": "ModelIR",
+    "fields": {
+      "configuration": null,
+      "named_features": [],
+      "parameters": [
+        {
+          "$type": "ParameterIR",
+          "fields": {
+            "name": "diameter",
+            "roles": [
+              "length"
+            ],
+            "value": 20.0
+          }
+        },
+        {
+          "$type": "ParameterIR",
+          "fields": {
+            "name": "height",
+            "roles": [
+              "length"
+            ],
+            "value": 30.0
+          }
+        }
+      ],
+      "root": {
+        "$type": "ExtrudeIR",
+        "fields": {
+          "direction": "negative",
+          "distance": {
+            "$scalar": "parameter",
+            "name": "height"
+          },
+          "operation": "new_body",
+          "regions": [
+            {
+              "$type": "RegionIR",
+              "fields": {
+                "exact": false,
+                "holes": [],
+                "outer": 0,
+                "selector": null
+              }
+            }
+          ],
+          "sketch": {
+            "$type": "SketchIR",
+            "fields": {
+              "graph": {
+                "$type": "SketchEntityGraphIR",
+                "fields": {
+                  "entities": [
+                    {
+                      "$type": "CircleProfileIR",
+                      "fields": {
+                        "center": [
+                          0,
+                          0
+                        ],
+                        "diameter": {
+                          "$scalar": "parameter",
+                          "name": "diameter"
+                        },
+                        "source_kind": "circle"
+                      }
+                    }
+                  ],
+                  "open_chains": [],
+                  "operations": [],
+                  "source_kind": "sketch_entity_graph"
+                }
+              },
+              "name": "Profile",
+              "plane": {
+                "$type": "PlaneIR",
+                "fields": {
+                  "orientation": "XY",
+                  "origin": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "source_kind": "plane"
+                }
+              },
+              "profiles": [
+                {
+                  "$type": "CircleProfileIR",
+                  "fields": {
+                    "center": [
+                      0,
+                      0
+                    ],
+                    "diameter": {
+                      "$scalar": "parameter",
+                      "name": "diameter"
+                    },
+                    "source_kind": "circle"
+                  }
+                }
+              ],
+              "relations": null,
+              "rotation": null,
+              "source_kind": "sketch",
+              "support": null
+            }
+          },
+          "source_kind": "sketch_base_extrusion",
+          "target": null,
+          "through_all": false
+        }
+      }
+    }
+  },
+  "version": 1
+}

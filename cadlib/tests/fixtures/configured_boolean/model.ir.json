@@ -1,0 +1,141 @@
+{
+  "format": "scpf-semantic-ir",
+  "model": {
+    "$type": "ModelIR",
+    "fields": {
+      "configuration": {
+        "$type": "ConfigurationIR",
+        "fields": {
+          "active": "Free",
+          "columns": [
+            {
+              "$type": "SuppressionColumnIR",
+              "fields": {
+                "feature": {
+                  "$type": "FeatureRefIR",
+                  "fields": {
+                    "path": [
+                      "root"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "rows": [
+            {
+              "$type": "ConfigurationRowIR",
+              "fields": {
+                "cells": [
+                  true
+                ],
+                "name": "Free"
+              }
+            },
+            {
+              "$type": "ConfigurationRowIR",
+              "fields": {
+                "cells": [
+                  false
+                ],
+                "name": "Installed"
+              }
+            }
+          ]
+        }
+      },
+      "named_features": [
+        {
+          "$type": "NamedFeatureIR",
+          "fields": {
+            "feature": {
+              "$type": "FeatureRefIR",
+              "fields": {
+                "path": [
+                  "root"
+                ]
+              }
+            },
+            "name": "installed",
+            "suppressed": true
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "$type": "ParameterIR",
+          "fields": {
+            "name": "bore",
+            "roles": [
+              "length"
+            ],
+            "value": 8.0
+          }
+        }
+      ],
+      "root": {
+        "$type": "BooleanIR",
+        "fields": {
+          "operation": "cut",
+          "source_kind": "boolean",
+          "target": {
+            "$type": "PlacementIR",
+            "fields": {
+              "anchor": [
+                0,
+                0,
+                0
+              ],
+              "explicit": false,
+              "point": [
+                0,
+                0,
+                0
+              ],
+              "primitive": {
+                "$type": "BoxIR",
+                "fields": {
+                  "height": 10,
+                  "length": 40,
+                  "source_kind": "box",
+                  "width": 30
+                }
+              },
+              "source_kind": "placement"
+            }
+          },
+          "tool": {
+            "$type": "PlacementIR",
+            "fields": {
+              "anchor": [
+                0,
+                0,
+                0
+              ],
+              "explicit": false,
+              "point": [
+                0,
+                0,
+                0
+              ],
+              "primitive": {
+                "$type": "CylinderIR",
+                "fields": {
+                  "axis": "Z",
+                  "diameter": {
+                    "$scalar": "parameter",
+                    "name": "bore"
+                  },
+                  "height": 20,
+                  "source_kind": "cylinder"
+                }
+              },
+              "source_kind": "placement"
+            }
+          }
+        }
+      }
+    }
+  },
+  "version": 1
+}
