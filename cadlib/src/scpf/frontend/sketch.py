@@ -12,6 +12,225 @@ from .scalars import command_value, parameters_in, _pv as pv
 
 _ACTIVE_SKETCH = ContextVar("scpf_active_sketch", default=None)
 
+
+class ConnectedProfileShape(TypedShape):
+    """One closed connected line/arc profile."""
+
+    def __init__(self, start, segments):
+        start = tuple(start)
+        segments = tuple(segments)
+        object.__setattr__(self, "start", start)
+        object.__setattr__(self, "segments", segments)
+        super().__init__("connected_profile", (start, segments))
+
+
+class OpenSketchChainShape(TypedShape):
+    """One reusable open connected Sketch chain."""
+
+    def __init__(self, sketch_name, plane, offset, start, segments):
+        start = tuple(start)
+        segments = tuple(segments)
+        object.__setattr__(self, "sketch_name", sketch_name)
+        object.__setattr__(self, "plane", plane)
+        object.__setattr__(self, "offset", offset)
+        object.__setattr__(self, "start", start)
+        object.__setattr__(self, "segments", segments)
+        super().__init__(
+            "sketch_open_chain",
+            (sketch_name, plane, offset, start, segments),
+        )
+
+
+class SketchRectangularPatternShape(TypedShape):
+    def __init__(
+        self,
+        source,
+        count,
+        spacing,
+        direction,
+        count2,
+        spacing2,
+        direction2,
+        alignment,
+        alignment2,
+        reversed1,
+        reversed2,
+    ):
+        object.__setattr__(self, "source", source)
+        object.__setattr__(self, "count", count)
+        object.__setattr__(self, "spacing", spacing)
+        object.__setattr__(self, "direction", direction)
+        object.__setattr__(self, "count2", count2)
+        object.__setattr__(self, "spacing2", spacing2)
+        object.__setattr__(self, "direction2", direction2)
+        object.__setattr__(self, "alignment", alignment)
+        object.__setattr__(self, "alignment2", alignment2)
+        object.__setattr__(self, "reversed", reversed1)
+        object.__setattr__(self, "reversed2", reversed2)
+        super().__init__(
+            "sketch_pattern_rectangular",
+            (
+                source,
+                count,
+                spacing,
+                direction,
+                count2,
+                spacing2,
+                direction2,
+                alignment,
+                alignment2,
+                reversed1,
+                reversed2,
+            ),
+        )
+
+
+class SketchMovePointsShape(TypedShape):
+    def __init__(self, moves):
+        moves = tuple(moves)
+        object.__setattr__(self, "moves", moves)
+        super().__init__("sketch_move_points", (moves,))
+
+
+class SketchMirrorShape(TypedShape):
+    def __init__(self, source, axis):
+        object.__setattr__(self, "source", source)
+        object.__setattr__(self, "axis", axis)
+        super().__init__("sketch_mirror", (source, axis))
+
+
+class StandaloneSketchExtrusionShape(TypedShape):
+    def __init__(
+        self,
+        sketch_name,
+        plane,
+        origin,
+        offset,
+        profiles,
+        distance,
+        direction,
+        operations,
+        profile_picks,
+        exact_regions,
+        rotation,
+    ):
+        profiles = tuple(profiles)
+        operations = tuple(operations)
+        object.__setattr__(self, "sketch_name", sketch_name)
+        object.__setattr__(self, "plane", plane)
+        object.__setattr__(self, "origin", origin)
+        object.__setattr__(self, "offset", offset)
+        object.__setattr__(self, "profiles", profiles)
+        object.__setattr__(self, "distance", distance)
+        object.__setattr__(self, "direction", direction)
+        object.__setattr__(self, "operations", operations)
+        object.__setattr__(self, "profile_picks", profile_picks)
+        object.__setattr__(self, "exact_regions", exact_regions)
+        object.__setattr__(self, "rotation", rotation)
+        super().__init__(
+            "sketch_base_extrusion",
+            (
+                sketch_name,
+                plane,
+                origin,
+                offset,
+                profiles,
+                distance,
+                direction,
+                operations,
+                profile_picks,
+                exact_regions,
+                rotation,
+            ),
+        )
+
+
+class AttachedSketchExtrusionShape(TypedShape):
+    def __init__(
+        self,
+        sketch_name,
+        target,
+        parent,
+        plane_info,
+        profiles,
+        distance,
+        direction,
+        operations,
+        profile_picks,
+        exact_regions,
+    ):
+        profiles = tuple(profiles)
+        operations = tuple(operations)
+        plane_info = tuple(plane_info)
+        object.__setattr__(self, "sketch_name", sketch_name)
+        object.__setattr__(self, "target", target)
+        object.__setattr__(self, "parent", parent)
+        object.__setattr__(self, "plane_info", plane_info)
+        object.__setattr__(self, "profiles", profiles)
+        object.__setattr__(self, "distance", distance)
+        object.__setattr__(self, "direction", direction)
+        object.__setattr__(self, "operations", operations)
+        object.__setattr__(self, "profile_picks", profile_picks)
+        object.__setattr__(self, "exact_regions", exact_regions)
+        super().__init__(
+            "explicit_sketch_extrusion",
+            (
+                sketch_name,
+                target,
+                parent,
+                plane_info,
+                profiles,
+                distance,
+                direction,
+                operations,
+                profile_picks,
+                exact_regions,
+            ),
+        )
+
+
+class SketchRevolveShape(TypedShape):
+    def __init__(
+        self,
+        sketch_name,
+        plane,
+        origin,
+        offset,
+        profiles,
+        angle,
+        axis,
+        direction,
+        operations,
+        rotation,
+    ):
+        profiles = tuple(profiles)
+        operations = tuple(operations)
+        object.__setattr__(self, "sketch_name", sketch_name)
+        object.__setattr__(self, "plane", plane)
+        object.__setattr__(self, "origin", origin)
+        object.__setattr__(self, "offset", offset)
+        object.__setattr__(self, "profiles", profiles)
+        object.__setattr__(self, "angle", angle)
+        object.__setattr__(self, "axis", axis)
+        object.__setattr__(self, "direction", direction)
+        object.__setattr__(self, "operations", operations)
+        object.__setattr__(self, "rotation", rotation)
+        super().__init__(
+            "sketch_base_revolve",
+            (
+                sketch_name,
+                plane,
+                origin,
+                offset,
+                profiles,
+                angle,
+                axis,
+                direction,
+                operations,
+                rotation,
+            ),
+        )
+
 _COORDINATE_DEFINED_PROFILE_KINDS = frozenset(
     {
         "polygon",
