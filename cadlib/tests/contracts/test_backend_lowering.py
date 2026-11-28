@@ -53,9 +53,33 @@ class BackendLoweringContractTests(unittest.TestCase):
             row["command"] == "timeline.suppress"
             for row in commands
         ))
+        rows = [
+            row["params"]
+            for row in commands
+            if row["command"] == "config.row"
+        ]
         self.assertEqual(
-            sum(row["command"] == "config.row" for row in commands),
-            2,
+            [
+                (
+                    row.get("name"),
+                    row.get("rename"),
+                    row.get("values"),
+                )
+                for row in rows
+            ],
+            [
+                ("Default", "Free", None),
+                (
+                    "Free",
+                    None,
+                    {"suppress:$config_name_1": "true"},
+                ),
+                (
+                    "Installed",
+                    None,
+                    {"suppress:$config_name_1": "false"},
+                ),
+            ],
         )
 
         with self.assertRaisesRegex(

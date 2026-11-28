@@ -32,8 +32,18 @@
         "fields": {
           "direction": "negative",
           "distance": {
-            "$scalar": "parameter",
-            "name": "height"
+            "$scalar": "expression",
+            "authored": "height",
+            "current": 30.0,
+            "parameters": [
+              "height"
+            ],
+            "semantic": {
+              "$type": "ScalarParameterRefIR",
+              "fields": {
+                "name": "height"
+              }
+            }
           },
           "operation": "new_body",
           "regions": [
