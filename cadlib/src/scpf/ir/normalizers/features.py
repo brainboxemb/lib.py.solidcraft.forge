@@ -6,7 +6,11 @@ from __future__ import annotations
 
 from math import isfinite
 
-from ...core import Depth, Faces, Shape, _BoundOffset, _hole_spec, _pv as pv, parameters_in
+from ...core import Depth, Faces, _BoundOffset, _hole_spec, _pv as pv, parameters_in
+from ...frontend.modifiers import ShellShape
+from ...frontend.operations import PlacedShape
+from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
+from ...frontend.shape import Shape
 from ..base import BodyIR, BoundOffsetIR, FeaturePlacementIR
 from ..body import IRNode, LegacyShapeIR, ShellIR
 from ..features import (
@@ -61,9 +65,13 @@ def _anchored_feature_placement(
 def _absolute_feature_placement(
     tool_shape: Shape,
 ) -> tuple[Shape, FeaturePlacementIR] | None:
-    if tool_shape.kind != "placed3d":
+    if isinstance(tool_shape, PlacedShape) and tool_shape.kind == "placed3d":
+        feature = tool_shape.source
+        x, y, z = tool_shape.point
+    elif tool_shape.kind == "placed3d":
+        feature, x, y, z = tool_shape.data
+    else:
         return None
-    feature, x, y, z = tool_shape.data
     if not isinstance(feature, Shape):
         return None
     try:
@@ -322,20 +330,34 @@ def _pattern_axis_ir(axis_spec) -> AxisLineIR | None:
 
 def _portable_pattern(shape: Shape) -> BodyIR | None:
     if shape.kind == "rectangular_pattern":
-        (
-            original,
-            sources,
-            direction1,
-            count1,
-            spacing1,
-            direction2,
-            count2,
-            spacing2,
-            alignment1,
-            alignment2,
-            reversed1,
-            reversed2,
-        ) = shape.data
+        if isinstance(shape, RectangularPatternShape):
+            original = shape.source
+            sources = shape.features
+            direction1 = shape.direction1
+            count1 = shape.count1
+            spacing1 = shape.spacing1
+            direction2 = shape.direction2
+            count2 = shape.count2
+            spacing2 = shape.spacing2
+            alignment1 = shape.alignment1
+            alignment2 = shape.alignment2
+            reversed1 = shape.reversed1
+            reversed2 = shape.reversed2
+        else:
+            (
+                original,
+                sources,
+                direction1,
+                count1,
+                spacing1,
+                direction2,
+                count2,
+                spacing2,
+                alignment1,
+                alignment2,
+                reversed1,
+                reversed2,
+            ) = shape.data
         base = _normalize_node(original)
         if not isinstance(base, BodyIR):
             return None
@@ -371,15 +393,24 @@ def _portable_pattern(shape: Shape) -> BodyIR | None:
             return None
 
     if shape.kind == "circular_pattern":
-        (
-            original,
-            sources,
-            axis_spec,
-            count,
-            angle,
-            alignment,
-            reversed,
-        ) = shape.data
+        if isinstance(shape, CircularPatternShape):
+            original = shape.source
+            sources = shape.features
+            axis_spec = shape.axis
+            count = shape.count
+            angle = shape.angle
+            alignment = shape.alignment
+            reversed = shape.reversed
+        else:
+            (
+                original,
+                sources,
+                axis_spec,
+                count,
+                angle,
+                alignment,
+                reversed,
+            ) = shape.data
         base = _normalize_node(original)
         axis = _pattern_axis_ir(axis_spec)
         if not isinstance(base, BodyIR) or axis is None:
@@ -411,10 +442,14 @@ def _portable_pattern(shape: Shape) -> BodyIR | None:
 
 def _portable_shell(shape: Shape) -> ShellIR | None:
     """Normalize shell intent over any already typed body history."""
-    if shape.kind != "shell" or len(shape.data) != 3:
+    if isinstance(shape, ShellShape) and shape.kind == "shell":
+        base_shape = shape.source
+        thickness = shape.thickness
+        faces = shape.open_faces
+    elif shape.kind == "shell" and len(shape.data) == 3:
+        base_shape, thickness, faces = shape.data
+    else:
         return None
-
-    base_shape, thickness, faces = shape.data
     base = _normalize_node(base_shape)
     if not isinstance(base, BodyIR):
         return None
