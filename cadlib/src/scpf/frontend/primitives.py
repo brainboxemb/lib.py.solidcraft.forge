@@ -137,7 +137,7 @@ class BoxPrimitive(Primitive):
 
     def _place_at_coordinates(self, x, y, z, anchor):
         selector = _direction_selector(anchor)
-        from .operations import PlacedBoxShape
+        from .placement import PlacedBoxShape
         return PlacedBoxShape(self, (x, y, z), selector)
 
 
@@ -156,7 +156,7 @@ class SpherePrimitive(Primitive):
 
     def _place_at_coordinates(self, x, y, z, anchor):
         placed = self._with_anchor(anchor)
-        from .operations import TranslationShape
+        from .placement import TranslationShape
         return TranslationShape(placed, (x, y, z))
 
 
@@ -205,7 +205,7 @@ class CylinderPrimitive(Primitive):
 
     def _place_at_coordinates(self, x, y, z, anchor):
         placed = self._with_anchor(anchor)
-        from .operations import PlacedShape
+        from .placement import PlacedShape
         return PlacedShape(placed, (x, y, z))
 
 
