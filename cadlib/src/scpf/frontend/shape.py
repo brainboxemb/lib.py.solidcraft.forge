@@ -45,11 +45,28 @@ def _shape_center(shape):
     if primitive_center is not None:
         return primitive_center
 
+    from .operations import BooleanShape, PlacedShape, TranslationShape
+
+    if isinstance(shape, TranslationShape) and shape.kind == "translated":
+        child, delta = shape.source, shape.offset
+        center = _shape_center(child)
+        return tuple(_dim_add(center[i], delta[i]) for i in range(3))
     if shape.kind == "translated":
         child, delta = shape.data
         center = _shape_center(child)
         return tuple(_dim_add(center[i], delta[i]) for i in range(3))
 
+    if isinstance(shape, PlacedShape) and shape.kind == "placed3d":
+        child = shape.source
+        if child.kind != "cylinder":
+            raise ValueError(
+                "CENTER alignment only supports placed Cylinder CSG shapes"
+            )
+        center = _shape_center(child)
+        return tuple(
+            _dim_add(shape.point[i], center[i])
+            for i in range(3)
+        )
     if shape.kind == "placed3d":
         child, x, y, z = shape.data
         if child.kind != "cylinder":
@@ -60,10 +77,21 @@ def _shape_center(shape):
         base = (x, y, z)
         return tuple(_dim_add(base[i], center[i]) for i in range(3))
 
-    if shape.kind in ("intersection", "union"):
+    if (
+        isinstance(shape, BooleanShape)
+        and shape.kind in ("intersection", "union")
+    ):
+        left, right = shape.target, shape.tool
+        left_center = _shape_center(left)
+        right_center = _shape_center(right)
+    elif shape.kind in ("intersection", "union"):
         left, right = shape.data
         left_center = _shape_center(left)
         right_center = _shape_center(right)
+    else:
+        left_center = right_center = None
+
+    if left_center is not None:
         if left_center != right_center:
             raise ValueError(
                 "CENTER alignment of a CSG composite requires operands "
