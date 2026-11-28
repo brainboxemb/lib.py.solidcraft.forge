@@ -7,6 +7,12 @@ from __future__ import annotations
 from math import isfinite
 
 from ...core import Depth, Faces, _BoundOffset, _hole_spec, _pv as pv, parameters_in
+from ...frontend.features import (
+    BossFeatureShape,
+    LipFeatureShape,
+    RestFeatureShape,
+    SnapFitFeatureShape,
+)
 from ...frontend.history import ExportedFeatureShape
 from ...frontend.modifiers import ShellShape
 from ...frontend.placement import AnchoredFeatureShape, PlacedShape
@@ -217,19 +223,31 @@ def _fixed_vector_from_shape(value):
 def _plastic_feature_spec_ir(feature: Shape) -> PlasticFeatureSpecIR | None:
     try:
         if feature.kind == "lip":
-            width, height = feature.data
+            if isinstance(feature, LipFeatureShape):
+                width, height = feature.width, feature.height
+            else:
+                width, height = feature.data
             return LipFeatureIR(width=width, height=height)
 
         if feature.kind == "snap_fit":
-            (
-                length,
-                thickness,
-                width,
-                catch_depth,
-                catch_length,
-                hook,
-                direction,
-            ) = feature.data
+            if isinstance(feature, SnapFitFeatureShape):
+                length = feature.length
+                thickness = feature.thickness
+                width = feature.width
+                catch_depth = feature.catch_depth
+                catch_length = feature.catch_length
+                hook = feature.hook
+                direction = feature.direction
+            else:
+                (
+                    length,
+                    thickness,
+                    width,
+                    catch_depth,
+                    catch_length,
+                    hook,
+                    direction,
+                ) = feature.data
             hook_ir = _fixed_vector_from_shape(hook)
             direction_ir = _fixed_vector_from_shape(direction)
             if hook_ir is None or (
@@ -247,7 +265,13 @@ def _plastic_feature_spec_ir(feature: Shape) -> PlasticFeatureSpecIR | None:
             )
 
         if feature.kind == "boss":
-            diameter, height, hole_diameter, direction = feature.data
+            if isinstance(feature, BossFeatureShape):
+                diameter = feature.diameter
+                height = feature.height
+                hole_diameter = feature.hole_diameter
+                direction = feature.direction
+            else:
+                diameter, height, hole_diameter, direction = feature.data
             direction_ir = _fixed_vector_from_shape(direction)
             if direction is not None and direction_ir is None:
                 return None
@@ -259,7 +283,14 @@ def _plastic_feature_spec_ir(feature: Shape) -> PlasticFeatureSpecIR | None:
             )
 
         if feature.kind == "rest":
-            width, height, length, along, direction = feature.data
+            if isinstance(feature, RestFeatureShape):
+                width = feature.width
+                height = feature.height
+                length = feature.length
+                along = feature.along
+                direction = feature.direction
+            else:
+                width, height, length, along, direction = feature.data
             along_ir = _fixed_vector_from_shape(along)
             direction_ir = _fixed_vector_from_shape(direction)
             if (
