@@ -1,1 +1,1 @@
-"""Cross-boundary compatibility evidence retained during pipeline cleanup."""\n
+"""Cross-boundary compatibility evidence retained during pipeline cleanup."""
