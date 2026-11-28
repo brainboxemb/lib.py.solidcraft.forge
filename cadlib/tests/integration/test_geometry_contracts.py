@@ -6,7 +6,7 @@ from scpf import Anchor, Hole, Parameter
 from scpf.compiler import compile_model
 from scpf.csg import CSG_PRIMITIVE_KINDS
 
-from geometry_contracts import (
+from .geometry_contracts import (
     CSG,
     CSG_OPERATION_CASES,
     DERIVED_FEATURE_BODY_CASES,

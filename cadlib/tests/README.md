@@ -1,20 +1,18 @@
-# SCPF package-owner tests
+# SCPF test architecture
 
-This directory contains tests owned by the public `cadlib` package and its
-direct source dependencies.
+The test tree follows the semantic ownership boundaries in `cadlib/src/scpf/`
+while keeping horizontal compiler contracts separate from domain unit tests.
 
-Tests that require a physical CAD fixture belong with that model owner. Generic
-repository capability tests belong with their module. Historical migration
-fixture lists are retained only under `docs/legacy/` and are not an active
-test backlog.
+- `frontend/`: public authoring-object contracts.
+- `ir/`: semantic IR values, normalization and serialization unit tests.
+- `compiler/`: compiler-owned compatibility/lowering orchestration.
+- `backends/`: backend-specific lowering contracts split by backend domain.
+- `contracts/`: horizontal authoring -> IR -> backend -> replay contracts.
+- `replay/`: replay, binding, phase and transport mechanics.
+- `integration/`: assertions that genuinely span source ownership domains.
+- `package/`: CLI, metadata, release and version contracts.
+- `fixtures/`: substantial inputs and expected machine-comparable data.
+- `models/<id>/`: real CAD geometry/topology/persistence/visual qualification.
 
-## Layered compiler contracts
-
-`contracts/` owns horizontal compiler-boundary tests and documents what each
-layer includes/excludes. `fixtures/` contains the separate Python inputs and
-persisted IR/backend outputs used by those tests.
-
-Domain unit tests remain where their semantic owner is clearest. Physical CAD
-geometry/topology/visual verification remains with the corresponding
-`models/<id>/` owner rather than being duplicated in these fixtures.
-
+See `OWNERSHIP.md` for the source-to-test map. New tests go to the narrowest
+owning domain; do not add flat `test_*.py` modules at this directory root.
