@@ -1,11 +1,10 @@
 schema: 1
-branch: dev
-
-modules: all
-models: all
+branch: issue/690-targeted-library-tests
+modules: [ci]
 library: true
-api_probes:
-  - configuration-clamp-curve-edit
-  - configuration-position-transform-suppression
-  - configuration-second-sketch-suppression
+library_tests:
+  - ir
+  - compiler
+models: []
+api_probes: []
 tasks: [test]
