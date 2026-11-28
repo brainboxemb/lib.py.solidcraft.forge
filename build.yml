@@ -1,9 +1,14 @@
+# Block A: host-side authoring -> IR boundary qualification
 schema: 1
-branch: dev
-
-modules: all
-models: all
+branch: issue/697-authoring-ir-boundary
+modules: []
 library: true
-api_probes:
-  - configuration-installed-parameterized-clamp
+library_tests:
+  - frontend
+  - ir
+  - compiler
+  - backends
+  - contracts
+models: []
+api_probes: []
 tasks: [test]

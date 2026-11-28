@@ -1,19 +1,38 @@
 # Test ownership matrix
 
-| Source ownership | Direct tests | Cross-domain / runtime |
+| Boundary / source ownership | Direct tests | Must stop before |
 | --- | --- | --- |
-| `scpf.frontend.*` | `tests/frontend/` | `integration/`, `contracts/`, selected model owners |
-| `scpf.ir.*`, `scalar_ir.py`, `assembly_ir.py` | `tests/ir/` | `contracts/`; no CAD runtime for pure IR |
-| `scpf.compiler.*` | `tests/compiler/` | `integration/`, selected model owners |
-| `scpf.backends.solidcraft.*` | `tests/backends/solidcraft/` | `contracts/`, SolidCraft model owners |
-| `scpf.backends.mitcad.*` | `tests/backends/mitcad/` | `contracts/`, qualified Mitcad owners |
-| backend registry/facade | `tests/backends/test_registry.py`, `test_ownership.py` | runner integrations |
-| `headless.py` / replay transport | `tests/replay/` | `contracts/test_replay_contract.py`, selected owners |
-| sketch/configuration/named-feature composition | focused domain tests + `integration/` | selected owners |
-| assembly/model-object presentation | `integration/assembly/`, `integration/model_objects/` | selected owners |
+| public/frontend OO authoring | `tests/frontend/` | semantic normalization |
+| OO authoring -> semantic IR (`scpf.ir.*`, `assembly_ir.py`, scalar IR) | `tests/ir/` | backend/compiler lowering, replay, CAD runtime |
+| compiler facade/compatibility orchestration | `tests/compiler/` | backend-owned semantic lowering |
+| semantic/persisted IR -> SolidCraft document | `tests/backends/solidcraft/` | replay/native execution |
+| semantic/persisted IR -> Mitcad document | `tests/backends/mitcad/` | replay/native execution |
+| backend registry/facade | `tests/backends/test_registry.py`, `test_ownership.py` | execution |
+| backend document -> replay/binding | `tests/replay/` | geometry/topology claims |
+| intentionally horizontal persisted contracts | `tests/contracts/` | real runtime unless the contract explicitly owns it |
+| retained pre-Block-A compatibility evidence | `tests/contracts/compatibility/` | new feature ownership; decompose during Block B |
+| sketch/configuration/named-feature composition crossing owners | focused domain tests + `integration/` | physical runtime proof |
+| assembly/model-object presentation | `integration/assembly/`, `integration/model_objects/` | physical runtime proof |
 | CLI/metadata/release/version | `tests/package/` | repository/release CI |
+| geometry/topology/native persistence/visual behavior | `models/<id>/` | n/a |
 
-`integration/` is only for assertions whose useful contract crosses source
-ownership boundaries. Backend-native command assertions belong to the backend
-owner. The horizontal `contracts/` suite starts and stops at explicit pipeline
-boundaries and stays separate from domain unit tests.
+## Boundary rules
+
+`tests/ir/` is the hard authoring -> IR seam. It may inspect semantic nodes,
+parameter dependencies, feature/occurrence references and serialization-neutral
+identity. It must not import `scpf.backends`, `scpf.compiler`,
+`scpf.headless`, `scpf.replay` or the SolidCraft assembly facade.
+
+Backend lowering tests consume IR. Replay tests consume backend documents and
+scripted backend responses. A replay fake may validate late binding by returning
+arbitrary backend-assigned names/ids, but it never computes geometry or
+topology.
+
+`integration/` is only for assertions whose useful contract genuinely crosses
+source ownership boundaries. Physical CAD/runtime verification remains with the
+model owner.
+
+During #697, `contracts/compatibility/` temporarily retains the historical
+mixed authoring/IR/backend equivalence suite so coverage is not weakened while
+`tests/ir/` is made pure. That directory is a migration owner, not a pattern
+for new tests.
