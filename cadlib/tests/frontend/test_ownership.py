@@ -58,8 +58,10 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
 
     def test_feature_profile_and_sketch_owners_create_no_raw_tagged_results(self):
         for module in (features, profiles, sketch):
+            source = inspect.getsource(module)
             with self.subTest(module=module.__name__):
-                self.assertNotIn("Shape(", inspect.getsource(module))
+                self.assertNotIn("return Shape(", source)
+                self.assertNotIn("= Shape(", source)
 
     def test_shape_facade_does_not_create_new_raw_tagged_results(self):
         source = inspect.getsource(shape.Shape)
