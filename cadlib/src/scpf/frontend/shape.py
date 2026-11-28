@@ -1,7 +1,7 @@
 """Shape authoring, feature scopes and feature-tree helpers."""
 
 from contextvars import ContextVar
-from dataclasses import dataclass, field
+from dataclasses import FrozenInstanceError, dataclass, field
 from math import isfinite
 from typing import Any
 
@@ -1396,6 +1396,19 @@ class Shape:
             "anchored",
             (self, target, parent_anchor, child_anchor, tuple(offset)),
         )
+
+
+class TypedShape(Shape):
+    """Immutable frontend object with named semantic state.
+
+    Typed frontend subclasses expose their authored meaning through named
+    attributes. kind/data remain a compatibility snapshot only while
+    historical compiler paths still consume tagged Shape payloads.
+    """
+
+    def __setattr__(self, name, value):
+        raise FrozenInstanceError(f"cannot assign to field {name!r}")
+
 
 def _shape(value):
     if not isinstance(value, Shape):
