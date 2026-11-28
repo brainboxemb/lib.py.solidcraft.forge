@@ -52,13 +52,12 @@ class ConfigurationObjectTests(unittest.TestCase):
 
     def test_component_and_assembly_use_same_configuration_owner(self):
         first = ConfigBlock(name="left")
-        width = dict(first.definition.parameters)["width"]
-        parameter = Parameter("assembly_width", width)
+        parameter = Parameter("assembly_width", 30)
 
         configured_component = first.configure(
             active="A",
             columns=(parameter,),
-            rows={"A": (width,), "B": (width + 5,)},
+            rows={"A": (30,), "B": (35,)},
         )
         self.assertIsInstance(configured_component._configuration, _Configuration)
 
@@ -70,7 +69,7 @@ class ConfigurationObjectTests(unittest.TestCase):
         configured_assembly = assembly.configure(
             active="A",
             columns=(parameter,),
-            rows={"A": (width,), "B": (width + 10,)},
+            rows={"A": (30,), "B": (40,)},
         )
         self.assertIsInstance(configured_assembly._configuration, _Configuration)
 
