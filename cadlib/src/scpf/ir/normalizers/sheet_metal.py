@@ -4,7 +4,15 @@ Private normalization module behind :mod:`scpf.ir`.
 """
 from __future__ import annotations
 
-from ...core import Shape
+from ...frontend.shape import Shape
+from ...frontend.sheet_metal import (
+    SheetContourFlangeShape,
+    SheetEdgeFlangeShape,
+    SheetFoldShape,
+    SheetHemShape,
+    SheetPathFlangeShape,
+    SheetPerforateShape,
+)
 from ..base import BodyIR
 from ..body import BooleanIR, ShellIR
 from ..features import CircularPatternIR, HoleIR, PlasticFeatureIR, RectangularPatternIR
@@ -124,10 +132,20 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
         return base
 
     if shape.kind == "sheet_contour_flange":
-        (
-            contour, distance, thickness, bend_radius, k_factor,
-            rule_name, flip, reverse,
-        ) = shape.data
+        if isinstance(shape, SheetContourFlangeShape):
+            contour = shape.contour
+            distance = shape.distance
+            thickness = shape.thickness
+            bend_radius = shape.bend_radius
+            k_factor = shape.k_factor
+            rule_name = shape.rule_name
+            flip = shape.flip
+            reverse = shape.reverse
+        else:
+            (
+                contour, distance, thickness, bend_radius, k_factor,
+                rule_name, flip, reverse,
+            ) = shape.data
         chain = _sketch_chain_ir(contour, closed=False)
         rule = _sheet_rule_ir(rule_name, thickness, bend_radius, k_factor)
         if chain is None or rule is None:
@@ -152,7 +170,19 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
     }:
         return None
 
-    original = shape.data[0]
+    if isinstance(
+        shape,
+        (
+            SheetFoldShape,
+            SheetEdgeFlangeShape,
+            SheetHemShape,
+            SheetPathFlangeShape,
+            SheetPerforateShape,
+        ),
+    ):
+        original = shape.source
+    else:
+        original = shape.data[0]
     typed_base = _portable_sheet(original)
     if typed_base is None:
         # Sheet history may contain another already-typed body operation, such
@@ -164,7 +194,14 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
 
     try:
         if shape.kind == "sheet_fold":
-            _original, line, angle, fixed, position, flip = shape.data
+            if isinstance(shape, SheetFoldShape):
+                line = shape.line
+                angle = shape.angle
+                fixed = shape.fixed
+                position = shape.position
+                flip = shape.flip
+            else:
+                _original, line, angle, fixed, position, flip = shape.data
             if isinstance(line, Shape):
                 semantic_line = _sketch_chain_ir(line, closed=False)
                 if semantic_line is None:
@@ -181,10 +218,18 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
             )
 
         if shape.kind == "sheet_edge_flange":
-            (
-                _original, edges, height, angle,
-                height_from, position, flip,
-            ) = shape.data
+            if isinstance(shape, SheetEdgeFlangeShape):
+                edges = shape.edges
+                height = shape.height
+                angle = shape.angle
+                height_from = shape.height_from
+                position = shape.position
+                flip = shape.flip
+            else:
+                (
+                    _original, edges, height, angle,
+                    height_from, position, flip,
+                ) = shape.data
             return SheetEdgeFlangeIR(
                 base=typed_base,
                 edges=tuple(tuple(point) for point in edges),
@@ -196,7 +241,13 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
             )
 
         if shape.kind == "sheet_hem":
-            _original, edges, length, gap, flip = shape.data
+            if isinstance(shape, SheetHemShape):
+                edges = shape.edges
+                length = shape.length
+                gap = shape.gap
+                flip = shape.flip
+            else:
+                _original, edges, length, gap, flip = shape.data
             return SheetHemIR(
                 base=typed_base,
                 edges=tuple(tuple(point) for point in edges),
@@ -206,7 +257,12 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
             )
 
         if shape.kind == "sheet_path_flange":
-            _original, edge, path, radius = shape.data
+            if isinstance(shape, SheetPathFlangeShape):
+                edge = shape.edge
+                path = shape.path
+                radius = shape.radius
+            else:
+                _original, edge, path, radius = shape.data
             semantic_path = _sketch_chain_ir(path, closed=False)
             if semantic_path is None:
                 return None
@@ -217,7 +273,13 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
                 radius=radius,
             )
 
-        _original, diameter, pitch, margin, pattern = shape.data
+        if isinstance(shape, SheetPerforateShape):
+            diameter = shape.diameter
+            pitch = shape.pitch
+            margin = shape.margin
+            pattern = shape.pattern
+        else:
+            _original, diameter, pitch, margin, pattern = shape.data
         return SheetPerforateIR(
             base=typed_base,
             diameter=diameter,

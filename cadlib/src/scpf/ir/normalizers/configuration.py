@@ -4,7 +4,12 @@ Private normalization module behind :mod:`scpf.ir`.
 """
 from __future__ import annotations
 
-from ...core import Shape
+from ...frontend.history import ExportedFeatureShape
+from ...frontend.modifiers import ChamferShape, FilletShape, ShellShape
+from ...frontend.operations import BooleanShape
+from ...frontend.placement import TranslationShape
+from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
+from ...frontend.shape import Shape
 from ..base import BodyIR
 from ..body import BooleanIR, IRNode, LegacyShapeIR, ShellIR, TranslationIR
 from ..configuration import (
@@ -76,7 +81,11 @@ def _pattern_authored_feature_ref(
         return FeatureRefIR(path=path)
 
     if design.kind in {"exported_feature", "named_feature"}:
-        source = design.data[0]
+        source = (
+            design.source
+            if isinstance(design, ExportedFeatureShape)
+            else design.data[0]
+        )
         return _pattern_authored_feature_ref(
             source,
             root,
@@ -88,7 +97,10 @@ def _pattern_authored_feature_ref(
         isinstance(root, (HoleIR, PlasticFeatureIR, BooleanIR))
         and design.kind in {"union", "difference", "intersection"}
     ):
-        target_shape, tool_shape = design.data
+        if isinstance(design, BooleanShape):
+            target_shape, tool_shape = design.target, design.tool
+        else:
+            target_shape, tool_shape = design.data
         while tool_shape.kind == "exported_feature":
             tool_shape, _name = tool_shape.data
         if feature is tool_shape:
@@ -107,7 +119,10 @@ def _pattern_authored_feature_ref(
         isinstance(root, (ChamferIR, FilletIR, ShellIR))
         and design.kind in {"chamfer", "fillet", "shell"}
     ):
-        base_shape = design.data[0]
+        if isinstance(design, (ChamferShape, FilletShape, ShellShape)):
+            base_shape = design.source
+        else:
+            base_shape = design.data[0]
         return _pattern_authored_feature_ref(
             base_shape,
             root.base,
@@ -120,7 +135,10 @@ def _pattern_authored_feature_ref(
         and root.operation == "cut"
         and design.kind == "difference"
     ):
-        target_shape, tool_shape = design.data
+        if isinstance(design, BooleanShape):
+            target_shape, tool_shape = design.target, design.tool
+        else:
+            target_shape, tool_shape = design.data
         if feature is tool_shape:
             return FeatureRefIR(path=path)
         if isinstance(root.target, BodyIR):
@@ -136,7 +154,10 @@ def _pattern_authored_feature_ref(
         isinstance(root, (RectangularPatternIR, CircularPatternIR))
         and design.kind in {"rectangular_pattern", "circular_pattern"}
     ):
-        original = design.data[0]
+        if isinstance(design, (RectangularPatternShape, CircularPatternShape)):
+            original = design.source
+        else:
+            original = design.data[0]
         return _pattern_authored_feature_ref(
             original,
             root.base,
@@ -158,8 +179,13 @@ def _boolean_authored_feature_ref(
     if design is feature:
         return FeatureRefIR(path=path)
     if design.kind in {"exported_feature", "named_feature"}:
+        source = (
+            design.source
+            if isinstance(design, ExportedFeatureShape)
+            else design.data[0]
+        )
         return _boolean_authored_feature_ref(
-            design.data[0],
+            source,
             root,
             feature,
             path=path,
@@ -167,7 +193,10 @@ def _boolean_authored_feature_ref(
     if design.kind not in {"union", "difference", "intersection"}:
         return None
 
-    target_shape, tool_shape = design.data
+    if isinstance(design, BooleanShape):
+        target_shape, tool_shape = design.target, design.tool
+    else:
+        target_shape, tool_shape = design.data
     if feature is tool_shape:
         return FeatureRefIR(path=(*path, "tool"))
 
@@ -206,7 +235,10 @@ def _configuration_feature_ref(
         return FeatureRefIR(path=("root",))
 
     if isinstance(root, TranslationIR) and design.kind == "translated":
-        child, _offset = design.data
+        if isinstance(design, TranslationShape):
+            child = design.source
+        else:
+            child, _offset = design.data
         reference = _configuration_feature_ref(
             child,
             feature,
@@ -225,7 +257,10 @@ def _configuration_feature_ref(
         and root.operation == "cut"
         and design.kind == "difference"
     ):
-        _target, authored_tool = design.data
+        if isinstance(design, BooleanShape):
+            authored_tool = design.tool
+        else:
+            _target, authored_tool = design.data
         if feature is not authored_tool:
             raise ValueError(
                 "suppression feature is not the authored root Revolve feature"

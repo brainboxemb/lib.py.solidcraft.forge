@@ -4,7 +4,10 @@ Private normalization module behind :mod:`scpf.ir`.
 """
 from __future__ import annotations
 
-from ...core import Shape, _dim_add
+from ...frontend.operations import BooleanShape
+from ...frontend.placement import TranslationShape
+from ...frontend.scalars import _dim_add
+from ...frontend.shape import Shape
 from ..base import BodyIR, BoxIR, ConeIR, CylinderIR, PlacementIR, SphereIR
 from ..body import BooleanIR, IRNode, LegacyShapeIR, TranslationIR
 
@@ -27,9 +30,12 @@ def _translation_compatible_body(node: IRNode) -> bool:
 
 def _translation_ir(shape: Shape) -> TranslationIR | None:
     """Normalize current working translated primitive/CSG body semantics."""
-    if shape.kind != "translated":
+    if isinstance(shape, TranslationShape) and shape.kind == "translated":
+        child, offset = shape.source, shape.offset
+    elif shape.kind == "translated":
+        child, offset = shape.data
+    else:
         return None
-    child, offset = shape.data
     body = _normalize_node(child)
     if not _translation_compatible_body(body):
         return None
@@ -80,7 +86,16 @@ def _normalize_node(shape: Shape) -> IRNode:
         return translation
 
     if shape.kind in {"union", "difference", "intersection"}:
-        target_shape, tool_shape = shape.data
+        if isinstance(shape, BooleanShape):
+            target_shape, tool_shape = shape.target, shape.tool
+            boolean_operation = shape.operation
+        else:
+            target_shape, tool_shape = shape.data
+            boolean_operation = {
+                "union": "join",
+                "difference": "cut",
+                "intersection": "intersect",
+            }[shape.kind]
 
         # Preserve an authored subtractive Revolve as that feature rather than
         # manufacturing a new-body Revolve followed by a generic Boolean.
@@ -122,13 +137,8 @@ def _normalize_node(shape: Shape) -> IRNode:
 
         tool = _normalize_node(tool_shape)
         if isinstance(target, BodyIR) and isinstance(tool, BodyIR):
-            operation = {
-                "union": "join",
-                "difference": "cut",
-                "intersection": "intersect",
-            }[shape.kind]
             return BooleanIR(
-                operation=operation,
+                operation=boolean_operation,
                 target=target,
                 tool=tool,
             )

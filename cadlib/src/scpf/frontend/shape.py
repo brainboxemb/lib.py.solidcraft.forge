@@ -1,7 +1,8 @@
 """Shape authoring, feature scopes and feature-tree helpers."""
 
 from contextvars import ContextVar
-from dataclasses import dataclass, field
+from copy import copy
+from dataclasses import FrozenInstanceError, dataclass, field
 from math import isfinite
 from typing import Any
 
@@ -44,11 +45,29 @@ def _shape_center(shape):
     if primitive_center is not None:
         return primitive_center
 
+    from .operations import BooleanShape
+    from .placement import PlacedShape, TranslationShape
+
+    if isinstance(shape, TranslationShape) and shape.kind == "translated":
+        child, delta = shape.source, shape.offset
+        center = _shape_center(child)
+        return tuple(_dim_add(center[i], delta[i]) for i in range(3))
     if shape.kind == "translated":
         child, delta = shape.data
         center = _shape_center(child)
         return tuple(_dim_add(center[i], delta[i]) for i in range(3))
 
+    if isinstance(shape, PlacedShape) and shape.kind == "placed3d":
+        child = shape.source
+        if child.kind != "cylinder":
+            raise ValueError(
+                "CENTER alignment only supports placed Cylinder CSG shapes"
+            )
+        center = _shape_center(child)
+        return tuple(
+            _dim_add(shape.point[i], center[i])
+            for i in range(3)
+        )
     if shape.kind == "placed3d":
         child, x, y, z = shape.data
         if child.kind != "cylinder":
@@ -59,10 +78,21 @@ def _shape_center(shape):
         base = (x, y, z)
         return tuple(_dim_add(base[i], center[i]) for i in range(3))
 
-    if shape.kind in ("intersection", "union"):
+    if (
+        isinstance(shape, BooleanShape)
+        and shape.kind in ("intersection", "union")
+    ):
+        left, right = shape.target, shape.tool
+        left_center = _shape_center(left)
+        right_center = _shape_center(right)
+    elif shape.kind in ("intersection", "union"):
         left, right = shape.data
         left_center = _shape_center(left)
         right_center = _shape_center(right)
+    else:
+        left_center = right_center = None
+
+    if left_center is not None:
         if left_center != right_center:
             raise ValueError(
                 "CENTER alignment of a CSG composite requires operands "
@@ -251,11 +281,10 @@ class _FeatureScope(_FeatureHandle):
                 "feature scope must author exactly one CAD history feature"
             )
 
-        source = Shape(
-            terminal.kind,
-            terminal.data,
-            _configuration=terminal._configuration,
-        )
+        # Preserve the typed authored operation as the named feature source.
+        # The outer terminal keeps the historical tagged wrapper so legacy
+        # compiler paths remain compatible until Block D removes that bypass.
+        source = copy(terminal)
         object.__setattr__(terminal, "kind", "named_feature")
         object.__setattr__(
             terminal,
@@ -359,16 +388,19 @@ class Shape:
         return other
 
     def __and__(self, other):
-        return Shape("intersection", (self, self._csg_operand(other, "&")))
+        from .operations import BooleanShape
+        return BooleanShape("intersect", self, self._csg_operand(other, "&"))
 
     def __add__(self, other):
-        return Shape("union", (self, self._csg_operand(other, "+")))
+        from .operations import BooleanShape
+        return BooleanShape("join", self, self._csg_operand(other, "+"))
 
     def __or__(self, other):
         return self + other
 
     def __sub__(self, other):
-        return Shape("difference", (self, self._csg_operand(other, "-")))
+        from .operations import BooleanShape
+        return BooleanShape("cut", self, self._csg_operand(other, "-"))
 
     def configure(self, *, active, columns, rows, drives=None):
         """Attach editable configuration intent to this final model.
@@ -408,7 +440,8 @@ class Shape:
             or name.startswith("_")
         ):
             raise ValueError("exported feature name must be a public Python identifier")
-        return Shape("exported_feature", (self, name))
+        from .history import ExportedFeatureShape
+        return ExportedFeatureShape(self, name)
 
     def move(self, x=0, y=0, z=0):
         """Translate a CSG shape by millimetres.
@@ -421,7 +454,8 @@ class Shape:
             raise ValueError("move() requires finite coordinates")
         if self.kind in ("fillet", "shell", "rectangular_pattern", "circular_pattern"):
             raise ValueError("move() currently supports only primitive and CSG shapes")
-        return Shape("translated", (self, offsets))
+        from .placement import TranslationShape
+        return TranslationShape(self, offsets)
 
     def transform(
         self,
@@ -466,9 +500,13 @@ class Shape:
             Axis.Y: (0.0, 1.0, 0.0),
             Axis.Z: (0.0, 0.0, 1.0),
         }[principal]
-        return Shape(
-            "solid_transform",
-            (self, translation, axis_vector, angle, rotation_origin),
+        from .operations import SolidTransformShape
+        return SolidTransformShape(
+            self,
+            translation,
+            axis_vector,
+            angle,
+            rotation_origin,
         )
 
     def taper(self, *, from_z, inset):
@@ -485,7 +523,8 @@ class Shape:
             raise ValueError("taper from_z must lie within the box depth")
         if not 0 < _pv(inset) * 2 < min(_pv(width), _pv(height)):
             raise ValueError("taper inset must be below half the footprint")
-        return Shape("tapered_box", (self, from_z, inset))
+        from .operations import TaperedBoxShape
+        return TaperedBoxShape(self, from_z, inset)
 
     def contour_flange(
         self,
@@ -534,18 +573,16 @@ class Shape:
         if not isinstance(reverse, bool):
             raise TypeError("contour flange reverse must be True or False")
 
-        return Shape(
-            "sheet_contour_flange",
-            (
-                self,
-                distance,
-                thickness,
-                bend_radius,
-                k_factor,
-                rule_name,
-                flip,
-                reverse,
-            ),
+        from .sheet_metal import SheetContourFlangeShape
+        return SheetContourFlangeShape(
+            self,
+            distance,
+            thickness,
+            bend_radius,
+            k_factor,
+            rule_name,
+            flip,
+            reverse,
         )
 
     def flange(
@@ -633,17 +670,15 @@ class Shape:
         if not isinstance(flip, bool):
             raise TypeError("sheet flange flip must be True or False")
 
-        return Shape(
-            "sheet_edge_flange",
-            (
-                self,
-                tuple(normalized_edges),
-                height,
-                angle,
-                height_from,
-                position,
-                flip,
-            ),
+        from .sheet_metal import SheetEdgeFlangeShape
+        return SheetEdgeFlangeShape(
+            self,
+            tuple(normalized_edges),
+            height,
+            angle,
+            height_from,
+            position,
+            flip,
         )
 
     def perforate(
@@ -692,15 +727,13 @@ class Shape:
                 "sheet perforation pattern must be staggered or square"
             )
 
-        return Shape(
-            "sheet_perforate",
-            (
-                self,
-                diameter,
-                pitch,
-                margin,
-                pattern,
-            ),
+        from .sheet_metal import SheetPerforateShape
+        return SheetPerforateShape(
+            self,
+            diameter,
+            pitch,
+            margin,
+            pattern,
         )
 
     def path_flange(
@@ -759,14 +792,12 @@ class Shape:
                     "sheet path flange radius must be positive when provided"
                 )
 
-        return Shape(
-            "sheet_path_flange",
-            (
-                self,
-                tuple(normalized_edge),
-                path,
-                radius,
-            ),
+        from .sheet_metal import SheetPathFlangeShape
+        return SheetPathFlangeShape(
+            self,
+            tuple(normalized_edge),
+            path,
+            radius,
         )
 
     def hem(
@@ -829,15 +860,13 @@ class Shape:
         if not isinstance(flip, bool):
             raise TypeError("sheet hem flip must be True or False")
 
-        return Shape(
-            "sheet_hem",
-            (
-                self,
-                tuple(normalized_edges),
-                length,
-                gap,
-                flip,
-            ),
+        from .sheet_metal import SheetHemShape
+        return SheetHemShape(
+            self,
+            tuple(normalized_edges),
+            length,
+            gap,
+            flip,
         )
 
     def fold(
@@ -946,9 +975,14 @@ class Shape:
             return result
 
         fixed_point = None if fixed is None else fixed_point3(fixed)
-        return Shape(
-            "sheet_fold",
-            (self, fold_line, angle, fixed_point, position, flip),
+        from .sheet_metal import SheetFoldShape
+        return SheetFoldShape(
+            self,
+            fold_line,
+            angle,
+            fixed_point,
+            position,
+            flip,
         )
 
     def fillet(self, radius, *, edges=Edges.VERTICAL):
@@ -973,9 +1007,11 @@ class Shape:
             rounded = body.fillet(3, edges=Edges.VERTICAL)
         """
         _pv(radius)
-        return Shape(
-            "fillet",
-            (self, radius, _feature_edge_selection(edges, operation="fillet")),
+        from .modifiers import FilletShape
+        return FilletShape(
+            self,
+            radius,
+            _feature_edge_selection(edges, operation="fillet"),
         )
 
     def chamfer(
@@ -1022,15 +1058,13 @@ class Shape:
             raise TypeError("chamfer flip must be True or False")
         if flip and distance2 is None:
             raise ValueError("chamfer flip requires distance2")
-        return Shape(
-            "chamfer",
-            (
-                self,
-                distance,
-                _feature_edge_selection(edges, operation="chamfer"),
-                distance2,
-                flip,
-            ),
+        from .modifiers import ChamferShape
+        return ChamferShape(
+            self,
+            distance,
+            _feature_edge_selection(edges, operation="chamfer"),
+            distance2,
+            flip,
         )
 
     def shell(self, thickness, *, open=Faces.TOP):
@@ -1061,7 +1095,8 @@ class Shape:
                 raise ValueError("shell open faces must use Faces values") from exc
         else:
             raise ValueError("shell open must be a Faces value or non-empty sequence")
-        return Shape("shell", (self, thickness, faces))
+        from .modifiers import ShellShape
+        return ShellShape(self, thickness, faces)
 
     def with_material(self, name, *, density_g_cm3, color=None):
         """Assign one design-owned physical material to the final body."""
@@ -1073,7 +1108,8 @@ class Shape:
                                   len(color) != 7 or color[0] != "#" or
                                   any(c not in "0123456789abcdefABCDEF" for c in color[1:])):
             raise ValueError("material color must be a #RRGGBB hex string")
-        return Shape("material_assignment", (self, name, density_g_cm3, color))
+        from .presentation import MaterialAssignmentShape
+        return MaterialAssignmentShape(self, name, density_g_cm3, color)
 
     def with_appearance(self, color):
         """Assign a fixed display appearance color to the final body.
@@ -1096,7 +1132,8 @@ class Shape:
             or any(c not in "0123456789abcdefABCDEF" for c in color[1:])
         ):
             raise ValueError("appearance color must be a #RRGGBB hex string")
-        return Shape("appearance_assignment", (self, color.upper()))
+        from .presentation import AppearanceAssignmentShape
+        return AppearanceAssignmentShape(self, color.upper())
 
     def at(self, x=0, y=0, z=0, *, anchor=Anchor.CENTER, child=Anchor.CENTER):
         """Place a shape at absolute coordinates or align it to another Shape.
@@ -1142,7 +1179,8 @@ class Shape:
                 _dim_sub(target_center[i], child_center[i])
                 for i in range(3)
             )
-            return Shape("translated", (self, delta))
+            from .placement import TranslationShape
+            return TranslationShape(self, delta)
 
         if child is not Anchor.CENTER:
             raise ValueError("child= is only valid for shape-to-shape at()")
@@ -1160,12 +1198,12 @@ class Shape:
             "lip", "snap_fit", "boss", "rest",
         ):
             raise ValueError("at() does not support this shape")
-        return Shape(
-            "placed3d" if self.kind in (
-                "cylinder", "hole", "lip", "snap_fit", "boss", "rest"
-            ) else "positioned",
-            (self, x, y, z),
-        )
+        from .placement import PlacedShape, PositionedShape
+        if self.kind in (
+            "cylinder", "hole", "lip", "snap_fit", "boss", "rest"
+        ):
+            return PlacedShape(self, (x, y, z))
+        return PositionedShape(self, (x, y, z))
 
     def rectangular_pattern(
         self,
@@ -1235,15 +1273,20 @@ class Shape:
         if not isinstance(reversed, bool) or not isinstance(reversed2, bool):
             raise TypeError("rectangular_pattern reversed flags must be bool")
 
-        return Shape(
-            "rectangular_pattern",
-            (
-                self, sources,
-                dir1, count, spacing,
-                dir2, count2, spacing2,
-                alignment, alignment2,
-                reversed, reversed2,
-            ),
+        from .patterns import RectangularPatternShape
+        return RectangularPatternShape(
+            self,
+            sources,
+            dir1,
+            count,
+            spacing,
+            dir2,
+            count2,
+            spacing2,
+            alignment,
+            alignment2,
+            reversed,
+            reversed2,
         )
 
     def circular_pattern(
@@ -1291,17 +1334,15 @@ class Shape:
             )
         if not isinstance(reversed, bool):
             raise TypeError("circular_pattern reversed must be bool")
-        return Shape(
-            "circular_pattern",
-            (
-                self,
-                sources,
-                axis_spec,
-                count,
-                angle,
-                alignment,
-                reversed,
-            ),
+        from .patterns import CircularPatternShape
+        return CircularPatternShape(
+            self,
+            sources,
+            axis_spec,
+            count,
+            angle,
+            alignment,
+            reversed,
         )
 
     def on(self, target, *, face=Faces.TOP, offset=(0, 0)):
@@ -1392,10 +1433,27 @@ class Shape:
                     raise ValueError("bound offset must be finite")
             else:
                 _pv(value)
-        return Shape(
-            "anchored",
-            (self, target, parent_anchor, child_anchor, tuple(offset)),
+        from .placement import AnchoredFeatureShape
+        return AnchoredFeatureShape(
+            self,
+            target,
+            parent_anchor,
+            child_anchor,
+            tuple(offset),
         )
+
+
+class TypedShape(Shape):
+    """Immutable frontend object with named semantic state.
+
+    Typed frontend subclasses expose their authored meaning through named
+    attributes. kind/data remain a compatibility snapshot only while
+    historical compiler paths still consume tagged Shape payloads.
+    """
+
+    def __setattr__(self, name, value):
+        raise FrozenInstanceError(f"cannot assign to field {name!r}")
+
 
 def _shape(value):
     if not isinstance(value, Shape):

@@ -1,4 +1,5 @@
 """Configuration lowering and semantic feature-identity contracts for Mitcad."""
+from copy import copy
 
 from pathlib import Path
 import unittest
@@ -130,7 +131,8 @@ class MitcadConfigurationTests(unittest.TestCase):
             "name": "Clipped",
         })
 
-        bore_design = type(design)(design.kind, design.data)
+        bore_design = copy(design)
+        object.__setattr__(bore_design, "_configuration", None)
         bore_configured = bore_design.configure(
             active="Bored",
             columns=(bore,),

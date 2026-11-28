@@ -6,7 +6,13 @@ from __future__ import annotations
 
 from functools import singledispatch
 
-from ...core import Shape, _dim_add
+from ...frontend.placement import (
+    PlacedBoxShape,
+    PlacedShape,
+    TranslationShape,
+)
+from ...frontend.scalars import _dim_add
+from ...frontend.shape import Shape
 from ...frontend.primitives import (
     Primitive,
     BoxPrimitive,
@@ -118,7 +124,12 @@ def _portable_placement(shape: Shape) -> PlacementIR | None:
         )
 
     if shape.kind == "placed_box":
-        box, x, y, z, anchor = shape.data
+        if isinstance(shape, PlacedBoxShape):
+            box = shape.source
+            x, y, z = shape.point
+            anchor = shape.anchor
+        else:
+            box, x, y, z, anchor = shape.data
         if isinstance(box, BoxPrimitive):
             return _typed_placement(
                 box,
@@ -137,7 +148,11 @@ def _portable_placement(shape: Shape) -> PlacementIR | None:
         )
 
     if shape.kind == "placed3d":
-        child, x, y, z = shape.data
+        if isinstance(shape, PlacedShape):
+            child = shape.source
+            x, y, z = shape.point
+        else:
+            child, x, y, z = shape.data
         if isinstance(child, (CylinderPrimitive, ConePrimitive)):
             return _typed_placement(
                 child,
@@ -171,7 +186,10 @@ def _portable_placement(shape: Shape) -> PlacementIR | None:
         )
 
     if shape.kind == "translated":
-        child, delta = shape.data
+        if isinstance(shape, TranslationShape):
+            child, delta = shape.source, shape.offset
+        else:
+            child, delta = shape.data
         placement = _portable_placement(child)
         if placement is None:
             return None

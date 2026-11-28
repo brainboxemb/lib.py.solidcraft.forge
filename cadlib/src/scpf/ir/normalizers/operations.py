@@ -12,12 +12,13 @@ from ...core import (
     Expression,
     Faces,
     Parameter,
-    Shape,
     _DirectionSelector,
     _FaceBoundarySelection,
     _ProfileEdgeSelection,
     _pv as pv,
 )
+from ...frontend.modifiers import ChamferShape, FilletShape
+from ...frontend.shape import Shape
 from ..base import BodyIR, PlacementIR
 from ..operations import (
     AxisLineIR,
@@ -289,10 +290,12 @@ def _edge_selection_ir(edges) -> EdgeSelectionIR | None:
 
 def _portable_fillet(shape: Shape) -> FilletIR | None:
     """Normalize public constant-radius Fillet with shared selector semantics."""
-    if shape.kind != "fillet" or len(shape.data) != 3:
+    if isinstance(shape, FilletShape) and shape.kind == "fillet":
+        base_shape, radius, edges = shape.source, shape.radius, shape.edges
+    elif shape.kind == "fillet" and len(shape.data) == 3:
+        base_shape, radius, edges = shape.data
+    else:
         return None
-
-    base_shape, radius, edges = shape.data
     semantic_edges = _edge_selection_ir(edges)
     if semantic_edges is None:
         return None
@@ -316,15 +319,21 @@ def _portable_fillet(shape: Shape) -> FilletIR | None:
 
 def _portable_chamfer(shape: Shape) -> ChamferIR | None:
     """Normalize public Chamfer with the shared semantic edge vocabulary."""
-    if shape.kind != "chamfer":
-        return None
-
-    if len(shape.data) == 3:
-        base_shape, distance, edges = shape.data
-        distance2 = None
-        flip = False
-    elif len(shape.data) == 5:
-        base_shape, distance, edges, distance2, flip = shape.data
+    if isinstance(shape, ChamferShape) and shape.kind == "chamfer":
+        base_shape = shape.source
+        distance = shape.distance
+        edges = shape.edges
+        distance2 = shape.distance2
+        flip = shape.flip
+    elif shape.kind == "chamfer":
+        if len(shape.data) == 3:
+            base_shape, distance, edges = shape.data
+            distance2 = None
+            flip = False
+        elif len(shape.data) == 5:
+            base_shape, distance, edges, distance2, flip = shape.data
+        else:
+            return None
     else:
         return None
 

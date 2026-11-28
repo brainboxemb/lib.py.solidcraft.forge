@@ -5,7 +5,21 @@ import unittest
 
 import scpf
 import scpf.core as core
-from scpf.frontend import features, primitives, profiles, scalars, selectors, shape
+from scpf.frontend import (
+    features,
+    history,
+    modifiers,
+    operations,
+    patterns,
+    placement,
+    presentation,
+    primitives,
+    profiles,
+    scalars,
+    selectors,
+    shape,
+    sheet_metal,
+)
 
 
 class FrontendDomainOwnershipTests(unittest.TestCase):
@@ -16,7 +30,16 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
             scalars.Parameter: "scpf.frontend.scalars",
             scalars.Expression: "scpf.frontend.scalars",
             shape.Shape: "scpf.frontend.shape",
+            shape.TypedShape: "scpf.frontend.shape",
             shape.feature: "scpf.frontend.shape",
+            operations.BooleanShape: "scpf.frontend.operations",
+            placement.TranslationShape: "scpf.frontend.placement",
+            placement.AnchoredFeatureShape: "scpf.frontend.placement",
+            modifiers.FilletShape: "scpf.frontend.modifiers",
+            patterns.RectangularPatternShape: "scpf.frontend.patterns",
+            presentation.AppearanceAssignmentShape: "scpf.frontend.presentation",
+            history.ExportedFeatureShape: "scpf.frontend.history",
+            sheet_metal.SheetFoldShape: "scpf.frontend.sheet_metal",
             profiles.Rectangle2D: "scpf.frontend.profiles",
             primitives.Box: "scpf.frontend.primitives",
             primitives.Primitive: "scpf.frontend.primitives",
@@ -26,6 +49,10 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
         for implementation, module in expected.items():
             with self.subTest(implementation=implementation):
                 self.assertEqual(implementation.__module__, module)
+
+    def test_shape_facade_does_not_create_new_raw_tagged_results(self):
+        source = inspect.getsource(shape.Shape)
+        self.assertNotIn("return Shape(", source)
 
     def test_public_scpf_and_core_facades_export_same_objects(self):
         names = (
