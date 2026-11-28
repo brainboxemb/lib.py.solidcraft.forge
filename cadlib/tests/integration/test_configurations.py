@@ -8,6 +8,7 @@ from scpf.compiler import ModelError
 from scpf.replay import resolve_value, validate_replay_document, variables_in
 from scpf.configurations import _row_variable
 from scpf.runner import run_script
+from scpf.ir import normalize_model
 
 
 class ConfigurationTests(unittest.TestCase):
@@ -51,6 +52,89 @@ class ConfigurationTests(unittest.TestCase):
             commands[-4]["bind"][_row_variable("Medium")],
             {"field": "rows", "where": {"name": "Medium"}, "select": "id"},
         )
+
+    def test_parameter_drive_emits_one_independent_checkbox_rule(self):
+        installed = Parameter("installed", 0)
+        body = Box(20 + installed, 10, 5)
+        body.configure(
+            active="Normal",
+            columns=(installed,),
+            rows={"Normal": (0,)},
+            drives={"Installed": (installed, 1)},
+        )
+
+        commands = compile_model(body, "Clamp")["commands"]
+        configure = next(
+            command
+            for command in commands
+            if command["command"] == "config.configure"
+        )
+        self.assertEqual(configure["params"], {"params": ["installed"]})
+
+        rule = next(
+            command
+            for command in commands
+            if command["command"] == "config.rule"
+        )
+        self.assertEqual(rule["params"]["rule"]["name"], "Installed")
+        self.assertFalse(rule["params"]["rule"]["enabled"])
+        self.assertEqual(
+            rule["params"]["rule"]["condition"],
+            {"type": "always"},
+        )
+        self.assertEqual(
+            rule["params"]["rule"]["effect"],
+            {
+                "type": "drive_parameter",
+                "parameter": "installed",
+                "expression": "1",
+            },
+        )
+
+        rule_index = commands.index(rule)
+        activate_index = next(
+            index
+            for index, command in enumerate(commands)
+            if command["command"] == "config.activate"
+        )
+        self.assertLess(rule_index, activate_index)
+
+    def test_parameter_drive_requires_existing_parameter_column(self):
+        installed = Parameter("installed", 0)
+        width = Parameter("width", 20)
+        body = Box(width, 10, 5)
+
+        with self.assertRaisesRegex(ValueError, "also be a parameter column"):
+            body.configure(
+                active="Normal",
+                columns=(width,),
+                rows={"Normal": (20,)},
+                drives={"Installed": (installed, 1)},
+            )
+
+        body = Box(installed + 20, 10, 5)
+        with self.assertRaisesRegex(TypeError, "target must be a Parameter"):
+            body.configure(
+                active="Normal",
+                columns=(installed,),
+                rows={"Normal": (0,)},
+                drives={"Installed": ("installed", 1)},
+            )
+
+    def test_parameter_drive_fails_closed_in_portable_ir(self):
+        installed = Parameter("installed", 0)
+        body = Box(20 + installed, 10, 5)
+        body.configure(
+            active="Normal",
+            columns=(installed,),
+            rows={"Normal": (0,)},
+            drives={"Installed": (installed, 1)},
+        )
+        with self.assertRaisesRegex(
+            ValueError,
+            "qualified only through the SolidCraft backend",
+        ):
+            normalize_model(body)
 
     def test_feature_binding_uses_direct_feature_handle(self):
         width = Parameter("width", 80)
