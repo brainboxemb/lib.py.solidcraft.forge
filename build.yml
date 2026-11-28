@@ -1,10 +1,13 @@
 schema: 1
-branch: issue/690-targeted-library-tests
-modules: [ci]
+branch: issue/697-authoring-ir-boundary
+modules: []
 library: true
 library_tests:
+  - frontend
   - ir
   - compiler
+  - backends
+  - contracts
 models: []
 api_probes: []
 tasks: [test]
