@@ -24,12 +24,24 @@ class BuildPlanTests(unittest.TestCase):
         )
         self.assertEqual(plan["schema"], 2)
         self.assertTrue(plan["library"])
+        self.assertEqual(plan["library_tests"], "all")
         self.assertTrue(plan["full"])
         self.assertFalse(plan["release_only"])
         self.assertEqual(plan["active"], ["example"])
         self.assertEqual(plan["selected"], ["example"])
         self.assertEqual(plan["models"][0]["implementations"], ["scpf"])
 
+
+    def test_records_targeted_library_tests(self):
+        plan = qualification_plan(
+            models=(),
+            selected=(),
+            source_sha="c" * 40,
+            full=False,
+            library=True,
+            library_tests=("frontend", "ir"),
+        )
+        self.assertEqual(plan["library_tests"], ["frontend", "ir"])
 
     def test_records_release_only_candidate_explicitly(self):
         plan = qualification_plan(

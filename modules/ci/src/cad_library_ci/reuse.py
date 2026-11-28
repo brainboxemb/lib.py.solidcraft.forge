@@ -92,7 +92,7 @@ def _commit(repository: str, sha: str, token: str) -> dict:
     return commit
 
 
-def _artifact_source(candidate: Path) -> str:
+def _artifact_plan(candidate: Path) -> dict:
     path = candidate / "build-plan.json"
     try:
         plan = json.loads(path.read_text(encoding="utf-8"))
@@ -100,10 +100,26 @@ def _artifact_source(candidate: Path) -> str:
         raise ValueError(
             "qualification artifact has no valid build-plan.json"
         ) from exc
+    if not isinstance(plan, dict) or plan.get("schema") != 2:
+        raise ValueError("qualification artifact provenance mismatch")
+    return plan
+
+
+def _artifact_source(candidate: Path) -> str:
+    plan = _artifact_plan(candidate)
     source = plan.get("source_sha")
-    if plan.get("schema") != 2 or not isinstance(source, str) or not source:
+    if not isinstance(source, str) or not source:
         raise ValueError("qualification artifact provenance mismatch")
     return source
+
+
+def _targeted_library_tests(candidate: Path) -> bool:
+    plan = _artifact_plan(candidate)
+    if not plan.get("library"):
+        return False
+    # Schema-2 evidence predating targeted library tests had no field and
+    # necessarily represented the complete library suite.
+    return plan.get("library_tests", "all") != "all"
 
 
 def _require_same_qualified_tree(
@@ -218,6 +234,10 @@ def materialize(
     shutil.rmtree(candidate, ignore_errors=True)
     data = _download_artifact(repository, evidence.artifact_id, token)
     _extract_zip(data, candidate)
+
+    if _targeted_library_tests(candidate):
+        shutil.rmtree(candidate, ignore_errors=True)
+        return {"reuse": False, "reason": "targeted-library-tests"}
 
     qualified_source_sha = _artifact_source(candidate)
     _require_same_qualified_tree(

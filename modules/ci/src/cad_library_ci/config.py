@@ -35,6 +35,7 @@ class BuildSelection:
     api_probes: tuple[str, ...] | None = ()
     tasks: tuple[str, ...] = ("test",)
     library: bool = False
+    library_tests: tuple[str, ...] | None = None
 
 
 def full_selection(branch):
@@ -95,6 +96,40 @@ def _branch_list(value, field):
     ):
         raise ConfigError(f"{field} must be a list of branch names")
     return tuple(dict.fromkeys(value))
+
+
+def _library_tests(repo, value, *, library):
+    if value is None:
+        return None
+    if not library:
+        raise ConfigError("library_tests requires library: true")
+    if value == "all":
+        return None
+    if not isinstance(value, list) or not value or not all(
+        isinstance(item, str) and item for item in value
+    ):
+        raise ConfigError("library_tests must be all or a non-empty list of paths")
+
+    root = (repo / "cadlib" / "tests").resolve()
+    selected = []
+    for item in value:
+        normalized = item.replace("\\", "/").rstrip("/")
+        path = Path(normalized)
+        if path.is_absolute() or not path.parts or ".." in path.parts:
+            raise ConfigError("library_tests paths must remain inside cadlib/tests")
+        target = (root / path).resolve()
+        try:
+            target.relative_to(root)
+        except ValueError as exc:
+            raise ConfigError(
+                "library_tests paths must remain inside cadlib/tests"
+            ) from exc
+        if not target.exists() or not (target.is_file() or target.is_dir()):
+            raise ConfigError(f"unknown library test path: {normalized}")
+        canonical = path.as_posix()
+        if canonical not in selected:
+            selected.append(canonical)
+    return tuple(selected)
 
 
 def load_project(repo):
@@ -162,12 +197,18 @@ def load_build(repo, branch):
     library = data.get("library", False)
     if type(library) is not bool:
         raise ConfigError("library must be a boolean")
+    library_tests = _library_tests(
+        repo,
+        data.get("library_tests"),
+        library=library,
+    )
     return BuildSelection(
         branch,
         _ids(data.get("modules"), "modules"),
         _ids(data.get("models"), "models"),
         _ids(data.get("api_probes", []), "api_probes"),
         library=library,
+        library_tests=library_tests,
     )
 
 

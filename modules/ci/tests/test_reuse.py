@@ -192,7 +192,8 @@ class ReuseQualificationTests(unittest.TestCase):
                             "active": [],
                             "selected": [],
                             "full": False,
-                            "library": False,
+                            "library": True,
+                            "library_tests": "all",
                         }
                     ),
                 )
@@ -223,6 +224,79 @@ class ReuseQualificationTests(unittest.TestCase):
                 head_sha=head,
                 token="token",
             )
+
+    @patch("cad_library_ci.reuse._require_same_qualified_tree")
+    @patch("cad_library_ci.reuse._download_artifact")
+    @patch("cad_library_ci.reuse.reusable_pr_qualification")
+    def test_materialize_rejects_targeted_library_test_evidence(
+        self,
+        evidence,
+        download,
+        same_tree,
+    ):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            candidate = root / "build/qualification"
+            qualified = "a" * 40
+            source = "b" * 40
+            head = "c" * 40
+            base = "d" * 40
+            (root / "ci.yml").write_text(
+                "schema: 1\n"
+                "branches:\n"
+                "  stable: main\n"
+                "  development: dev\n"
+                "roots:\n"
+                "  modules: modules\n"
+                "  models: models\n"
+                "  api_probes: api-probes\n"
+                "  output: build\n"
+                "qualification:\n"
+                "  permanent:\n"
+                "    reuse_pr_qualification:\n"
+                "      branches: [dev]\n"
+            )
+            evidence.return_value = SimpleNamespace(
+                artifact_id=99,
+                head_sha=head,
+                base_sha=base,
+                pr_number=12,
+                run_id=34,
+            )
+            payload = io.BytesIO()
+            with zipfile.ZipFile(payload, "w") as archive:
+                archive.writestr(
+                    "build-plan.json",
+                    json.dumps(
+                        {
+                            "schema": 2,
+                            "source_sha": qualified,
+                            "active": [],
+                            "selected": [],
+                            "full": False,
+                            "library": True,
+                            "library_tests": ["frontend"],
+                        }
+                    ),
+                )
+            download.return_value = payload.getvalue()
+
+            result = materialize(
+                repo=root,
+                repository="owner/repo",
+                branch="dev",
+                source_sha=source,
+                token="token",
+                candidate=candidate,
+                pr_number=12,
+                head_sha=head,
+                run_id=34,
+            )
+
+            self.assertFalse(result["reuse"])
+            self.assertEqual(result["reason"], "targeted-library-tests")
+            self.assertFalse(candidate.exists())
+            same_tree.assert_not_called()
 
     def test_materialize_is_disabled_for_unconfigured_branch(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -301,7 +375,7 @@ class ReuseQualificationTests(unittest.TestCase):
                             "active": [],
                             "selected": [],
                             "full": False,
-                            "library": False,
+                            "library": True,
                         }
                     ),
                 )
