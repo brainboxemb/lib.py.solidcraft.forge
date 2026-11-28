@@ -16,8 +16,9 @@ frontend/
   sheet_metal.py    fold / flange / hem / perforation history
   presentation.py   material / appearance assignment
   history.py        exported feature identity
-  profiles.py       2D profile authoring
-  features.py       Hole and plastic-feature families
+  profiles.py       typed 2D profile authoring
+  features.py       typed Hole and plastic-feature families
+  sketch.py         Sketch scope, chains, sketch operations and 3D consumers
   selectors.py      anchors / faces / edges / axes
   scalars.py        parameters / expressions
 ```
@@ -34,3 +35,8 @@ OO -> IR semantics belong in `../ir/`.
 
 Shared behavior may use a type/subTest matrix; type-specific semantics remain
 focused tests. Backend command assertions do not belong here.
+
+
+The historical `scpf.explicit_sketch` module is a compatibility facade only.
+The canonical Sketch implementation is `scpf.frontend.sketch.Sketch`; public
+`scpf.Sketch` and the old module path resolve to that exact class.
