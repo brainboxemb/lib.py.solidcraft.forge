@@ -77,8 +77,9 @@
     ],
     "selected": []
   },
-  "full": false,
+  "full": true,
   "library": true,
+  "library_tests": "all",
   "models": [
     {
       "id": "anchor-topology-mutation",
@@ -909,5 +910,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "a0f012a97ca24c52c0c0fcdfe769446d954db365"
+  "source_sha": "da0ac8f72604dfb783ae6c0af1449a2cfd448e3c"
 }
