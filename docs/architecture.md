@@ -55,8 +55,12 @@ Frontend ownership follows the public authoring boundary physically:
 - `scpf.frontend.sheet_metal` owns typed sheet-history objects;
 - `scpf.frontend.presentation` owns material/appearance assignment objects;
 - `scpf.frontend.history` owns exported authored-feature identity;
-- profile and Hole/plastic constructors remain owned by
-  `scpf.frontend.profiles` and `scpf.frontend.features`;
+- `scpf.frontend.profiles` owns typed 2D profile objects;
+- `scpf.frontend.features` owns typed Hole/plastic feature objects;
+- `scpf.frontend.sketch` owns the Sketch scope, connected chains, sketch
+  operations and typed Extrude/Revolve/Sheet-base authoring results;
+- `scpf.explicit_sketch` is a compatibility facade only and must not regain
+  implementation ownership;
 - typed frontend objects expose immutable named semantic state. Legacy
   `Shape.kind/data` remains a compatibility snapshot for compiler paths not
   yet migrated and must not be the source of new frontend or semantic-IR
