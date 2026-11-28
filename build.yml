@@ -1,4 +1,4 @@
-# Block A: configuration authoring ownership + OO -> IR
+# Block A: configuration authoring + host-side compatibility boundaries
 schema: 1
 branch: issue/697-configuration-authoring-owner
 modules: []
@@ -6,6 +6,9 @@ library: true
 library_tests:
   - frontend
   - ir
+  - compiler
+  - backends
+  - contracts
 models: []
 api_probes: []
 tasks: [test]
