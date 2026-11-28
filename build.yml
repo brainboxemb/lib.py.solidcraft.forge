@@ -1,14 +1,11 @@
-# Block A: host-side authoring -> IR plus compatibility boundaries
+# Block A: typed frontend feature/profile/Sketch objects
 schema: 1
-branch: issue/697-shape-object-model
+branch: issue/697-feature-profile-sketch-objects
 modules: []
 library: true
 library_tests:
   - frontend
   - ir
-  - compiler
-  - backends
-  - contracts
 models: []
 api_probes: []
 tasks: [test]
