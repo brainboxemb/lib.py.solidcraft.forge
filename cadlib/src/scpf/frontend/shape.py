@@ -440,7 +440,8 @@ class Shape:
             or name.startswith("_")
         ):
             raise ValueError("exported feature name must be a public Python identifier")
-        return Shape("exported_feature", (self, name))
+        from .history import ExportedFeatureShape
+        return ExportedFeatureShape(self, name)
 
     def move(self, x=0, y=0, z=0):
         """Translate a CSG shape by millimetres.
@@ -1436,9 +1437,13 @@ class Shape:
                     raise ValueError("bound offset must be finite")
             else:
                 _pv(value)
-        return Shape(
-            "anchored",
-            (self, target, parent_anchor, child_anchor, tuple(offset)),
+        from .placement import AnchoredFeatureShape
+        return AnchoredFeatureShape(
+            self,
+            target,
+            parent_anchor,
+            child_anchor,
+            tuple(offset),
         )
 
 
