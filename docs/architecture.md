@@ -42,22 +42,32 @@ Frontend ownership follows the public authoring boundary physically:
   expression helpers;
 - `scpf.frontend.selectors` owns anchors, directions, axes and topology
   selectors;
-- `scpf.frontend.shape` owns Shape, feature scopes and feature-tree helpers;
-- profile, primitive and hole/plastic constructors are owned by
-  `scpf.frontend.profiles`, `scpf.frontend.primitives` and
-  `scpf.frontend.features`;
-- Box, Sphere, Cylinder and Cone construction returns typed `Primitive`
-  subclasses with named semantic state and polymorphic anchor/placement
-  behavior; legacy `Shape.kind/data` remains only a compatibility view for
-  compiler paths not yet migrated and must not be the source of new frontend
-  or semantic-IR logic;
+- `scpf.frontend.shape` owns the common `Shape` / `TypedShape` base,
+  feature scopes and feature-tree helpers;
+- `scpf.frontend.primitives` owns Box, Sphere, Cylinder and Cone typed
+  primitive objects;
+- `scpf.frontend.placement` owns translation, absolute placement and anchored
+  feature-placement objects;
+- `scpf.frontend.operations` owns Boolean composition, rigid transforms and
+  tapered-box history;
+- `scpf.frontend.modifiers` owns Fillet, Chamfer and Shell authoring objects;
+- `scpf.frontend.patterns` owns rectangular/circular feature-pattern objects;
+- `scpf.frontend.sheet_metal` owns typed sheet-history objects;
+- `scpf.frontend.presentation` owns material/appearance assignment objects;
+- `scpf.frontend.history` owns exported authored-feature identity;
+- profile and Hole/plastic constructors remain owned by
+  `scpf.frontend.profiles` and `scpf.frontend.features`;
+- typed frontend objects expose immutable named semantic state. Legacy
+  `Shape.kind/data` remains a compatibility snapshot for compiler paths not
+  yet migrated and must not be the source of new frontend or semantic-IR
+  logic;
 - `scpf.core` remains a compatibility facade for existing public and internal
   imports and must not regain unrelated implementation ownership.
 
-The dependency direction is scalars -> selectors -> Shape -> constructor
-domains. A few convenience operations that need a lower constructor helper use
-small local imports rather than establishing an eager reciprocal module
-dependency.
+The dependency direction is scalars/selectors -> Shape base -> typed authoring
+domains -> semantic IR normalizers. Convenience methods on `Shape` use local
+imports to construct the appropriate typed domain object without creating eager
+module cycles.
 
 Compiler ownership follows the semantic boundary physically:
 
@@ -71,16 +81,16 @@ Compiler ownership follows the semantic boundary physically:
 
 Testing is layered deliberately:
 
-1. frontend/normalizer contract tests execute normal Python authoring and prove
-   the resulting typed semantic IR against small persisted fixtures;
-2. semantic-IR serialization tests prove deterministic, versioned JSON round
+1. frontend tests prove the OO authoring objects, named state and relationships
+   before semantic normalization;
+2. IR tests start from normal Python OO authoring and stop at typed semantic IR;
+3. semantic-IR serialization tests prove deterministic, versioned JSON round
    trips independently from any backend;
-3. backend contract tests start from deserialized semantic IR and prove
-   IR -> native command/document shape without launching a CAD runtime;
-4. replay/transport tests start from backend documents and prove command
-   sequencing, binding and transport behavior with explicitly scripted
-   responses where appropriate;
-5. native, geometry, topology and visual qualification use the real CAD engine.
+4. backend contract tests start from semantic/deserialized IR and prove
+   IR -> backend document/logical handles without launching a CAD runtime;
+5. replay/transport tests start from backend documents and scripted backend
+   responses and prove late binding to backend-assigned identity;
+6. native, geometry, topology and visual qualification use the real CAD engine.
 
 Temporary development branches may narrow the independent `cadlib` owner to
 one or more host-side Python test areas with `build.yml.library_tests`.
