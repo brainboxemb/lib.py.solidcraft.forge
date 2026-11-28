@@ -85,7 +85,7 @@
       "command": "timeline.suppress",
       "params": {
         "features": [
-          "InstalledSketch"
+          "InstalledCut"
         ],
         "suppressed": true
       }
@@ -102,7 +102,7 @@
       "command": "timeline.suppress",
       "params": {
         "features": [
-          "InstalledSketch"
+          "InstalledCut"
         ],
         "suppressed": false
       }
@@ -119,7 +119,7 @@
       "command": "timeline.suppress",
       "params": {
         "features": [
-          "InstalledSketch"
+          "InstalledCut"
         ],
         "suppressed": true
       }
@@ -128,7 +128,7 @@
       "command": "config.configure",
       "params": {
         "features": [
-          "InstalledSketch"
+          "InstalledCut"
         ]
       }
     },
@@ -144,7 +144,7 @@
       "params": {
         "name": "Normal",
         "values": {
-          "suppress:InstalledSketch": "true"
+          "suppress:InstalledCut": "true"
         }
       }
     },
