@@ -8,7 +8,7 @@ from math import isfinite
 
 from ...core import Depth, Faces, _BoundOffset, _hole_spec, _pv as pv, parameters_in
 from ...frontend.modifiers import ShellShape
-from ...frontend.placement import PlacedShape
+from ...frontend.placement import AnchoredFeatureShape, PlacedShape
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
 from ...frontend.shape import Shape
 from ..base import BodyIR, BoundOffsetIR, FeaturePlacementIR
@@ -42,9 +42,16 @@ def _anchored_feature_placement(
     tool_shape: Shape,
     target_shape: Shape,
 ) -> tuple[Shape, FeaturePlacementIR] | None:
-    if tool_shape.kind != "anchored":
+    if isinstance(tool_shape, AnchoredFeatureShape) and tool_shape.kind == "anchored":
+        child = tool_shape.source
+        authored_target = tool_shape.target
+        parent_anchor = tool_shape.parent_anchor
+        child_anchor = tool_shape.child_anchor
+        offset = tool_shape.offset
+    elif tool_shape.kind == "anchored":
+        child, authored_target, parent_anchor, child_anchor, offset = tool_shape.data
+    else:
         return None
-    child, authored_target, parent_anchor, child_anchor, offset = tool_shape.data
     if authored_target is not target_shape and authored_target != target_shape:
         return None
     try:
