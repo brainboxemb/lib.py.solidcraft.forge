@@ -4,6 +4,7 @@ Private normalization module behind :mod:`scpf.ir`.
 """
 from __future__ import annotations
 
+from ...frontend.history import ExportedFeatureShape
 from ...frontend.modifiers import ChamferShape, FilletShape, ShellShape
 from ...frontend.operations import BooleanShape
 from ...frontend.placement import TranslationShape
@@ -80,7 +81,11 @@ def _pattern_authored_feature_ref(
         return FeatureRefIR(path=path)
 
     if design.kind in {"exported_feature", "named_feature"}:
-        source = design.data[0]
+        source = (
+            design.source
+            if isinstance(design, ExportedFeatureShape)
+            else design.data[0]
+        )
         return _pattern_authored_feature_ref(
             source,
             root,
@@ -174,8 +179,13 @@ def _boolean_authored_feature_ref(
     if design is feature:
         return FeatureRefIR(path=path)
     if design.kind in {"exported_feature", "named_feature"}:
+        source = (
+            design.source
+            if isinstance(design, ExportedFeatureShape)
+            else design.data[0]
+        )
         return _boolean_authored_feature_ref(
-            design.data[0],
+            source,
             root,
             feature,
             path=path,
