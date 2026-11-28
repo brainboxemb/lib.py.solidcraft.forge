@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "30ygsvwj1xbcn",
+  "id": "7ybmxjpw3meaq",
   "language": "en",
   "line_group": "0.5",
   "name": "Compact Sample Plate Drawing",
@@ -25,14 +25,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "cxpqg1zth37cv"
+        "source": "ek0z2eq1mj1tw"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "8jzgy1v3d4vpb",
+      "id": "8f3az4rj13333",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -524,7 +524,7 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "2rmbsfmca6h0f",
+          "id": "047f4ntfa80nm",
           "kind": "base",
           "label": "Iso front right",
           "notes": []
@@ -532,7 +532,7 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "9dzxmffmk235m",
+          "id": "7ysex0wxz3e28",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -540,29 +540,29 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "746kpwk8t0pd0",
+          "id": "34n9dra43ehq5",
           "kind": "projected",
-          "label": "Above Front",
+          "label": "Right of Front",
           "notes": [],
-          "parent": "9dzxmffmk235m",
-          "side": "above"
+          "parent": "7ysex0wxz3e28",
+          "side": "right"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "7x1sx1b74fhew",
+          "id": "asmrn3hacpvtn",
           "kind": "projected",
-          "label": "Right of Front",
+          "label": "Above Front",
           "notes": [],
-          "parent": "9dzxmffmk235m",
-          "side": "right"
+          "parent": "7ysex0wxz3e28",
+          "side": "above"
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "cxpqg1zth37cv"
+      "id": "ek0z2eq1mj1tw"
     }
   ],
   "symbols": [],
