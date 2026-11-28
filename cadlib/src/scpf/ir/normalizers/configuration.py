@@ -295,7 +295,7 @@ def _configuration_feature_ref(
 
 def _normalize_configuration(configured, feature_resolver) -> ConfigurationIR:
     """Normalize the v0.26 final-model configuration table semantics."""
-    from ...configurations import (
+    from ...frontend.configuration import (
         _Configuration,
         _ParameterColumn,
         _SuppressionColumn,
@@ -469,7 +469,7 @@ def normalize_configured_design(
     design,
 ) -> ModelIR | ConfiguredDesignIR:
     """Normalize v0.26 final-model configuration over Shape or Assembly."""
-    from ...configurations import _Configuration
+    from ...frontend.configuration import _Configuration
     from ...model_objects import Assembly, ModelInstance
 
     configured = getattr(design, "_configuration", None)
