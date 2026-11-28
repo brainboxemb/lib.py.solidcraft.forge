@@ -208,48 +208,112 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-No new structural implementation is selected after #681. The `cadlib/tests/`
-suite now has explicit source-aligned ownership for frontend, semantic IR,
-compiler, SolidCraft/Mitcad backends and replay/integration concerns, while the
-horizontal persisted-IR/compiler contracts from #682 remain a separate layer.
+#695 selects the next structural sequence. Forge must harden the compiler path
+as explicit, independently testable boundaries rather than continue splitting
+large files opportunistically:
 
-Substantial contract inputs and expected outputs stay under the fixture tree,
-and physical CAD/runtime verification remains owned by `models/<id>/`.
+```text
+Python OO authoring
+    -> typed semantic IR
+    -> persisted semantic IR
+    -> backend document with logical handles
+    -> replay/binding to backend-assigned identity
+    -> real CAD runtime verification
+```
+
+The work is deliberately grouped into a small number of substantial blocks.
+Do not create issues for individual tests, helpers or file moves. A follow-up
+issue is warranted only when a genuinely independent semantic boundary or
+product defect is discovered.
+
+### Block A — authoring -> IR
+
+Complete and clean the OO-authoring to typed-IR boundary across the real
+frontend families, including Shape/Sketch, reusable model objects, Placement,
+Assembly/Attachment and configuration composition.
+
+Tests start from normal Python authoring and stop at IR. They must not assert
+backend commands, replay variables, SolidCraft/Mitcad names or runtime behavior.
+Backend/legacy assertions currently mixed into `tests/ir/` move to their actual
+owners. Substantial expected IR may live under `fixtures/`.
+
+Development should normally use targeted host-side
+`library_tests: [frontend, ir]` with zero models and API probes.
+
+Block A is complete when the authoring -> IR suite is backend-neutral, pure
+Python and sufficient to prove semantic identity/relationships without any
+backend execution.
+
+### Block B — persisted IR and IR -> backend
+
+Treat serialized/deserialized IR as an independent compiler input. First prove
+round-trip/reference identity, then make backend tests start from constructed or
+deserialized IR rather than public authoring objects.
+
+SolidCraft and Mitcad own lowering independently. Backend documents may contain
+Forge logical handles/bindings, but lowering must not predict the final native
+name/id assigned during execution.
+
+Development should normally use
+`library_tests: [ir, compiler, backends]` without CAD runtimes.
+
+Block B is complete when persisted IR can be compiled without the original OO
+graph, backend tests are IR-input tests under `tests/backends/<backend>/`, and
+compiler orchestration is a thin boundary rather than a second semantic owner.
+
+### Block C — backend document -> replay/binding
+
+Make late binding explicit. Replay owns the mapping from logical document
+handles to the actual identities returned by the executing backend.
+
+Scripted replay tests deliberately return backend names/ids different from the
+logical handles and prove subsequent references resolve through the binding
+table. Cover successful create/bind/use chains plus missing/early references,
+missing/wrong return fields, rebinding rules and binding persistence across
+phases/checkpoints where applicable.
+
+Fakes prove replay mechanics only; they never calculate geometry or topology.
+Development should normally use
+`library_tests: [replay, contracts]` without CAD runtimes.
+
+Block C is complete when backend-assigned identity is independently testable
+without SolidCraft/Mitcad and backend lowering no longer relies on guessed
+native identity.
+
+### Block D — remove compatibility bypasses and slim facades
+
+Only after A-C are proven, reassess `assembly.py`, `model_objects.py`,
+`runner.py` and remaining placement/sketch/compiler compatibility paths.
+Remove or isolate authoring-object -> backend shortcuts and move code according
+to the established owners.
+
+Do not split a file merely because it is large. The target is one normal path:
+OO -> IR -> backend document -> replay. Compatibility facades stay only where
+they deliberately preserve a supported import/entrypoint and should otherwise
+be thin.
+
+### Test and integration policy
+
+The targeted `library_tests` infrastructure from #690 is the normal
+development tool for Blocks A-C. Narrow test runs are encouraged inside a work
+block; they do not require new issues. PR evidence may be targeted and
+host-side, but permanent `dev` still performs the normal broad qualification
+and must not reuse targeted library-test evidence as complete library evidence.
+
+Physical model owners remain the final geometry/topology/native-persistence/
+visual proof. They do not replace unit/contract testing at the earlier pipeline
+boundaries.
 
 ## Next
 
+Start Block A from current `dev`. First inventory and correct mixed ownership
+inside the existing frontend/IR tests, then complete missing OO -> IR contracts
+for the affected authoring families in the same substantial change. Do not
+start backend file moves merely because the destination is already apparent;
+Block B owns that physical backend move after the IR boundary is proven.
+
 #610 remains blocked on `brainboxemb/template.cad.library#119`; do not invent
 a Forge-local plan/log contract before the template contract is accepted.
-
-Before selecting more file-splitting work, reassess the remaining tagged-Shape
-compatibility paths (including older placement/sketch/compiler helpers) and
-`assembly.py`, `model_objects.py` and `runner.py` independently. Create a
-new issue only where there is a concrete semantic ownership or testability
-boundary.
-
-#666 is complete on permanent `dev` through PR #668, merge
-`ee9816d1f6c8c13ecaf603ae76e17c9161678ae5`. Exact-head full qualification
-run 46166895520 and permanent dev build/publication run 46167361514 are green.
-`scpf.core` is now a compatibility facade over explicit frontend ownership
-domains for scalars, selectors, Shape, profiles, primitives and features.
-
-#662 is complete on permanent `dev` through PR #665, merge
-`1193b8fd539a44a672c0aace95e2700efd40a1fd`. Exact-head full qualification
-run 46164373419 and permanent dev build/publication run 46164855012 are green.
-`scpf.headless` now has a private injectable replay transport for tests while
-the production default remains `solidcraft-cli`; scripted fixtures never
-calculate geometry or topology.
-
-#659 is complete on permanent `dev` through PR #663, merge
-`be7d0a92ba074486aea3be10752ab95523a0bad5`. Exact-head full qualification
-run 46163311233 and permanent dev build/publication run 46163682356 are green.
-Compiler orchestration and SolidCraft/Mitcad lowering now have semantic-domain
-ownership with stable facades.
-
-#656 is complete on permanent `dev` through PR #658. Full exact-head
-qualification run 46148453889 and permanent dev qualification/build/publication
-run 46148915657 are green. The stable `scpf.ir` facade is preserved while
-semantic nodes, normalizers and tests are physically owned by domain.
 
 ## Later
 
