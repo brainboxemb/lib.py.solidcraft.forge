@@ -1,8 +1,8 @@
 schema: 1
 branch: issue/669-installed-parameter-probe-v2
 
-modules: []
-models: []
+modules: all
+models: all
 library: true
 api_probes:
   - configuration-installed-parameterized-clamp
