@@ -4,7 +4,7 @@ from dataclasses import FrozenInstanceError
 
 from .selectors import Anchor, Axis, _direction_selector
 from .scalars import _dim_add, half
-from .shape import Shape, feature
+from .shape import Shape, TypedShape, feature
 
 
 def _box_corner_from_anchor(length, width, height, point, anchor):
@@ -84,7 +84,7 @@ def _sphere_center_from_anchor(radius, point, anchor):
     )
 
 
-class Primitive(Shape):
+class Primitive(TypedShape):
     """Typed reusable primitive Shape.
 
     Named attributes and primitive methods are the frontend semantic contract.
@@ -137,7 +137,8 @@ class BoxPrimitive(Primitive):
 
     def _place_at_coordinates(self, x, y, z, anchor):
         selector = _direction_selector(anchor)
-        return Shape("placed_box", (self, x, y, z, selector))
+        from .operations import PlacedBoxShape
+        return PlacedBoxShape(self, (x, y, z), selector)
 
 
 class SpherePrimitive(Primitive):
@@ -155,7 +156,8 @@ class SpherePrimitive(Primitive):
 
     def _place_at_coordinates(self, x, y, z, anchor):
         placed = self._with_anchor(anchor)
-        return Shape("translated", (placed, (x, y, z)))
+        from .operations import TranslationShape
+        return TranslationShape(placed, (x, y, z))
 
 
 class CylinderPrimitive(Primitive):
@@ -203,7 +205,8 @@ class CylinderPrimitive(Primitive):
 
     def _place_at_coordinates(self, x, y, z, anchor):
         placed = self._with_anchor(anchor)
-        return Shape("placed3d", (placed, x, y, z))
+        from .operations import PlacedShape
+        return PlacedShape(placed, (x, y, z))
 
 
 class ConePrimitive(Primitive):
@@ -251,7 +254,8 @@ class ConePrimitive(Primitive):
 
     def _place_at_coordinates(self, x, y, z, anchor):
         placed = self._with_anchor(anchor)
-        return Shape("placed3d", (placed, x, y, z))
+        from .operations import PlacedShape
+        return PlacedShape(placed, (x, y, z))
 
 
 def Box(length, width, thickness, *, anchor=Anchor.CENTER):
