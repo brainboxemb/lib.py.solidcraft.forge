@@ -19,6 +19,7 @@ from scpf.frontend import (
     selectors,
     shape,
     sheet_metal,
+    sketch,
 )
 
 
@@ -40,15 +41,27 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
             presentation.AppearanceAssignmentShape: "scpf.frontend.presentation",
             history.ExportedFeatureShape: "scpf.frontend.history",
             sheet_metal.SheetFoldShape: "scpf.frontend.sheet_metal",
+            sheet_metal.SheetBaseShape: "scpf.frontend.sheet_metal",
+            sketch.Sketch: "scpf.frontend.sketch",
+            sketch.StandaloneSketchExtrusionShape: "scpf.frontend.sketch",
             profiles.Rectangle2D: "scpf.frontend.profiles",
+            profiles.RectangleProfileShape: "scpf.frontend.profiles",
             primitives.Box: "scpf.frontend.primitives",
             primitives.Primitive: "scpf.frontend.primitives",
             primitives.BoxPrimitive: "scpf.frontend.primitives",
             features.Hole: "scpf.frontend.features",
+            features.HoleFeatureShape: "scpf.frontend.features",
         }
         for implementation, module in expected.items():
             with self.subTest(implementation=implementation):
                 self.assertEqual(implementation.__module__, module)
+
+    def test_feature_profile_and_sketch_owners_create_no_raw_tagged_results(self):
+        for module in (features, profiles, sketch):
+            source = inspect.getsource(module)
+            with self.subTest(module=module.__name__):
+                self.assertNotIn("return Shape(", source)
+                self.assertNotIn("= Shape(", source)
 
     def test_shape_facade_does_not_create_new_raw_tagged_results(self):
         source = inspect.getsource(shape.Shape)

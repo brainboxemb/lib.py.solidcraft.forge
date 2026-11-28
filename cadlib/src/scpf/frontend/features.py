@@ -4,7 +4,7 @@ from math import isfinite
 
 from .selectors import Anchor, Depth, _AxisRef
 from .scalars import _pv, left, right
-from .shape import Shape, feature
+from .shape import Shape, TypedShape, feature
 
 _HOLE_FIELDS = (
     "type", "diameter", "depth", "direction", "counterbore_diameter",
@@ -12,10 +12,143 @@ _HOLE_FIELDS = (
     "thread", "hand", "thread_depth", "modeled", "ease_out",
 )
 
+
+class HoleFeatureShape(TypedShape):
+    """Typed Hole-family authoring intent."""
+
+    def __init__(
+        self,
+        hole_type,
+        diameter,
+        depth,
+        direction,
+        counterbore_diameter,
+        counterbore_depth,
+        countersink_diameter,
+        countersink_angle,
+        thread,
+        hand,
+        thread_depth,
+        modeled,
+        ease_out,
+    ):
+        object.__setattr__(self, "hole_type", hole_type)
+        object.__setattr__(self, "diameter", diameter)
+        object.__setattr__(self, "depth", depth)
+        object.__setattr__(self, "direction", direction)
+        object.__setattr__(self, "counterbore_diameter", counterbore_diameter)
+        object.__setattr__(self, "counterbore_depth", counterbore_depth)
+        object.__setattr__(self, "countersink_diameter", countersink_diameter)
+        object.__setattr__(self, "countersink_angle", countersink_angle)
+        object.__setattr__(self, "thread", thread)
+        object.__setattr__(self, "hand", hand)
+        object.__setattr__(self, "thread_depth", thread_depth)
+        object.__setattr__(self, "modeled", modeled)
+        object.__setattr__(self, "ease_out", ease_out)
+        super().__init__(
+            "hole",
+            (
+                hole_type,
+                diameter,
+                depth,
+                direction,
+                counterbore_diameter,
+                counterbore_depth,
+                countersink_diameter,
+                countersink_angle,
+                thread,
+                hand,
+                thread_depth,
+                modeled,
+                ease_out,
+            ),
+        )
+
+
+class LipFeatureShape(TypedShape):
+    def __init__(self, width, height):
+        object.__setattr__(self, "width", width)
+        object.__setattr__(self, "height", height)
+        super().__init__("lip", (width, height))
+
+
+class SnapFitFeatureShape(TypedShape):
+    def __init__(
+        self,
+        length,
+        thickness,
+        width,
+        catch_depth,
+        catch_length,
+        hook,
+        direction,
+    ):
+        hook = tuple(hook)
+        object.__setattr__(self, "length", length)
+        object.__setattr__(self, "thickness", thickness)
+        object.__setattr__(self, "width", width)
+        object.__setattr__(self, "catch_depth", catch_depth)
+        object.__setattr__(self, "catch_length", catch_length)
+        object.__setattr__(self, "hook", hook)
+        object.__setattr__(self, "direction", direction)
+        super().__init__(
+            "snap_fit",
+            (
+                length,
+                thickness,
+                width,
+                catch_depth,
+                catch_length,
+                hook,
+                direction,
+            ),
+        )
+
+
+class BossFeatureShape(TypedShape):
+    def __init__(self, diameter, height, hole_diameter, direction):
+        object.__setattr__(self, "diameter", diameter)
+        object.__setattr__(self, "height", height)
+        object.__setattr__(self, "hole_diameter", hole_diameter)
+        object.__setattr__(self, "direction", direction)
+        super().__init__(
+            "boss",
+            (diameter, height, hole_diameter, direction),
+        )
+
+
+class RestFeatureShape(TypedShape):
+    def __init__(self, width, height, length, along, direction):
+        object.__setattr__(self, "width", width)
+        object.__setattr__(self, "height", height)
+        object.__setattr__(self, "length", length)
+        object.__setattr__(self, "along", along)
+        object.__setattr__(self, "direction", direction)
+        super().__init__(
+            "rest",
+            (width, height, length, along, direction),
+        )
+
 def _hole_spec(feature):
     """Return Hole-family data by meaning instead of tuple position."""
     if not isinstance(feature, Shape) or feature.kind != "hole":
         raise TypeError("expected Hole-family feature")
+    if isinstance(feature, HoleFeatureShape):
+        return {
+            "type": feature.hole_type,
+            "diameter": feature.diameter,
+            "depth": feature.depth,
+            "direction": feature.direction,
+            "counterbore_diameter": feature.counterbore_diameter,
+            "counterbore_depth": feature.counterbore_depth,
+            "countersink_diameter": feature.countersink_diameter,
+            "countersink_angle": feature.countersink_angle,
+            "thread": feature.thread,
+            "hand": feature.hand,
+            "thread_depth": feature.thread_depth,
+            "modeled": feature.modeled,
+            "ease_out": feature.ease_out,
+        }
     return dict(zip(_HOLE_FIELDS, feature.data))
 
 def _validate_hole_direction(direction):
@@ -101,23 +234,20 @@ def _hole_feature(
     else:
         raise ValueError(f"unsupported hole type: {hole_type}")
 
-    return Shape(
-        "hole",
-        (
-            hole_type,
-            d,
-            depth,
-            direction,
-            counterbore_d,
-            counterbore_depth,
-            countersink_d,
-            countersink_angle,
-            thread,
-            hand,
-            thread_depth,
-            modeled,
-            ease_out,
-        ),
+    return HoleFeatureShape(
+        hole_type,
+        d,
+        depth,
+        direction,
+        counterbore_d,
+        counterbore_depth,
+        countersink_d,
+        countersink_angle,
+        thread,
+        hand,
+        thread_depth,
+        modeled,
+        ease_out,
     )
 
 def Hole(*, d, depth=Depth.THROUGH_ALL, direction=None):
@@ -296,7 +426,7 @@ def Lip(*, width, height):
     Example:
         Lip(width=2, height=3)
     """
-    return Shape("lip", (width, height))
+    return LipFeatureShape(width, height)
 
 def SnapFit(*, length, thickness, width, catch_depth, catch_length,
             hook, direction=None):
@@ -329,9 +459,14 @@ def SnapFit(*, length, thickness, width, catch_depth, catch_length,
         direction = tuple(direction)
         if len(direction) != 3:
             raise ValueError("SnapFit direction must be a 3D direction")
-    return Shape(
-        "snap_fit",
-        (length, thickness, width, catch_depth, catch_length, hook, direction),
+    return SnapFitFeatureShape(
+        length,
+        thickness,
+        width,
+        catch_depth,
+        catch_length,
+        hook,
+        direction,
     )
 
 def Boss(*, d, h, hole_d=None, direction=None):
@@ -358,10 +493,7 @@ def Boss(*, d, h, hole_d=None, direction=None):
         direction = tuple(direction)
         if len(direction) != 3:
             raise ValueError("Boss direction must be a 3D direction")
-    return Shape(
-        "boss",
-        (d, h, hole_d, direction),
-    )
+    return BossFeatureShape(d, h, hole_d, direction)
 
 def Rest(*, width, height, length=None, along=None, direction=None):
     """Create a plastic support/rest feature.
@@ -391,4 +523,22 @@ def Rest(*, width, height, length=None, along=None, direction=None):
         direction = tuple(direction)
         if len(direction) != 3:
             raise ValueError("Rest direction must be a 3D direction")
-    return Shape("rest", (width, height, length, along, direction))
+    return RestFeatureShape(width, height, length, along, direction)
+
+
+__all__ = [
+    "HoleFeatureShape",
+    "LipFeatureShape",
+    "SnapFitFeatureShape",
+    "BossFeatureShape",
+    "RestFeatureShape",
+    "Hole",
+    "CounterboreHole",
+    "CountersinkHole",
+    "ThreadedHole",
+    "Lip",
+    "SnapFit",
+    "Boss",
+    "Rest",
+    "feature",
+]

@@ -6,7 +6,20 @@ from __future__ import annotations
 
 from math import hypot, isfinite
 
-from ...core import Anchor, Shape, _dim_add, _pv as pv
+from ...frontend.profiles import (
+    CircleProfileShape,
+    PolygonProfileShape,
+    RectangleProfileShape,
+    RoundedRectangleProfileShape,
+    SlotArcCenterProfileShape,
+    SlotArcThreePointProfileShape,
+    SlotCenterPointProfileShape,
+    SlotCenterToCenterProfileShape,
+    SlotOverallProfileShape,
+)
+from ...frontend.scalars import _dim_add, _pv as pv
+from ...frontend.selectors import Anchor
+from ...frontend.shape import Shape
 from ..profiles import (
     CircleProfileIR,
     PolygonProfileIR,
@@ -370,7 +383,11 @@ def _profile_ir_from_shape(
         if profile.kind == "circle":
             if profile_anchor is not Anchor.CENTER:
                 return None
-            (diameter,) = profile.data
+            diameter = (
+                profile.diameter
+                if isinstance(profile, CircleProfileShape)
+                else profile.data[0]
+            )
             return CircleProfileIR(
                 diameter=diameter,
                 center=offset,
@@ -379,7 +396,10 @@ def _profile_ir_from_shape(
         if profile.kind == "rectangle":
             if profile_anchor is not Anchor.CENTER:
                 return None
-            width, depth = profile.data
+            if isinstance(profile, RectangleProfileShape):
+                width, depth = profile.width, profile.depth
+            else:
+                width, depth = profile.data
             return RectangleProfileIR(
                 width=width,
                 depth=depth,
@@ -389,7 +409,10 @@ def _profile_ir_from_shape(
         if profile.kind == "rounded_rectangle":
             if profile_anchor is not Anchor.CENTER:
                 return None
-            width, depth, radius = profile.data
+            if isinstance(profile, RoundedRectangleProfileShape):
+                width, depth, radius = profile.width, profile.depth, profile.radius
+            else:
+                width, depth, radius = profile.data
             return RoundedRectangleProfileIR(
                 width=width,
                 depth=depth,
@@ -400,7 +423,14 @@ def _profile_ir_from_shape(
         if profile.kind == "polygon":
             if profile_anchor is not None:
                 return None
-            points, profile_plane, ids = profile.data
+            if isinstance(profile, PolygonProfileShape):
+                points, profile_plane, ids = (
+                    profile.points,
+                    profile.plane,
+                    profile.ids,
+                )
+            else:
+                points, profile_plane, ids = profile.data
             if profile_plane != plane:
                 return None
             shifted = tuple(
@@ -419,7 +449,10 @@ def _profile_ir_from_shape(
             return None
 
         if profile.kind == "slot_center_to_center":
-            p0, p1, width = profile.data
+            if isinstance(profile, SlotCenterToCenterProfileShape):
+                p0, p1, width = profile.start, profile.end, profile.width
+            else:
+                p0, p1, width = profile.data
             return SlotProfileIR(
                 construction="center_to_center",
                 points=(tuple(p0), tuple(p1)),
@@ -427,7 +460,10 @@ def _profile_ir_from_shape(
                 offset=offset,
             )
         if profile.kind == "slot_overall":
-            p0, p1, width = profile.data
+            if isinstance(profile, SlotOverallProfileShape):
+                p0, p1, width = profile.start, profile.end, profile.width
+            else:
+                p0, p1, width = profile.data
             return SlotProfileIR(
                 construction="overall",
                 points=(tuple(p0), tuple(p1)),
@@ -435,7 +471,10 @@ def _profile_ir_from_shape(
                 offset=offset,
             )
         if profile.kind == "slot_center_point":
-            center, end, width = profile.data
+            if isinstance(profile, SlotCenterPointProfileShape):
+                center, end, width = profile.center, profile.end, profile.width
+            else:
+                center, end, width = profile.data
             return SlotProfileIR(
                 construction="center_point",
                 points=(tuple(center), tuple(end)),
@@ -443,7 +482,15 @@ def _profile_ir_from_shape(
                 offset=offset,
             )
         if profile.kind == "slot_arc_three_point":
-            start, through, end, width = profile.data
+            if isinstance(profile, SlotArcThreePointProfileShape):
+                start, through, end, width = (
+                    profile.start,
+                    profile.through,
+                    profile.end,
+                    profile.width,
+                )
+            else:
+                start, through, end, width = profile.data
             return SlotProfileIR(
                 construction="arc_three_point",
                 points=(tuple(start), tuple(through), tuple(end)),
@@ -451,7 +498,16 @@ def _profile_ir_from_shape(
                 offset=offset,
             )
         if profile.kind == "slot_arc_center":
-            center, start, end, sweep, width = profile.data
+            if isinstance(profile, SlotArcCenterProfileShape):
+                center, start, end, sweep, width = (
+                    profile.center,
+                    profile.start,
+                    profile.end,
+                    profile.sweep,
+                    profile.width,
+                )
+            else:
+                center, start, end, sweep, width = profile.data
             if end is not None:
                 return SlotProfileIR(
                     construction="arc_center_end",

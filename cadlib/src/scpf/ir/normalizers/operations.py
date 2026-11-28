@@ -18,6 +18,7 @@ from ...core import (
     _pv as pv,
 )
 from ...frontend.modifiers import ChamferShape, FilletShape
+from ...frontend.sketch import SketchRevolveShape
 from ...frontend.shape import Shape
 from ..base import BodyIR, PlacementIR
 from ..operations import (
@@ -132,21 +133,32 @@ def _portable_revolve(
     target: PlacementIR | None = None,
 ) -> RevolveIR | None:
     """Normalize the complete current public standalone Sketch Revolve grammar."""
-    if shape.kind != "sketch_base_revolve":
+    if isinstance(shape, SketchRevolveShape):
+        sketch_name = shape.sketch_name
+        plane = shape.plane
+        origin = shape.origin
+        plane_offset = shape.offset
+        profiles = shape.profiles
+        angle = shape.angle
+        axis = shape.axis
+        direction = shape.direction
+        operations = shape.operations
+        rotation = shape.rotation
+    elif shape.kind == "sketch_base_revolve":
+        (
+            sketch_name,
+            plane,
+            origin,
+            plane_offset,
+            profiles,
+            angle,
+            axis,
+            direction,
+            operations,
+            rotation,
+        ) = shape.data
+    else:
         return None
-
-    (
-        sketch_name,
-        plane,
-        origin,
-        plane_offset,
-        profiles,
-        angle,
-        axis,
-        direction,
-        operations,
-        rotation,
-    ) = shape.data
 
     if origin is not None or rotation is not None or len(profiles) != 1:
         return None

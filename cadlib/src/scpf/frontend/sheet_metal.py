@@ -3,6 +3,51 @@
 from .shape import TypedShape
 
 
+class SheetBaseShape(TypedShape):
+    """Create sheet material from one completed standalone Sketch."""
+
+    def __init__(
+        self,
+        sketch_name,
+        plane,
+        origin,
+        plane_offset,
+        profiles,
+        operations,
+        thickness,
+        bend_radius,
+        k_factor,
+        rule_name,
+    ):
+        profiles = tuple(profiles)
+        operations = tuple(operations)
+        object.__setattr__(self, "sketch_name", sketch_name)
+        object.__setattr__(self, "plane", plane)
+        object.__setattr__(self, "origin", origin)
+        object.__setattr__(self, "plane_offset", plane_offset)
+        object.__setattr__(self, "profiles", profiles)
+        object.__setattr__(self, "operations", operations)
+        object.__setattr__(self, "thickness", thickness)
+        object.__setattr__(self, "bend_radius", bend_radius)
+        object.__setattr__(self, "k_factor", k_factor)
+        object.__setattr__(self, "rule_name", rule_name)
+        super().__init__(
+            "sheet_base",
+            (
+                sketch_name,
+                plane,
+                origin,
+                plane_offset,
+                profiles,
+                operations,
+                thickness,
+                bend_radius,
+                k_factor,
+                rule_name,
+            ),
+        )
+
+
 class SheetContourFlangeShape(TypedShape):
     def __init__(
         self, contour, distance, thickness, bend_radius, k_factor,
@@ -92,6 +137,7 @@ class SheetFoldShape(TypedShape):
 
 
 __all__ = [
+    "SheetBaseShape",
     "SheetContourFlangeShape",
     "SheetEdgeFlangeShape",
     "SheetPerforateShape",

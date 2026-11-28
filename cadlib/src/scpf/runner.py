@@ -31,7 +31,7 @@ from .model_objects import (
     ModelInstance,
     Placement,
 )
-from .explicit_sketch import Sketch
+from .frontend.sketch import Sketch
 from .backends import get_backend
 from .ir import normalize_model, normalize_shape
 from .assembly_ir import normalize_assembly

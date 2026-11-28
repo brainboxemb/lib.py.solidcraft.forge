@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from ...frontend.shape import Shape
 from ...frontend.sheet_metal import (
+    SheetBaseShape,
     SheetContourFlangeShape,
     SheetEdgeFlangeShape,
     SheetFoldShape,
@@ -51,20 +52,32 @@ def _sheet_rule_ir(
 
 
 def _portable_sheet_base(shape: Shape) -> SheetBaseIR | None:
-    if shape.kind != "sheet_base":
+    if isinstance(shape, SheetBaseShape):
+        sketch_name = shape.sketch_name
+        plane = shape.plane
+        origin = shape.origin
+        plane_offset = shape.plane_offset
+        profiles = shape.profiles
+        operations = shape.operations
+        thickness = shape.thickness
+        bend_radius = shape.bend_radius
+        k_factor = shape.k_factor
+        rule_name = shape.rule_name
+    elif shape.kind == "sheet_base":
+        (
+            sketch_name,
+            plane,
+            origin,
+            plane_offset,
+            profiles,
+            operations,
+            thickness,
+            bend_radius,
+            k_factor,
+            rule_name,
+        ) = shape.data
+    else:
         return None
-    (
-        sketch_name,
-        plane,
-        origin,
-        plane_offset,
-        profiles,
-        operations,
-        thickness,
-        bend_radius,
-        k_factor,
-        rule_name,
-    ) = shape.data
     if (
         plane != "XY"
         or origin is not None

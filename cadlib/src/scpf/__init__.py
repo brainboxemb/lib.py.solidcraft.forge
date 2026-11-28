@@ -8,7 +8,7 @@ from .core import (
 )
 from .compiler import compile_model, ModelError
 from . import cadmath
-from .explicit_sketch import Sketch
+from .frontend.sketch import Sketch
 from .runner import run_script, component, assembly, ModelParameterWarning
 from .model_objects import (
     DrawingDimension,
