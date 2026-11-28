@@ -2,7 +2,10 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scpf import Axis, Box, Cylinder, compile_model, feature, run_script
+from scpf import (
+    Anchor, Axis, Box, Circle2D, Cylinder, Depth, Sketch,
+    compile_model, feature, run_script,
+)
 
 
 class NamedFeatureTests(unittest.TestCase):
@@ -58,6 +61,76 @@ class NamedFeatureTests(unittest.TestCase):
         self.assertTrue(any(
             row["params"].get("values") == {"suppress:$config_name_1": "false"}
             for row in rows
+        ))
+
+    def test_second_sketch_drives_one_suppressible_later_feature(self):
+        body = Box(30, 20, 10)
+
+        with Sketch(
+            name="InstalledSketch",
+            on=body,
+            parent=Anchor.TOP,
+        ) as installed_sketch:
+            Circle2D(d=8)
+
+        with feature("installed", suppressed=True) as installed:
+            body = body - installed_sketch.extrude(Depth.THROUGH_ALL)
+
+        body.configure(
+            active="Normal",
+            columns=(installed,),
+            rows={"Normal": (True,)},
+        )
+        commands = compile_model(body, "Clamp")["commands"]
+
+        sketch_index = next(
+            index
+            for index, command in enumerate(commands)
+            if command["command"] == "sketch.create"
+            and command["params"].get("name") == "InstalledSketch"
+        )
+        cut_index = next(
+            index
+            for index, command in enumerate(commands)
+            if command["command"] == "solid.extrude"
+            and command["params"].get("operation") == "cut"
+        )
+        self.assertLess(sketch_index, cut_index)
+
+        cut = commands[cut_index]
+        self.assertEqual(
+            cut["bind"]["$feature_installed_name"],
+            "name",
+        )
+        self.assertEqual(cut["bind"]["$config_name_1"], "name")
+
+        suppression = [
+            command
+            for command in commands
+            if command["command"] == "timeline.suppress"
+        ]
+        self.assertEqual(len(suppression), 1)
+        self.assertEqual(
+            suppression[0]["params"],
+            {
+                "features": ["$feature_installed_name"],
+                "suppressed": True,
+            },
+        )
+
+        configured = next(
+            command
+            for command in commands
+            if command["command"] == "config.configure"
+        )
+        self.assertEqual(
+            configured["params"]["features"],
+            ["$config_name_1"],
+        )
+        self.assertFalse(any(
+            command["command"] == "timeline.suppress"
+            and "InstalledSketch" in command["params"].get("features", [])
+            for command in commands
         ))
 
     def test_compound_transform_is_one_suppressible_history_feature(self):
