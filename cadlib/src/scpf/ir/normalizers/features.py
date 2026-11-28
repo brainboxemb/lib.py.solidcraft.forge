@@ -8,7 +8,7 @@ from math import isfinite
 
 from ...core import Depth, Faces, _BoundOffset, _hole_spec, _pv as pv, parameters_in
 from ...frontend.modifiers import ShellShape
-from ...frontend.operations import PlacedShape
+from ...frontend.placement import PlacedShape
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
 from ...frontend.shape import Shape
 from ..base import BodyIR, BoundOffsetIR, FeaturePlacementIR
