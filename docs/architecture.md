@@ -82,6 +82,13 @@ Testing is layered deliberately:
    responses where appropriate;
 5. native, geometry, topology and visual qualification use the real CAD engine.
 
+Temporary development branches may narrow the independent `cadlib` owner to
+one or more host-side Python test areas with `build.yml.library_tests`.
+Selectors are relative to `cadlib/tests/`; omitted/`all` means the complete
+library suite. With `models: []` and `api_probes: []`, this path launches no
+CAD runtime. Targeted library-test evidence is development evidence only and
+must not be reused as permanent full-library qualification.
+
 A scripted transport fake may return fixture responses for commands such as
 topology queries, but it never derives geometry or claims model correctness.
 
