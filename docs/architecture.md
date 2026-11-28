@@ -71,12 +71,16 @@ Compiler ownership follows the semantic boundary physically:
 
 Testing is layered deliberately:
 
-1. frontend/normalizer tests prove public authoring -> semantic IR;
-2. backend contract tests prove semantic IR -> native command/document shape
-   without launching a CAD runtime;
-3. replay/transport tests prove command sequencing, binding and transport
-   behavior and may use explicitly scripted responses;
-4. native, geometry, topology and visual qualification use the real CAD engine.
+1. frontend/normalizer contract tests execute normal Python authoring and prove
+   the resulting typed semantic IR against small persisted fixtures;
+2. semantic-IR serialization tests prove deterministic, versioned JSON round
+   trips independently from any backend;
+3. backend contract tests start from deserialized semantic IR and prove
+   IR -> native command/document shape without launching a CAD runtime;
+4. replay/transport tests start from backend documents and prove command
+   sequencing, binding and transport behavior with explicitly scripted
+   responses where appropriate;
+5. native, geometry, topology and visual qualification use the real CAD engine.
 
 A scripted transport fake may return fixture responses for commands such as
 topology queries, but it never derives geometry or claims model correctness.
@@ -99,14 +103,18 @@ Semantic IR has explicit physical ownership below `cadlib/src/scpf/ir/`:
 - `normalizers/`: matching values, placement, profiles, sketch, operations,
   features, sheet-metal, body-history and configuration normalization domains;
 - `normalize.py`: top-level model/shape dispatch only;
+- `serialization.py`: deterministic versioned persistence of typed `ModelIR`; legacy Shape payloads do not cross this boundary;
 - `__init__.py`: stable `scpf.ir` compatibility exports.
 
 These modules are ownership boundaries, not additional public APIs. External
 callers and backends continue to import the stable `scpf.ir` façade. Do not
 recreate a second frontend or duplicate semantic definitions in backend code.
 
-The semantic test suite mirrors these domains under `cadlib/tests/ir/`.
-Backend-specific qualification remains in its backend test modules.
+The semantic unit-test suite mirrors these domains under `cadlib/tests/ir/`.
+Horizontal compiler-boundary contracts live under `cadlib/tests/contracts/`
+with substantial authoring inputs and expected IR/backend data kept separately
+under `cadlib/tests/fixtures/`. Physical CAD qualification remains with model
+owners rather than being duplicated as contract fixtures.
 
 ## Configuration and API design
 

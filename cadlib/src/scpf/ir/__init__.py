@@ -107,6 +107,15 @@ from .normalizers.configuration import normalize_configured_design, resolve_feat
 from .normalizers.profiles import _polygon_region_interior_point, _region_interior_point
 from .normalizers.sketch import normalize_sketch_entities
 from .normalize import is_portable, normalize_model, normalize_shape
+from .serialization import (
+    SEMANTIC_IR_FORMAT,
+    SEMANTIC_IR_VERSION,
+    SemanticIRSerializationError,
+    deserialize_model_ir,
+    dumps_model_ir,
+    loads_model_ir,
+    serialize_model_ir,
+)
 
 __all__ = [
     "AxisLineIR",
@@ -201,4 +210,11 @@ __all__ = [
     "normalize_shape",
     "normalize_sketch_entities",
     "resolve_feature_ref",
+    "SEMANTIC_IR_FORMAT",
+    "SEMANTIC_IR_VERSION",
+    "SemanticIRSerializationError",
+    "deserialize_model_ir",
+    "dumps_model_ir",
+    "loads_model_ir",
+    "serialize_model_ir",
 ]

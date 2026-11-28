@@ -41,6 +41,12 @@ docstrings and executable tests.
 3. Saved-design/native qualification is required where the contract claims
    editability, state switching, history identity, topology identity or other
    native persistence.
+4. Persisted semantic IR is a deterministic, explicitly versioned,
+   backend-neutral data contract. Frontend Shape payloads, Python implementation
+   paths and backend-native ids do not cross that boundary.
+5. Semantic identity must survive serialization/deserialization; correctness
+   must not depend on Python object identity that cannot persist across the
+   boundary.
 
 ## Verification
 
