@@ -7,6 +7,7 @@ from __future__ import annotations
 from math import isfinite
 
 from ...core import Depth, Faces, _BoundOffset, _hole_spec, _pv as pv, parameters_in
+from ...frontend.history import ExportedFeatureShape
 from ...frontend.modifiers import ShellShape
 from ...frontend.placement import AnchoredFeatureShape, PlacedShape
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
@@ -169,7 +170,10 @@ def _portable_hole(
         return None
 
     while tool_shape.kind == "exported_feature":
-        tool_shape, _name = tool_shape.data
+        if isinstance(tool_shape, ExportedFeatureShape):
+            tool_shape = tool_shape.source
+        else:
+            tool_shape, _name = tool_shape.data
 
     absolute = _absolute_feature_placement(tool_shape)
     if absolute is not None:
@@ -284,7 +288,10 @@ def _portable_plastic_feature(
         return None
 
     while tool_shape.kind == "exported_feature":
-        tool_shape, _name = tool_shape.data
+        if isinstance(tool_shape, ExportedFeatureShape):
+            tool_shape = tool_shape.source
+        else:
+            tool_shape, _name = tool_shape.data
 
     placed = _absolute_feature_placement(tool_shape)
     if placed is None:
