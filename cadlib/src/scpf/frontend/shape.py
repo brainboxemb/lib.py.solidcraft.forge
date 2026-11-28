@@ -1179,7 +1179,8 @@ class Shape:
                 _dim_sub(target_center[i], child_center[i])
                 for i in range(3)
             )
-            return Shape("translated", (self, delta))
+            from .placement import TranslationShape
+            return TranslationShape(self, delta)
 
         if child is not Anchor.CENTER:
             raise ValueError("child= is only valid for shape-to-shape at()")
