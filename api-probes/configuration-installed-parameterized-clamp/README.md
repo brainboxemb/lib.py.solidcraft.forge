@@ -57,7 +57,7 @@ It verifies:
 
 1. rule disabled -> Clamp equals FreeTarget;
 2. rule enabled -> Clamp equals InstalledTarget;
-3. rule disabled again -> Clamp equals FreeTarget.
+3. the saved evidence remains in the Installed state so the persisted Sketch\n   coordinates and enabled rule can be inspected directly.
 
 If this passes, the HUB75 Installed state does not need a reprofile/deformation
 history feature at all. It is ordinary parametric recomputation driven by one
