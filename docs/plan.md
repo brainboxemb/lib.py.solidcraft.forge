@@ -208,23 +208,13 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-#681 is selected as the next structural change. Reorganize the complete
-`cadlib/tests/` unit/contract suite so test ownership visibly mirrors the
-semantic source domains now that #682 has established the horizontal compiler
-contract boundaries.
+No new structural implementation is selected after #681. The `cadlib/tests/`
+suite now has explicit source-aligned ownership for frontend, semantic IR,
+compiler, SolidCraft/Mitcad backends and replay/integration concerns, while the
+horizontal persisted-IR/compiler contracts from #682 remain a separate layer.
 
-The reorganization must preserve those distinct test layers:
-- domain unit tests for frontend, IR, compiler and each backend;
-- authoring -> persisted semantic-IR contracts;
-- semantic-IR round-trip contracts;
-- persisted IR -> backend document contracts;
-- backend document -> scripted replay contracts;
-- physical CAD/runtime verification remains with model owners.
-
-Python test modules remain readable test code; substantial fixture inputs and
-expected outputs stay under the separate fixture tree. Shared OO behavior uses
-clear type/subTest matrices where the semantic contract is genuinely common,
-while type-specific behavior remains focused and explicit.
+Substantial contract inputs and expected outputs stay under the fixture tree,
+and physical CAD/runtime verification remains owned by `models/<id>/`.
 
 ## Next
 
