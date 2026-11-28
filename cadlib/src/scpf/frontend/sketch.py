@@ -425,9 +425,9 @@ class _ConnectedProfileBuilder:
             raise ValueError(
                 "connected profile final endpoint must match its authored start"
             )
-        profile = Shape(
-            "connected_profile",
-            (self._start, tuple(self._segments)),
+        profile = ConnectedProfileShape(
+            self._start,
+            tuple(self._segments),
         )
         self._sketch._store_profile(
             profile,
@@ -500,15 +500,12 @@ class _ConnectedChainBuilder:
             raise ValueError("open connected chain requires at least one segment")
         if _same_authored_point(self._current, self._start):
             raise ValueError("open connected chain must remain open")
-        shape = Shape(
-            "sketch_open_chain",
-            (
-                self._sketch.name,
-                self._sketch.plane,
-                self._sketch.offset,
-                self._start,
-                tuple(self._segments),
-            ),
+        shape = OpenSketchChainShape(
+            self._sketch.name,
+            self._sketch.plane,
+            self._sketch.offset,
+            self._start,
+            tuple(self._segments),
         )
         self._sketch._chains.append(shape)
         self._finished = True
@@ -909,21 +906,18 @@ class Sketch:
             if direction2 is None
             else self._pattern_direction(direction2, "sketch pattern direction2")
         )
-        operation = Shape(
-            "sketch_pattern_rectangular",
-            (
-                source,
-                count,
-                spacing,
-                dir1,
-                count2,
-                spacing2,
-                dir2,
-                alignment,
-                alignment2,
-                reversed,
-                reversed2,
-            ),
+        operation = SketchRectangularPatternShape(
+            source,
+            count,
+            spacing,
+            dir1,
+            count2,
+            spacing2,
+            dir2,
+            alignment,
+            alignment2,
+            reversed,
+            reversed2,
         )
         self._operations.append(operation)
         return operation
@@ -985,7 +979,7 @@ class Sketch:
                 point2(target, "sketch move target"),
             ))
 
-        operation = Shape("sketch_move_points", (tuple(normalized),))
+        operation = SketchMovePointsShape(tuple(normalized))
         self._operations.append(operation)
         return operation
     def mirror(self, source, *, axis):
@@ -1032,7 +1026,7 @@ class Sketch:
             line = axis.lower()
         else:
             raise ValueError("sketch mirror axis must be Axis.X, Axis.Y, 'x' or 'y'")
-        operation = Shape("sketch_mirror", (source, line))
+        operation = SketchMirrorShape(source, line)
         self._operations.append(operation)
         return operation
 
@@ -1091,20 +1085,18 @@ class Sketch:
         if not isinstance(rule_name, str) or not rule_name.strip():
             raise ValueError("sheet metal rule_name must be non-empty")
 
-        return Shape(
-            "sheet_base",
-            (
-                self.name,
-                self.plane,
-                self.origin,
-                self.offset,
-                tuple(self._profiles),
-                tuple(self._operations),
-                thickness,
-                bend_radius,
-                k_factor,
-                rule_name,
-            ),
+        from .sheet_metal import SheetBaseShape
+        return SheetBaseShape(
+            self.name,
+            self.plane,
+            self.origin,
+            self.offset,
+            tuple(self._profiles),
+            tuple(self._operations),
+            thickness,
+            bend_radius,
+            k_factor,
+            rule_name,
         )
 
     def extrude(
@@ -1219,7 +1211,7 @@ class Sketch:
         if self.on is None:
             if distance is Depth.THROUGH_ALL:
                 raise ValueError("standalone Sketch requires a finite extrusion distance")
-            data = (
+            return StandaloneSketchExtrusionShape(
                 self.name,
                 self.plane,
                 self.origin,
@@ -1232,9 +1224,8 @@ class Sketch:
                 exact_regions,
                 self.rotation,
             )
-            return Shape("sketch_base_extrusion", data)
 
-        data = (
+        return AttachedSketchExtrusionShape(
             self.name,
             self.on,
             self.parent,
@@ -1246,7 +1237,6 @@ class Sketch:
             profile_picks,
             exact_regions,
         )
-        return Shape("explicit_sketch_extrusion", data)
 
     def revolve(
         self,
@@ -1354,19 +1344,30 @@ class Sketch:
         if not isfinite(sweep) or sweep <= 0 or sweep > 360:
             raise ValueError("Sketch revolve angle must be above 0 and at most 360 degrees")
 
-        return Shape(
-            "sketch_base_revolve",
-            (
-                self.name,
-                self.plane,
-                self.origin,
-                self.offset,
-                tuple(self._profiles),
-                angle,
-                axis_spec,
-                "symmetric" if sym else None,
-                tuple(self._operations),
-                self.rotation,
-            ),
+        return SketchRevolveShape(
+            self.name,
+            self.plane,
+            self.origin,
+            self.offset,
+            tuple(self._profiles),
+            angle,
+            axis_spec,
+            "symmetric" if sym else None,
+            tuple(self._operations),
+            self.rotation,
         )
 
+
+
+__all__ = [
+    "Sketch",
+    "register_profile",
+    "ConnectedProfileShape",
+    "OpenSketchChainShape",
+    "SketchRectangularPatternShape",
+    "SketchMovePointsShape",
+    "SketchMirrorShape",
+    "StandaloneSketchExtrusionShape",
+    "AttachedSketchExtrusionShape",
+    "SketchRevolveShape",
+]
