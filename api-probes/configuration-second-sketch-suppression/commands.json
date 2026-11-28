@@ -1,0 +1,162 @@
+{
+  "format": "scpf-replay",
+  "version": 2,
+  "commands": [
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "BaseProfile"
+      }
+    },
+    {
+      "command": "sketch.rectangle.two_point",
+      "params": {
+        "p0": [
+          -15,
+          -10
+        ],
+        "p1": [
+          15,
+          10
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "BaseProfile",
+        "distance": 10,
+        "operation": "new",
+        "name": "BaseExtrude",
+        "body_name": "Body"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "InstalledSketch"
+      }
+    },
+    {
+      "command": "sketch.circle",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 4
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "InstalledSketch",
+        "through_all": true,
+        "operation": "cut",
+        "targets": [
+          "Body"
+        ],
+        "name": "InstalledCut"
+      }
+    },
+    {
+      "command": "timeline.inspect",
+      "params": {
+        "feature": "InstalledSketch"
+      }
+    },
+    {
+      "command": "timeline.inspect",
+      "params": {
+        "feature": "InstalledCut"
+      }
+    },
+    {
+      "command": "timeline.suppress",
+      "params": {
+        "features": [
+          "InstalledSketch"
+        ],
+        "suppressed": true
+      }
+    },
+    {
+      "command": "inspect.measure",
+      "params": {
+        "bodies": [
+          "Body"
+        ]
+      }
+    },
+    {
+      "command": "timeline.suppress",
+      "params": {
+        "features": [
+          "InstalledSketch"
+        ],
+        "suppressed": false
+      }
+    },
+    {
+      "command": "inspect.measure",
+      "params": {
+        "bodies": [
+          "Body"
+        ]
+      }
+    },
+    {
+      "command": "timeline.suppress",
+      "params": {
+        "features": [
+          "InstalledSketch"
+        ],
+        "suppressed": true
+      }
+    },
+    {
+      "command": "config.configure",
+      "params": {
+        "features": [
+          "InstalledSketch"
+        ]
+      }
+    },
+    {
+      "command": "config.row",
+      "params": {
+        "name": "Default",
+        "rename": "Normal"
+      }
+    },
+    {
+      "command": "config.row",
+      "params": {
+        "name": "Normal",
+        "values": {
+          "suppress:InstalledSketch": "true"
+        }
+      }
+    },
+    {
+      "command": "config.table",
+      "params": {}
+    },
+    {
+      "command": "model.body_features",
+      "params": {
+        "body": "Body"
+      }
+    }
+  ]
+}

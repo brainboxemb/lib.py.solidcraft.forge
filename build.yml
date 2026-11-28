@@ -1,10 +1,9 @@
 schema: 1
-branch: issue/669-state-edit-verification
+branch: issue/669-new-sketch-suppression
 
-modules: all
-models: all
-library: true
+modules: []
+models: []
+library: false
 api_probes:
-  - configuration-clamp-curve-edit
-  - configuration-position-transform-suppression
+  - configuration-second-sketch-suppression
 tasks: [test]
