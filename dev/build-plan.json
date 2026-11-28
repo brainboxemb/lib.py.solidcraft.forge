@@ -72,11 +72,12 @@
       "configuration-installed-group",
       "configuration-installed-single-feature",
       "configuration-position-suppression",
-      "configuration-position-transform-suppression"
+      "configuration-position-transform-suppression",
+      "configuration-second-sketch-suppression"
     ],
     "selected": []
   },
-  "full": true,
+  "full": false,
   "library": true,
   "models": [
     {
@@ -908,5 +909,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "52ca47f1c9b172adab0163823702566dd1971f2a"
+  "source_sha": "a0f012a97ca24c52c0c0fcdfe769446d954db365"
 }
