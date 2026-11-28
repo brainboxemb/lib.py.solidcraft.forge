@@ -29,21 +29,40 @@ feature, and do not replace a real history toggle with a fake boolean parameter.
 
 ### Parameter-driven state
 
-The retained HUB75 tube-clamp source is the concrete consumer example:
+The HUB75 tube-clamp is the concrete consumer example for one independent
+parameter drive.
+
+The physical model remains one ordinary parametric Sketch + Extrude. One
+dimensionless state parameter fans out through normal expressions:
+
+~~~python
+installed = Parameter("installed", 0)
+
+bore = 9.6 + installed * 0.4
+opening = 90 + installed * 9
+~~~
+
+The final configuration stores the Free/base value in its ordinary row and adds
+one independent checkbox that drives only that existing Parameter:
 
 ~~~python
 clamp.configure(
-    active="Free",
-    columns=(self.clamp_bore,),
+    active="Normal",
+    columns=(installed,),
     rows={
-        "Free": ("tube_d-clamp_interference",),
-        "Installed": ("tube_d",),
+        "Normal": (0,),
+    },
+    drives={
+        "Installed": (installed, 1),
     },
 )
 ~~~
 
-The clamp geometry remains the consumer's ordinary parametric model. Forge does
-not add a flex/deformation API.
+The checkbox is independent from the row axis. Disabling it restores the active
+row's value. Enabling it drives `installed = 1`; all dependent Sketch
+expressions recompute natively.
+
+This is not a deformation API and it does not duplicate Free/Installed rows.
 
 ### Named history feature
 
@@ -146,8 +165,10 @@ Toggle(...)
 Bind(...)
 ~~~
 
-Backend-native mechanisms may still exist internally, but they are not public
-Forge authoring vocabulary.
+Raw backend rule objects remain private. The public `drives={...}` mapping is
+semantic final-model intent: a named independent checkbox drives one existing
+configured Parameter to one authored value. Callers never author
+`config.rule`, conditions, effects or native ids.
 
 ## Evidence boundary
 
