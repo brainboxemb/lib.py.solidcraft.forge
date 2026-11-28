@@ -70,6 +70,7 @@
       "configuration-installed-feature",
       "configuration-installed-feature-native-name",
       "configuration-installed-group",
+      "configuration-installed-parameterized-clamp",
       "configuration-installed-single-feature",
       "configuration-position-suppression",
       "configuration-position-transform-suppression",
@@ -77,7 +78,7 @@
     ],
     "selected": []
   },
-  "full": true,
+  "full": false,
   "library": true,
   "library_tests": "all",
   "models": [
@@ -910,5 +911,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "da0ac8f72604dfb783ae6c0af1449a2cfd448e3c"
+  "source_sha": "908158eb2c79f93c8ce4943730e6bcb5820783cc"
 }
