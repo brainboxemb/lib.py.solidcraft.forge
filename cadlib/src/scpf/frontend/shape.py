@@ -418,7 +418,7 @@ class Shape:
         itself remains the return value so normal model code can build first,
         call configure(), and then return the model.
         """
-        from ..configurations import _configure_model
+        from .configuration import _configure_model
         return _configure_model(
             self,
             active=active,

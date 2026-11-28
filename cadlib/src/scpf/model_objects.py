@@ -488,7 +488,7 @@ class ModelInstance:
 
     def configure(self, *, active, columns, rows, drives=None):
         """Attach rows and optional Parameter drives to this final model."""
-        from .configurations import _configure_model
+        from .frontend.configuration import _configure_model
         return _configure_model(
             self,
             active=active,
@@ -1127,7 +1127,7 @@ class Assembly:
 
     def configure(self, *, active, columns, rows, drives=None):
         """Attach rows and optional Parameter drives to this final model."""
-        from .configurations import _configure_model
+        from .frontend.configuration import _configure_model
         return _configure_model(
             self,
             active=active,

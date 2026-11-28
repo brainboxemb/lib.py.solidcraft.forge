@@ -6,6 +6,7 @@ import unittest
 import scpf
 import scpf.core as core
 from scpf.frontend import (
+    configuration,
     features,
     history,
     modifiers,
@@ -29,6 +30,7 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
             selectors.Anchor: "scpf.frontend.selectors",
             selectors.AxisLine: "scpf.frontend.selectors",
             scalars.Parameter: "scpf.frontend.scalars",
+            configuration._Configuration: "scpf.frontend.configuration",
             scalars.Expression: "scpf.frontend.scalars",
             shape.Shape: "scpf.frontend.shape",
             shape.TypedShape: "scpf.frontend.shape",

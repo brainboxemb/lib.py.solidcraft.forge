@@ -59,6 +59,9 @@ Frontend ownership follows the public authoring boundary physically:
 - `scpf.frontend.features` owns typed Hole/plastic feature objects;
 - `scpf.frontend.sketch` owns the Sketch scope, connected chains, sketch
   operations and typed Extrude/Revolve/Sheet-base authoring results;
+- `scpf.frontend.configuration` owns typed final-model configuration
+  authoring metadata and validation; `scpf.configurations` retains only the
+  historical lowering/compatibility path;
 - `scpf.explicit_sketch` is a compatibility facade only and must not regain
   implementation ownership;
 - typed frontend objects expose immutable named semantic state. Legacy
