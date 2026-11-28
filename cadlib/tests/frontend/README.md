@@ -1,6 +1,36 @@
 # Frontend tests
 
-Own `scpf.frontend` authoring-object behavior: typed immutable state,
-selectors, placement semantics and reusable OO contracts. Shared behavior may
-use a type/subTest matrix; type-specific semantics remain focused tests.
-Backend command assertions do not belong here.
+Own `scpf.frontend` authoring-object behavior before semantic normalization.
+The frontend is an object model, not a backend command model.
+
+Current Shape ownership is intentionally split by meaning:
+
+```text
+frontend/
+  shape.py          Shape / TypedShape base + feature scope
+  primitives.py     BoxPrimitive / CylinderPrimitive / ConePrimitive / SpherePrimitive
+  placement.py      translation / absolute placement / anchored feature placement
+  operations.py     Boolean / rigid transform / tapered-box history
+  modifiers.py      fillet / chamfer / shell
+  patterns.py       rectangular / circular feature patterns
+  sheet_metal.py    fold / flange / hem / perforation history
+  presentation.py   material / appearance assignment
+  history.py        exported feature identity
+  profiles.py       2D profile authoring
+  features.py       Hole and plastic-feature families
+  selectors.py      anchors / faces / edges / axes
+  scalars.py        parameters / expressions
+```
+
+Typed frontend objects expose immutable named state. Their `kind/data` fields
+are retained only as compatibility snapshots while historical compiler paths
+still exist. New frontend behavior must use a typed object/named attributes as
+its primary contract; do not add new direct `Shape("kind", tuple)` results to
+`Shape` methods.
+
+Tests here stop before semantic normalization except where one focused assertion
+proves that a typed authoring object is consumable by the IR boundary. Complete
+OO -> IR semantics belong in `../ir/`.
+
+Shared behavior may use a type/subTest matrix; type-specific semantics remain
+focused tests. Backend command assertions do not belong here.
