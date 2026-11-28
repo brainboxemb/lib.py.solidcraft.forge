@@ -50,7 +50,7 @@ class ExtrudeIR(BodyIR):
                 )
             if (
                 self.sketch.support is None
-                or self.sketch.support.target is not self.target
+                or self.sketch.support.target != self.target
             ):
                 raise ValueError(
                     "attached ExtrudeIR support must reference its semantic target"

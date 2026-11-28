@@ -663,16 +663,25 @@ def _dim_sub(left, right):
 def _dim_abs(value):
     """Return a positive CAD distance while preserving symbolic dependencies."""
 
+    from ..scalar_ir import ScalarFunctionIR
+
     if isinstance(value, Parameter):
         return Expression(
             abs(value.value),
             f"abs({value.name})",
             (value,),
+            ScalarFunctionIR("abs", (_scalar_ir_value(value),)),
         )
     if isinstance(value, Expression):
+        scalar = _scalar_ir_value(value)
         return Expression(
             abs(value.value),
             f"abs({value.expression})",
             value.parameters,
+            (
+                ScalarFunctionIR("abs", (scalar,))
+                if scalar is not None
+                else None
+            ),
         )
     return abs(value)
