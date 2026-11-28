@@ -1,14 +1,11 @@
-# Block A: host-side authoring -> IR boundary qualification
+# Block A: fast host-side frontend -> IR development slice
 schema: 1
-branch: issue/697-authoring-ir-boundary
+branch: issue/697-shape-object-model
 modules: []
 library: true
 library_tests:
   - frontend
   - ir
-  - compiler
-  - backends
-  - contracts
 models: []
 api_probes: []
 tasks: [test]
