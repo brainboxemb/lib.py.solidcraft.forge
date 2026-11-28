@@ -199,21 +199,22 @@ class TypedShapeObjectTests(unittest.TestCase):
 
     def test_typed_objects_map_directly_to_semantic_ir(self):
         plate = Box(80, 50, 12, anchor=Anchor.BOTTOM)
+        primitive_cut = plate - Cylinder(d=5, h=20).at(0, 0, 0)
         hole = Hole(d=5).at(0, 0, 12)
-        cut = plate - hole
+        feature_cut = plate - hole
 
         cases = (
-            (cut, BooleanIR),
-            (cut.move(x=5), TranslationIR),
+            (primitive_cut, BooleanIR),
+            (primitive_cut.move(x=5), TranslationIR),
             (plate.fillet(2), FilletIR),
             (plate.chamfer(1), ChamferIR),
             (plate.shell(2), ShellIR),
             (
-                cut.rectangular_pattern(hole, count=3, spacing=15),
+                feature_cut.rectangular_pattern(hole, count=3, spacing=15),
                 RectangularPatternIR,
             ),
             (
-                cut.circular_pattern(hole, count=6),
+                feature_cut.circular_pattern(hole, count=6),
                 CircularPatternIR,
             ),
         )
