@@ -1,6 +1,7 @@
 """Shape authoring, feature scopes and feature-tree helpers."""
 
 from contextvars import ContextVar
+from copy import copy
 from dataclasses import FrozenInstanceError, dataclass, field
 from math import isfinite
 from typing import Any
@@ -251,11 +252,10 @@ class _FeatureScope(_FeatureHandle):
                 "feature scope must author exactly one CAD history feature"
             )
 
-        source = Shape(
-            terminal.kind,
-            terminal.data,
-            _configuration=terminal._configuration,
-        )
+        # Preserve the typed authored operation as the named feature source.
+        # The outer terminal keeps the historical tagged wrapper so legacy
+        # compiler paths remain compatible until Block D removes that bypass.
+        source = copy(terminal)
         object.__setattr__(terminal, "kind", "named_feature")
         object.__setattr__(
             terminal,
