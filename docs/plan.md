@@ -208,27 +208,25 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-#682 is selected as the next structural change. Establish a canonical,
-versioned semantic-IR serialization boundary and a small set of layered
-contract fixtures before reorganizing the wider unit-test tree.
+#681 is selected as the next structural change. Reorganize the complete
+`cadlib/tests/` unit/contract suite so test ownership visibly mirrors the
+semantic source domains now that #682 has established the horizontal compiler
+contract boundaries.
 
-The selected test slices are independent:
-- normal Python authoring fixture -> canonical semantic IR;
-- semantic IR serialize/deserialize round trip;
-- persisted semantic IR -> SolidCraft backend document;
-- the same persisted semantic IR -> Mitcad where that semantic slice is
-  supported;
-- backend document -> scripted replay;
-- selected real-runtime qualification remains the final geometry/topology gate.
+The reorganization must preserve those distinct test layers:
+- domain unit tests for frontend, IR, compiler and each backend;
+- authoring -> persisted semantic-IR contracts;
+- semantic-IR round-trip contracts;
+- persisted IR -> backend document contracts;
+- backend document -> scripted replay contracts;
+- physical CAD/runtime verification remains with model owners.
 
-Python test modules stay readable orchestration/assertion code. Substantial
-source inputs and expected IR/backend documents live in adjacent fixture files.
-Shared OO contracts should use type/subTest matrices where the semantics are
-genuinely common, with type-specific tests kept separate.
+Python test modules remain readable test code; substantial fixture inputs and
+expected outputs stay under the separate fixture tree. Shared OO behavior uses
+clear type/subTest matrices where the semantic contract is genuinely common,
+while type-specific behavior remains focused and explicit.
 
 ## Next
-
-#681 follows #682 and will align the physical unit/contract-test ownership tree with the source-domain structure once the horizontal contract boundaries are explicit.
 
 #610 remains blocked on `brainboxemb/template.cad.library#119`; do not invent
 a Forge-local plan/log contract before the template contract is accepted.
