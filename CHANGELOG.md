@@ -8,6 +8,13 @@ by `scpf.version.TESTED_SOLIDCRAFT_VERSION`.
 
 ## [Unreleased]
 
+### Added
+
+- Add bounded `model.configure(..., drives={...})` authoring for one
+  independent checkbox that drives an existing configured `Parameter` to a
+  finite value/expression; SolidCraft lowers this privately to its native
+  `drive_parameter` rule.
+
 ## [0.27.0] - 2026-11-28
 
 ### Added

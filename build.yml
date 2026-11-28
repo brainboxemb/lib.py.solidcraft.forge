@@ -1,10 +1,9 @@
 schema: 1
-branch: issue/690-targeted-library-tests
-modules: [ci]
+branch: dev
+
+modules: all
+models: all
 library: true
-library_tests:
-  - ir
-  - compiler
-models: []
-api_probes: []
+api_probes:
+  - configuration-installed-parameterized-clamp
 tasks: [test]

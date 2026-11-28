@@ -486,14 +486,15 @@ class ModelInstance:
         compare=False,
     )
 
-    def configure(self, *, active, columns, rows):
-        """Attach one editable configuration definition to this final model."""
+    def configure(self, *, active, columns, rows, drives=None):
+        """Attach rows and optional Parameter drives to this final model."""
         from .configurations import _configure_model
         return _configure_model(
             self,
             active=active,
             columns=columns,
             rows=rows,
+            drives=drives,
         )
 
     @property
@@ -1124,14 +1125,15 @@ class Assembly:
         compare=False,
     )
 
-    def configure(self, *, active, columns, rows):
-        """Attach one editable configuration definition to this final model."""
+    def configure(self, *, active, columns, rows, drives=None):
+        """Attach rows and optional Parameter drives to this final model."""
         from .configurations import _configure_model
         return _configure_model(
             self,
             active=active,
             columns=columns,
             rows=rows,
+            drives=drives,
         )
 
     def group(self, name):

@@ -1,89 +1,116 @@
-# Free / Installed feature state
+# Free / Installed parameter state
 
-Status: qualified history/configuration contract under #669  
-Tracking: #444, #506, #669
+Status: qualified consumer direction under #669  
+Tracking: #315, #444, #506, #669
 
-Free/Installed is represented by direct suppression of one authored Installed
-history feature.
+HUB75 Free / Installed is a parameter-driven state of one parametric clamp.
 
-It is not a two-row configuration axis and it does not use a Configuration
-Rule or drive mechanism.
+It is not a second body, a deformation history feature, a Free/Installed row
+axis, or a feature-suppression workaround.
 
-## Required history
+## Geometry model
 
-~~~text
-Free Sketch
--> Free Extrude
--> Installed Sketch
--> Installed feature     [suppressed in Free]
-~~~
-
-The second Sketch is helper/reference geometry.
-
-The dependent Installed feature is the state-changing step and the only
-suppression/configuration target.
-
-Do not suppress the source Sketch independently while its dependent feature is
-active.
-
-## Native table
+One dimensionless parameter owns the state:
 
 ~~~text
-Configuration     Suppress: Installed
-Normal                    [x]
+installed = 0  -> Free
+installed = 1  -> Installed
 ~~~
 
-Meaning:
+The real clamp geometry derives from it:
 
 ~~~text
-[x] -> Installed feature suppressed -> Free
-[ ] -> Installed feature active     -> Installed
+bore    = 9.6 mm + installed * 0.4 mm
+opening = 90 deg  + installed * 9 deg
+
+inner_r = bore / 2
+outer_r = inner_r + 2 mm
+mid_r   = (inner_r + outer_r) / 2
 ~~~
 
-If another row axis exists, such as Small / Medium / Large, the same suppression
-column appears on those rows. Forge does not create Cartesian Free/Installed
-rows.
+The four-arc Sketch uses the derived endpoint and lip-centre expressions
+directly. The same Sketch and Extrude therefore recompute between both physical
+states.
 
-## Forge authoring
+## Configuration presentation
 
-The qualified pattern is:
+The ordinary row stores the base value:
+
+~~~text
+Configuration     installed
+Normal            0
+~~~
+
+An independent checkbox named `Installed` drives that same Parameter to 1:
+
+~~~text
+Installed [ ]  -> active row value 0 -> Free
+Installed [x]  -> drive value 1      -> Installed
+~~~
+
+The public Forge authoring is:
 
 ~~~python
-body = ...
-
-with Sketch(
-    name="InstalledSketch",
-    on=body,
-    parent=Anchor.TOP,
-) as installed_sketch:
-    # helper geometry for the later state
-    ...
-
-with feature("installed", suppressed=True) as installed:
-    body = body - installed_sketch.extrude(Depth.THROUGH_ALL)
-
-body.configure(
+model.configure(
     active="Normal",
     columns=(installed,),
-    rows={"Normal": (True,)},
+    rows={
+        "Normal": (0,),
+    },
+    drives={
+        "Installed": (installed, 1),
+    },
 )
 ~~~
 
-The cut above is only the qualification example. The HUB75 clamp still needs
-the correct generic Sketch-driven geometry feature.
+The drive target must already be a Parameter column. Turning the checkbox off
+therefore has an unambiguous base value to restore from the active row.
+
+## Native lowering
+
+SolidCraft 0.50 lowers one public drive to one disabled-by-default native
+Configuration Rule:
+
+~~~text
+name      = Installed
+condition = always
+effect    = drive_parameter(installed, 1)
+~~~
+
+This native vocabulary is backend transport. Forge model code does not author
+`ConfigRule`, `Always` or `DriveParameter` objects.
 
 ## Evidence
 
-SolidCraft 0.50 qualification run `46184409085` proves that:
+Probe `configuration-installed-parameterized-clamp` uses the real four-arc
+clamp profile.
 
-- a second Sketch may be authored after the base Extrude;
-- a later feature may depend on that Sketch;
-- suppressing the dependent feature cleanly restores the base state;
-- re-enabling it restores the later state;
-- the dependent feature itself is a valid direct configuration target.
+With the drive disabled the live Clamp matches the independent Ø9.6 / 90°
+target.
 
-The Forge integration test proves that the existing public
-`Sketch(on=...)`, `feature(...)` and `.configure(...)` surfaces already
-author this history correctly.
+After enabling the drive and reapplying the `Normal` row, SolidCraft evaluates
+the same `ClampProfile` at the independent Ø10.0 / 99° target coordinates.
+The checked outer endpoint, inner endpoint and lip-centre coordinates have
+maximum error `0.0`.
 
-No new configuration abstraction is required.
+Qualification run: `46187509022`.
+
+Therefore the clamp does not require:
+
+- a second Installed Sketch;
+- a reprofile/deformation feature;
+- body scaling;
+- an oversized bore cut;
+- Free/Installed Cartesian rows.
+
+## Boundary
+
+The first public drive slice is deliberately small:
+
+- one named independent checkbox;
+- one existing Parameter target;
+- one finite numeric or expression value;
+- disabled by default;
+- target Parameter must also be a configuration column;
+- SolidCraft is the qualified backend; other backends fail closed until they
+  qualify equivalent semantics.

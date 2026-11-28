@@ -268,7 +268,7 @@ groups:
 
   - heading: Configuration tables
     items:
-      - title: "model.configure(active=..., columns=..., rows=...)"
+      - title: "model.configure(active=..., columns=..., rows=..., drives=...)"
         description: "Attach one editable native configuration table to the completed Shape, component occurrence or Assembly."
         snippet: |
           model.configure(
@@ -291,14 +291,14 @@ groups:
               columns=(coupler.feature("panel_pin"),),
               rows={"Small": (True,), "Large": (False,)})
         example: configuration-child-feature
-      - title: "Free / Installed via Parameter"
-        description: "Use a normal Parameter column when physical state is genuinely a dimension/expression change; do not invent a suppression feature."
+      - title: "Independent state via Parameter drive"
+        description: "Use one independent checkbox to drive an existing configured Parameter while the row keeps its base value."
         snippet: |
           clamp.configure(
-              active="Free",
-              columns=(self.clamp_bore,),
-              rows={"Free": ("tube_d-clamp_interference",),
-                    "Installed": ("tube_d",)})
+              active="Normal",
+              columns=(self.installed,),
+              rows={"Normal": (0,)},
+              drives={"Installed": (self.installed, 1)})
         example: configuration-table
 
   - heading: Symbolic CAD math
