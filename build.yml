@@ -1,14 +1,11 @@
-# Block A: typed frontend objects plus host-side compatibility boundaries
+# Block A: configuration authoring ownership + OO -> IR
 schema: 1
-branch: issue/697-feature-profile-sketch-objects
+branch: issue/697-configuration-authoring-owner
 modules: []
 library: true
 library_tests:
   - frontend
   - ir
-  - compiler
-  - backends
-  - contracts
 models: []
 api_probes: []
 tasks: [test]
