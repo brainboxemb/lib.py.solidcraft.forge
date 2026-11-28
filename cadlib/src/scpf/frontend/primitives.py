@@ -254,7 +254,7 @@ class ConePrimitive(Primitive):
 
     def _place_at_coordinates(self, x, y, z, anchor):
         placed = self._with_anchor(anchor)
-        from .operations import PlacedShape
+        from .placement import PlacedShape
         return PlacedShape(placed, (x, y, z))
 
 
