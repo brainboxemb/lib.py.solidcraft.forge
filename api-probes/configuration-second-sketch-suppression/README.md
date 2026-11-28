@@ -52,3 +52,27 @@ A green probe proves:
 - that one later feature can be suppressed and restored cleanly;
 - one ordinary configuration suppression checkbox can control the resulting
   state while the helper Sketch remains available.
+
+
+## Result
+
+Qualified on SolidCraft 0.50.0 in run `46184409085`.
+
+The complete later-Sketch sequence replays successfully when the dependent
+`InstalledCut` is the suppression target:
+
+~~~text
+BaseProfile
+-> BaseExtrude
+-> InstalledSketch
+-> InstalledCut
+~~~
+
+`InstalledCut` can be suppressed, enabled and suppressed again without
+removing `InstalledSketch`. The same feature is accepted as the one direct
+configuration suppression column.
+
+A prior diagnostic attempt that suppressed `InstalledSketch` itself failed
+because `InstalledCut` then had no source Sketch. That is expected dependency
+behavior and confirms that the dependent feature, not its helper Sketch, is the
+state feature.
