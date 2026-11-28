@@ -67,6 +67,10 @@ docstrings and executable tests.
 3. Releases are prepared from qualified `main` and publication is explicit.
 4. Runtime/version pins come from machine-readable repository configuration,
    not copied prose.
+5. Temporary development work may select focused host-side `cadlib` Python
+   tests without selecting physical CAD owners or runtime probes; permanent
+   qualification must not treat that targeted evidence as complete library
+   qualification.
 
 ## Documentation
 
