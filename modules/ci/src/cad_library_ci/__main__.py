@@ -24,7 +24,7 @@ from .items import discover_modules, select
 from .library import library_owner, build_wheel
 from .models import discover_models, select_models
 from .probes import discover_api_probes, select_api_probes
-from .runner import execute, execute_model_tests
+from .runner import execute, execute_library_tests, execute_model_tests
 from .selection import changed_selection
 
 
@@ -36,7 +36,12 @@ RELEASE_METADATA_PATHS = frozenset({
 
 
 def _is_full(plan):
-    return plan.modules is None and plan.models is None and plan.library
+    return (
+        plan.modules is None
+        and plan.models is None
+        and plan.library
+        and plan.library_tests is None
+    )
 
 
 def _release_plan(branch):
@@ -80,6 +85,7 @@ def _docs_only_plan(repo, project, branch, base):
         BuildSelection(
             branch,
             project.docs_only_modules,
+            (),
             (),
             library=False,
         ),
@@ -170,11 +176,17 @@ def qualification_plan(
     release_only=False,
     probes=(),
     selected_probes=(),
+    library_tests=None,
 ):
     return {
         "schema": 2,
         "source_sha": source_sha,
         "library": bool(library),
+        "library_tests": (
+            "all"
+            if library and library_tests is None
+            else list(library_tests or ())
+        ),
         "active": [model.id for model in models],
         "selected": [model.id for model in selected],
         "full": bool(full),
@@ -207,7 +219,14 @@ def main():
 
     library = library_owner(repo)
     print("Selected library:", plan.library, flush=True)
-    execute((*chosen, library) if plan.library else chosen)
+    execute(chosen)
+    if plan.library:
+        print(
+            "Selected library tests:",
+            "all" if plan.library_tests is None else ", ".join(plan.library_tests),
+            flush=True,
+        )
+        execute_library_tests(library, plan.library_tests)
 
     models = discover_models(repo, project, modules)
     if full:
@@ -254,6 +273,7 @@ def main():
         release_only=release_only,
         probes=probes,
         selected_probes=selected_probes,
+        library_tests=plan.library_tests,
     )
     (output / "build-plan.json").write_text(
         json.dumps(build_plan, indent=2, sort_keys=True) + "\n",
