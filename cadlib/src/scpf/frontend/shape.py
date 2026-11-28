@@ -573,18 +573,16 @@ class Shape:
         if not isinstance(reverse, bool):
             raise TypeError("contour flange reverse must be True or False")
 
-        return Shape(
-            "sheet_contour_flange",
-            (
-                self,
-                distance,
-                thickness,
-                bend_radius,
-                k_factor,
-                rule_name,
-                flip,
-                reverse,
-            ),
+        from .sheet_metal import SheetContourFlangeShape
+        return SheetContourFlangeShape(
+            self,
+            distance,
+            thickness,
+            bend_radius,
+            k_factor,
+            rule_name,
+            flip,
+            reverse,
         )
 
     def flange(
@@ -672,17 +670,15 @@ class Shape:
         if not isinstance(flip, bool):
             raise TypeError("sheet flange flip must be True or False")
 
-        return Shape(
-            "sheet_edge_flange",
-            (
-                self,
-                tuple(normalized_edges),
-                height,
-                angle,
-                height_from,
-                position,
-                flip,
-            ),
+        from .sheet_metal import SheetEdgeFlangeShape
+        return SheetEdgeFlangeShape(
+            self,
+            tuple(normalized_edges),
+            height,
+            angle,
+            height_from,
+            position,
+            flip,
         )
 
     def perforate(
@@ -731,15 +727,13 @@ class Shape:
                 "sheet perforation pattern must be staggered or square"
             )
 
-        return Shape(
-            "sheet_perforate",
-            (
-                self,
-                diameter,
-                pitch,
-                margin,
-                pattern,
-            ),
+        from .sheet_metal import SheetPerforateShape
+        return SheetPerforateShape(
+            self,
+            diameter,
+            pitch,
+            margin,
+            pattern,
         )
 
     def path_flange(
@@ -798,14 +792,12 @@ class Shape:
                     "sheet path flange radius must be positive when provided"
                 )
 
-        return Shape(
-            "sheet_path_flange",
-            (
-                self,
-                tuple(normalized_edge),
-                path,
-                radius,
-            ),
+        from .sheet_metal import SheetPathFlangeShape
+        return SheetPathFlangeShape(
+            self,
+            tuple(normalized_edge),
+            path,
+            radius,
         )
 
     def hem(
@@ -868,15 +860,13 @@ class Shape:
         if not isinstance(flip, bool):
             raise TypeError("sheet hem flip must be True or False")
 
-        return Shape(
-            "sheet_hem",
-            (
-                self,
-                tuple(normalized_edges),
-                length,
-                gap,
-                flip,
-            ),
+        from .sheet_metal import SheetHemShape
+        return SheetHemShape(
+            self,
+            tuple(normalized_edges),
+            length,
+            gap,
+            flip,
         )
 
     def fold(
@@ -985,9 +975,14 @@ class Shape:
             return result
 
         fixed_point = None if fixed is None else fixed_point3(fixed)
-        return Shape(
-            "sheet_fold",
-            (self, fold_line, angle, fixed_point, position, flip),
+        from .sheet_metal import SheetFoldShape
+        return SheetFoldShape(
+            self,
+            fold_line,
+            angle,
+            fixed_point,
+            position,
+            flip,
         )
 
     def fillet(self, radius, *, edges=Edges.VERTICAL):
