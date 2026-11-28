@@ -370,7 +370,7 @@ class Shape:
     def __sub__(self, other):
         return Shape("difference", (self, self._csg_operand(other, "-")))
 
-    def configure(self, *, active, columns, rows):
+    def configure(self, *, active, columns, rows, drives=None):
         """Attach one editable configuration definition to this final model.
 
         Configuration is final-model presentation/behavior metadata. The Shape
@@ -383,6 +383,7 @@ class Shape:
             active=active,
             columns=columns,
             rows=rows,
+            drives=drives,
         )
 
     def export_feature(self, name):
