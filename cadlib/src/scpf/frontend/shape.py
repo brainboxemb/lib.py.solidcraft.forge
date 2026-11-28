@@ -45,7 +45,8 @@ def _shape_center(shape):
     if primitive_center is not None:
         return primitive_center
 
-    from .operations import BooleanShape, PlacedShape, TranslationShape
+    from .operations import BooleanShape
+    from .placement import PlacedShape, TranslationShape
 
     if isinstance(shape, TranslationShape) and shape.kind == "translated":
         child, delta = shape.source, shape.offset
@@ -452,7 +453,7 @@ class Shape:
             raise ValueError("move() requires finite coordinates")
         if self.kind in ("fillet", "shell", "rectangular_pattern", "circular_pattern"):
             raise ValueError("move() currently supports only primitive and CSG shapes")
-        from .operations import TranslationShape
+        from .placement import TranslationShape
         return TranslationShape(self, offsets)
 
     def transform(
@@ -1200,7 +1201,7 @@ class Shape:
             "lip", "snap_fit", "boss", "rest",
         ):
             raise ValueError("at() does not support this shape")
-        from .operations import PlacedShape, PositionedShape
+        from .placement import PlacedShape, PositionedShape
         if self.kind in (
             "cylinder", "hole", "lip", "snap_fit", "boss", "rest"
         ):
