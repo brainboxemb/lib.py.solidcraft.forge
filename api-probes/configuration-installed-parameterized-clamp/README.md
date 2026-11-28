@@ -62,3 +62,11 @@ It verifies:
 If this passes, the HUB75 Installed state does not need a reprofile/deformation
 history feature at all. It is ordinary parametric recomputation driven by one
 state parameter.
+
+
+## Rule application detail
+
+SolidCraft rules are evaluated when the configuration row is applied. The probe
+therefore enables the Installed rule and then activates `Normal` again. This
+must apply the rule-driven `installed = 1` value and rebuild the parameterized
+Sketch/Extrude.
