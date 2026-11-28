@@ -3,7 +3,7 @@ branch: issue/669-new-sketch-suppression
 
 modules: []
 models: []
-library: false
+library: true
 api_probes:
   - configuration-second-sketch-suppression
 tasks: [test]
