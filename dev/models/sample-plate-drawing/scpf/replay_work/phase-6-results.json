@@ -3,7 +3,7 @@
     "font": "",
     "font_fallbacks": [],
     "font_note": null,
-    "id": "dp674sf0mbs96",
+    "id": "ab68bakp2warg",
     "language": "en",
     "line_group": "0.5",
     "name": "Compact Sample Plate Drawing",
@@ -26,14 +26,14 @@
       {
         "documents": {
           "component": 1,
-          "source": "f66epj2b2rb4e"
+          "source": "fgk46jkcnz6wb"
         },
         "dpi": 300.0,
         "excluded": {
           "count": false,
           "print": false
         },
-        "id": "aj99hpwz2vpkr",
+        "id": "cnyhgfy6f8jnc",
         "images": [],
         "line_group": null,
         "name": "Sheet 1",
@@ -525,7 +525,7 @@
           {
             "balloons": [],
             "dimensions": [],
-            "id": "4t0fjtp5anmw2",
+            "id": "bm19xdmaptz30",
             "kind": "base",
             "label": "Front",
             "notes": []
@@ -533,27 +533,27 @@
           {
             "balloons": [],
             "dimensions": [],
-            "id": "2qs0f7s8ga0zp",
-            "kind": "projected",
-            "label": "Right of Front",
-            "notes": [],
-            "parent": "4t0fjtp5anmw2",
-            "side": "right"
-          },
-          {
-            "balloons": [],
-            "dimensions": [],
-            "id": "8h15k67f2f6x7",
+            "id": "8n5t7vz2gm1t4",
             "kind": "projected",
             "label": "Above Front",
             "notes": [],
-            "parent": "4t0fjtp5anmw2",
+            "parent": "bm19xdmaptz30",
             "side": "above"
           },
           {
             "balloons": [],
             "dimensions": [],
-            "id": "bhz2znfe3hmd3",
+            "id": "dy3yvazxk24kg",
+            "kind": "projected",
+            "label": "Right of Front",
+            "notes": [],
+            "parent": "bm19xdmaptz30",
+            "side": "right"
+          },
+          {
+            "balloons": [],
+            "dimensions": [],
+            "id": "f75cv0xhxmk53",
             "kind": "base",
             "label": "Iso front right",
             "notes": []
@@ -563,7 +563,7 @@
     ],
     "sources": [
       {
-        "id": "f66epj2b2rb4e"
+        "id": "fgk46jkcnz6wb"
       }
     ],
     "symbols": [],
@@ -579,8 +579,8 @@
       "source"
     ],
     "followers": [
-      "2qs0f7s8ga0zp",
-      "8h15k67f2f6x7"
+      "8n5t7vz2gm1t4",
+      "dy3yvazxk24kg"
     ],
     "outside": [
       {
@@ -594,7 +594,7 @@
             58.6327526665666
           ]
         },
-        "view": "4t0fjtp5anmw2"
+        "view": "bm19xdmaptz30"
       },
       {
         "boundary_mm": {
@@ -607,24 +607,24 @@
             58.6327526665666
           ]
         },
-        "view": "2qs0f7s8ga0zp"
+        "view": "dy3yvazxk24kg"
       }
     ],
-    "view": "4t0fjtp5anmw2"
+    "view": "bm19xdmaptz30"
   },
   {
     "changed": [
       "source"
     ],
     "followers": [],
-    "view": "bhz2znfe3hmd3"
+    "view": "f75cv0xhxmk53"
   },
   {
     "changed": [
       "place"
     ],
     "followers": [],
-    "view": "4t0fjtp5anmw2"
+    "view": "bm19xdmaptz30"
   },
   {
     "changed": [
@@ -632,7 +632,7 @@
       "label"
     ],
     "followers": [],
-    "view": "8h15k67f2f6x7"
+    "view": "8n5t7vz2gm1t4"
   },
   {
     "changed": [
@@ -640,7 +640,7 @@
       "label"
     ],
     "followers": [],
-    "view": "2qs0f7s8ga0zp"
+    "view": "dy3yvazxk24kg"
   },
   {
     "changed": [
@@ -648,7 +648,7 @@
       "place"
     ],
     "followers": [],
-    "view": "bhz2znfe3hmd3"
+    "view": "f75cv0xhxmk53"
   },
   {
     "balloons": [],
@@ -802,15 +802,15 @@
         "value": "shaded"
       }
     },
-    "sheet": "aj99hpwz2vpkr",
-    "source": "f66epj2b2rb4e",
-    "view": "bhz2znfe3hmd3"
+    "sheet": "cnyhgfy6f8jnc",
+    "source": "fgk46jkcnz6wb",
+    "view": "f75cv0xhxmk53"
   },
   {
     "font": "",
     "font_fallbacks": [],
     "font_note": null,
-    "id": "dp674sf0mbs96",
+    "id": "ab68bakp2warg",
     "language": "en",
     "line_group": "0.5",
     "name": "Compact Sample Plate Drawing",
@@ -833,14 +833,14 @@
       {
         "documents": {
           "component": 1,
-          "source": "f66epj2b2rb4e"
+          "source": "fgk46jkcnz6wb"
         },
         "dpi": 300.0,
         "excluded": {
           "count": false,
           "print": false
         },
-        "id": "aj99hpwz2vpkr",
+        "id": "cnyhgfy6f8jnc",
         "images": [],
         "line_group": null,
         "name": "Sheet 1",
@@ -1332,7 +1332,7 @@
           {
             "balloons": [],
             "dimensions": [],
-            "id": "4t0fjtp5anmw2",
+            "id": "bm19xdmaptz30",
             "kind": "base",
             "label": "Front",
             "notes": []
@@ -1340,27 +1340,27 @@
           {
             "balloons": [],
             "dimensions": [],
-            "id": "2qs0f7s8ga0zp",
-            "kind": "projected",
-            "label": "Right of Front",
-            "notes": [],
-            "parent": "4t0fjtp5anmw2",
-            "side": "right"
-          },
-          {
-            "balloons": [],
-            "dimensions": [],
-            "id": "8h15k67f2f6x7",
+            "id": "8n5t7vz2gm1t4",
             "kind": "projected",
             "label": "Above Front",
             "notes": [],
-            "parent": "4t0fjtp5anmw2",
+            "parent": "bm19xdmaptz30",
             "side": "above"
           },
           {
             "balloons": [],
             "dimensions": [],
-            "id": "bhz2znfe3hmd3",
+            "id": "dy3yvazxk24kg",
+            "kind": "projected",
+            "label": "Right of Front",
+            "notes": [],
+            "parent": "bm19xdmaptz30",
+            "side": "right"
+          },
+          {
+            "balloons": [],
+            "dimensions": [],
+            "id": "f75cv0xhxmk53",
             "kind": "base",
             "label": "Iso front right",
             "notes": []
@@ -1370,7 +1370,7 @@
     ],
     "sources": [
       {
-        "id": "f66epj2b2rb4e"
+        "id": "fgk46jkcnz6wb"
       }
     ],
     "symbols": [],
@@ -1382,6 +1382,6 @@
     }
   },
   {
-    "closed": "dp674sf0mbs96"
+    "closed": "ab68bakp2warg"
   }
 ]
