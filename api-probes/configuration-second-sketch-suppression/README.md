@@ -1,8 +1,8 @@
-# Second-Sketch suppression verification
+# Second-Sketch dependent-feature suppression verification
 
 ## Intended use case
 
-This probe tests the history shape requested by the CAD consumer:
+This probe tests the CAD history pattern requested by the consumer:
 
 ~~~text
 Base Sketch
@@ -11,29 +11,44 @@ Base Sketch
 -> Installed feature that depends on Installed Sketch
 ~~~
 
-The Installed Sketch is authored after the physical base body exists.
+The second Sketch is authored after the physical base body exists.
 
-The probe then suppresses and re-enables the Installed Sketch itself.
+The **dependent Installed feature** is the state-changing step and is the direct
+suppression/configuration target. The helper Sketch remains in history.
 
 ## Diagnostic geometry
-
-The geometry is deliberately simple so the history behavior is unambiguous:
 
 1. BaseProfile is a 30 x 20 mm rectangle.
 2. BaseExtrude creates a 30 x 20 x 10 mm body.
 3. InstalledSketch is created afterwards on XY and contains a Ø8 mm circle.
 4. InstalledCut uses InstalledSketch to cut through the base body.
 
-The cut is not a clamp solution. It only proves whether a later Sketch can be
-the suppression target and whether its dependent feature follows that state.
+The cut is not proposed clamp geometry. It exists only to verify the history
+contract.
 
-## Questions
+## Required behavior
 
-1. Can SolidCraft suppress InstalledSketch directly?
-2. When InstalledSketch is suppressed, does the dependent InstalledCut also
-   disappear/rebuild cleanly?
-3. Can the Sketch itself be used as a configuration suppression column?
-4. When the Sketch is enabled again, does the dependent InstalledCut return?
+~~~text
+InstalledCut suppressed
+    -> base body / Free state
 
-The answer determines whether the HUB75 design can use a second Installed
-Sketch as the state feature, rather than editing the original Free Sketch.
+InstalledCut active
+    -> body rebuilt from InstalledSketch / Installed state
+~~~
+
+The probe suppresses and re-enables InstalledCut, then stores exactly that real
+feature as one direct configuration suppression column.
+
+Sketch 2 is intentionally **not** suppressed independently. Removing a source
+Sketch while keeping its dependent feature active is an invalid dependency
+state and is not the consumer requirement.
+
+## What success proves
+
+A green probe proves:
+
+- a new Sketch may be authored after the base Extrude;
+- a later feature can depend on that Sketch;
+- that one later feature can be suppressed and restored cleanly;
+- one ordinary configuration suppression checkbox can control the resulting
+  state while the helper Sketch remains available.
