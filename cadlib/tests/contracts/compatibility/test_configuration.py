@@ -1,3 +1,4 @@
+from copy import copy
 from ._support import *
 
 class ConfigurationIRTests(SemanticIRTestCase):
@@ -270,7 +271,8 @@ class ConfigurationIRTests(SemanticIRTestCase):
         self.assertIsInstance(clip_node, PlacementIR)
         self.assertIsInstance(clip_node.primitive, BoxIR)
 
-        bore_design = type(design)(design.kind, design.data)
+        bore_design = copy(design)
+        object.__setattr__(bore_design, "_configuration", None)
         configured_bore = bore_design.configure(
             active="Bored",
             columns=(bore,),
