@@ -26,6 +26,7 @@ from scpf.ir import (
     PlaneIR,
     PolygonProfileIR,
     RectangleProfileIR,
+    RoundedRectangleProfileIR,
     RegionIR,
     SketchIR,
     SketchSupportIR,
@@ -577,7 +578,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         root = BooleanIR(
             "cut",
             placement(BoxIR(60, 40, 10)),
-            rectangle_extrude(12, 8, 20),
+            rectangle_extrude(12, 8, 20, center=(3, -2)),
         )
         commands = compile_ir(
             ModelIR(root=root, parameters=()),
@@ -591,21 +592,46 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             {"ref": sketch["as"] + ".uid"},
         )
         self.assertEqual(extrude["def"]["operation"], "cut")
+        self.assertEqual(extrude["def"]["profiles"][0]["point"], [3.0, -2.0])
 
-    def test_rectangle_extrude_nonzero_center_fails_closed(self):
+    def test_rectangle_extrude_preserves_fixed_non_origin_center(self):
         model = ModelIR(
-            root=rectangle_extrude(40, 20, 8, center=(5, 0)),
+            root=rectangle_extrude(40, 20, 8, center=(12, -6)),
             parameters=(),
         )
-        with self.assertRaisesRegex(ModelError, "requires origin center"):
-            compile_ir(model, "OffsetRectangle")
+        document = compile_ir(model, "OffsetRectangle")
+        sketch = document["commands"][-2]["def"]
+        extrude = document["commands"][-1]["def"]
+        self.assertEqual(sketch["entities"][0]["at"], [12.0, -6.0])
+        self.assertEqual(sketch["entities"][1]["at"], [-8.0, -16.0])
+        self.assertEqual(sketch["entities"][3]["at"], [32.0, 4.0])
+        self.assertEqual(
+            [row["value"] for row in sketch["dimensions"][2:]],
+            [-20.0, -10.0],
+        )
+        self.assertEqual(
+            extrude["profiles"][0]["point"],
+            [12.0, -6.0],
+        )
+
+    def test_parameterized_rectangle_center_remains_fail_closed(self):
+        rectangle_x = Parameter("rectangle_x", 12)
+        model = ModelIR(
+            root=rectangle_extrude(40, 20, 8, center=(rectangle_x, -6)),
+            parameters=(ParameterIR("rectangle_x", 12),),
+        )
+        with self.assertRaisesRegex(
+            ModelError,
+            "fixed Mitcad Rectangle center does not accept parameterized coordinates",
+        ):
+            compile_ir(model, "ParameterizedRectangleCenter")
 
     def test_boolean_extrude_tool_keeps_unqualified_profile_fail_closed(self):
         tool = ExtrudeIR(
             sketch=SketchIR(
                 name="Tool",
                 plane=PlaneIR("XY"),
-                profiles=(RectangleProfileIR(10, 10, center=(2, 0)),),
+                profiles=(RoundedRectangleProfileIR(10, 10, 2),),
             ),
             regions=(RegionIR(outer=0),),
             distance=5,
@@ -621,7 +647,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(
             ModelError,
-            "requires origin center",
+            "requires one qualified profile family",
         ):
             compile_ir(model, "UnsupportedExtrudeTool")
 
