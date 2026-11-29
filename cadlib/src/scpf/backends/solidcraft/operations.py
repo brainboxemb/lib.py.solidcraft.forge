@@ -78,6 +78,7 @@ from ...ir import (
     SketchEntityGraphIR,
     SketchEntityRefIR,
     SketchMirrorIR,
+    SketchMovePointsIR,
     SketchRectangularPatternIR,
     TextEntityIR,
     TaperIR,
@@ -123,6 +124,7 @@ from .sketch import (
     _solidcraft_relation_commands,
     _solidcraft_profile_commands,
     _solidcraft_sketch_graph_commands,
+    _solidcraft_post_extrude_sketch_commands,
     _solidcraft_axis,
 )
 
@@ -532,7 +534,10 @@ def _extrude_commands(
             and len(sketch.profiles) == 1
             and sketch.graph is not None
             and len(sketch.graph.entities) == 1
-            and not sketch.graph.operations
+            and all(
+                isinstance(operation, SketchMovePointsIR)
+                for operation in sketch.graph.operations
+            )
         )
         if not implicit_single:
             picks = []
@@ -549,6 +554,21 @@ def _extrude_commands(
                 params["exact_regions"] = True
 
     commands.append(_command("solid.extrude", **params))
+
+    post_edits = (
+        _solidcraft_post_extrude_sketch_commands(
+            sketch.graph,
+            sketch.name,
+        )
+        if sketch.graph is not None
+        else []
+    )
+    if post_edits:
+        if operation_override is not None or node.operation != "new_body":
+            raise ModelError(
+                "Sketch move_points is qualified only for standalone new-body ExtrudeIR"
+            )
+        commands.extend(post_edits)
     return commands
 
 
