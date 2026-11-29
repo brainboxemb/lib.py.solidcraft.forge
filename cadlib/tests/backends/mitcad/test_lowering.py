@@ -4,6 +4,7 @@ import unittest
 from scpf.backends import get_backend
 from scpf.backends.mitcad import compile_ir
 from scpf.compiler import ModelError
+from scpf.ir import CylinderIR, ModelIR, PlacementIR
 
 from .._support import fixture_json, persisted_design, persisted_model
 
@@ -23,6 +24,21 @@ class MitcadIRLoweringTests(unittest.TestCase):
                     fixture_json(fixture, "model.mitcad.json"),
                 )
                 self.assertEqual(second, first)
+
+    def test_cylinder_ir_lowers_without_frontend_authoring(self):
+        model = ModelIR(
+            root=PlacementIR(
+                primitive=CylinderIR(height=12, diameter=20, axis="Z"),
+                point=(0, 0, 0),
+                anchor=(0, 0, 0),
+                explicit=False,
+            ),
+            parameters=(),
+        )
+        document = compile_ir(model, "Pin")
+        self.assertEqual(document["format"], "scpf-mitcad")
+        self.assertEqual(document["backend"], "mitcad")
+        self.assertEqual(document["commands"][-1]["cmd"], "add_feature")
 
     def test_persisted_unsupported_configuration_fails_closed(self):
         with self.assertRaisesRegex(
