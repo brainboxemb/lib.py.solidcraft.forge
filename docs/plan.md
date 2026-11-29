@@ -275,19 +275,19 @@ Normal `dev` and experimental `exp` work proceed independently.
    Circle THROUGH_ALL cut are qualified. Negative finite TOP cut preserves
    authored direction with positive stored distance and native inward
    `flip: true`; positive finite distance still follows the TOP sketch normal
-   outward. Mitcad end-to-end owner evidence remains 23 / 70 (32.9%). #898 is
-   the current backend slice: qualify the exact pre-pattern `anchored-holes`
-   source history, where a parameter-driven standalone `RectangleProfileIR`
-   Extrude is the support target of a TOP-attached parameter-driven Circle
-   negative THROUGH_ALL cut. Reuse the already-qualified Rectangle and Circle
-   transports plus replay-bound resulting-body/TOP-face lookup; do not broaden
-   other Extrude-target histories. After #898, continue #894 with Mitcad's
-   native one-direction principal-axis `RectangularPatternIR` feature pattern.
-   Preserve semantic `FeatureRefIR` identity there through a logical replay
-   handle to the backend-assigned source feature uid; do not predict native IDs
-   or emulate copies. Keep circular/2D/multi-source/reversed pattern forms,
-   broader profiles/support faces and configuration fail-closed until separately
-   selected.
+   outward. #898 also qualifies the exact pre-pattern
+   `anchored-holes` source history, where a parameter-driven standalone
+   `RectangleProfileIR` Extrude is the support target of a TOP-attached
+   parameter-driven Circle negative THROUGH_ALL cut. Mitcad end-to-end owner
+   evidence is 24 / 71 (33.8%). #894 is now the current backend slice: qualify
+   the existing `anchored-holes` consumer through Mitcad's native
+   one-direction principal-axis `RectangularPatternIR` feature pattern over
+   that replay-bound source cut. Preserve semantic `FeatureRefIR` identity
+   through a logical command-array handle to the backend-assigned source feature
+   uid; do not predict native IDs or emulate copies. Support one source, right
+   alignment, non-reversed X/Y/Z direction and no second direction. Keep
+   circular/2D/multi-source/reversed pattern forms, broader profiles/support
+   faces and configuration fail-closed until separately selected.
 3. For short-lived experimental product branches, use targeted host-side
    `build.yml.library_tests` plus only the physical owners needed for real
    runtime qualification. Product PRs do not edit `docs/ir-coverage.md`;
