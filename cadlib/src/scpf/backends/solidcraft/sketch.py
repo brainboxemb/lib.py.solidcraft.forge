@@ -285,11 +285,11 @@ def _next_sketch_index(commands: list[dict]) -> int:
 
 
 def _solidcraft_relation_polygon_points(sketch) -> tuple[tuple, ...] | None:
-    """Coalesce explicit semantic relations into SolidCraft's symbolic polyline.
+    """Validate one semantic polygon relation graph and return its points.
 
-    SolidCraft can retain authored point expressions directly in sketch.line,
-    so duplicate solver relations are unnecessary. The relation graph remains
-    the semantic source; this lowering only chooses an efficient native spelling.
+    Coordinate-driven inferred relations stay encoded as symbolic points.
+    Explicit public relations are emitted separately as native SolidCraft
+    constraints/dimensions after the polygon line loop is created.
     """
     relations = sketch.relations
     if relations is None:
