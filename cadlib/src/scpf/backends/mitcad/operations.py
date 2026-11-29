@@ -181,22 +181,40 @@ _PLANE_NORMAL_INDEX = {"XY": 2, "XZ": 1, "YZ": 0}
 
 
 def _rectangle_profile_transport(profile: RectangleProfileIR):
-    """Lower one centered RectangleProfileIR to native solver geometry."""
+    """Lower one fixed-centre RectangleProfileIR to native solver geometry."""
     _require_positive(profile.width, "rectangle width")
     _require_positive(profile.depth, "rectangle depth")
-    if any(parameters_in(value) or abs(pv(value)) > 1e-12 for value in profile.center):
+    if any(parameters_in(value) for value in profile.center):
         raise ModelError(
-            "Mitcad RectangleProfileIR currently requires origin center"
+            "fixed Mitcad Rectangle center does not accept parameterized coordinates"
         )
 
+    center = tuple(float(pv(value)) for value in profile.center)
+    center_values = [center[0], center[1]]
     half_width = pv(profile.width) / 2.0
     half_depth = pv(profile.depth) / 2.0
     entities = [
-        {"id": "p1", "type": "point", "at": [0.0, 0.0], "fixed": True},
-        {"id": "p2", "type": "point", "at": [-half_width, -half_depth]},
-        {"id": "p3", "type": "point", "at": [half_width, -half_depth]},
-        {"id": "p4", "type": "point", "at": [half_width, half_depth]},
-        {"id": "p5", "type": "point", "at": [-half_width, half_depth]},
+        {"id": "p1", "type": "point", "at": center_values, "fixed": True},
+        {
+            "id": "p2",
+            "type": "point",
+            "at": [center[0] - half_width, center[1] - half_depth],
+        },
+        {
+            "id": "p3",
+            "type": "point",
+            "at": [center[0] + half_width, center[1] - half_depth],
+        },
+        {
+            "id": "p4",
+            "type": "point",
+            "at": [center[0] + half_width, center[1] + half_depth],
+        },
+        {
+            "id": "p5",
+            "type": "point",
+            "at": [center[0] - half_width, center[1] + half_depth],
+        },
         {"id": "c6", "type": "line", "start": "p2", "end": "p3"},
         {"id": "c7", "type": "line", "start": "p3", "end": "p4"},
         {"id": "c8", "type": "line", "start": "p4", "end": "p5"},
@@ -238,7 +256,7 @@ def _rectangle_profile_transport(profile: RectangleProfileIR):
             "value": command_value(-profile.depth / 2),
         },
     ]
-    return entities, constraints, dimensions
+    return center_values, entities, constraints, dimensions
 
 
 def _fixed_circle_transport(
@@ -385,10 +403,9 @@ def _extrude_commands(
             raise ModelError(
                 "Mitcad RectangleProfileIR currently requires its single region"
             )
-        entities, constraints, dimensions = _rectangle_profile_transport(
+        selector, entities, constraints, dimensions = _rectangle_profile_transport(
             sketch.profiles[0]
         )
-        selector = [0.0, 0.0]
         if node.direction == "symmetric":
             extent = {
                 "type": "symmetric",
