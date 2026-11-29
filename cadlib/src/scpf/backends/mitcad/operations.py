@@ -562,6 +562,8 @@ def _attached_top_extrude_document(
     if sketch.rotation is not None and any(sketch.rotation):
         raise ModelError("Mitcad attached ExtrudeIR does not support rotated sketches")
     target = node.target
+    history_replay = []
+    initial_commands = None
     if isinstance(target, ExtrudeIR):
         if (
             target.operation != "new_body"
@@ -586,11 +588,33 @@ def _attached_top_extrude_document(
         and isinstance(target.primitive, BoxIR)
     ):
         base_commands = [_box_command(target, f"{name}Base")]
+    elif isinstance(target, ChamferIR):
+        if (
+            not through_all_cut
+            or not isinstance(target.base, PlacementIR)
+            or not isinstance(target.base.primitive, BoxIR)
+            or not isinstance(target.edges, ParallelEdgeSetIR)
+            or target.edges.axis != "Z"
+            or target.distance2 is not None
+            or target.flip
+        ):
+            raise ModelError(
+                "Mitcad attached ChamferIR history currently requires one "
+                "equal-distance Z-parallel Box chamfer followed by TOP through-all cut"
+            )
+        chamfer_document, _chamfer_dependencies = _chamfer_document(
+            model,
+            target,
+            f"{name}Chamfer",
+        )
+        initial_commands = chamfer_document["commands"]
+        history_replay = chamfer_document["replay"]
+        base_commands = []
     else:
         raise ModelError(
             "Mitcad attached ExtrudeIR currently requires a standalone "
-            "CircleProfileIR Extrude target, or a Box target for qualified "
-            "finite join/cut or through-all cut"
+            "CircleProfileIR Extrude target, a Box target for qualified "
+            "finite join/cut or through-all cut, or qualified ChamferIR history"
         )
 
     if len(sketch.profiles) != 1 or node.regions != (RegionIR(outer=0),):
@@ -690,11 +714,16 @@ def _attached_top_extrude_document(
             },
         },
     ]
-    commands = [
-        *_parameter_commands(model),
-        *base_commands,
-    ]
+    commands = (
+        initial_commands
+        if initial_commands is not None
+        else [
+            *_parameter_commands(model),
+            *base_commands,
+        ]
+    )
     replay = [
+        *history_replay,
         {
             "bind_single_body": "body",
             "bind_face": {
