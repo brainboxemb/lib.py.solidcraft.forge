@@ -18,7 +18,6 @@ from scpf.ir import (
     AxisLineIR,
     BooleanIR,
     CircleProfileIR,
-    LegacyShapeIR,
     PlaneIR,
     PolygonProfileIR,
     RectangleProfileIR,
@@ -139,7 +138,7 @@ class RevolveAuthoringIRTests(unittest.TestCase):
         self.assertEqual(boolean.operation, "join")
         self.assertIsInstance(boolean.tool, RevolveIR)
 
-    def test_unsupported_revolve_sketch_forms_remain_explicit_legacy(self):
+    def test_unsupported_revolve_sketch_forms_fail_closed(self):
         unsupported = []
         with Sketch(name="SlotRevolve", plane="XZ") as sketch:
             SlotCenterToCenter2D((2, 0), (10, 0), 4)
@@ -161,10 +160,11 @@ class RevolveAuthoringIRTests(unittest.TestCase):
 
         for authored in unsupported:
             with self.subTest(kind=authored.kind):
-                self.assertIsInstance(
-                    normalize_shape(authored).root,
-                    LegacyShapeIR,
-                )
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "requires one unpatterned supported",
+                ):
+                    normalize_shape(authored)
 
     def test_non_rectangular_parameterized_revolve_uses_coordinate_relations(self):
         width = Parameter("width", 10)
