@@ -20,6 +20,7 @@ class ImplementationReferenceTests(unittest.TestCase):
         requires="taper",
         command_params="distance: expr; taper?: angle expr",
         emitted_command=None,
+        emit_required_parameter=True,
     ):
         backend = root / "cadlib/src/scpf/backends/solidcraft"
         backend.mkdir(parents=True)
@@ -46,7 +47,11 @@ class ImplementationReferenceTests(unittest.TestCase):
             f"    @scpf.command {command} requires={requires}\n"
             "    @scpf.reason Native feature preserves editable intent.\n"
             '    """\n'
-            f"    return _command(\\"{emitted}\\")\n",
+            (
+                f"    return _command(\\"{emitted}\\", taper=-1)\n"
+                if emit_required_parameter
+                else f"    return _command(\\"{emitted}\\")\n"
+            ),
             encoding="utf-8",
         )
 
@@ -152,6 +157,13 @@ class ImplementationReferenceTests(unittest.TestCase):
                 emitted_command="solid.loft",
             )
             with self.assertRaisesRegex(ValueError, "is not emitted"):
+                implementation_reference(root)
+
+    def test_rejects_required_parameter_not_used_by_lowering(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._fixture(root, emit_required_parameter=False)
+            with self.assertRaisesRegex(ValueError, "does not pass required parameter"):
                 implementation_reference(root)
 
     def test_rejects_missing_solidcraft_capability(self):
