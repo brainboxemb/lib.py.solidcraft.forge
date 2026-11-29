@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "7267cb49bc7c7e0ef5e5b82f986ec34da1c40e73b52c5bf6fefb2a623c3e0e6e",
-          "size": 3156
+          "sha256": "c541c9bbb2e089865a7abad918d80955a41d267dd061d3ab895b1d709deb61fd",
+          "size": 3158
         }
       ],
       "error": null,
@@ -139,6 +139,170 @@
         }
       },
       "id": "baseline",
+      "reason": null,
+      "status": "pass"
+    },
+    {
+      "artifacts": [
+        {
+          "kind": "file",
+          "path": "saved_designs/thickness_20/model.sc",
+          "sha256": "2b141586d134de9b75285c8cbbf3b1748020c77d0ac7558a74f9e81cdbc2c019",
+          "size": 12602
+        },
+        {
+          "kind": "file",
+          "path": "saved_designs/thickness_20/measurements.json",
+          "sha256": "d7763e837a1023e6ea753759bfe3b619aff3818c1635ecb6b2cb45ff8539700c",
+          "size": 3157
+        }
+      ],
+      "error": null,
+      "evidence": {
+        "body_count": {
+          "actual": 1,
+          "expected": 1,
+          "label": "SolidCraft body count",
+          "pass": true
+        },
+        "body_envelopes": {
+          "actual_count": 1,
+          "expected_count": 1,
+          "kind": "body_envelopes",
+          "matched_pairs": [
+            {
+              "actual": {
+                "label": "AnchoredHoles",
+                "max": [
+                  100.0,
+                  60.0,
+                  20.000000000000004
+                ],
+                "min": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  100.0,
+                  60.0,
+                  20.0
+                ],
+                "min": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "max_delta": 3.552713678800501e-15
+            }
+          ],
+          "pass": true,
+          "tolerance": 0.001,
+          "unmatched_actual": [],
+          "unmatched_expected": []
+        },
+        "named_bodies": [
+          {
+            "face_type_counts": {
+              "actual": {
+                "cylinder": 2
+              },
+              "expected": {
+                "cylinder": 2
+              },
+              "label": "sole body face type counts",
+              "pass": true
+            },
+            "selector": "sole",
+            "volume": {
+              "actual": 117989.38070170252,
+              "delta": 1.4551915228366852e-11,
+              "expected": 117989.38070170254,
+              "kind": "scalar",
+              "label": "sole body volume",
+              "pass": true,
+              "tolerance": 0.5
+            }
+          }
+        ],
+        "parameters": {
+          "actual": {
+            "depth": 60.0,
+            "spacing": 40.0,
+            "thickness": 20.0,
+            "width": 100.0
+          },
+          "expected": {
+            "depth": 60.0,
+            "spacing": 40.0,
+            "thickness": 20.0,
+            "width": 100.0
+          },
+          "label": "SolidCraft parameters",
+          "pass": true
+        },
+        "timeline": {
+          "actual": [
+            {
+              "name": "Base",
+              "type": "Sketch",
+              "warning": null
+            },
+            {
+              "type": "ExtrudeFeature",
+              "warning": null
+            },
+            {
+              "name": "Hole",
+              "type": "Sketch",
+              "warning": null
+            },
+            {
+              "name": "Hole",
+              "type": "ExtrudeFeature",
+              "warning": null
+            },
+            {
+              "name": "RectangularPattern1",
+              "type": "RectangularPatternFeature",
+              "warning": null
+            }
+          ],
+          "expected": [
+            {
+              "name": "Base",
+              "type": "Sketch",
+              "warning": null
+            },
+            {
+              "type": "ExtrudeFeature",
+              "warning": null
+            },
+            {
+              "name": "Hole",
+              "type": "Sketch",
+              "warning": null
+            },
+            {
+              "name": "Hole",
+              "type": "ExtrudeFeature",
+              "warning": null
+            },
+            {
+              "name": "RectangularPattern1",
+              "type": "RectangularPatternFeature",
+              "warning": null
+            }
+          ],
+          "label": "SolidCraft timeline",
+          "pass": true
+        }
+      },
+      "id": "saved_design_thickness_20",
       "reason": null,
       "status": "pass"
     }
