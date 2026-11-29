@@ -253,14 +253,15 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 1. Continue bounded Mitcad backend parity against the already-complete semantic
    IR; do not start another general compiler/frontend architecture rewrite.
-2. #771, #775 and #782 are complete: centered `RectangleProfileIR`
-   finite extrusion, TOP-attached `CircleProfileIR -> ExtrudeIR(join)`, and
-   TOP-attached `CircleProfileIR -> ExtrudeIR(cut, through_all=True)` are
-   qualified, with Mitcad end-to-end owner evidence at 15 / 64. #787 is the
-   current backend slice: preserve the same replay-bound TOP face and inward
-   through-all semantics while generalizing the target from a standalone circle
-   ExtrudeIR to `PlacementIR(BoxIR)`. Keep finite attached cut, other support
-   anchors, rotation, broader profile families and modifier/history targets
+2. #771, #775, #782 and #787 are complete: centered
+   `RectangleProfileIR` finite extrusion, TOP-attached Circle join and
+   THROUGH_ALL cut, and the `PlacementIR(BoxIR)` target generalization are
+   qualified, with Mitcad end-to-end owner evidence at 16 / 65. #791 is the
+   current backend slice: retain that Box/TOP/THROUGH_ALL chain and add only one
+   fixed `PolygonProfileIR` region on the existing `attached-through-all`
+   owner, reusing the existing native fixed-Polygon point/line transport. Keep
+   parameterized Polygon relations, Rectangle/RoundedRectangle/Slot attached
+   profiles, finite cut, other support anchors and modifier/history targets
    fail-closed until separately selected.
 3. For short-lived experimental product branches, use targeted host-side
    `build.yml.library_tests` plus only the physical owners needed for real
