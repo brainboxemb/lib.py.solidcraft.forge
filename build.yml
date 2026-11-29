@@ -1,10 +1,12 @@
 schema: 1
-branch: issue/767-mitcad-extrude-boolean
+branch: issue/771-mitcad-rectangle-extrude
 modules: [ci]
 library: true
 library_tests:
   - backends/mitcad/test_operations.py
-  - backends/mitcad/test_configuration.py
-models: [extrude-boolean-cut, extrude-boolean-stepped]
+models:
+  - circle-negative-extrude
+  - extrude-boolean-stepped
+  - rectangle-extrude
 api_probes: []
 tasks: [test]
