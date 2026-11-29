@@ -27,7 +27,7 @@ def _source_symbols(source_root: Path) -> tuple[set[str], dict[str, set[str]]]:
     names: set[str] = set()
     methods: dict[str, set[str]] = {}
     package = source_root / "cadlib" / "src" / "scpf"
-    for path in sorted(package.glob("*.py")):
+    for path in sorted(package.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in tree.body:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
