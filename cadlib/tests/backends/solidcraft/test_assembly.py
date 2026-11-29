@@ -2,28 +2,17 @@
 from dataclasses import replace
 import unittest
 
-from scpf import Anchor, AnchorFrame, Box, Placement, component
-from scpf.assembly_ir import AssemblyIR, normalize_assembly
+from scpf.assembly_ir import (
+    AnchorFrameIR,
+    AnchorReferenceIR,
+    AssemblyIR,
+    OccurrencePlacementIR,
+)
 from scpf.backends import get_backend
 from scpf.backends.solidcraft.assembly import compile_configured_ir, compile_ir
 from scpf.ir import ParameterDriveIR, dumps_semantic_design
 
 from .._support import persisted_design
-
-
-@component
-class RotatedAnchorBlock:
-    def build(self):
-        return Box(40, 20, 10, anchor=Anchor.BOTTOM)
-
-    def anchors(self):
-        return {
-            "mount": AnchorFrame(
-                origin=(20, 0, 5),
-                z=(1, 0, 0),
-                x=(0, 0, 1),
-            ),
-        }
 
 
 class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
@@ -103,21 +92,41 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
         self.assertEqual(commands[-1]["command"], "config.table")
 
 
-    def test_rotated_anchorframe_attachment_uses_native_origin_before_move(self):
-        parent = RotatedAnchorBlock(name="parent")
-        child = RotatedAnchorBlock(
-            name="child",
-            placement=Placement(
-                x=60,
-                rotation=((0, 0, 1), 90),
+    def _rotated_attachment_design(self, *, child_anchor):
+        design = persisted_design("assembly_pair")
+        frame = AnchorFrameIR(
+            origin=(20, 0, 5),
+            z=(1, 0, 0),
+            x=(0, 0, 1),
+        )
+        definition = replace(
+            design.definitions[0],
+            anchors=(("mount", frame),),
+        )
+        child = replace(
+            design.occurrences[1],
+            placement=OccurrencePlacementIR(
+                (60, 0, 0),
+                rotation_axis=(0.0, 0.0, 1.0),
+                rotation_angle=90.0,
             ),
-        ).attach(
-            parent,
-            parent="mount",
-            child="mount",
+        )
+        relationship = replace(
+            design.relationships[0],
+            parent_anchor=AnchorReferenceIR("named", "mount"),
+            child_anchor=child_anchor,
+        )
+        return replace(
+            design,
+            definitions=(definition,),
+            occurrences=(design.occurrences[0], child),
+            relationships=(relationship,),
         )
 
-        design = normalize_assembly(parent + child)
+    def test_rotated_anchorframe_attachment_uses_native_origin_before_move(self):
+        design = self._rotated_attachment_design(
+            child_anchor=AnchorReferenceIR("named", "mount"),
+        )
         document = compile_ir(design, "RotatedAnchorAttachment")
         commands = document["commands"]
 
@@ -153,20 +162,9 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
         )
 
     def test_rotated_standard_anchor_attachment_still_fails_closed(self):
-        parent = RotatedAnchorBlock(name="parent")
-        child = RotatedAnchorBlock(
-            name="child",
-            placement=Placement(
-                x=60,
-                rotation=((0, 0, 1), 90),
-            ),
-        ).attach(
-            parent,
-            parent=Anchor.RIGHT,
-            child=Anchor.LEFT,
+        design = self._rotated_attachment_design(
+            child_anchor=AnchorReferenceIR("standard", "left"),
         )
-
-        design = normalize_assembly(parent + child)
         with self.assertRaisesRegex(
             Exception,
             "requires an AnchorFrame on the rotated child occurrence",
