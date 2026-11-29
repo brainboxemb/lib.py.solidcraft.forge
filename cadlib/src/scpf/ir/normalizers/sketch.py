@@ -634,6 +634,10 @@ def _portable_attached_extrude(
         dimensions = ()
     if authored_target is not target_shape:
         return None
+    if any(isinstance(operation, SketchMovePointsShape) for operation in operations):
+        raise ValueError(
+            "Sketch.move_points() is currently qualified only for standalone Extrude"
+        )
     plane_name, sketch_origin, sketch_rotation = plane_info
 
     # A default supported Sketch uses the public anchor surface. An explicit
