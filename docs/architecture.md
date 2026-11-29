@@ -100,8 +100,13 @@ Compiler ownership follows the semantic boundary physically:
   facades whose implementation modules own primitives, sketches, operations,
   features/configuration and other backend-specific semantic domains;
 - `scpf.backends.solidcraft.assembly` owns semantic `AssemblyIR` and
-  configured-`AssemblyIR` lowering; `scpf.assembly` retains only the public/
-  legacy compatibility path and delegates semantic assembly compilation;
+  configured-`AssemblyIR` lowering;
+- `scpf.assembly` is the thin public/semantic Assembly compilation facade;
+  normal Assembly authoring is normalized and dispatched through the backend
+  adapter path, while presentation state is detected explicitly;
+- `scpf.compiler.legacy_assembly` owns the one presentation-only SolidCraft
+  compatibility lowering for drawings/exploded views and is imported lazily
+  only when that final-design presentation state exists;
 - backend dispatch modules select a domain lowering but do not reinterpret
   frontend-private `Shape.data` in place of semantic IR.
 - normal product orchestration uses one path:
@@ -110,8 +115,9 @@ Compiler ownership follows the semantic boundary physically:
   legacy lowering;
 - assembly drawings and exploded-view presentation are the one deliberate
   SolidCraft authoring compatibility exception because that presentation state
-  is not represented in `AssemblyIR`. The compatibility path must first
-  normalize/validate the same AssemblyIR core and may not acquire new core CAD
+  is not represented in `AssemblyIR`. The compatibility path lives only in
+  `scpf.compiler.legacy_assembly`, must first normalize/validate the same
+  AssemblyIR core through the active facade, and may not acquire new core CAD
   semantics.
 
 Testing is layered deliberately:
