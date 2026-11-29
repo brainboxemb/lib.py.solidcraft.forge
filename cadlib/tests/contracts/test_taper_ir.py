@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from scpf import Anchor, Box, Parameter
+from scpf import Anchor, Box, Depth, Hole, Parameter
 from scpf.compiler import compile_model
 from scpf.ir import TaperIR, dumps_model_ir, loads_model_ir, normalize_shape
 
@@ -50,6 +50,22 @@ class TaperIRContractTests(unittest.TestCase):
                     row["command"] == "solid.loft"
                     for row in commands
                 ))
+
+    def test_taper_remains_a_valid_anchored_feature_target(self):
+        taper = Box(40, 30, 10, anchor=Anchor.BOTTOM).taper(
+            from_z=2,
+            inset=1,
+        )
+        hole = Hole(d=5, depth=Depth.THROUGH_ALL).attach(
+            taper,
+            parent=Anchor.TOP,
+            child=Anchor.BOTTOM,
+        )
+        document = compile_model(taper + hole, "TaperWithHole")
+        commands = [row["command"] for row in document["commands"]]
+        self.assertIn("solid.hole", commands)
+        self.assertIn("solid.extrude", commands)
+        self.assertNotIn("solid.loft", commands)
 
     def test_parameterized_taper_preserves_native_dependencies(self):
         length = Parameter("length", 159.70)
