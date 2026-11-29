@@ -325,6 +325,30 @@ def _render(reference: dict) -> str:
         lines.append("")
         lines.append(f"**{row['api']} / {row['backend']}:** {row['reason']}")
         lines.append("")
+
+    dependencies: dict[tuple[str, str], list[dict]] = {}
+    for row in reference["entries"]:
+        if row["command"] is None:
+            continue
+        dependencies.setdefault(
+            (row["backend"], row["command"]),
+            [],
+        ).append(row)
+
+    lines += ["## Backend dependencies", ""]
+    for (backend, command), rows in sorted(dependencies.items()):
+        lines += [f"### {backend}: {command}", ""]
+        for row in rows:
+            requirement = (
+                " requires " + ", ".join(row["requires"])
+                if row["requires"]
+                else ""
+            )
+            lines.append(
+                f"- {row['api']} -> {row['ir']}{requirement} "
+                f"({row['source']}:{row['line']})"
+            )
+        lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
 
