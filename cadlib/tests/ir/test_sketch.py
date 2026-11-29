@@ -20,7 +20,6 @@ from scpf import (
 from scpf.ir import (
     CircleProfileIR,
     ExtrudeIR,
-    LegacyShapeIR,
     PlaneIR,
     PolygonProfileIR,
     RectangleProfileIR,
@@ -175,14 +174,17 @@ class SketchAuthoringIRTests(unittest.TestCase):
 
         for point in ((5, 0), (6, 0)):
             with self.subTest(point=point):
-                legacy = normalize_shape(
-                    sketch.extrude(
-                        20,
-                        profiles=[point],
-                        exact_regions=True,
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "exact Sketch region pick",
+                ):
+                    normalize_shape(
+                        sketch.extrude(
+                            20,
+                            profiles=[point],
+                            exact_regions=True,
+                        )
                     )
-                ).root
-                self.assertIsInstance(legacy, LegacyShapeIR)
 
     def test_region_ir_rejects_invalid_profile_membership_shape(self):
         for kwargs in (
