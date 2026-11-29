@@ -259,9 +259,11 @@ Normal `dev` and experimental `exp` work proceed independently.
    target generalization, fixed attached Polygon/Rectangle THROUGH_ALL cuts,
    fixed non-origin Circle/Rectangle centers, and positive finite Box-attached
    Circle/Rectangle join are qualified. Mitcad end-to-end owner evidence is
-   19 / 67 (28.4%). #827 is the current backend slice: add positive finite
-   TOP-attached cut with finite distance, replay-bound participant and native
-   inward `flip: true`; qualify Circle on the existing standalone-Extrude/Box
+   19 / 67 (28.4%). #827 is the current backend slice: add negative-direction finite
+   TOP-attached cut with positive stored distance, replay-bound participant and
+   native inward `flip: true`; positive finite distance follows the TOP sketch
+   normal outward and is not reinterpreted as a cut. Qualify Circle on the
+   existing standalone-Extrude/Box
    targets and Rectangle on Box, with one focused
    `box-attached-rectangle-pocket` owner. Keep symmetric/negative finite
    attached semantics, RoundedRectangle/Slot/Polygon finite operations, non-TOP
