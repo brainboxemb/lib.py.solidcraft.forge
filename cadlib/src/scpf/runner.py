@@ -35,6 +35,54 @@ class ModelParameterWarning(UserWarning):
     """
 
 
+def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
+    """Execute a trusted SCPF model source file and return its command document.
+
+    Parameters:
+        path: Path to the trusted Python model source file.
+        backend: Native lowering backend. Model evaluation and Forge IR
+            normalization are backend-independent. "solidcraft" is the stable
+            default; "mitcad" is experimental and intentionally incomplete.
+
+    Use when:
+        Programmatic tooling needs the same model-loading/root-selection and
+        compilation behaviour as the SCPF CLI.
+
+    Limits:
+        The source is executed as trusted Python. A file must either end in an
+        explicit root model call or define exactly one unambiguous public model
+        class with build().
+
+    Example:
+        document = run_script("models/panel/scpf/model.py")
+    """
+    backend_adapter = get_backend(backend)
+    evaluated = _evaluate_script(path)
+    result = evaluated.result
+    name = evaluated.name
+
+    if isinstance(result, Shape):
+        document, dependencies = backend_adapter.compile_design(
+            normalize_design(result),
+            name,
+        )
+    else:
+        document, dependencies = _compile_assembly_result(
+            result,
+            name,
+            backend_adapter,
+        )
+
+    if evaluated.warn_parameters:
+        _warn_missing_model_parameters(
+            evaluated.built.parameters,
+            dependencies,
+            context=name,
+            pv_parameters=evaluated.built.pv_parameters,
+            backend_name=backend_adapter.display_name,
+        )
+    return document
+
 def _warn_missing_model_parameters(
     parameters,
     dependencies,
@@ -90,51 +138,3 @@ def _compile_assembly_result(value, name, backend_adapter):
         name,
     )
 
-
-def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
-    """Execute a trusted SCPF model source file and return its command document.
-
-    Parameters:
-        path: Path to the trusted Python model source file.
-        backend: Native lowering backend. Model evaluation and Forge IR
-            normalization are backend-independent. "solidcraft" is the stable
-            default; "mitcad" is experimental and intentionally incomplete.
-
-    Use when:
-        Programmatic tooling needs the same model-loading/root-selection and
-        compilation behaviour as the SCPF CLI.
-
-    Limits:
-        The source is executed as trusted Python. A file must either end in an
-        explicit root model call or define exactly one unambiguous public model
-        class with build().
-
-    Example:
-        document = run_script("models/panel/scpf/model.py")
-    """
-    backend_adapter = get_backend(backend)
-    evaluated = _evaluate_script(path)
-    result = evaluated.result
-    name = evaluated.name
-
-    if isinstance(result, Shape):
-        document, dependencies = backend_adapter.compile_design(
-            normalize_design(result),
-            name,
-        )
-    else:
-        document, dependencies = _compile_assembly_result(
-            result,
-            name,
-            backend_adapter,
-        )
-
-    if evaluated.warn_parameters:
-        _warn_missing_model_parameters(
-            evaluated.built.parameters,
-            dependencies,
-            context=name,
-            pv_parameters=evaluated.built.pv_parameters,
-            backend_name=backend_adapter.display_name,
-        )
-    return document
