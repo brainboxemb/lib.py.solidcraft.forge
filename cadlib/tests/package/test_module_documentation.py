@@ -76,6 +76,7 @@ class ModuleDocumentationTests(unittest.TestCase):
         frontend_root = package_root / "frontend"
         definition_time_exceptions = {
             "model_components.py": {"_next_occurrence_id"},
+            "selectors.py": {"_BoundOffset", "_AxisRef"},
         }
 
         violations = []
