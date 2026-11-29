@@ -139,8 +139,8 @@ def _shape_center(shape):
 
 
 def _move_shape(shape, x=0, y=0, z=0):
-    offsets = (_pv(x), _pv(y), _pv(z))
-    if not all(isfinite(value) for value in offsets):
+    offsets = (x, y, z)
+    if not all(isfinite(_pv(value)) for value in offsets):
         raise ValueError("move() requires finite coordinates")
 
     from .modifiers import FilletShape, ShellShape

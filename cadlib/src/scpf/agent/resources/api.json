@@ -814,6 +814,28 @@
     },
     {
       "kind": "callable",
+      "name": "Shape.move",
+      "summary": "Translate supported geometry without adding a Move history feature.",
+      "topic": "geometry",
+      "use_when": "Shift primitives, supported CSG trees, or a standalone Sketch extrusion as geometric authoring intent. Parameter and Expression offsets remain symbolic.",
+      "limits": "move() is geometric translation, not a suppressible native Move/Copy history feature. Use Shape.transform() for that history intent. Feature-relative fillet, shell and pattern histories remain outside move().",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Translation along world X in mm. Defaults to 0."
+        },
+        {
+          "name": "y",
+          "description": "Translation along world Y in mm. Defaults to 0."
+        },
+        {
+          "name": "z",
+          "description": "Translation along world Z in mm. Defaults to 0."
+        }
+      ]
+    },
+    {
+      "kind": "callable",
       "name": "Shape.on",
       "summary": "Place a supported within-component feature on a target face.",
       "topic": "features",
@@ -919,24 +941,6 @@
         {
           "name": "open",
           "description": "Face to remove, or a non-empty sequence of Faces values. Defaults to Faces.TOP."
-        }
-      ]
-    },
-    {
-      "kind": "callable",
-      "name": "Shape.taper",
-      "summary": "Keep a straight lower Box section and taper its side walls inward toward the top.",
-      "topic": "features",
-      "use_when": "Keep a straight lower Box section and taper all four side walls inward toward the top while retaining editable native CAD intent.",
-      "limits": "taper() currently requires a Box. from_z is measured from the Box bottom face independent of its anchor, and inset must remain below half of the shorter footprint dimension.",
-      "parameters": [
-        {
-          "name": "from_z",
-          "description": "Height above the Box bottom face where taper begins, in mm."
-        },
-        {
-          "name": "inset",
-          "description": "Inward offset per side at the Box top face, in mm."
         }
       ]
     },

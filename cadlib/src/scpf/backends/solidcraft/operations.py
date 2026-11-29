@@ -1,6 +1,7 @@
 """SolidCraft lowering for body operations and modifiers."""
 from __future__ import annotations
 
+from dataclasses import replace
 from fnmatch import fnmatchcase
 from math import isfinite
 
@@ -182,15 +183,7 @@ def _taper_commands(
     node: TaperIR,
     name: str,
 ) -> list[dict]:
-    """Lower semantic Box taper to SolidCraft's native tapered Extrude.
-
-    @scpf.api Shape.taper
-    @scpf.ir TaperIR
-    @scpf.backend solidcraft
-    @scpf.strategy native
-    @scpf.command solid.extrude requires=taper
-    @scpf.reason Native tapered Extrude preserves editable taper intent; legacy Loft reconstruction is retired.
-    """
+    """Lower semantic Box taper to SolidCraft's native tapered Extrude."""
     base = node.base
     if (
         not isinstance(base, PlacementIR)
@@ -304,6 +297,29 @@ def _translated_body_ir(
             anchor=node.anchor,
             explicit=True,
         )
+    if isinstance(node, ExtrudeIR):
+        if (
+            node.operation != "new_body"
+            or node.target is not None
+            or node.sketch.support is not None
+        ):
+            raise ModelError(
+                "portable SolidCraft TranslationIR supports only standalone ExtrudeIR"
+            )
+        translated_origin = tuple(
+            _dim_add(node.sketch.plane.origin[index], offset[index])
+            for index in range(3)
+        )
+        return replace(
+            node,
+            sketch=replace(
+                node.sketch,
+                plane=replace(
+                    node.sketch.plane,
+                    origin=translated_origin,
+                ),
+            ),
+        )
     if isinstance(node, BooleanIR):
         return BooleanIR(
             operation=node.operation,
@@ -311,7 +327,7 @@ def _translated_body_ir(
             tool=_translated_body_ir(node.tool, offset),
         )
     raise ModelError(
-        "portable SolidCraft TranslationIR supports primitive/Boolean CSG bodies"
+        "portable SolidCraft TranslationIR supports primitive/Boolean CSG and standalone ExtrudeIR bodies"
     )
 
 
