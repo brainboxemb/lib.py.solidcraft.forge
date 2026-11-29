@@ -300,6 +300,37 @@ def chamfered_box_attached_circle_through_all_cut(
     )
 
 
+def filleted_box_attached_circle_through_all_cut(
+    *,
+    fillet_edges=None,
+):
+    base = placement(BoxIR(100, 70, 10))
+    filleted = FilletIR(
+        base=base,
+        radius=8,
+        edges=(
+            ParallelEdgeSetIR("Z")
+            if fillet_edges is None
+            else fillet_edges
+        ),
+    )
+    sketch = SketchIR(
+        name="Top hole",
+        plane=PlaneIR("XY"),
+        profiles=(CircleProfileIR(12),),
+        support=SketchSupportIR(target=filleted, parent="top"),
+    )
+    return ExtrudeIR(
+        sketch=sketch,
+        regions=(RegionIR(outer=0),),
+        distance=None,
+        direction="negative",
+        operation="cut",
+        target=filleted,
+        through_all=True,
+    )
+
+
 def cylinder_attached_circle_through_all_cut():
     base = placement(CylinderIR(12, 60, "Z"))
     sketch = SketchIR(
@@ -1127,6 +1158,65 @@ class MitcadOperationLoweringTests(unittest.TestCase):
                     parameters=(),
                 ),
                 "UnsupportedChamferHistory",
+            )
+
+    def test_post_fillet_attached_cut_uses_two_ordered_replay_stages(self):
+        document = compile_ir(
+            ModelIR(
+                root=filleted_box_attached_circle_through_all_cut(),
+                parameters=(),
+            ),
+            "TopSketchAfterFillet",
+        )
+        self.assertEqual(len(document["replay"]), 2)
+
+        fillet_stage, attached_stage = document["replay"]
+        self.assertEqual(fillet_stage["bind_single_body"], "body")
+        self.assertEqual(
+            fillet_stage["bind_parallel_edges"],
+            {
+                "name": "parallel_edges",
+                "body": "body",
+                "axis": "Z",
+                "expected": 4,
+            },
+        )
+        self.assertNotIn("bind_face", fillet_stage)
+        self.assertEqual(
+            fillet_stage["commands"][0]["def"]["type"],
+            "fillet",
+        )
+        self.assertEqual(fillet_stage["commands"][0]["def"]["radius"], 8)
+
+        self.assertEqual(attached_stage["bind_single_body"], "body")
+        self.assertEqual(
+            attached_stage["bind_face"]["face"]["normal"],
+            [0, 0, 1],
+        )
+        sketch, extrude = attached_stage["commands"]
+        self.assertEqual(sketch["def"]["type"], "sketch")
+        self.assertEqual(extrude["def"]["type"], "extrude")
+        self.assertEqual(extrude["def"]["extent"], {"type": "through_all"})
+        self.assertTrue(extrude["def"]["flip"])
+        self.assertEqual(extrude["def"]["operation"], "cut")
+        self.assertEqual(
+            extrude["def"]["participants"],
+            [{"$mitcad_bind": "body"}],
+        )
+
+    def test_post_fillet_attached_cut_keeps_other_fillet_history_fail_closed(self):
+        with self.assertRaisesRegex(
+            ModelError,
+            "Z-parallel Box fillet",
+        ):
+            compile_ir(
+                ModelIR(
+                    root=filleted_box_attached_circle_through_all_cut(
+                        fillet_edges=FaceBoundaryIR(("top",)),
+                    ),
+                    parameters=(),
+                ),
+                "UnsupportedFilletHistory",
             )
 
     def test_attached_through_all_non_box_placement_target_fails_closed(self):
