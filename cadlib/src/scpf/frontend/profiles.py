@@ -161,45 +161,6 @@ def RoundedRectangle2D(width, depth, radius):
     from .sketch import register_profile
     return register_profile(RoundedRectangleProfileShape(width, depth, radius))
 
-def _slot_point(name, value, *, allow_symbolic=False):
-    if not isinstance(value, (tuple, list)) or len(value) != 2:
-        raise ValueError(f"{name} must be an (x, y) point")
-    point = tuple(value)
-    concrete = tuple(_pv(coordinate) for coordinate in point)
-    if not all(isfinite(coordinate) for coordinate in concrete):
-        raise ValueError(f"{name} must contain finite coordinates")
-    # SolidCraft 0.45 direct Slot point fields are numeric PlainPoint values.
-    # Straight-Slot constructors may retain symbolic authored intent here so
-    # feature lowering can emit numeric seed points plus native dimensions and
-    # constraints. Arc-Slot point fields remain direct/fixed in this slice.
-    if (
-        not allow_symbolic
-        and any(
-            isinstance(coordinate, (Parameter, Expression))
-            for coordinate in point
-        )
-    ):
-        raise TypeError(f"{name} currently requires fixed numeric coordinates")
-    return point
-
-def _slot_points_equal(left, right):
-    """Compare current Slot point values without discarding symbolic intent."""
-
-    return all(_pv(a) == _pv(b) for a, b in zip(left, right))
-
-def _slot_width(width):
-    """Validate one SolidCraft 0.45 native Slot width without baking it."""
-
-    if isinstance(width, bool):
-        raise TypeError("slot width must be a numeric CAD dimension")
-    try:
-        concrete = _pv(width)
-    except TypeError as exc:
-        raise TypeError("slot width must be a numeric CAD dimension") from exc
-    if not isfinite(concrete) or concrete <= 0:
-        raise ValueError("slot width must be a positive finite number")
-    return width
-
 def SlotCenterToCenter2D(p0, p1, width):
     """Create a straight Slot from the centres of its two round ends.
 
@@ -430,6 +391,45 @@ def Polygon2D(points, *, plane="XY", ids=None, world=False):
     from .sketch import register_profile
     return register_profile(PolygonProfileShape(coordinates, plane, ids))
 
+
+def _slot_point(name, value, *, allow_symbolic=False):
+    if not isinstance(value, (tuple, list)) or len(value) != 2:
+        raise ValueError(f"{name} must be an (x, y) point")
+    point = tuple(value)
+    concrete = tuple(_pv(coordinate) for coordinate in point)
+    if not all(isfinite(coordinate) for coordinate in concrete):
+        raise ValueError(f"{name} must contain finite coordinates")
+    # SolidCraft 0.45 direct Slot point fields are numeric PlainPoint values.
+    # Straight-Slot constructors may retain symbolic authored intent here so
+    # feature lowering can emit numeric seed points plus native dimensions and
+    # constraints. Arc-Slot point fields remain direct/fixed in this slice.
+    if (
+        not allow_symbolic
+        and any(
+            isinstance(coordinate, (Parameter, Expression))
+            for coordinate in point
+        )
+    ):
+        raise TypeError(f"{name} currently requires fixed numeric coordinates")
+    return point
+
+def _slot_points_equal(left, right):
+    """Compare current Slot point values without discarding symbolic intent."""
+
+    return all(_pv(a) == _pv(b) for a, b in zip(left, right))
+
+def _slot_width(width):
+    """Validate one SolidCraft 0.45 native Slot width without baking it."""
+
+    if isinstance(width, bool):
+        raise TypeError("slot width must be a numeric CAD dimension")
+    try:
+        concrete = _pv(width)
+    except TypeError as exc:
+        raise TypeError("slot width must be a numeric CAD dimension") from exc
+    if not isfinite(concrete) or concrete <= 0:
+        raise ValueError("slot width must be a positive finite number")
+    return width
 
 __all__ = [
     "ProfileShape",
