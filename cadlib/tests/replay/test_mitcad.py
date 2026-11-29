@@ -478,6 +478,7 @@ class MitcadHeadlessTests(unittest.TestCase):
                 work_dir=root / "workspace",
             )
             self.assertEqual(result["completed"], 2)
+            self.assertNotEqual("body", result["bindings"]["body"])
             self.assertEqual(
                 result["bindings"],
                 {
@@ -640,6 +641,24 @@ class MitcadHeadlessTests(unittest.TestCase):
                 and args["query"]["query"] == "faces"
             ]
             self.assertEqual(face_queries, [[0, -1, 0], [0, 1, 0]])
+
+    @patch("scpf.backends.mitcad_headless._Session", FakeSession)
+    def test_replay_unknown_logical_binding_fails_closed(self):
+        value = replay_document()
+        value["replay"][0]["commands"][0]["def"]["body"] = {
+            "$mitcad_bind": "missing_body"
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaisesRegex(
+                MitcadHeadlessError,
+                "unknown Mitcad replay binding: 'missing_body'",
+            ):
+                run_document(
+                    value,
+                    save=root / "out.mitcad",
+                    work_dir=root / "workspace",
+                )
 
     @patch("scpf.backends.mitcad_headless._Session", FakeSession)
     def test_unsupported_export_suffix_fails_before_export_call(self):

@@ -54,6 +54,10 @@ docstrings and executable tests.
 7. Backend documents may introduce Forge logical handles for later commands,
    but lowering must not predict backend-assigned native names/ids. Replay owns
    binding those handles to execution results.
+8. Replay binding is fail-closed: a logical handle is bound once from explicit
+   backend result evidence, cannot be used before binding or rebound at runtime,
+   and later command resolution must consume the returned identity rather than
+   the logical name or a predicted native id.
 
 ## Verification
 

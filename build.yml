@@ -1,11 +1,9 @@
 schema: 1
-branch: issue/704-persisted-ir-backend-boundary
+branch: issue/708-replay-bindings
 modules: []
 library: true
 library_tests:
-  - ir
-  - compiler
-  - backends
+  - replay
   - contracts
 models: []
 api_probes: []
