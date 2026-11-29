@@ -7,6 +7,8 @@ from scpf import (
     AxisLine,
     Boss,
     Box,
+    Sketch,
+    Circle2D,
     CounterboreHole,
     CountersinkHole,
     Cylinder,
@@ -31,6 +33,7 @@ from scpf.ir import (
     CircularPatternIR,
     FeaturePlacementIR,
     FeatureRefIR,
+    ExtrudeIR,
     HoleIR,
     LegacyShapeIR,
     LipFeatureIR,
@@ -229,6 +232,29 @@ class FeatureAuthoringIRTests(unittest.TestCase):
             ).at(0, 0, 12)
         ).root
         self.assertIsInstance(legacy, LegacyShapeIR)
+
+    def test_attached_extrude_cut_can_be_pattern_source(self):
+        plate = Box(80, 50, 8, anchor=Anchor.BOTTOM)
+        with Sketch(name="Hole", on=plate, parent=Anchor.TOP) as hole:
+            Circle2D(d=8)
+        source_cut = hole.extrude(Depth.THROUGH_ALL)
+        cut = plate - source_cut
+
+        patterned = normalize_shape(
+            cut.rectangular_pattern(
+                source_cut,
+                count=2,
+                spacing=30,
+                direction=Axis.X,
+            )
+        ).root
+
+        self.assertIsInstance(patterned, RectangularPatternIR)
+        self.assertEqual(patterned.sources, (FeatureRefIR(("root", "base")),))
+        resolved = resolve_feature_ref(patterned, patterned.sources[0])
+        self.assertIsInstance(resolved, ExtrudeIR)
+        self.assertEqual(resolved.operation, "cut")
+        self.assertTrue(resolved.through_all)
 
     def test_feature_pattern_references_and_axes_are_semantic(self):
         bolts = Parameter("bolts", 6)
