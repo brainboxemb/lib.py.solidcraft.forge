@@ -40,6 +40,7 @@ from ...ir import (
     PlaneIR,
     ParallelEdgeSetIR,
     PolygonProfileIR,
+    RectangularPatternIR,
     RegionIR,
     RevolveIR,
     SketchRelationsIR,
@@ -71,6 +72,7 @@ from .operations import (
     _materialize_translations, _contains_translation,
 )
 from .configuration import _mitcad_configuration_commands, _qualified_configuration_slice
+from .features import _rectangular_pattern_document
 
 FORMAT = "scpf-mitcad"
 VERSION = 1
@@ -117,6 +119,8 @@ def compile_ir_with_dependencies(model: ModelIR, name: str):
         )
     node = _materialize_translations(node)
 
+    if isinstance(node, RectangularPatternIR):
+        return _rectangular_pattern_document(model, node, name)
     if isinstance(node, ChamferIR):
         return _chamfer_document(model, node, name)
     if isinstance(node, FilletIR):
