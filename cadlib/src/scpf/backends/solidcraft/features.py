@@ -31,6 +31,7 @@ from ...core import (
     parameters_in,
 )
 from ...ir import (
+    AnchoredCylinderIR,
     AxisLineIR,
     BodyIR,
     BossFeatureIR,
@@ -227,6 +228,8 @@ def _typed_rectangular_base(node: BodyIR):
         return _typed_rectangular_base(node.base)
     if isinstance(node, HoleIR):
         return _typed_rectangular_base(node.target)
+    if isinstance(node, AnchoredCylinderIR):
+        return _typed_rectangular_base(node.target)
     if isinstance(node, PlasticFeatureIR):
         return _typed_rectangular_base(node.target)
     if isinstance(node, (RectangularPatternIR, CircularPatternIR)):
@@ -247,6 +250,8 @@ def _typed_shell_thickness(node: BodyIR):
     if isinstance(node, ChamferIR):
         return _typed_shell_thickness(node.base)
     if isinstance(node, HoleIR):
+        return _typed_shell_thickness(node.target)
+    if isinstance(node, AnchoredCylinderIR):
         return _typed_shell_thickness(node.target)
     if isinstance(node, PlasticFeatureIR):
         return _typed_shell_thickness(node.target)
@@ -423,6 +428,43 @@ def _anchored_hole_commands(node: HoleIR, name: str) -> list[dict]:
             operation="cut",
             targets=[name],
             name="Hole",
+        ),
+    ]
+
+
+def _anchored_cylinder_commands(
+    model: ModelIR,
+    node: AnchoredCylinderIR,
+    name: str,
+) -> list[dict]:
+    """Lower one qualified anchored Cylinder CSG operation."""
+    placement = node.placement
+    if placement.child_anchor != "bottom":
+        raise ModelError(
+            "anchored Cylinder currently requires child Anchor.BOTTOM"
+        )
+    if node.cylinder.axis != "Z":
+        raise ModelError("anchored Cylinder currently requires Axis.Z")
+    _require_positive(node.cylinder.height, "cylinder height")
+    _require_positive(node.cylinder.diameter, "cylinder diameter")
+    x, y, z, _thickness, _corner = _anchored_feature_position(
+        node.target,
+        placement,
+    )
+    return [
+        *_body_commands(model, node.target, name),
+        _command(
+            "solid.cylinder",
+            height=command_value(node.cylinder.height),
+            diameter=command_value(node.cylinder.diameter),
+            base=[
+                command_value(x),
+                command_value(y),
+                command_value(z),
+            ],
+            axis="Z",
+            operation=node.operation,
+            targets=[name],
         ),
     ]
 
