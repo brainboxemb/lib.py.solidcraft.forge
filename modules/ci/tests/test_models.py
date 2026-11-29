@@ -104,7 +104,6 @@ SCPF_ONLY_IDS = {
     "sheet-perforate",
     "sample-plate-drawing",
     "topology-face-boundary-xz",
-    "vertical-edge-chamfer",
 }
 
 MITCAD_IDS = {
@@ -128,6 +127,7 @@ MITCAD_IDS = {
     "shifted-axis-revolve",
     "topology-face-boundary-box",
     "topology-face-boundary-xz",
+    "vertical-edge-chamfer",
 }
 
 MITCAD_FOCUSED_IDS = {
