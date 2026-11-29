@@ -22,6 +22,7 @@ EXPECTED_IDS = {
     "attach-angle",
     "attached-circle-through-all",
     "attached-through-all",
+    "box-attached-circle-through-all",
     "bracket",
     "circle-negative-extrude",
     "circular-feature-pattern",
@@ -103,6 +104,7 @@ SCPF_ONLY_IDS = {
 }
 
 MITCAD_IDS = {
+    "box-attached-circle-through-all",
     "attached-circle-through-all",
     "extrude-boolean-cut",
     "extrude-boolean-stepped",
@@ -121,6 +123,7 @@ MITCAD_IDS = {
 }
 
 MITCAD_FOCUSED_IDS = {
+    "box-attached-circle-through-all",
     "attached-circle-through-all",
     "cylinder-subtract",
     "extrude-boolean-cut",
