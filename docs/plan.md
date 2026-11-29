@@ -208,9 +208,10 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-#695 selects the next structural sequence. Forge must harden the compiler path
-as explicit, independently testable boundaries rather than continue splitting
-large files opportunistically:
+The compiler-boundary sequence selected by #695 is complete on permanent
+`dev`.
+
+The completed structure is:
 
 ```text
 Python OO authoring
@@ -221,99 +222,34 @@ Python OO authoring
     -> real CAD runtime verification
 ```
 
-The work is deliberately grouped into a small number of substantial blocks.
-Do not create issues for individual tests, helpers or file moves. A follow-up
-issue is warranted only when a genuinely independent semantic boundary or
-product defect is discovered.
+The four substantial blocks are complete:
 
-### Block A — authoring -> IR
+- Block A (#697) established the backend-neutral OO-authoring -> semantic-IR
+  boundary and source-owned tests;
+- Block B (#704) made persisted semantic design the standalone backend compiler
+  input and moved backend tests to IR input;
+- Block C (#708) made backend-assigned identity an explicit replay/binding
+  contract rather than a compiler prediction;
+- Block D (#711 / PR #712) removed normal-path authoring -> backend bypasses,
+  routed Shape/ModelInstance/core Assembly through `normalize_design() ->
+  BackendAdapter.compile_design()`, moved model-object bounds to typed frontend
+  state on the normal path and retained only the explicit SolidCraft assembly
+  presentation compatibility exception.
 
-Complete and clean the OO-authoring to typed-IR boundary across the real
-frontend families, including Shape/Sketch, reusable model objects, Placement,
-Assembly/Attachment and configuration composition.
-
-Tests start from normal Python authoring and stop at IR. They must not assert
-backend commands, replay variables, SolidCraft/Mitcad names or runtime behavior.
-Backend/legacy assertions currently mixed into `tests/ir/` move to their actual
-owners. Substantial expected IR may live under `fixtures/`.
-
-Development should normally use targeted host-side
-`library_tests: [frontend, ir]` with zero models and API probes.
-
-Block A is complete when the authoring -> IR suite is backend-neutral, pure
-Python and sufficient to prove semantic identity/relationships without any
-backend execution.
-
-### Block B — persisted IR and IR -> backend
-
-Treat serialized/deserialized IR as an independent compiler input. First prove
-round-trip/reference identity, then make backend tests start from constructed or
-deserialized IR rather than public authoring objects.
-
-SolidCraft and Mitcad own lowering independently. Backend documents may contain
-Forge logical handles/bindings, but lowering must not predict the final native
-name/id assigned during execution.
-
-Development should normally use
-`library_tests: [ir, compiler, backends]` without CAD runtimes.
-
-Block B is complete when persisted IR can be compiled without the original OO
-graph, backend tests are IR-input tests under `tests/backends/<backend>/`, and
-compiler orchestration is a thin boundary rather than a second semantic owner.
-
-### Block C — backend document -> replay/binding
-
-Make late binding explicit. Replay owns the mapping from logical document
-handles to the actual identities returned by the executing backend.
-
-Scripted replay tests deliberately return backend names/ids different from the
-logical handles and prove subsequent references resolve through the binding
-table. Cover successful create/bind/use chains plus missing/early references,
-missing/wrong return fields, rebinding rules and binding persistence across
-phases/checkpoints where applicable.
-
-Fakes prove replay mechanics only; they never calculate geometry or topology.
-Development should normally use
-`library_tests: [replay, contracts]` without CAD runtimes.
-
-Block C is complete when backend-assigned identity is independently testable
-without SolidCraft/Mitcad and backend lowering no longer relies on guessed
-native identity.
-
-### Block D — remove compatibility bypasses and slim facades
-
-Only after A-C are proven, reassess `assembly.py`, `model_objects.py`,
-`runner.py` and remaining placement/sketch/compiler compatibility paths.
-Remove or isolate authoring-object -> backend shortcuts and move code according
-to the established owners.
-
-Do not split a file merely because it is large. The target is one normal path:
-OO -> IR -> backend document -> replay. Compatibility facades stay only where
-they deliberately preserve a supported import/entrypoint and should otherwise
-be thin.
-
-### Test and integration policy
-
-The targeted `library_tests` infrastructure from #690 is the normal
-development tool for Blocks A-C. Narrow test runs are encouraged inside a work
-block; they do not require new issues. PR evidence may be targeted and
-host-side, but permanent `dev` still performs the normal broad qualification
-and must not reuse targeted library-test evidence as complete library evidence.
-
-Physical model owners remain the final geometry/topology/native-persistence/
-visual proof. They do not replace unit/contract testing at the earlier pipeline
-boundaries.
+Permanent `dev` broad qualification is green after the final Block-D merge.
+#695 is therefore complete. Do not reopen this sequence merely to split large
+files: future moves require a semantic owner, test boundary or concrete product
+need.
 
 ## Next
 
-Start Block A from current `dev`. First inventory and correct mixed ownership
-inside the existing frontend/IR tests, then complete missing OO -> IR contracts
-for the affected authoring families in the same substantial change. Do not
-start backend file moves merely because the destination is already apparent;
-Block B owns that physical backend move after the IR boundary is proven.
-
 #610 remains blocked on `brainboxemb/template.cad.library#119`; do not invent
 a Forge-local plan/log contract before the template contract is accepted.
+
+With the structural compiler sequence complete, select the next migrated
+Forge product/research item (#59-#72) by demonstrated consumer value and real
+dependencies. Keep frontend modules grouped by semantic family; file size alone
+is not a reason for a new refactor issue.
 
 ## Later
 
