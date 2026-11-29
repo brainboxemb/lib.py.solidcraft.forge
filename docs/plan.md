@@ -253,22 +253,22 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 1. Continue bounded Mitcad backend parity against the already-complete semantic
    IR; do not start another general compiler/frontend architecture rewrite.
-2. #771, #775, #782 and #787 are complete: centered
+2. #771, #775, #782, #787 and #791 are complete: centered
    `RectangleProfileIR` finite extrusion, TOP-attached Circle join and
-   THROUGH_ALL cut, and the `PlacementIR(BoxIR)` target generalization are
-   qualified, with Mitcad end-to-end owner evidence at 16 / 65. #791 is the
-   current backend slice: retain that Box/TOP/THROUGH_ALL chain and add only one
-   fixed `PolygonProfileIR` region on the existing `attached-through-all`
-   owner, reusing the existing native fixed-Polygon point/line transport. Keep
-   parameterized Polygon relations, Rectangle/RoundedRectangle/Slot attached
-   profiles, finite cut, other support anchors and modifier/history targets
-   fail-closed until separately selected.
+   THROUGH_ALL cut, the `PlacementIR(BoxIR)` target generalization and fixed
+   attached `PolygonProfileIR` are qualified, with Mitcad end-to-end owner
+   evidence at 17 / 65. #800 is the current backend slice: remove the artificial
+   origin-only restriction for fixed `CircleProfileIR` centers while retaining
+   fail-closed parameter-driven centers, and strengthen the existing
+   `box-attached-circle-through-all` owner with a fixed X offset rather than
+   creating another physical owner.
 3. For short-lived experimental product branches, use targeted host-side
    `build.yml.library_tests` plus only the physical owners needed for real
-   runtime qualification. Keep candidate coverage wording through that exact-head
-   product qualification; after merge, reconcile qualified coverage separately
-   through docs-only CI so status text does not force duplicate CAD-runtime work.
-   Permanent `exp` remains the full integration gate.
+   runtime qualification. Product PRs do not edit `docs/ir-coverage.md`;
+   candidate state belongs in the issue/PR. After merge, reconcile only
+   integrated qualified coverage through docs-only CI so status text never
+   forces duplicate CAD-runtime work. Permanent `exp` remains the full
+   integration gate.
 4. Do not select `exp -> dev` integration until a separately scoped
    stabilization checkpoint is justified.
 
