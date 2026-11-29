@@ -761,21 +761,35 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             [{"$mitcad_bind": "body"}],
         )
 
-    def test_attached_parameterized_rectangle_center_remains_fail_closed(self):
+    def test_attached_rectangle_preserves_parameterized_center_dimensions(self):
         rectangle_x = Parameter("rectangle_x", 12)
-        with self.assertRaisesRegex(
-            ModelError,
-            "fixed Mitcad Rectangle center does not accept parameterized coordinates",
-        ):
-            compile_ir(
-                ModelIR(
-                    root=box_attached_rectangle_through_all_cut(
-                        center=(rectangle_x, -6),
-                    ),
-                    parameters=(ParameterIR("rectangle_x", 12),),
+        rectangle_y = Parameter("rectangle_y", -6)
+        document = compile_ir(
+            ModelIR(
+                root=box_attached_rectangle_through_all_cut(
+                    center=(rectangle_x, rectangle_y),
                 ),
-                "ParameterizedAttachedRectangle",
-            )
+                parameters=(
+                    ParameterIR("rectangle_x", 12),
+                    ParameterIR("rectangle_y", -6),
+                ),
+            ),
+            "ParameterizedAttachedRectangle",
+        )
+        sketch, extrude = document["replay"][0]["commands"]
+        self.assertEqual(sketch["def"]["entities"][0]["at"], [0.0, 0.0])
+        self.assertEqual(sketch["def"]["entities"][1]["at"], [12.0, -6.0])
+        self.assertEqual(
+            [row["type"] for row in sketch["def"]["dimensions"]],
+            [
+                "length", "length",
+                "horizontal_distance", "vertical_distance",
+                "horizontal_distance", "vertical_distance",
+            ],
+        )
+        self.assertEqual(sketch["def"]["dimensions"][2]["value"], "rectangle_x")
+        self.assertEqual(sketch["def"]["dimensions"][3]["value"], "rectangle_y")
+        self.assertEqual(extrude["def"]["profiles"][0]["point"], [12.0, -6.0])
 
     def test_attached_circle_through_all_preserves_fixed_non_origin_center(self):
         document = compile_ir(
@@ -927,6 +941,57 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         self.assertEqual(
             extrude["extent"],
             {"type": "distance", "distance": "height"},
+        )
+
+    def test_rectangle_extrude_preserves_parameterized_center_dimensions(self):
+        width = Parameter("width", 40)
+        depth = Parameter("depth", 20)
+        center_x = Parameter("center_x", 10)
+        center_y = Parameter("center_y", -4)
+        model = ModelIR(
+            root=rectangle_extrude(
+                width,
+                depth,
+                8,
+                center=(center_x + 2, center_y),
+            ),
+            parameters=(
+                ParameterIR("width", 40),
+                ParameterIR("depth", 20),
+                ParameterIR("center_x", 10),
+                ParameterIR("center_y", -4),
+            ),
+        )
+
+        document = compile_ir(model, "ParametricRectangleCenter")
+        sketch = document["commands"][-2]["def"]
+        extrude = document["commands"][-1]["def"]
+        self.assertEqual(
+            [entity["type"] for entity in sketch["entities"]],
+            ["point", "point", "point", "point", "point", "point",
+             "line", "line", "line", "line"],
+        )
+        self.assertEqual(sketch["entities"][0]["at"], [0.0, 0.0])
+        self.assertTrue(sketch["entities"][0]["fixed"])
+        self.assertEqual(sketch["entities"][1]["at"], [12.0, -4.0])
+        self.assertNotIn("fixed", sketch["entities"][1])
+        self.assertEqual(
+            [row["type"] for row in sketch["dimensions"]],
+            [
+                "length", "length",
+                "horizontal_distance", "vertical_distance",
+                "horizontal_distance", "vertical_distance",
+            ],
+        )
+        self.assertEqual(sketch["dimensions"][0]["value"], "width")
+        self.assertEqual(sketch["dimensions"][1]["value"], "depth")
+        self.assertIn("center_x", str(sketch["dimensions"][2]["value"]))
+        self.assertEqual(sketch["dimensions"][3]["value"], "center_y")
+        self.assertIn("width", str(sketch["dimensions"][4]["value"]))
+        self.assertIn("depth", str(sketch["dimensions"][5]["value"]))
+        self.assertEqual(
+            extrude["profiles"][0]["point"],
+            [12.0, -4.0],
         )
 
     def test_rectangle_extrude_supports_finite_direction_semantics(self):
