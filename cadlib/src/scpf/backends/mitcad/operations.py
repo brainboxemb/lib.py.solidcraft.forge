@@ -44,6 +44,7 @@ from ...ir import (
     RegionIR,
     RevolveIR,
     SketchRelationsIR,
+    SketchSupportIR,
     SphereIR,
     SuppressionColumnIR,
     TranslationIR,
@@ -462,6 +463,161 @@ def _extrude_commands(
             "def": extrude_definition,
         },
     ]
+
+
+def _attached_top_circle_extrude_document(
+    model: ModelIR,
+    node: ExtrudeIR,
+    name: str,
+):
+    """Lower one TOP-attached circle Sketch as a replay-bound native join."""
+    sketch = node.sketch
+    support = sketch.support
+    if (
+        node.operation != "join"
+        or node.through_all
+        or node.direction != "positive"
+        or node.distance is None
+        or not isinstance(support, SketchSupportIR)
+        or support.parent != "top"
+        or node.target != support.target
+    ):
+        raise ModelError(
+            "Mitcad attached ExtrudeIR currently requires finite positive "
+            "TOP-supported join semantics"
+        )
+    if model.configuration is not None:
+        raise ModelError(
+            "Mitcad attached ExtrudeIR configuration is outside the qualified slice"
+        )
+    if sketch.rotation is not None and any(sketch.rotation):
+        raise ModelError("Mitcad attached ExtrudeIR does not support rotated sketches")
+    if not isinstance(node.target, ExtrudeIR):
+        raise ModelError(
+            "Mitcad attached ExtrudeIR currently requires an ExtrudeIR target"
+        )
+
+    target = node.target
+    if (
+        target.operation != "new_body"
+        or target.target is not None
+        or target.sketch.support is not None
+        or target.through_all
+        or len(target.sketch.profiles) != 1
+        or not isinstance(target.sketch.profiles[0], CircleProfileIR)
+    ):
+        raise ModelError(
+            "Mitcad attached ExtrudeIR currently requires one standalone "
+            "CircleProfileIR Extrude target"
+        )
+
+    if (
+        len(sketch.profiles) != 1
+        or not isinstance(sketch.profiles[0], CircleProfileIR)
+        or node.regions != (RegionIR(outer=0),)
+    ):
+        raise ModelError(
+            "Mitcad attached ExtrudeIR currently requires one CircleProfileIR region"
+        )
+    profile = sketch.profiles[0]
+    if any(parameters_in(value) or pv(value) != 0 for value in profile.center):
+        raise ModelError(
+            "Mitcad attached CircleProfileIR currently requires origin center"
+        )
+    _require_positive(profile.diameter, "attached circle diameter")
+    _require_positive(node.distance, "attached sketch extrusion distance")
+
+    base_commands = _extrude_commands(
+        target,
+        f"{name}Base",
+        path=("root", "target"),
+    )
+    attached_sketch_binding = "attached_sk"
+    center = [command_value(value) for value in profile.center]
+    replay_commands = [
+        {
+            "cmd": "add_feature",
+            "as": attached_sketch_binding,
+            "name": sketch.name,
+            "def": {
+                "type": "sketch",
+                "plane": {
+                    "face": {"$mitcad_bind": "support_face"},
+                    "body": {"$mitcad_bind": "body"},
+                },
+                "entities": [
+                    {
+                        "id": "p1",
+                        "type": "point",
+                        "at": center,
+                        "fixed": True,
+                    },
+                    {
+                        "id": "c2",
+                        "type": "circle",
+                        "center": "p1",
+                        "radius": pv(profile.diameter) / 2.0,
+                    },
+                ],
+                "constraints": [],
+                "dimensions": [
+                    {
+                        "id": "k1",
+                        "type": "diameter",
+                        "curve": "c2",
+                        "value": command_value(profile.diameter),
+                    },
+                ],
+            },
+        },
+        {
+            "cmd": "add_feature",
+            "name": name,
+            "def": {
+                "type": "extrude",
+                "profiles": [
+                    {
+                        "sketch": {"ref": f"{attached_sketch_binding}.uid"},
+                        "point": center,
+                    }
+                ],
+                "extent": {
+                    "type": "distance",
+                    "distance": command_value(node.distance),
+                },
+                "flip": False,
+                "operation": "join",
+                "participants": [{"$mitcad_bind": "body"}],
+            },
+        },
+    ]
+    commands = [
+        *_parameter_commands(model),
+        *base_commands,
+    ]
+    replay = [
+        {
+            "bind_single_body": "body",
+            "bind_face": {
+                "name": "support_face",
+                "body": "body",
+                "face": {
+                    "surface": "plane",
+                    "normal": _FACE_NORMALS["top"],
+                    "normal_tolerance": 1e-6,
+                },
+            },
+            "commands": replay_commands,
+        }
+    ]
+    dependencies = _native_dependencies((commands, replay))
+    return {
+        "format": FORMAT,
+        "version": VERSION,
+        "backend": "mitcad",
+        "commands": _plain_command_value(commands),
+        "replay": _plain_command_value(replay),
+    }, dependencies
 
 
 def _revolve_commands(
