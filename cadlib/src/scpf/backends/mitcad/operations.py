@@ -470,21 +470,29 @@ def _attached_top_circle_extrude_document(
     node: ExtrudeIR,
     name: str,
 ):
-    """Lower one TOP-attached circle Sketch as a replay-bound native join."""
+    """Lower one TOP-attached circle Sketch as replay-bound join/cut."""
     sketch = node.sketch
     support = sketch.support
+    finite_join = (
+        node.operation == "join"
+        and not node.through_all
+        and node.distance is not None
+    )
+    through_all_cut = (
+        node.operation == "cut"
+        and node.through_all
+        and node.distance is None
+    )
     if (
-        node.operation != "join"
-        or node.through_all
+        not (finite_join or through_all_cut)
         or node.direction != "positive"
-        or node.distance is None
         or not isinstance(support, SketchSupportIR)
         or support.parent != "top"
         or node.target != support.target
     ):
         raise ModelError(
-            "Mitcad attached ExtrudeIR currently requires finite positive "
-            "TOP-supported join semantics"
+            "Mitcad attached ExtrudeIR currently requires positive "
+            "TOP-supported finite join or through-all cut semantics"
         )
     if model.configuration is not None:
         raise ModelError(
@@ -525,7 +533,8 @@ def _attached_top_circle_extrude_document(
             "Mitcad attached CircleProfileIR currently requires origin center"
         )
     _require_positive(profile.diameter, "attached circle diameter")
-    _require_positive(node.distance, "attached sketch extrusion distance")
+    if finite_join:
+        _require_positive(node.distance, "attached sketch extrusion distance")
 
     base_commands = _extrude_commands(
         target,
@@ -581,12 +590,19 @@ def _attached_top_circle_extrude_document(
                         "point": center,
                     }
                 ],
-                "extent": {
-                    "type": "distance",
-                    "distance": command_value(node.distance),
-                },
-                "flip": False,
-                "operation": "join",
+                "extent": (
+                    {"type": "through_all"}
+                    if through_all_cut
+                    else {
+                        "type": "distance",
+                        "distance": command_value(node.distance),
+                    }
+                ),
+                # TOP support faces outward along +Z. Through-all cut must
+                # travel into the material, matching Mitcad v0.70 face-sketch
+                # semantics; finite join remains outward from the same face.
+                "flip": through_all_cut,
+                "operation": node.operation,
                 "participants": [{"$mitcad_bind": "body"}],
             },
         },
