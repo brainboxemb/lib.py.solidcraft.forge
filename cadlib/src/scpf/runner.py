@@ -547,26 +547,59 @@ def _design_object(cls, *args, **kwargs):
 
 
 def _component_feature_exports(shape):
-    """Collect explicitly exported Forge features from one component Shape tree."""
+    """Collect reusable feature identity from typed authoring state."""
+    from .frontend.history import ExportedFeatureShape
+    from .frontend.shape import TypedShape, _legacy_shape_kind
+
     exports = {}
 
-    def visit(node):
-        if isinstance(node, Shape):
-            if node.kind == "exported_feature":
-                _source, name = node.data
-            elif node.kind == "named_feature":
-                _source, name, _suppressed = node.data
-            else:
-                name = None
+    def register(name, node):
+        previous = exports.get(name)
+        if previous is not None and previous is not node:
+            raise ValueError(
+                f"duplicate exported component feature {name!r}"
+            )
+        exports[name] = node
 
-            if name is not None:
-                previous = exports.get(name)
-                if previous is not None and previous is not node:
-                    raise ValueError(
-                        f"duplicate exported component feature {name!r}"
-                    )
-                exports[name] = node
+    def visit(node):
+        if isinstance(node, ExportedFeatureShape):
+            register(node.name, node)
+            visit(node.source)
+            return
+
+        if isinstance(node, TypedShape):
+            feature_name = getattr(node, "_feature_name", None)
+            if isinstance(feature_name, str):
+                register(feature_name, node)
+            for attribute, item in vars(node).items():
+                if attribute in {
+                    "kind",
+                    "data",
+                    "_configuration",
+                    "_feature_name",
+                    "_feature_suppressed",
+                }:
+                    continue
+                visit(item)
+            return
+
+        if type(node) is Shape:
+            if _legacy_shape_kind(node, "exported_feature"):
+                source, name = node.data
+                register(name, node)
+                visit(source)
+                return
+            if _legacy_shape_kind(node, "named_feature"):
+                source, name, _suppressed = node.data
+                register(name, node)
+                visit(source)
+                return
             visit(node.data)
+            return
+
+        if isinstance(node, dict):
+            for item in node.values():
+                visit(item)
             return
         if isinstance(node, (tuple, list)):
             for item in node:
