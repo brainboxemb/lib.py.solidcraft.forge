@@ -22,6 +22,7 @@ from scpf.ir import (
     ProfileEdgeSetIR,
     RegionIR,
     ShellIR,
+    TaperIR,
     SketchIR,
 )
 
@@ -50,6 +51,38 @@ def polygon_extrude(*, ids=None):
 
 
 class SolidCraftOperationLoweringTests(unittest.TestCase):
+    def test_taper_sections_are_measured_from_box_bottom(self):
+        for anchor, expected in (
+            ((0, 0, 0), [-5.0, -3.0, 5.0]),
+            ((0, 0, -1), [0, 2, 10]),
+        ):
+            with self.subTest(anchor=anchor):
+                document = compile_ir(
+                    ModelIR(
+                        root=TaperIR(
+                            base=PlacementIR(
+                                primitive=BoxIR(40, 30, 10),
+                                point=(0, 0, 0),
+                                anchor=anchor,
+                                explicit=False,
+                            ),
+                            from_z=2,
+                            inset=1,
+                        ),
+                        parameters=(),
+                    ),
+                    "Taper",
+                )
+                sketches = [
+                    row["params"]
+                    for row in document["commands"]
+                    if row["command"] == "sketch.create"
+                ]
+                self.assertEqual(
+                    [row.get("offset", 0) for row in sketches],
+                    expected,
+                )
+
     def test_box_edge_selector_family_lowers_deterministically(self):
         cases = (
             (
