@@ -8,12 +8,41 @@ by `scpf.version.TESTED_SOLIDCRAFT_VERSION`.
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-11-29
+
 ### Added
 
 - Add bounded `model.configure(..., drives={...})` authoring for one
   independent checkbox that drives an existing configured `Parameter` to a
   finite value/expression; SolidCraft lowers this privately to its native
   `drive_parameter` rule.
+- Support normal assembly attachments through a rotated local `AnchorFrame`
+  by letting SolidCraft own the native joint origin through occurrence
+  rotation; unqualified rotated Anchor/AnchorTopology cases remain fail-closed.
+
+### Changed
+
+- Complete the compiler-boundary rewrite from Python OO authoring through typed
+  semantic IR, persisted IR, backend lowering and replay/binding, with backend
+  identity assigned only during replay.
+- Complete the post-rewrite ownership cleanup: thin frontend facades, explicit
+  component/drawing/assembly owners, isolated source loading and a substantially
+  smaller runner.
+- Require fold, flange, hem, path-flange and perforate continuation to consume
+  semantic `SheetBodyIR` rather than treating an ordinary `BodyIR` as sheet
+  material.
+- Make Pages API-reference validation follow nested `scpf` source ownership so
+  public methods implemented under `frontend/` remain statically validated.
+
+### Qualification
+
+- Reorganize the test suite around explicit frontend, semantic IR,
+  serialization, backend-lowering, replay/binding and integration boundaries,
+  with persisted fixtures and ownership checks preventing cross-layer test
+  shortcuts.
+- Qualify the final product on permanent `dev`, full `dev -> main`
+  promotion, stable `main` build/publication and Pages against SolidCraft
+  0.50.0 / runtime v0.3.8.
 
 ## [0.27.0] - 2026-11-28
 
