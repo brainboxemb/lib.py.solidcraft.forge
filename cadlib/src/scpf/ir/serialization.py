@@ -62,6 +62,7 @@ from .features import (
     SnapFitFeatureIR,
 )
 from .operations import (
+    AnchoredCylinderIR,
     AxisLineIR,
     ChamferIR,
     DirectionPairEdgeSetIR,
@@ -161,6 +162,7 @@ _NODE_TYPES = (
     SketchRectangularPatternIR,
     SketchMirrorIR,
     SketchEntityGraphIR,
+    AnchoredCylinderIR,
     AxisLineIR,
     ParallelEdgeSetIR,
     DirectionPairEdgeSetIR,
