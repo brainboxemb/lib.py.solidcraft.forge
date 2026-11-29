@@ -249,7 +249,9 @@ class SolidCraftSketchGraphLoweringTests(unittest.TestCase):
             row for row in rows
             if row["command"] == "sketch.rectangle.rounded"
         )
-        self.assertEqual(rounded_row["params"]["center"], [5, -3])
+        self.assertEqual(rounded_row["params"]["p0"], [-5, -9])
+        self.assertEqual(rounded_row["params"]["p1"], [15, 3])
+        self.assertEqual(rounded_row["params"]["radius"], 2)
 
         polygon = PolygonProfileIR(
             points=((-10, -5), (10, -5), (10, 5), (-10, 5)),
