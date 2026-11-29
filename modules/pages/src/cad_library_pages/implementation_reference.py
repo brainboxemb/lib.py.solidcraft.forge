@@ -83,9 +83,9 @@ def _local_ir_names(node) -> set[str]:
     return found
 
 
-def _emitted_commands(node) -> set[str]:
-    """Return literal backend commands emitted through the shared _command helper."""
-    found: set[str] = set()
+def _emitted_command_parameters(node) -> dict[str, set[str]]:
+    """Return literal _command ids and keyword parameters emitted by one lowering."""
+    found: dict[str, set[str]] = {}
     for child in ast.walk(node):
         if not isinstance(child, ast.Call) or not child.args:
             continue
@@ -93,8 +93,13 @@ def _emitted_commands(node) -> set[str]:
         if not isinstance(function, ast.Name) or function.id != "_command":
             continue
         command = child.args[0]
-        if isinstance(command, ast.Constant) and isinstance(command.value, str):
-            found.add(command.value)
+        if not isinstance(command, ast.Constant) or not isinstance(command.value, str):
+            continue
+        found.setdefault(command.value, set()).update(
+            keyword.arg
+            for keyword in child.keywords
+            if keyword.arg is not None
+        )
     return found
 
 
@@ -132,10 +137,21 @@ def _record_from_node(path: Path, package: Path, node) -> ImplementationRecord |
             f"{path}:{getattr(node, 'lineno', '?')}: @scpf.ir "
             f"{directives['ir']!r} is not referenced by the marked lowering"
         )
-    if command is not None and command not in _emitted_commands(node):
+    emitted = _emitted_command_parameters(node)
+    if command is not None and command not in emitted:
         raise ValueError(
             f"{path}:{getattr(node, 'lineno', '?')}: @scpf.command "
             f"{command!r} is not emitted by the marked lowering"
+        )
+    local_missing = [
+        item for item in requires
+        if command is not None and item not in emitted.get(command, set())
+    ]
+    if local_missing:
+        raise ValueError(
+            f"{path}:{getattr(node, 'lineno', '?')}: marked command "
+            f"{command!r} does not pass required parameter(s): "
+            + ", ".join(local_missing)
         )
 
     return ImplementationRecord(
