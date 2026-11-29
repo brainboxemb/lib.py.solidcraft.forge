@@ -69,6 +69,10 @@ docstrings and executable tests.
    `SheetBodyIR`. General `BodyIR` features may consume a sheet body where
    their own semantics allow it, but an ordinary solid is never reinterpreted
    as existing sheet material.
+10. When a released backend exposes a stable native feature that directly
+    represents a Forge semantic operation, lowering should use that native
+    feature rather than reconstruct equivalent geometry from unrelated feature
+    history. Any exception requires an explicit qualified backend limitation.
 
 ## Verification
 
