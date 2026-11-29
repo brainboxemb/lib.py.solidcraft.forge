@@ -1499,6 +1499,8 @@ class Sketch:
             "symmetric" if sym else None,
             tuple(self._operations),
             self.rotation,
+            tuple(self._constraints),
+            tuple(self._dimensions),
         )
 
 
