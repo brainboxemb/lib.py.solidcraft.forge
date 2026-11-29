@@ -50,5 +50,23 @@ class BodyAuthoringIRTests(unittest.TestCase):
         )
 
 
+
+    def test_nested_translation_combines_offsets_and_preserves_boolean_order(self):
+        body = Box(20, 20, 10) - Cylinder(d=5, h=14)
+        model = normalize_shape(
+            body.move(x=5, z=2).move(x=7, y=3, z=-1)
+        )
+        self.assertIsInstance(model.root, TranslationIR)
+        self.assertEqual(model.root.offset, (12, 3, 1))
+        self.assertIsInstance(model.root.body, BooleanIR)
+        self.assertNotIsInstance(model.root.body, TranslationIR)
+
+    def test_translation_of_feature_body_remains_explicit_legacy_boundary(self):
+        with Sketch(name="MovedExtrude", plane="XY") as sketch:
+            Rectangle2D(20, 10)
+        model = normalize_shape(sketch.extrude(5).move(x=10))
+        self.assertIsInstance(model.root, LegacyShapeIR)
+        self.assertEqual(model.root.source_kind, "translated")
+
 if __name__ == "__main__":
     unittest.main()
