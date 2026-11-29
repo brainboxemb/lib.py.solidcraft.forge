@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "eka3qfq6af5bf",
+  "id": "csaf8cdrn4knx",
   "language": "en",
   "line_group": "0.5",
   "name": "Compact Sample Plate Drawing",
@@ -25,14 +25,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "5vxvewh2x8rnn"
+        "source": "fqkhqk7n8cfj6"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "91q6sb8rnsvf6",
+      "id": "8qhw0a2ekxpp2",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -524,15 +524,7 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "1nh17zee9n2gr",
-          "kind": "base",
-          "label": "Iso front right",
-          "notes": []
-        },
-        {
-          "balloons": [],
-          "dimensions": [],
-          "id": "c0rdmdze12e1m",
+          "id": "0sgmtz4h94hnz",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -540,29 +532,37 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "65tvpgqyfx81y",
+          "id": "2km2am4v79qse",
           "kind": "projected",
           "label": "Right of Front",
           "notes": [],
-          "parent": "c0rdmdze12e1m",
+          "parent": "0sgmtz4h94hnz",
           "side": "right"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "cyx4kvfjh0tsm",
+          "id": "d8zhg7dtttj8r",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "c0rdmdze12e1m",
+          "parent": "0sgmtz4h94hnz",
           "side": "above"
+        },
+        {
+          "balloons": [],
+          "dimensions": [],
+          "id": "f7fd04fqz44br",
+          "kind": "base",
+          "label": "Iso front right",
+          "notes": []
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "5vxvewh2x8rnn"
+      "id": "fqkhqk7n8cfj6"
     }
   ],
   "symbols": [],

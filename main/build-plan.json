@@ -63,19 +63,25 @@
   ],
   "api_probes": {
     "available": [
+      "configuration-clamp-curve-edit",
       "configuration-installed-clamp",
       "configuration-installed-current",
       "configuration-installed-fanout",
       "configuration-installed-feature",
       "configuration-installed-feature-native-name",
       "configuration-installed-group",
+      "configuration-installed-parameterized-clamp",
       "configuration-installed-single-feature",
-      "configuration-position-suppression"
+      "configuration-position-suppression",
+      "configuration-position-transform-suppression",
+      "configuration-second-sketch-suppression",
+      "rotated-anchorframe-attachment"
     ],
     "selected": []
   },
   "full": true,
   "library": true,
+  "library_tests": "all",
   "models": [
     {
       "id": "anchor-topology-mutation",
@@ -906,5 +912,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "820a9dae6097f4cf2be5f286785b98f8de4398f4"
+  "source_sha": "074f1b96c7752b4a43ff93c73c8c73c2f7e9939e"
 }
