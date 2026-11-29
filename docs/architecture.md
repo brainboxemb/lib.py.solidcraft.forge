@@ -108,6 +108,9 @@ Frontend ownership follows the public authoring boundary physically:
   and final drawing authoring values;
 - `scpf.frontend.model_assembly` owns Assembly anchors, exploded presentation
   state and the public Assembly authoring object;
+- `scpf.assembly_presentation_ir` owns backend-neutral semantic exploded
+  and technical-drawing state projected from the final Assembly, using semantic
+  occurrence ids rather than frontend occurrence identity;
 - `scpf.model_objects` is a compatibility facade for those frontend owners
   and must not regain implementation ownership;
 - `scpf.explicit_sketch` is a compatibility facade only and must not regain
@@ -146,21 +149,22 @@ Compiler ownership follows the semantic boundary physically:
 - `scpf.assembly` is the thin public/semantic Assembly compilation facade;
   normal Assembly authoring is normalized and dispatched through the backend
   adapter path, while presentation state is detected explicitly;
-- `scpf.compiler.legacy_assembly` owns the one presentation-only SolidCraft
-  compatibility lowering for drawings/exploded views and is imported lazily
-  only when that final-design presentation state exists;
+- `scpf.compiler.legacy_assembly` temporarily owns the presentation-only
+  SolidCraft lowering for drawings/exploded views and is imported lazily only
+  when that final-design presentation state exists; semantic presentation
+  intent itself is owned by `AssemblyIR.presentation`;
 - backend dispatch modules select a domain lowering but do not reinterpret
   frontend-private `Shape.data` in place of semantic IR.
 - normal product orchestration uses one path:
   `normalize_design() -> BackendAdapter.compile_design()`; compiler/runner
   facades must not dispatch configured Shape or core Assembly directly to
   legacy lowering;
-- assembly drawings and exploded-view presentation are the one deliberate
-  SolidCraft authoring compatibility exception because that presentation state
-  is not represented in `AssemblyIR`. The compatibility path lives only in
-  `scpf.compiler.legacy_assembly`, must first normalize/validate the same
-  AssemblyIR core through the active facade, and may not acquire new core CAD
-  semantics.
+- assembly drawings and exploded-view presentation remain the one deliberate
+  SolidCraft lowering compatibility exception while the normal Assembly
+  backend does not yet consume `AssemblyIR.presentation`. The compatibility
+  path lives only in `scpf.compiler.legacy_assembly`, must first
+  normalize/validate the same AssemblyIR core plus semantic presentation
+  state through the active facade, and may not acquire new core CAD semantics.
 
 Testing is layered deliberately:
 
