@@ -15,7 +15,9 @@ from ...frontend.sketch import (
     ConnectedProfileShape,
     OpenSketchChainShape,
     Sketch,
+    SketchLengthDimension,
     SketchMirrorShape,
+    SketchOrientationConstraint,
     SketchRectangularPatternShape,
     StandaloneSketchExtrusionShape,
 )
@@ -325,6 +327,78 @@ def _sketch_graph_from_payload(
         return None
 
 
+def _explicit_polygon_relations(
+    profiles,
+    semantic_profiles,
+    constraints,
+    dimensions,
+) -> SketchRelationsIR | None:
+    """Normalize explicit public Sketch segment relations without backend ids."""
+    if not constraints and not dimensions:
+        return None
+    if len(profiles) != 1 or len(semantic_profiles) != 1:
+        return None
+
+    profile, profile_anchor, _offset = profiles[0]
+    if (
+        not isinstance(profile, PolygonProfileShape)
+        or profile_anchor is not None
+        or not isinstance(semantic_profiles[0], PolygonProfileIR)
+    ):
+        return None
+
+    polygon = semantic_profiles[0]
+    line_count = len(polygon.points)
+    semantic_constraints = []
+    semantic_dimensions = []
+
+    for constraint in constraints:
+        if (
+            not isinstance(constraint, SketchOrientationConstraint)
+            or constraint.segment.profile is not profile
+            or constraint.segment.sketch is None
+            or not 0 <= constraint.segment.index < line_count
+        ):
+            return None
+        semantic_constraints.append(
+            SketchOrientationConstraintIR(
+                constraint.segment.index,
+                constraint.orientation,
+            )
+        )
+
+    for dimension in dimensions:
+        if (
+            not isinstance(dimension, SketchLengthDimension)
+            or dimension.segment.profile is not profile
+            or dimension.segment.sketch is None
+            or not 0 <= dimension.segment.index < line_count
+        ):
+            return None
+        semantic_dimensions.append(
+            SketchLengthDimensionIR(
+                dimension.segment.index,
+                dimension.value,
+            )
+        )
+
+    try:
+        return SketchRelationsIR(
+            points=tuple(
+                SketchPointIR(position=tuple(point))
+                for point in polygon.points
+            ),
+            lines=tuple(
+                SketchLineIR(index, (index + 1) % line_count)
+                for index in range(line_count)
+            ),
+            constraints=tuple(semantic_constraints),
+            dimensions=tuple(semantic_dimensions),
+        )
+    except ValueError:
+        return None
+
+
 def _sketch_ir_from_payload(
     sketch_name,
     plane,
@@ -335,6 +409,8 @@ def _sketch_ir_from_payload(
     rotation,
     *,
     support: SketchSupportIR | None = None,
+    constraints=(),
+    dimensions=(),
 ) -> SketchIR | None:
     if plane not in ("XY", "XZ", "YZ"):
         return None
@@ -376,9 +452,17 @@ def _sketch_ir_from_payload(
             ),
         )
     )
-    relations = None
+    relations = _explicit_polygon_relations(
+        profiles,
+        semantic_profiles,
+        constraints,
+        dimensions,
+    )
+    if (constraints or dimensions) and relations is None:
+        return None
     if (
-        len(semantic_profiles) == 1
+        relations is None
+        and len(semantic_profiles) == 1
         and isinstance(semantic_profiles[0], PolygonProfileIR)
     ):
         polygon = semantic_profiles[0]
@@ -418,6 +502,8 @@ def _portable_extrude(shape: Shape) -> ExtrudeIR | None:
         profile_picks = shape.profile_picks
         exact_regions = shape.exact_regions
         rotation = shape.rotation
+        constraints = shape.constraints
+        dimensions = shape.dimensions
     elif _legacy_shape_kind(shape, "sketch_base_extrusion"):
         (
             sketch_name,
@@ -432,6 +518,8 @@ def _portable_extrude(shape: Shape) -> ExtrudeIR | None:
             exact_regions,
             rotation,
         ) = shape.data
+        constraints = ()
+        dimensions = ()
     else:
         return None
 
@@ -443,6 +531,8 @@ def _portable_extrude(shape: Shape) -> ExtrudeIR | None:
         profiles,
         operations,
         rotation,
+        constraints=constraints,
+        dimensions=dimensions,
     )
     if sketch is None or direction not in {
         "positive", "negative", "symmetric"
@@ -495,6 +585,8 @@ def _portable_attached_extrude(
         operations = tool_shape.operations
         profile_picks = tool_shape.profile_picks
         exact_regions = tool_shape.exact_regions
+        constraints = tool_shape.constraints
+        dimensions = tool_shape.dimensions
     else:
         (
             sketch_name,
@@ -508,6 +600,8 @@ def _portable_attached_extrude(
             profile_picks,
             exact_regions,
         ) = tool_shape.data
+        constraints = ()
+        dimensions = ()
     if authored_target is not target_shape:
         return None
     plane_name, sketch_origin, sketch_rotation = plane_info
@@ -541,6 +635,8 @@ def _portable_attached_extrude(
         operations,
         sketch_rotation,
         support=support,
+        constraints=constraints,
+        dimensions=dimensions,
     )
     if sketch is None or direction not in {
         "positive", "negative", "symmetric"
