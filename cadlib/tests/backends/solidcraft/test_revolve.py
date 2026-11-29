@@ -13,19 +13,20 @@ from scpf.ir import (
     PolygonProfileIR,
     RegionIR,
     RevolveIR,
+    SketchEntityGraphIR,
     SketchIR,
 )
 
 
-def profile():
+def profile(name="Profile", *, plane=None, points=None):
+    polygon = PolygonProfileIR(
+        points=points or ((0, 0), (0, 4), (8, 4), (8, 0)),
+    )
     return SketchIR(
-        name="Profile",
-        plane=PlaneIR("XZ"),
-        profiles=(
-            PolygonProfileIR(
-                points=((0, 0), (0, 4), (8, 4), (8, 0)),
-            ),
-        ),
+        name=name,
+        plane=plane or PlaneIR("XZ"),
+        profiles=(polygon,),
+        graph=SketchEntityGraphIR(entities=(polygon,)),
     )
 
 
@@ -58,14 +59,10 @@ class SolidCraftRevolveLoweringTests(unittest.TestCase):
             explicit=False,
         )
         node = RevolveIR(
-            sketch=SketchIR(
-                name="PassThrough",
+            sketch=profile(
+                "PassThrough",
                 plane=PlaneIR("XY"),
-                profiles=(
-                    PolygonProfileIR(
-                        points=((12, -5), (16, -5), (16, 5), (12, 5)),
-                    ),
-                ),
+                points=((12, -5), (16, -5), (16, 5), (12, 5)),
             ),
             region=RegionIR(outer=0),
             axis=AxisLineIR("Y", origin=(axis_x, 0, 0)),
