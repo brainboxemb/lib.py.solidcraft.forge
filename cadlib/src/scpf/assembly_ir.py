@@ -11,6 +11,15 @@ from math import isfinite
 from typing import Any
 
 from .core import Anchor, AnchorFrame, AnchorTopology, parameters_in, _pv as pv
+from .assembly_presentation_ir import (
+    AssemblyPresentationIR,
+    ComponentDrawingIR,
+    DrawingDimensionIR,
+    DrawingNoteIR,
+    DrawingRevisionIR,
+    DrawingViewIR,
+    ExplodedViewIR,
+)
 from .frontend.history import ExportedFeatureShape
 from .ir import FeatureRefIR, ModelIR, normalize_shape
 from .model_objects import (
@@ -255,6 +264,7 @@ class AssemblyIR:
     occurrences: tuple[OccurrenceIR, ...]
     relationships: tuple[RelationshipIR, ...] = ()
     anchors: tuple[AssemblyAnchorIR, ...] = ()
+    presentation: AssemblyPresentationIR | None = None
 
     def __post_init__(self):
         definition_ids = {item.id for item in self.definitions}
@@ -274,6 +284,26 @@ class AssemblyIR:
             raise ValueError("AssemblyIR relationship references missing occurrence")
         if any(item.target not in occurrence_ids for item in self.anchors):
             raise ValueError("AssemblyIR anchor references missing occurrence")
+        if self.presentation is not None:
+            if not isinstance(self.presentation, AssemblyPresentationIR):
+                raise ValueError(
+                    "AssemblyIR presentation must be AssemblyPresentationIR"
+                )
+            if any(
+                occurrence not in occurrence_ids
+                for view in self.presentation.exploded_views
+                for occurrence, _translation in view.moves
+            ):
+                raise ValueError(
+                    "AssemblyIR exploded view references missing occurrence"
+                )
+            if any(
+                drawing.target not in occurrence_ids
+                for drawing in self.presentation.drawings
+            ):
+                raise ValueError(
+                    "AssemblyIR drawing references missing occurrence"
+                )
 
 
 def _frame_ir(value: AnchorFrame) -> AnchorFrameIR:
@@ -351,6 +381,113 @@ def component_feature_ref(
     return ComponentFeatureRefIR(
         definition=definition.id,
         name=name,
+    )
+
+
+def _drawing_view_ir(value):
+    return DrawingViewIR(
+        at=None if value.at is None else tuple(value.at),
+        scale=value.scale,
+        visual_style=value.visual_style,
+    )
+
+
+def _drawing_note_ir(value):
+    return DrawingNoteIR(
+        content=value.content,
+        at=tuple(value.at),
+        cap_mm=value.cap_mm,
+        align=value.align,
+    )
+
+
+def _drawing_revision_ir(value):
+    return DrawingRevisionIR(
+        revision=value.revision,
+        description=value.description,
+        designer=value.designer,
+        checker=value.checker,
+        date=value.date,
+        hidden=value.hidden,
+    )
+
+
+def _drawing_dimension_ir(value):
+    return DrawingDimensionIR(
+        view=value.view,
+        kind=value.kind,
+        a=None if value.a is None else tuple(value.a),
+        b=None if value.b is None else tuple(value.b),
+        edge=None if value.edge is None else tuple(value.edge),
+        direction=value.direction,
+        diameter=value.diameter,
+        offset_mm=value.offset_mm,
+        override_text=value.override_text,
+        decimals=value.decimals,
+        line_through_mm=(
+            None
+            if value.line_through_mm is None
+            else tuple(value.line_through_mm)
+        ),
+    )
+
+
+def _assembly_presentation_ir(assembly, occurrence_ids):
+    if not (
+        assembly.exploded_views
+        or assembly.exploded_display_set
+        or assembly.drawings
+    ):
+        return None
+
+    exploded_views = tuple(
+        ExplodedViewIR(
+            name=view.name,
+            scale=view.scale,
+            moves=tuple(
+                (
+                    occurrence_ids[occurrence_id],
+                    tuple(translation),
+                )
+                for occurrence_id, translation in view.moves
+            ),
+        )
+        for view in assembly.exploded_views
+    )
+    drawings = tuple(
+        ComponentDrawingIR(
+            name=drawing.name,
+            target=occurrence_ids[drawing.target_occurrence_id],
+            template=drawing.template,
+            sheet_name=drawing.sheet_name,
+            pdf_path=drawing.pdf_path,
+            scale=drawing.scale,
+            gap_mm=drawing.gap_mm,
+            views=tuple(
+                (name, _drawing_view_ir(view))
+                for name, view in drawing.views
+            ),
+            properties=tuple(drawing.properties),
+            title_block=tuple(drawing.title_block),
+            title_block_style=drawing.title_block_style,
+            revision=(
+                None
+                if drawing.revision is None
+                else _drawing_revision_ir(drawing.revision)
+            ),
+            notes=tuple(_drawing_note_ir(note) for note in drawing.notes),
+            dimensions=tuple(
+                _drawing_dimension_ir(dimension)
+                for dimension in drawing.dimensions
+            ),
+        )
+        for drawing in assembly.drawings
+    )
+    return AssemblyPresentationIR(
+        exploded_views=exploded_views,
+        exploded_display=assembly.exploded_display,
+        exploded_display_set=assembly.exploded_display_set,
+        drawings=drawings,
     )
 
 
@@ -495,6 +632,10 @@ def normalize_assembly(value: ModelInstance | Assembly) -> AssemblyIR:
         occurrences=occurrences,
         relationships=tuple(relationships),
         anchors=anchors,
+        presentation=_assembly_presentation_ir(
+            assembly,
+            occurrence_ids,
+        ),
     )
 
 
@@ -509,6 +650,13 @@ __all__ = [
     "RelationshipIR",
     "AssemblyAnchorIR",
     "AssemblyIR",
+    "AssemblyPresentationIR",
+    "ExplodedViewIR",
+    "ComponentDrawingIR",
+    "DrawingViewIR",
+    "DrawingNoteIR",
+    "DrawingRevisionIR",
+    "DrawingDimensionIR",
     "component_feature_ref",
     "normalize_assembly",
 ]
