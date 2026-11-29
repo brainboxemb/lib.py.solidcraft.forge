@@ -1,7 +1,7 @@
 schema: 1
-branch: issue/571-log-governance
-modules: [merge-policy]
-library: false
-models: []
+branch: issue/767-mitcad-extrude-boolean
+modules: [ci]
+library: true
+models: [extrude-boolean-cut, extrude-boolean-stepped]
 api_probes: []
-tasks: [test]
+tasks: [test, build, verify, preview]
