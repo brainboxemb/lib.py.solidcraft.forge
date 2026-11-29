@@ -84,6 +84,7 @@ from ...ir import (
     SheetContourFlangeIR,
     SheetEdgeFlangeIR,
     SheetFoldIR,
+    SheetFeatureIR,
     SheetHemIR,
     SheetPathFlangeIR,
     SheetPerforateIR,
@@ -136,6 +137,9 @@ from .presentation import _presentation_commands
 
 def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
     """Lower one typed semantic body history without re-reading Shape.data."""
+    if isinstance(node, SheetFeatureIR):
+        return _body_commands(model, node.feature, name)
+
     if isinstance(node, SheetBaseIR):
         return _sheet_base_commands(model, node, name)
 
