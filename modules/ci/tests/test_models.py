@@ -35,6 +35,7 @@ EXPECTED_IDS = {
     "eight-corner-brackets",
     "eight-flightcase-corners",
     "exploded-views",
+    "extrude-boolean-cut",
     "four-corner-l",
     "group-hierarchy",
     "hole-family",
@@ -99,6 +100,7 @@ SCPF_ONLY_IDS = {
 }
 
 MITCAD_IDS = {
+    "extrude-boolean-cut",
     "circle-negative-extrude",
     "cone-boolean",
     "cylinder-subtract",
@@ -113,6 +115,7 @@ MITCAD_IDS = {
 
 MITCAD_FOCUSED_IDS = {
     "cylinder-subtract",
+    "extrude-boolean-cut",
 }
 
 MITCAD_STATE_VISUAL_IDS = {

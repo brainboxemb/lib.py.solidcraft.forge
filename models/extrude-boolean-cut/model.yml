@@ -1,0 +1,16 @@
+schema: 1
+purpose: verification
+section: features
+priority: 97
+title: Extrude Boolean cut
+tagline: One standalone Sketch Extrude is used as a native Boolean cut tool
+description: >
+  A bottom-anchored rectangular body is cut by a standalone circular Sketch
+  extrusion. The same SCPF source proves that semantic BooleanIR can use
+  ExtrudeIR as its tool and lower independently to SolidCraft and Mitcad.
+parameters: 60 × 40 × 12 mm Box; Ø10 mm through bore from a 20 mm Extrude cutter
+stages:
+  - Create the bottom-anchored Box body
+  - Create one standalone XY Circle2D Sketch
+  - Extrude the circle as a separate semantic ExtrudeIR body
+  - Subtract that ExtrudeIR from the Box through native backend CSG
