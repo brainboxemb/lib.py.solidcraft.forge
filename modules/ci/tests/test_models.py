@@ -20,6 +20,7 @@ EXPECTED_IDS = {
     "assembly-decorator",
     "assembly-owned-anchor",
     "attach-angle",
+    "attached-circle-through-all",
     "attached-through-all",
     "bracket",
     "circle-negative-extrude",
@@ -102,6 +103,7 @@ SCPF_ONLY_IDS = {
 }
 
 MITCAD_IDS = {
+    "attached-circle-through-all",
     "extrude-boolean-cut",
     "extrude-boolean-stepped",
     "circle-negative-extrude",
@@ -119,6 +121,7 @@ MITCAD_IDS = {
 }
 
 MITCAD_FOCUSED_IDS = {
+    "attached-circle-through-all",
     "cylinder-subtract",
     "extrude-boolean-cut",
     "extrude-boolean-stepped",
