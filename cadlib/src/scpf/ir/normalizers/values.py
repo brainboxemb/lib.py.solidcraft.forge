@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from ...frontend.features import HoleFeatureShape, _hole_spec
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
+from ...frontend.operations import SolidTransformShape
 from ...frontend.primitives import (
     BoxPrimitive,
     ConePrimitive,
@@ -241,6 +242,11 @@ def _angle_parameter_names(value, found=None):
         )
         return found
 
+    if isinstance(value, SolidTransformShape):
+        found.update(parameter.name for parameter in parameters_in(value.angle))
+        _angle_parameter_names(value.source, found)
+        return found
+
     if isinstance(value, TypedShape):
         _angle_parameter_names(_typed_values(value), found)
         return found
@@ -416,6 +422,13 @@ def _length_parameter_names(value, found=None):
                 value.operations,
                 value.rotation,
             ),
+            found,
+        )
+        return found
+
+    if isinstance(value, SolidTransformShape):
+        _length_parameter_names(
+            (value.source, value.translation, value.origin),
             found,
         )
         return found
