@@ -208,10 +208,7 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-The compiler-boundary sequence selected by #695 is complete on permanent
-`dev`.
-
-The completed structure is:
+The compiler-boundary rewrite selected by #695 is complete on permanent `dev`:
 
 ```text
 Python OO authoring
@@ -222,58 +219,46 @@ Python OO authoring
     -> real CAD runtime verification
 ```
 
-The four substantial blocks are complete:
+Blocks A-D (#697, #704, #708, #711) are complete and the normal product path
+is guarded against legacy authoring -> backend shortcuts. The first explicit
+Sketch constraint slice from #61 / PR #715 is also qualified on permanent
+`dev`.
 
-- Block A (#697) established the backend-neutral OO-authoring -> semantic-IR
-  boundary and source-owned tests;
-- Block B (#704) made persisted semantic design the standalone backend compiler
-  input and moved backend tests to IR input;
-- Block C (#708) made backend-assigned identity an explicit replay/binding
-  contract rather than a compiler prediction;
-- Block D (#711 / PR #712) removed normal-path authoring -> backend bypasses,
-  routed Shape/ModelInstance/core Assembly through `normalize_design() ->
-  BackendAdapter.compile_design()`, moved model-object bounds to typed frontend
-  state on the normal path and retained only the explicit SolidCraft assembly
-  presentation compatibility exception.
+Post-rewrite architecture audit #718 confirms that the vertical compiler,
+backend and replay boundaries are now sound. The remaining structural debt is
+primarily horizontal ownership inside the authoring/frontend and the retained
+migration-test compatibility layer.
 
-Permanent `dev` broad qualification is green after the final Block-D merge.
-#695 is therefore complete. Do not reopen this sequence merely to split large
-files: future moves require a semantic owner, test boundary or concrete product
-need.
-
-The first selected product follow-up is also qualified on permanent `dev`:
-#61 / PR #715 added Sketch-owned Polygon2D segment handles plus explicit
-horizontal/vertical constraints and symbolic driving segment lengths. Public
-authoring normalizes into the existing backend-neutral `SketchRelationsIR`;
-persisted IR records explicit authored intent without invalidating older v1
-relation documents; SolidCraft converts those relations to native sketch
-constraints/dimensions only after backend-local curve identities exist.
-Exact-head PR CI and permanent `dev` qualification are green.
-
-This does not complete the historical #61 umbrella. First-class Sketches,
-named/world/face-supported workplanes and typed Sketch IR already existed before
-#715, while generic point/curve references, additional solver constraint
-families and their saved-design qualification remain separate semantic
-questions.
+Do not split modules merely by size. The audit explicitly did not select
+`frontend/sketch.py`, `ir/serialization.py`, replay, or backend domain
+modules for size-only refactors.
 
 ## Next
+
+Work the selected architecture cleanup in this order:
+
+1. #719 — make `Shape` a thin fluent facade over the existing frontend domain
+   owners and remove normal typed-authoring dependence on `kind/data`;
+2. #720 — finish decomposition/retirement of the
+   `tests/contracts/compatibility/` shadow suites once modern owners cover the
+   retained behavior;
+3. #721 — split component/occurrence, drawing/presentation and Assembly
+   implementation ownership out of `model_objects.py` while preserving public
+   identities;
+4. #722 — move the presentation-only legacy Assembly lowering under explicit
+   compiler compatibility ownership and leave the active Assembly facade thin.
+
+After #721/#722, re-audit `runner.py`; split its reusable-model reflection,
+source-import sandbox and compile orchestration only if those responsibilities
+remain materially coupled.
 
 #610 remains blocked on `brainboxemb/template.cad.library#119`; do not invent
 a Forge-local plan/log contract before the template contract is accepted.
 
-Reconcile the remaining #61 umbrella against demonstrated consumer needs and
-actual native behavior before selecting another implementation slice. Treat
-downstream Sketch point/curve references and additional constraint families as
-independent logical changes when selected; each needs its own issue/branch/PR
-rather than reusing #61 as a catch-all implementation branch.
-
-Keep frontend modules grouped by semantic family; file size alone is not a
-reason for a new refactor issue.
-
 ## Later
 
-1. Continue the migrated Forge product/research backlog (#59-#72) according to
-   demonstrated consumer value and dependencies rather than treating the whole
-   historical backlog as release-blocking.
-2. Retire duplicated historical orchestration only after all real consumers and
-   public documentation have equivalent coverage.
+1. Continue the migrated generic Forge CAD/API backlog (#59-#72), including the
+   remaining #61 Sketch/constraint questions, after the selected architecture
+   cleanup unless a correctness blocker requires earlier work.
+2. Retire duplicated historical orchestration only after all real public or
+   compatibility consumers have equivalent coverage.
