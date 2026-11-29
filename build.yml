@@ -1,6 +1,6 @@
 schema: 1
 branch: issue/815-mitcad-attached-rectangle
-modules: []
+modules: [ci]
 library: true
 library_tests:
   - backends/mitcad/test_operations.py
