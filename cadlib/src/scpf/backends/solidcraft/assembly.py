@@ -126,15 +126,25 @@ def _validate_semantic_relationships(model: AssemblyIR):
             continue
         child = occurrences[relationship.child]
         parent = occurrences[relationship.parent]
-        if (
-            child.placement.rotation_axis is not None
-            or parent.placement.rotation_axis is not None
+        for occurrence, reference, role in (
+            (parent, relationship.parent_anchor, "parent"),
+            (child, relationship.child_anchor, "child"),
         ):
-            raise ModelError(
-                "rotated Placement in a normal attachment is not supported yet; "
-                "Forge cannot transform every semantic anchor reference through "
-                "occurrence rotation"
+            if occurrence.placement.rotation_axis is None:
+                continue
+            definition = next(
+                item for item in model.definitions
+                if item.id == occurrence.definition
             )
+            if not isinstance(
+                _semantic_anchor_frame(definition, reference),
+                AnchorFrameIR,
+            ):
+                raise ModelError(
+                    "rotated Placement in a normal attachment currently "
+                    "requires an AnchorFrame on the rotated "
+                    f"{role} occurrence"
+                )
 
 
 def _definition_by_id(model: AssemblyIR):
@@ -267,6 +277,37 @@ def _semantic_anchor_origin(
         }
     result["occurrence"] = occurrence
     return result
+
+
+def _rotated_anchor_origin_name(relationship_number: int, role: str) -> str:
+    """Stable authored name for a native origin that follows a rotated occurrence."""
+    return f"__scpf_rotated_attach_{relationship_number}_{role}"
+
+
+def _rotated_anchor_origin_command(
+    *,
+    name: str,
+    definition: ComponentDefinitionIR,
+    reference: AnchorReferenceIR,
+    occurrence,
+):
+    """Create an occurrence-local AnchorFrame before occurrence rotation.
+
+    SolidCraft joint.create inline point/z/x coordinates are world coordinates.
+    A native joint.origin created while the occurrence is still at its local
+    definition pose follows the occurrence when it is rotated later.
+    """
+    frame = _semantic_anchor_frame(definition, reference)
+    if not isinstance(frame, AnchorFrameIR):
+        raise ModelError("rotated attachment origin requires AnchorFrameIR")
+    return _command(
+        "joint.origin",
+        name=name,
+        occurrence=occurrence,
+        point=list(frame.origin),
+        z=list(frame.z),
+        x=list(frame.x),
+    )
 
 
 def _semantic_corner_native_x(anchor: str):
@@ -462,6 +503,7 @@ def _compile_assembly_ir_core_with_dependencies(
     shared_materials = {}
     positioned_at_copy = set()
     grounded_occurrence_ids = set()
+    rotated_attachment_origins = {}
 
     group_names = list(dict.fromkeys(
         occurrence.group
@@ -633,6 +675,30 @@ def _compile_assembly_ir_core_with_dependencies(
                 **params,
             ))
 
+    occurrence_by_id = {item.id: item for item in model.occurrences}
+    for relationship_number, relationship in enumerate(
+        model.relationships,
+        start=1,
+    ):
+        if relationship.as_built:
+            continue
+        parent = occurrence_by_id[relationship.parent]
+        child = occurrence_by_id[relationship.child]
+        for role, occurrence, reference in (
+            ("parent", parent, relationship.parent_anchor),
+            ("child", child, relationship.child_anchor),
+        ):
+            if occurrence.placement.rotation_axis is None:
+                continue
+            name = _rotated_anchor_origin_name(relationship_number, role)
+            commands.append(_rotated_anchor_origin_command(
+                name=name,
+                definition=definitions[occurrence.definition],
+                reference=reference,
+                occurrence=occurrence_refs[occurrence.id],
+            ))
+            rotated_attachment_origins[(relationship_number, role)] = name
+
     for occurrence in model.occurrences:
         relationship = relationships.get(occurrence.id)
         normal_relationship = (
@@ -660,18 +726,21 @@ def _compile_assembly_ir_core_with_dependencies(
             "occurrence": occurrence_refs[occurrence.id],
             "translate": list(position),
         }
-        if normal_relationship:
-            commands.append(_command("occurrence.move", **params))
-            continue
         if occurrence.placement.rotation_axis is not None:
             params["axis"] = list(occurrence.placement.rotation_axis)
             params["angle"] = f"{occurrence.placement.rotation_angle:g} deg"
+        if normal_relationship:
+            commands.append(_command("occurrence.move", **params))
+            continue
         if occurrence.id in grounded_occurrence_ids:
             params["move_grounded"] = True
         commands.append(_command("occurrence.move", **params))
 
     occurrence_by_id = {item.id: item for item in model.occurrences}
-    for relationship in model.relationships:
+    for relationship_number, relationship in enumerate(
+        model.relationships,
+        start=1,
+    ):
         child = occurrence_by_id[relationship.child]
         parent = occurrence_by_id[relationship.parent]
         child_occurrence = occurrence_refs[child.id]
@@ -697,11 +766,18 @@ def _compile_assembly_ir_core_with_dependencies(
         child_definition = definitions[child.definition]
         parent_position = parent.placement.position
         child_position = child.placement.position
-        parent_origin = _semantic_anchor_origin(
-            parent_definition,
-            relationship.parent_anchor,
-            parent_occurrence,
-            parent_position,
+        parent_origin_name = rotated_attachment_origins.get(
+            (relationship_number, "parent")
+        )
+        parent_origin = (
+            parent_origin_name
+            if parent_origin_name is not None
+            else _semantic_anchor_origin(
+                parent_definition,
+                relationship.parent_anchor,
+                parent_occurrence,
+                parent_position,
+            )
         )
 
         explicit_corner_pair = False
@@ -730,11 +806,18 @@ def _compile_assembly_ir_core_with_dependencies(
                 "occurrence": child_occurrence,
             }
         else:
-            child_origin = _semantic_anchor_origin(
-                child_definition,
-                relationship.child_anchor,
-                child_occurrence,
-                child_position,
+            child_origin_name = rotated_attachment_origins.get(
+                (relationship_number, "child")
+            )
+            child_origin = (
+                child_origin_name
+                if child_origin_name is not None
+                else _semantic_anchor_origin(
+                    child_definition,
+                    relationship.child_anchor,
+                    child_occurrence,
+                    child_position,
+                )
             )
 
         for parameter in parameters_in(
