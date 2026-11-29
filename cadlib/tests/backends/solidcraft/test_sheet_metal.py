@@ -217,6 +217,136 @@ class SolidCraftSheetMetalLoweringTests(unittest.TestCase):
                         "$contour_curves_1",
                     )
 
+    def test_sheet_continuation_parameters_keep_typed_native_roles(self):
+        flange_height = Parameter("flange_height", 18)
+        flange_angle = Parameter("flange_angle", 95)
+        hem_length = Parameter("hem_length", 12)
+        hem_gap = Parameter("hem_gap", 4)
+        path_radius = Parameter("path_radius", 3)
+        perforation_diameter = Parameter("perforation_diameter", 5)
+        perforation_pitch = Parameter("perforation_pitch", 8)
+        perforation_margin = Parameter("perforation_margin", 6)
+
+        rule = SheetRuleIR("Rule", 2, 2, 0.5)
+        cases = (
+            (
+                SheetEdgeFlangeIR(
+                    base=rectangle_blank(rule),
+                    edges=((40, 0, 2),),
+                    height=flange_height,
+                    angle=flange_angle,
+                ),
+                (
+                    ParameterIR("flange_height", 18),
+                    ParameterIR("flange_angle", 95, ("angle",)),
+                ),
+                "sheet.flange",
+                {"height": "flange_height", "angle": "flange_angle"},
+            ),
+            (
+                SheetHemIR(
+                    base=rectangle_blank(rule),
+                    edges=((40, 0, 2),),
+                    length=hem_length,
+                    gap=hem_gap,
+                ),
+                (
+                    ParameterIR("hem_length", 12),
+                    ParameterIR("hem_gap", 4),
+                ),
+                "sheet.hem",
+                {"length": "hem_length", "gap": "hem_gap"},
+            ),
+            (
+                SheetPathFlangeIR(
+                    base=rectangle_blank(rule),
+                    edge=(40, 0, 2),
+                    path=line_path(),
+                    radius=path_radius,
+                ),
+                (ParameterIR("path_radius", 3),),
+                "sheet.path_flange",
+                {"radius": "path_radius"},
+            ),
+            (
+                SheetPerforateIR(
+                    base=rectangle_blank(rule),
+                    diameter=perforation_diameter,
+                    pitch=perforation_pitch,
+                    margin=perforation_margin,
+                    pattern="square",
+                ),
+                (
+                    ParameterIR("perforation_diameter", 5),
+                    ParameterIR("perforation_pitch", 8),
+                    ParameterIR("perforation_margin", 6),
+                ),
+                "sheet.perforate",
+                {
+                    "diameter": "perforation_diameter",
+                    "pitch": "perforation_pitch",
+                    "margin": "perforation_margin",
+                    "pattern": "square",
+                },
+            ),
+        )
+
+        for root, parameters, command_name, expected in cases:
+            with self.subTest(command=command_name):
+                commands = compile_ir(
+                    ModelIR(root=root, parameters=parameters),
+                    "ParametricSheet",
+                )["commands"]
+                params = [
+                    row["params"]
+                    for row in commands
+                    if row["command"] == command_name
+                ][-1]
+                for key, value in expected.items():
+                    self.assertEqual(params[key], value)
+
+    def test_associative_fold_line_keeps_symbolic_chain_and_curve_reference(self):
+        depth = Parameter("depth", 40)
+        fold_line = SketchChainIR(
+            name="Fold line",
+            plane=PlaneIR("XY"),
+            segments=(
+                SketchChainSegmentIR(
+                    "line",
+                    (20, -(depth / 2)),
+                    (20, depth / 2),
+                ),
+            ),
+            closed=False,
+        )
+        root = SheetFoldIR(
+            base=rectangle_blank(SheetRuleIR("Rule", 2, 2, 0.5)),
+            line=fold_line,
+            angle=90,
+            fixed=(-30, 0, 0),
+        )
+        commands = compile_ir(
+            ModelIR(
+                root=root,
+                parameters=(ParameterIR("depth", 40),),
+            ),
+            "AssociativeFold",
+        )["commands"]
+        line = next(
+            row for row in commands
+            if row["command"] == "sketch.line"
+        )
+        self.assertEqual(
+            line["params"]["points"],
+            [[20, "-(depth / 2)"], [20, "depth / 2"]],
+        )
+        self.assertEqual(line["params"]["ids"], ["l1"])
+        fold = commands[-1]
+        self.assertEqual(fold["command"], "sheet.fold")
+        self.assertEqual(fold["params"]["sketch"], "Fold line")
+        self.assertEqual(fold["params"]["curve"], "l1")
+        self.assertNotIn("points", fold["params"])
+
     def test_contour_flange_binds_open_chain_curves(self):
         contour = SketchChainIR(
             name="Contour",
