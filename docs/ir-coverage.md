@@ -34,7 +34,7 @@ Current conservative family-level inventory:
 - legacy: **0 / 20 (0%)**
 - families with at least some typed IR: **20 / 20 (100%)**
 - physical SCPF owners on the integration candidate: **64**
-- owners with current end-to-end `scpf-mitcad` evidence: **14 / 64 qualified; `attached-circle-through-all` is the #782 candidate pending native qualification**
+- owners with current end-to-end `scpf-mitcad` evidence: **15 / 64 (23.4%)**
 
 The family percentages are intentionally unweighted. They show migration shape,
 not effort or backend parity.
@@ -50,7 +50,7 @@ not effort or backend parity.
 | Sketch entities, constraints, dimensions | complete | partial | partial | qualified slices | #560 completes current public Sketch entity/operation semantics by reusing #554 SketchChainIR and adding Text plus Sketch-local rectangular-pattern/mirror source identity; support/consumer composition is tracked separately. |
 | 2D profiles | complete | yes | partial | qualified slices | #534 covers public Circle/Polygon/Rectangle/RoundedRectangle/Slot closed-profile constructors; text/open connected geometry remains in the broader Sketch-entity family. |
 | Regions/profile membership | complete | yes | partial | qualified slices | #561 covers current public all-profile, exact-region and explicit Sketch-local selector intent; Mitcad support remains backend catch-up. |
-| Extrude | complete | yes | partial | qualified slices | #561 covers current public standalone/attached finite positive/negative/symmetric and through-all cut semantics over typed Sketch graphs/regions; #771 qualifies native centered RectangleProfileIR finite positive/negative/symmetric extrusion with parameter-preserving Sketch dimensions; #775 qualifies native TOP-attached CircleProfileIR finite join support with replay-bound body and face identity on `round-top-sketch`; #782 adds candidate native TOP-attached CircleProfileIR THROUGH_ALL cut with inward orientation; finite attached cut, other supports, rotated sketches and broader profile support remain backend catch-up. |
+| Extrude | complete | yes | partial | qualified slices | #561 covers current public standalone/attached finite positive/negative/symmetric and through-all cut semantics over typed Sketch graphs/regions; #771 qualifies native centered RectangleProfileIR finite positive/negative/symmetric extrusion with parameter-preserving Sketch dimensions; #775 qualifies native TOP-attached CircleProfileIR finite join support with replay-bound body and face identity on `round-top-sketch`; #782 qualifies native TOP-attached CircleProfileIR THROUGH_ALL cut by preserving Forge `direction="negative"` as Mitcad `flip: true` on `attached-circle-through-all`; finite attached cut, other supports, rotated sketches and broader profile support remain backend catch-up. |
 | Revolve | complete | yes | partial | qualified slices | #586 reuses the complete Sketch graph for the current working standalone Revolve surface: Circle/Rectangle/RoundedRectangle/Polygon/closed connected profile, symmetric sweep and symbolic AxisLine/angle intent; Slot/Text/pattern remain outside the current Revolve compiler surface and Mitcad remains a qualified subset. |
 | Boolean body operations | complete | partial | partial | qualified slices | #581 represents join/cut/intersect as recursive BodyIR × BodyIR composition in authored order. SolidCraft retains qualified primitive/Extrude/Revolve tool lowering; #758 adds a qualified Mitcad slice where an already-supported standalone ExtrudeIR is the native Boolean tool. #767 qualifies standalone ExtrudeIR target/tool composition with path-local helper bindings through the shared `extrude-boolean-stepped` SolidCraft/Mitcad owner. Other BodyIR tool families remain backend catch-up. |
 | Topology/reference selectors | complete | yes | partial | qualified slices | #562 types the current public face-boundary, principal-parallel, cardinal direction-pair, named Polygon segment/vertex and explicit fixed-pick selector vocabulary; Mitcad support remains a backend subset. |
@@ -130,3 +130,6 @@ solver dimensions and shared SolidCraft/Mitcad geometry parity on
 #775 then qualifies TOP-attached CircleProfileIR finite join through explicit
 replay-bound native body/face identity and shared geometry parity on
 `round-top-sketch`.
+#782 then qualifies the matching TOP-attached CircleProfileIR THROUGH_ALL cut,
+preserving Forge negative direction as Mitcad inward `flip: true`, with shared
+SolidCraft/Mitcad geometry parity on `attached-circle-through-all`.
