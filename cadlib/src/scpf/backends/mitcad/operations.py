@@ -477,22 +477,23 @@ def _attached_top_circle_extrude_document(
         node.operation == "join"
         and not node.through_all
         and node.distance is not None
+        and node.direction == "positive"
     )
     through_all_cut = (
         node.operation == "cut"
         and node.through_all
         and node.distance is None
+        and node.direction == "negative"
     )
     if (
         not (finite_join or through_all_cut)
-        or node.direction != "positive"
         or not isinstance(support, SketchSupportIR)
         or support.parent != "top"
         or node.target != support.target
     ):
         raise ModelError(
-            "Mitcad attached ExtrudeIR currently requires positive "
-            "TOP-supported finite join or through-all cut semantics"
+            "Mitcad attached ExtrudeIR currently requires positive finite join "
+            "or negative TOP through-all cut semantics"
         )
     if model.configuration is not None:
         raise ModelError(
