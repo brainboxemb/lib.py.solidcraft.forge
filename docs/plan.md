@@ -208,7 +208,10 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-The compiler-boundary rewrite selected by #695 is complete on permanent `dev`:
+The compiler-boundary rewrite selected by #695 and the post-rewrite
+architecture cleanup selected by #718 are complete on permanent `dev`.
+
+The normal product path is:
 
 ```text
 Python OO authoring
@@ -219,58 +222,39 @@ Python OO authoring
     -> real CAD runtime verification
 ```
 
-Blocks A-D (#697, #704, #708, #711) are complete and the normal product path
-is guarded against legacy authoring -> backend shortcuts. The first explicit
-Sketch constraint slice from #61 / PR #715 is also qualified on permanent
-`dev`.
+Blocks A-D (#697, #704, #708, #711) guard that vertical path. The follow-up
+ownership sequence is also complete:
 
-Post-rewrite architecture audit #718 confirms that the vertical compiler,
-backend and replay boundaries are now sound. #719 and #720 have since removed
-the two largest remaining transition structures: the multi-domain Shape
-implementation hub and the mixed-layer compatibility-test shadow. Remaining
-structural debt is primarily horizontal ownership inside the reusable
-component/Assembly authoring facade and the explicitly bounded legacy Assembly
-presentation path.
+- #719 / PR #724: the public Shape API is a facade over frontend domain owners;
+- #720 / PR #727: the mixed-layer compatibility-test shadow is retired;
+- #721 / PR #731: reusable component, occurrence, drawing and Assembly objects
+  have explicit frontend owners;
+- #722 / PR #734: drawing/exploded Assembly compatibility lowering is isolated
+  under compiler ownership;
+- #735 / PR #736: reusable-model factories and trusted source loading are split
+  from the thin `runner.py` execution facade.
+
+The current qualified permanent `dev` head for that sequence is
+`394c5994f24836fd57eda593628d6a0b45ba4e1e`; permanent qualification/build
+run 46260799017 is green.
 
 Do not split modules merely by size. The audit explicitly did not select
-`frontend/sketch.py`, `ir/serialization.py`, replay, or backend domain
-modules for size-only refactors.
+`frontend/sketch.py`, IR serialization, replay, or backend domain modules for
+size-only refactors.
 
 ## Next
 
-#719 / PR #724 and #720 / PR #727 are complete on permanent `dev`.
-
-#720 retired `tests/contracts/compatibility/` completely. Historical
-whole-pipeline comparisons are now decomposed into source-owned frontend, IR,
-backend and integration tests; a layout guard prevents the shadow directory
-from being recreated. Exact-head PR CI 46252846228 is green with 416 library
-tests, and permanent dev build/qualification/publication 46253297653 is green.
-
-#721 / PR #731 is complete on permanent `dev`. `scpf.model_objects`
-is now a thin compatibility facade; component/occurrence authoring, drawing
-values and Assembly/presentation authoring live in explicit frontend owners.
-PR CI 46254104282 is green with 421 library tests, and permanent dev
-build/qualification/publication 46254498872 is green.
-
-Continue the selected architecture cleanup with:
-
-1. #722 — move the presentation-only legacy Assembly lowering under explicit
-   compiler compatibility ownership and leave the active Assembly facade thin.
-
-After #721/#722, re-audit `runner.py`; split its reusable-model reflection,
-source-import sandbox and compile orchestration only if those responsibilities
-remain materially coupled.
-
-#610 remains blocked on `brainboxemb/template.cad.library#119`; do not invent
-a Forge-local plan/log contract before the template contract is accepted.
+1. #728 — require sheet-history continuation to target semantic sheet material
+   (`SheetBodyIR`) rather than generic `BodyIR`. Preserve valid persisted
+   sheet designs and keep general solid features able to consume sheet bodies.
+2. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
+   invent a Forge-local plan/log contract before the template contract is
+   accepted.
 
 ## Later
 
-1. #728 — make sheet-history continuation require semantic sheet material
-   (`SheetBodyIR`) rather than generic `BodyIR`; this correctness invariant
-   was exposed by #720 and remains separately owned.
-2. Continue the migrated generic Forge CAD/API backlog (#59-#72), including the
-   remaining #61 Sketch/constraint questions, after the selected architecture
-   cleanup unless a correctness blocker requires earlier work.
-3. Retire duplicated historical orchestration only after all real public or
+1. Continue the migrated generic Forge CAD/API backlog (#59-#72), including the
+   remaining #61 Sketch/constraint questions, after #728 unless a correctness
+   blocker requires different ordering.
+2. Retire duplicated historical orchestration only after all real public or
    compatibility consumers have equivalent coverage.
