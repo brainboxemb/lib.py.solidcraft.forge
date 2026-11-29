@@ -25,12 +25,14 @@ from scpf import (
     Y,
 )
 from scpf.ir import (
+    AnchoredCylinderIR,
     AxisLineIR,
     BodyIR,
     BossFeatureIR,
     BoundOffsetIR,
     ChamferIR,
     CircularPatternIR,
+    CylinderIR,
     FeaturePlacementIR,
     FeatureRefIR,
     ExtrudeIR,
@@ -50,6 +52,22 @@ from scpf.ir import (
 
 
 class FeatureAuthoringIRTests(unittest.TestCase):
+    def test_anchored_cylinder_join_is_semantic_body_history(self):
+        plate = Box(80, 50, 8, anchor=Anchor.BOTTOM)
+        boss = Cylinder(d=24, h=14).attach(
+            plate,
+            parent=Anchor.TOP,
+            child=Anchor.BOTTOM,
+        )
+        root = normalize_shape(plate + boss).root
+
+        self.assertIsInstance(root, AnchoredCylinderIR)
+        self.assertIsInstance(root.target, PlacementIR)
+        self.assertIsInstance(root.cylinder, CylinderIR)
+        self.assertEqual(root.operation, "join")
+        self.assertEqual(root.placement.parent_anchor, "top")
+        self.assertEqual(root.placement.child_anchor, "bottom")
+
     def test_anchored_hole_is_typed_feature_history(self):
         x = Parameter("hole_x", 7)
         diameter = Parameter("bore_d", 6)
