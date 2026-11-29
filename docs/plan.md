@@ -266,23 +266,23 @@ Normal `dev` and experimental `exp` work proceed independently.
 1. Continue bounded Mitcad backend parity against the already-complete semantic
    IR; do not start another general compiler/frontend architecture rewrite.
 2. #771, #775, #782, #787, #791, #800, #804, #815, #821, #827,
-   #832 and #846 are complete: centered/fixed-offset `RectangleProfileIR`
-   finite extrusion, bounded TOP-attached join/cut semantics, the
-   `PlacementIR(BoxIR)` target generalization, fixed attached
+   #832, #846 and #874 are complete: centered/fixed-offset
+   `RectangleProfileIR` finite extrusion, bounded TOP-attached join/cut
+   semantics, the `PlacementIR(BoxIR)` target generalization, fixed attached
    Polygon/Rectangle THROUGH_ALL cuts, fixed non-origin Circle/Rectangle
-   centers, equal-distance Z-parallel Box Chamfer, and ordered post-Chamfer
-   topology rebinding before an attached Circle THROUGH_ALL cut are qualified.
-   Negative finite TOP cut preserves authored direction with positive stored
-   distance and native inward `flip: true`; positive finite distance still
-   follows the TOP sketch normal outward. Mitcad end-to-end owner evidence is
-   22 / 69 (31.9%). #874 is the current backend slice: extend the same ordered
-   history rule to a Z-parallel Box `FilletIR`, executing the Fillet first and
-   then freshly rebinding the resulting body/TOP face before the attached Circle
-   THROUGH_ALL cut. Use the focused `top-sketch-after-fillet` owner; do not
-   carry pre-Fillet topology identity across that boundary. Keep face-boundary
-   or non-Z Fillet history, finite operations after Fillet, broader
-   profiles/support faces, configuration and PatternIR fail-closed until
-   separately selected.
+   centers, equal-distance Z-parallel Box Chamfer, and ordered late topology
+   rebinding after both Chamfer and Fillet before an attached Circle THROUGH_ALL
+   cut are qualified. Negative finite TOP cut preserves authored direction with
+   positive stored distance and native inward `flip: true`; positive finite
+   distance still follows the TOP sketch normal outward. Mitcad end-to-end owner
+   evidence is 23 / 70 (32.9%). #880 is the current backend slice: preserve
+   parameter-driven `CircleProfileIR.center` through native Sketch coordinate
+   dimensions from a fixed origin to a movable Circle center point, reusing the
+   same transport for standalone and attached Circle extrusion. Strengthen the
+   existing `box-attached-circle-through-all` owner by restoring its X=15 mm
+   bore offset as a model parameter. Keep parameterized multi-circle regions,
+   parameter-driven Rectangle centers, PatternIR, broader profiles/support
+   faces and configuration fail-closed until separately selected.
 3. For short-lived experimental product branches, use targeted host-side
    `build.yml.library_tests` plus only the physical owners needed for real
    runtime qualification. Product PRs do not edit `docs/ir-coverage.md`;
