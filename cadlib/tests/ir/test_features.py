@@ -250,8 +250,8 @@ class FeatureAuthoringIRTests(unittest.TestCase):
         ).root
 
         self.assertIsInstance(patterned, RectangularPatternIR)
-        self.assertEqual(patterned.sources, (FeatureRefIR(("root", "base")),))
-        resolved = resolve_feature_ref(patterned, patterned.sources[0])
+        self.assertEqual(patterned.sources, (FeatureRefIR(("root",)),))
+        resolved = resolve_feature_ref(patterned.base, patterned.sources[0])
         self.assertIsInstance(resolved, ExtrudeIR)
         self.assertEqual(resolved.operation, "cut")
         self.assertTrue(resolved.through_all)
