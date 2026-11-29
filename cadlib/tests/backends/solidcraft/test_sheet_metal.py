@@ -2,10 +2,13 @@
 import unittest
 
 from scpf.backends.solidcraft import compile_ir
+from scpf.compiler import ModelError
 from scpf.core import Parameter
 from scpf.ir import (
+    BoxIR,
     ModelIR,
     ParameterIR,
+    PlacementIR,
     PlaneIR,
     RectangleProfileIR,
     SheetBaseIR,
@@ -460,6 +463,33 @@ class SolidCraftSheetMetalLoweringTests(unittest.TestCase):
         )
         self.assertTrue(all(row["params"]["connect"] for row in geometry))
 
+
+
+    def test_sheet_continuation_backend_rejects_non_sheet_base_even_if_ir_validation_is_bypassed(self):
+        ordinary = PlacementIR(
+            primitive=BoxIR(80, 40, 2),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        for node_type in (
+            SheetFoldIR,
+            SheetEdgeFlangeIR,
+            SheetHemIR,
+            SheetPathFlangeIR,
+            SheetPerforateIR,
+        ):
+            with self.subTest(node=node_type.__name__):
+                malformed = object.__new__(node_type)
+                object.__setattr__(malformed, "base", ordinary)
+                with self.assertRaisesRegex(
+                    ModelError,
+                    "existing semantic sheet material",
+                ):
+                    compile_ir(
+                        ModelIR(root=malformed, parameters=()),
+                        "MalformedSheet",
+                    )
 
 if __name__ == "__main__":
     unittest.main()
