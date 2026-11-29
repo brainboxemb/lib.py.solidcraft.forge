@@ -470,6 +470,32 @@ class MitcadOperationLoweringTests(unittest.TestCase):
                 "ParameterizedCircleCenter",
             )
 
+    def test_shifted_concentric_circle_region_uses_center_relative_selector(self):
+        root = ExtrudeIR(
+            sketch=SketchIR(
+                name="ShiftedAnnulus",
+                plane=PlaneIR("XY"),
+                profiles=(
+                    CircleProfileIR(20, center=(4, -3)),
+                    CircleProfileIR(10, center=(4, -3)),
+                ),
+            ),
+            regions=(RegionIR(outer=0, holes=(1,)),),
+            distance=8,
+            direction="positive",
+        )
+        document = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "ShiftedAnnulus",
+        )
+        sketch = document["commands"][-2]["def"]
+        extrude = document["commands"][-1]["def"]
+        self.assertEqual(sketch["entities"][0]["at"], [4.0, -3.0])
+        self.assertEqual(
+            extrude["profiles"][0]["point"],
+            [11.5, -3.0],
+        )
+
     def test_multi_circle_extrude_requires_one_shared_fixed_center(self):
         root = ExtrudeIR(
             sketch=SketchIR(
