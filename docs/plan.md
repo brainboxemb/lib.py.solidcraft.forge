@@ -253,18 +253,20 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 1. Continue bounded Mitcad backend parity against the already-complete semantic
    IR; do not start another general compiler/frontend architecture rewrite.
-2. #771, #775, #782, #787, #791, #800, #804 and #815 are complete:
-   centered/fixed-offset `RectangleProfileIR` finite extrusion, TOP-attached
-   Circle join and THROUGH_ALL cut, the `PlacementIR(BoxIR)` target
-   generalization, fixed attached Polygon/Rectangle THROUGH_ALL cuts, and fixed
-   non-origin Circle/Rectangle centers are qualified. Mitcad end-to-end owner
-   evidence is 18 / 66 (27.3%). #821 is the current backend slice: allow
-   `PlacementIR(BoxIR)` as the target of positive finite TOP-attached join
-   across the already-qualified CircleProfileIR and RectangleProfileIR forms,
-   and qualify one focused `box-attached-rectangle-pad` owner. Keep finite
-   attached cut, RoundedRectangle/Slot/Polygon finite joins, non-TOP support,
-   modifier/history targets, parameter-driven centers and PatternIR fail-closed
-   until separately selected.
+2. #771, #775, #782, #787, #791, #800, #804, #815 and #821 are
+   complete: centered/fixed-offset `RectangleProfileIR` finite extrusion,
+   TOP-attached Circle join and THROUGH_ALL cut, the `PlacementIR(BoxIR)`
+   target generalization, fixed attached Polygon/Rectangle THROUGH_ALL cuts,
+   fixed non-origin Circle/Rectangle centers, and positive finite Box-attached
+   Circle/Rectangle join are qualified. Mitcad end-to-end owner evidence is
+   19 / 67 (28.4%). #827 is the current backend slice: add positive finite
+   TOP-attached cut with finite distance, replay-bound participant and native
+   inward `flip: true`; qualify Circle on the existing standalone-Extrude/Box
+   targets and Rectangle on Box, with one focused
+   `box-attached-rectangle-pocket` owner. Keep symmetric/negative finite
+   attached semantics, RoundedRectangle/Slot/Polygon finite operations, non-TOP
+   support, modifier/history targets, parameter-driven centers and PatternIR
+   fail-closed until separately selected.
 3. For short-lived experimental product branches, use targeted host-side
    `build.yml.library_tests` plus only the physical owners needed for real
    runtime qualification. Product PRs do not edit `docs/ir-coverage.md`;
