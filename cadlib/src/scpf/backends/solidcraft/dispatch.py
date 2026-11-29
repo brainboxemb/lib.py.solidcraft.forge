@@ -32,6 +32,7 @@ from ...core import (
 )
 from ...ir import (
     AppearanceAssignmentIR,
+    AnchoredCylinderIR,
     AxisLineIR,
     BodyIR,
     BossFeatureIR,
@@ -116,7 +117,7 @@ from .primitives import (
     _csg_primitive_command,
 )
 from .features import (
-    _hole_commands, _plastic_feature_commands,
+    _anchored_cylinder_commands, _hole_commands, _plastic_feature_commands,
     _rectangular_pattern_commands, _circular_pattern_commands,
 )
 from .operations import (
@@ -192,6 +193,9 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
 
     if isinstance(node, BooleanIR):
         return _boolean_commands(model, node, name)
+
+    if isinstance(node, AnchoredCylinderIR):
+        return _anchored_cylinder_commands(model, node, name)
 
     if isinstance(node, HoleIR):
         return _hole_commands(model, node, name)
