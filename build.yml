@@ -1,10 +1,10 @@
 schema: 1
-branch: issue/821-mitcad-box-finite-join
+branch: issue/827-mitcad-finite-attached-cut
 modules: [ci]
 library: true
 library_tests:
   - backends/mitcad/test_operations.py
 models:
-  - box-attached-rectangle-pad
+  - box-attached-rectangle-pocket
 api_probes: []
 tasks: [test]

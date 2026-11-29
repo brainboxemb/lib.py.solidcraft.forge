@@ -24,6 +24,7 @@ EXPECTED_IDS = {
     "attached-through-all",
     "box-attached-circle-through-all",
     "box-attached-rectangle-pad",
+    "box-attached-rectangle-pocket",
     "box-attached-rectangle-through-all",
     "bracket",
     "circle-negative-extrude",
@@ -108,6 +109,7 @@ MITCAD_IDS = {
     "attached-through-all",
     "box-attached-circle-through-all",
     "box-attached-rectangle-pad",
+    "box-attached-rectangle-pocket",
     "box-attached-rectangle-through-all",
     "attached-circle-through-all",
     "extrude-boolean-cut",
@@ -129,6 +131,7 @@ MITCAD_IDS = {
 MITCAD_FOCUSED_IDS = {
     "box-attached-circle-through-all",
     "box-attached-rectangle-pad",
+    "box-attached-rectangle-pocket",
     "box-attached-rectangle-through-all",
     "attached-circle-through-all",
     "cylinder-subtract",

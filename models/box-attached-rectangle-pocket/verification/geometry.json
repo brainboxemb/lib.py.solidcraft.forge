@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "bounds_min": [
+    -40,
+    -25,
+    0
+  ],
+  "bounds_max": [
+    40,
+    25,
+    12
+  ],
+  "bounds_tolerance_mm": 0.25,
+  "volume_mm3": 47000,
+  "volume_tolerance_mm3": 15,
+  "watertight": true,
+  "bounds_sufficient": false,
+  "surface_distance_probes": [
+    {
+      "label": "finite pocket center",
+      "point": [
+        12,
+        -6,
+        9
+      ],
+      "distance_mm": 2,
+      "tolerance_mm": 0.25
+    },
+    {
+      "label": "finite pocket near long wall",
+      "point": [
+        20,
+        -6,
+        9
+      ],
+      "distance_mm": 2,
+      "tolerance_mm": 0.25
+    }
+  ]
+}
