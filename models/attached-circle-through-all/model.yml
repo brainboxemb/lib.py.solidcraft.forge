@@ -1,0 +1,16 @@
+schema: 1
+purpose: verification
+section: features
+priority: 100
+title: Attached circle through-all
+tagline: One TOP-attached circular Sketch cuts through its target natively
+description: >
+  A Ø60 mm circular Sketch is extruded into a 12 mm disc. A second Ø10 mm
+  circle is attached to the semantic TOP face and cuts THROUGH_ALL through the
+  same target. SolidCraft and Mitcad consume the same SCPF source.
+parameters: Ø60 × 12 mm disc; Ø10 mm concentric through bore
+stages:
+  - Extrude the standalone disc profile
+  - Resolve the native TOP support face
+  - Attach the bore Sketch to that face
+  - Cut THROUGH_ALL into the bound target body
