@@ -4,16 +4,54 @@ Private normalization module behind :mod:`scpf.ir`.
 """
 from __future__ import annotations
 
-from ...core import Depth, Parameter, Shape, _hole_spec, parameters_in
+from ...frontend.features import HoleFeatureShape, _hole_spec
+from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
+from ...frontend.scalars import Parameter, parameters_in
+from ...frontend.selectors import Depth
+from ...frontend.shape import Shape, TypedShape
+from ...frontend.sheet_metal import (
+    SheetBaseShape,
+    SheetContourFlangeShape,
+    SheetEdgeFlangeShape,
+    SheetFoldShape,
+    SheetHemShape,
+    SheetPathFlangeShape,
+    SheetPerforateShape,
+)
+from ...frontend.sketch import (
+    SketchRectangularPatternShape,
+    SketchRevolveShape,
+)
 from ..base import ParameterIR
-from ..body import LegacyShapeIR
+
+
+_TYPED_METADATA = frozenset({
+    "kind",
+    "data",
+    "_configuration",
+    "_feature_name",
+    "_feature_suppressed",
+})
+
+
+def _typed_values(value: TypedShape):
+    """Yield named semantic state, never the legacy kind/data snapshot."""
+    return tuple(
+        item
+        for name, item in vars(value).items()
+        if name not in _TYPED_METADATA
+    )
+
 
 def _collect_parameters(value, found=None):
     """Collect named symbolic parameters in deterministic first-use order."""
     if found is None:
         found = {}
 
-    if isinstance(value, Shape):
+    if isinstance(value, TypedShape):
+        _collect_parameters(_typed_values(value), found)
+        return found
+    if type(value) is Shape:
         _collect_parameters(value.data, found)
         return found
 
@@ -41,7 +79,32 @@ def _count_parameter_names(value, found=None):
     if found is None:
         found = set()
 
-    if isinstance(value, Shape):
+    if isinstance(value, RectangularPatternShape):
+        found.update(
+            parameter.name
+            for parameter in parameters_in(value.count1, value.count2)
+        )
+        _count_parameter_names(value.source, found)
+        return found
+    if isinstance(value, SketchRectangularPatternShape):
+        found.update(
+            parameter.name
+            for parameter in parameters_in(value.count, value.count2)
+        )
+        _count_parameter_names(value.source, found)
+        return found
+    if isinstance(value, CircularPatternShape):
+        found.update(
+            parameter.name for parameter in parameters_in(value.count)
+        )
+        _count_parameter_names(value.source, found)
+        return found
+
+    if isinstance(value, TypedShape):
+        _count_parameter_names(_typed_values(value), found)
+        return found
+
+    if type(value) is Shape:
         if value.kind == "rectangular_pattern":
             (
                 original,
@@ -105,7 +168,6 @@ def _count_parameter_names(value, found=None):
         for item in value.values():
             _count_parameter_names(item, found)
         return found
-
     if isinstance(value, (tuple, list)):
         for item in value:
             _count_parameter_names(item, found)
@@ -117,7 +179,44 @@ def _angle_parameter_names(value, found=None):
     if found is None:
         found = set()
 
-    if isinstance(value, Shape):
+    if isinstance(value, HoleFeatureShape):
+        angle = value.countersink_angle
+        if angle is not None:
+            found.update(
+                parameter.name for parameter in parameters_in(angle)
+            )
+        return found
+    if isinstance(value, SheetFoldShape):
+        found.update(parameter.name for parameter in parameters_in(value.angle))
+        _angle_parameter_names(value.source, found)
+        return found
+    if isinstance(value, SheetEdgeFlangeShape):
+        found.update(parameter.name for parameter in parameters_in(value.angle))
+        _angle_parameter_names(value.source, found)
+        return found
+    if isinstance(value, CircularPatternShape):
+        if value.angle is not None:
+            found.update(
+                parameter.name for parameter in parameters_in(value.angle)
+            )
+        _angle_parameter_names(value.source, found)
+        return found
+    if isinstance(value, SketchRevolveShape):
+        found.update(parameter.name for parameter in parameters_in(value.angle))
+        _angle_parameter_names(
+            (
+                value.profiles,
+                value.operations,
+            ),
+            found,
+        )
+        return found
+
+    if isinstance(value, TypedShape):
+        _angle_parameter_names(_typed_values(value), found)
+        return found
+
+    if type(value) is Shape:
         if value.kind == "hole":
             angle = _hole_spec(value)["countersink_angle"]
             if angle is not None:
@@ -172,7 +271,6 @@ def _angle_parameter_names(value, found=None):
         for item in value.values():
             _angle_parameter_names(item, found)
         return found
-
     if isinstance(value, (tuple, list)):
         for item in value:
             _angle_parameter_names(item, found)
@@ -184,7 +282,120 @@ def _length_parameter_names(value, found=None):
     if found is None:
         found = set()
 
-    if isinstance(value, Shape):
+    if isinstance(value, HoleFeatureShape):
+        spec = _hole_spec(value)
+        for field in (
+            "diameter",
+            "depth",
+            "counterbore_diameter",
+            "counterbore_depth",
+            "countersink_diameter",
+            "thread_depth",
+        ):
+            candidate = spec[field]
+            if candidate is not None and candidate is not Depth.THROUGH_ALL:
+                _length_parameter_names(candidate, found)
+        ease_out = spec["ease_out"]
+        if ease_out is not None and not isinstance(ease_out, str):
+            _length_parameter_names(ease_out, found)
+        if spec["direction"] is not None:
+            _length_parameter_names(spec["direction"], found)
+        return found
+
+    if isinstance(value, SheetBaseShape):
+        _length_parameter_names(
+            (
+                value.origin,
+                value.plane_offset,
+                value.profiles,
+                value.operations,
+                value.thickness,
+                value.bend_radius,
+            ),
+            found,
+        )
+        return found
+    if isinstance(value, SheetContourFlangeShape):
+        _length_parameter_names(
+            (
+                value.contour,
+                value.distance,
+                value.thickness,
+                value.bend_radius,
+            ),
+            found,
+        )
+        return found
+    if isinstance(value, SheetFoldShape):
+        _length_parameter_names(
+            (value.source, value.line, value.fixed),
+            found,
+        )
+        return found
+    if isinstance(value, SheetEdgeFlangeShape):
+        _length_parameter_names(
+            (value.source, value.height),
+            found,
+        )
+        return found
+    if isinstance(value, SheetHemShape):
+        _length_parameter_names(
+            (value.source, value.length, value.gap),
+            found,
+        )
+        return found
+    if isinstance(value, SheetPathFlangeShape):
+        _length_parameter_names(
+            (value.source, value.path, value.radius),
+            found,
+        )
+        return found
+    if isinstance(value, SheetPerforateShape):
+        _length_parameter_names(
+            (value.source, value.diameter, value.pitch, value.margin),
+            found,
+        )
+        return found
+    if isinstance(value, RectangularPatternShape):
+        _length_parameter_names(value.source, found)
+        _length_parameter_names(value.spacing1, found)
+        if value.spacing2 is not None:
+            _length_parameter_names(value.spacing2, found)
+        return found
+    if isinstance(value, SketchRectangularPatternShape):
+        _length_parameter_names(value.source, found)
+        _length_parameter_names(value.spacing, found)
+        if value.spacing2 is not None:
+            _length_parameter_names(value.spacing2, found)
+        return found
+    if isinstance(value, CircularPatternShape):
+        _length_parameter_names(value.source, found)
+        if not isinstance(value.axis, str):
+            origin, _direction = value.axis
+            _length_parameter_names(origin, found)
+        return found
+    if isinstance(value, SketchRevolveShape):
+        _length_parameter_names(
+            (
+                value.sketch_name,
+                value.plane,
+                value.origin,
+                value.offset,
+                value.profiles,
+                value.axis,
+                value.direction,
+                value.operations,
+                value.rotation,
+            ),
+            found,
+        )
+        return found
+
+    if isinstance(value, TypedShape):
+        _length_parameter_names(_typed_values(value), found)
+        return found
+
+    if type(value) is Shape:
         if value.kind == "hole":
             spec = _hole_spec(value)
             for field in (
@@ -201,9 +412,6 @@ def _length_parameter_names(value, found=None):
             ease_out = spec["ease_out"]
             if ease_out is not None and not isinstance(ease_out, str):
                 _length_parameter_names(ease_out, found)
-            # Parameter-driven direction is outside typed Hole semantics in
-            # #550. Retain its compatibility role while such a model remains
-            # on LegacyShapeIR instead of misclassifying countersink angle.
             direction = spec["direction"]
             if direction is not None:
                 _length_parameter_names(direction, found)
@@ -300,9 +508,6 @@ def _length_parameter_names(value, found=None):
                 _length_parameter_names(origin, found)
             return found
         if value.kind == "sketch_base_revolve":
-            # The Revolve sweep is the only currently-qualified angle-valued
-            # Shape payload. Every other symbolic value in this payload retains
-            # the pre-existing CAD-length interpretation.
             for index, item in enumerate(value.data):
                 if index != 5:
                     _length_parameter_names(item, found)
@@ -314,7 +519,6 @@ def _length_parameter_names(value, found=None):
         for item in value.values():
             _length_parameter_names(item, found)
         return found
-
     if isinstance(value, (tuple, list)):
         for item in value:
             _length_parameter_names(item, found)
@@ -329,7 +533,23 @@ def _ratio_parameter_names(value, found=None):
     if found is None:
         found = set()
 
-    if isinstance(value, Shape):
+    if isinstance(value, SheetBaseShape):
+        found.update(
+            parameter.name for parameter in parameters_in(value.k_factor)
+        )
+        return found
+    if isinstance(value, SheetContourFlangeShape):
+        found.update(
+            parameter.name for parameter in parameters_in(value.k_factor)
+        )
+        _ratio_parameter_names(value.contour, found)
+        return found
+
+    if isinstance(value, TypedShape):
+        _ratio_parameter_names(_typed_values(value), found)
+        return found
+
+    if type(value) is Shape:
         if value.kind == "sheet_base":
             _sketch_name, _plane, _origin, _offset, _profiles, _operations, _thickness, _radius, k_factor, _rule = value.data
             found.update(parameter.name for parameter in parameters_in(k_factor))
