@@ -53,6 +53,19 @@ def circle_extrude(diameter, distance, *, offset=0, rotation=None):
     )
 
 
+def rectangle_extrude(width, depth, distance, *, direction="positive", center=(0, 0)):
+    return ExtrudeIR(
+        sketch=SketchIR(
+            name="Rectangle",
+            plane=PlaneIR("XY"),
+            profiles=(RectangleProfileIR(width, depth, center=center),),
+        ),
+        regions=(RegionIR(outer=0),),
+        distance=distance,
+        direction=direction,
+    )
+
+
 class MitcadOperationLoweringTests(unittest.TestCase):
     def test_face_boundary_chamfer_uses_runtime_topology_binding(self):
         model = ModelIR(
@@ -286,12 +299,74 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         with self.assertRaisesRegex(ModelError, "rotated sketches"):
             compile_ir(ModelIR(root=root, parameters=()), "RotatedExtrude")
 
+    def test_rectangle_extrude_preserves_parameter_dimensions(self):
+        width = Parameter("width", 40)
+        depth = Parameter("depth", 20)
+        height = Parameter("height", 8)
+        model = ModelIR(
+            root=rectangle_extrude(width, depth, height),
+            parameters=(
+                ParameterIR("width", 40),
+                ParameterIR("depth", 20),
+                ParameterIR("height", 8),
+            ),
+        )
+
+        document = compile_ir(model, "RectangleExtrude")
+        self.assertEqual(
+            [row["cmd"] for row in document["commands"][:3]],
+            ["add_parameter", "add_parameter", "add_parameter"],
+        )
+        sketch = document["commands"][-2]["def"]
+        extrude = document["commands"][-1]["def"]
+        self.assertEqual(sketch["type"], "sketch")
+        self.assertEqual(
+            [row["type"] for row in sketch["constraints"]],
+            ["horizontal", "vertical", "horizontal", "vertical"],
+        )
+        self.assertEqual(
+            [row["value"] for row in sketch["dimensions"][:2]],
+            ["width", "depth"],
+        )
+        self.assertIn("width", str(sketch["dimensions"][2]["value"]))
+        self.assertIn("depth", str(sketch["dimensions"][3]["value"]))
+        self.assertEqual(
+            extrude["extent"],
+            {"type": "distance", "distance": "height"},
+        )
+
+    def test_rectangle_extrude_supports_finite_direction_semantics(self):
+        cases = (
+            ("positive", {"type": "distance", "distance": 8}),
+            ("negative", {"type": "distance", "distance": -8}),
+            (
+                "symmetric",
+                {"type": "symmetric", "distance": 8, "full_length": True},
+            ),
+        )
+        for direction, extent in cases:
+            with self.subTest(direction=direction):
+                model = ModelIR(
+                    root=rectangle_extrude(40, 20, 8, direction=direction),
+                    parameters=(),
+                )
+                document = compile_ir(model, "RectangleDirection")
+                self.assertEqual(document["commands"][-1]["def"]["extent"], extent)
+
+    def test_rectangle_extrude_nonzero_center_fails_closed(self):
+        model = ModelIR(
+            root=rectangle_extrude(40, 20, 8, center=(5, 0)),
+            parameters=(),
+        )
+        with self.assertRaisesRegex(ModelError, "requires origin center"):
+            compile_ir(model, "OffsetRectangle")
+
     def test_boolean_extrude_tool_keeps_unqualified_profile_fail_closed(self):
         tool = ExtrudeIR(
             sketch=SketchIR(
                 name="Tool",
                 plane=PlaneIR("XY"),
-                profiles=(RectangleProfileIR(10, 10),),
+                profiles=(RectangleProfileIR(10, 10, center=(2, 0)),),
             ),
             regions=(RegionIR(outer=0),),
             distance=5,
@@ -307,7 +382,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(
             ModelError,
-            "requires one qualified profile family",
+            "requires origin center",
         ):
             compile_ir(model, "UnsupportedExtrudeTool")
 
