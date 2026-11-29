@@ -84,7 +84,7 @@ def _compile_assembly_result(value, name, backend_adapter):
         raise TypeError("assembly result must contain reusable model instances")
 
     return backend_adapter.compile_design(
-        normalize_design(assembly),
+        normalize_design(value),
         name,
     )
 
