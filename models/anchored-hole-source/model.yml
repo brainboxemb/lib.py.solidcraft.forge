@@ -1,0 +1,17 @@
+schema: 1
+purpose: verification
+section: features
+priority: 11
+title: Anchored hole source
+tagline: Rectangle Extrude target with one TOP-attached parameter-driven source cut
+description: >
+  The exact pre-pattern stage from anchored-holes: a parameter-driven
+  Rectangle2D base is extruded to a 100 × 60 × 10 mm plate, then one Ø8
+  parameter-driven Circle Sketch is attached to the resulting TOP face and cut
+  THROUGH_ALL. The rectangular feature pattern is intentionally omitted.
+parameters: 100 × 60 × 10 mm plate; Ø8 source hole at (50, 10); spacing input 40 mm
+stages:
+  - Create the parameter-driven Rectangle base Sketch
+  - Extrude the plate in positive Z
+  - Rebind the resulting body and resolve its TOP face
+  - Cut the attached parameter-driven Circle THROUGH_ALL
