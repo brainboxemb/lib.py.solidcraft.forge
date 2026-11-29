@@ -1,13 +1,12 @@
 """Assembly compilation facade over semantic AssemblyIR.
 
-Drawings and exploded presentation remain the one bounded legacy SolidCraft
-exception because that state is not represented in AssemblyIR.
+Core reusable geometry, configuration and final-design drawing/exploded
+presentation all cross the same semantic design boundary before backend lowering.
 """
 
 from .model_objects import Assembly, ModelInstance
-from .assembly_ir import AssemblyIR, normalize_assembly
+from .assembly_ir import AssemblyIR
 from .backends.solidcraft.assembly import (
-    _validate_semantic_relationships,
     compile_ir_with_dependencies as _compile_assembly_ir_core_with_dependencies,
 )
 
