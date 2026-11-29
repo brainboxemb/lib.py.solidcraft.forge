@@ -1,0 +1,46 @@
+{
+  "commands": [
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "face": [
+            -22.169905660283018,
+            -7.169905660283019,
+            12.0
+          ],
+          "body": "BoxAttachedCircleThroughAll",
+          "index": 0
+        },
+        "project_edges": false,
+        "name": "Bore"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "diameter": "bore_diameter"
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "direction": "negative",
+        "operation": "cut",
+        "targets": [
+          "BoxAttachedCircleThroughAll"
+        ],
+        "name": "Bore",
+        "through_all": true
+      }
+    }
+  ]
+}

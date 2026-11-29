@@ -1,0 +1,84 @@
+{
+  "checks": [
+    {
+      "artifacts": [],
+      "error": null,
+      "evidence": {
+        "bounds": {
+          "actual_max": [
+            40.0,
+            25.0,
+            12.0
+          ],
+          "actual_min": [
+            -40.0,
+            -25.0,
+            -1.3405868900223938e-31
+          ],
+          "expected_max": [
+            40.0,
+            25.0,
+            12.0
+          ],
+          "expected_min": [
+            -40.0,
+            -25.0,
+            0.0
+          ],
+          "max_delta_mm": 1.3405868900223938e-31,
+          "pass": true,
+          "tolerance_mm": 0.25
+        },
+        "surface_distance_probes": [
+          {
+            "actual_mm": 3.9826862369497413,
+            "delta_mm": 0.017313763050258668,
+            "expected_mm": 4.0,
+            "label": "centered through bore",
+            "pass": true,
+            "point": [
+              0.0,
+              0.0,
+              6.0
+            ],
+            "tolerance_mm": 0.3
+          },
+          {
+            "actual_mm": 1.0,
+            "delta_mm": 0.0,
+            "expected_mm": 1.0,
+            "label": "outer long side",
+            "pass": true,
+            "point": [
+              39.0,
+              0.0,
+              6.0
+            ],
+            "tolerance_mm": 0.3
+          }
+        ],
+        "volume": {
+          "actual_mm3": 47398.422173627834,
+          "delta_mm3": 1.6079631170723587,
+          "expected_mm3": 47396.81421051076,
+          "pass": true,
+          "tolerance_mm3": 35.0
+        },
+        "watertight": {
+          "actual": true,
+          "expected": true,
+          "pass": true
+        }
+      },
+      "id": "geometry",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/box-attached-circle-through-all/scpf/model.stl",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "box-attached-circle-through-all-scpf-geometry"
+}

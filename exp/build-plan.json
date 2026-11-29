@@ -10,6 +10,7 @@
     "attach-angle",
     "attached-circle-through-all",
     "attached-through-all",
+    "box-attached-circle-through-all",
     "bracket",
     "circle-negative-extrude",
     "circular-feature-pattern",
@@ -207,6 +208,17 @@
       "id": "attached-through-all",
       "implementations": [
         "scpf"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
+      "id": "box-attached-circle-through-all",
+      "implementations": [
+        "scpf",
+        "scpf-mitcad"
       ],
       "primary": "scpf",
       "purpose": [
@@ -910,6 +922,7 @@
     "attach-angle",
     "attached-circle-through-all",
     "attached-through-all",
+    "box-attached-circle-through-all",
     "bracket",
     "circle-negative-extrude",
     "circular-feature-pattern",
@@ -965,5 +978,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "f62bf9cb4a3847294383e32bbe0fa7bfed61185d"
+  "source_sha": "16b70004aba349916477f03930cb210831357281"
 }

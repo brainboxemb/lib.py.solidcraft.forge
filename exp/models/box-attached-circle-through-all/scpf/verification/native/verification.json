@@ -1,0 +1,152 @@
+{
+  "checks": [
+    {
+      "artifacts": [
+        {
+          "kind": "file",
+          "path": "baseline/measurements.json",
+          "sha256": "e46e42ad56fedb40fcd9e28d216db7e39ae9d512fc04b5d819f192facf389800",
+          "size": 2768
+        }
+      ],
+      "error": null,
+      "evidence": {
+        "body_count": {
+          "actual": 1,
+          "expected": 1,
+          "label": "SolidCraft body count",
+          "pass": true
+        },
+        "body_envelopes": {
+          "actual_count": 1,
+          "expected_count": 1,
+          "kind": "body_envelopes",
+          "matched_pairs": [
+            {
+              "actual": {
+                "label": "BoxAttachedCircleThroughAll",
+                "max": [
+                  40.0,
+                  25.0,
+                  12.0
+                ],
+                "min": [
+                  -40.0,
+                  -25.0,
+                  -1.3405868857607831e-31
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  40.0,
+                  25.0,
+                  12.0
+                ],
+                "min": [
+                  -40.0,
+                  -25.0,
+                  0.0
+                ]
+              },
+              "max_delta": 1.3405868857607831e-31
+            }
+          ],
+          "pass": true,
+          "tolerance": 0.01,
+          "unmatched_actual": [],
+          "unmatched_expected": []
+        },
+        "named_bodies": [
+          {
+            "closed": {
+              "actual": true,
+              "expected": true,
+              "label": "sole body closed",
+              "pass": true
+            },
+            "face_type_counts": {
+              "actual": {
+                "cylinder": 1
+              },
+              "expected": {
+                "cylinder": 1
+              },
+              "label": "sole body face type counts",
+              "pass": true
+            },
+            "selector": "sole",
+            "volume": {
+              "actual": 47396.81421051076,
+              "delta": 0.0,
+              "expected": 47396.81421051076,
+              "kind": "scalar",
+              "label": "sole body volume",
+              "pass": true,
+              "tolerance": 0.5
+            }
+          }
+        ],
+        "sketch_count": {
+          "actual": 1,
+          "expected": 1,
+          "label": "SolidCraft sketch count",
+          "pass": true
+        },
+        "sketches": [
+          {
+            "actual": {
+              "name": "Bore",
+              "status": "solved"
+            },
+            "expected": {
+              "name": "Bore",
+              "status": "solved"
+            },
+            "label": "Bore sketch",
+            "pass": true
+          }
+        ],
+        "timeline": {
+          "actual": [
+            {
+              "type": "BoxFeature"
+            },
+            {
+              "name": "Bore",
+              "type": "Sketch"
+            },
+            {
+              "name": "Bore",
+              "type": "ExtrudeFeature"
+            }
+          ],
+          "expected": [
+            {
+              "type": "BoxFeature"
+            },
+            {
+              "name": "Bore",
+              "type": "Sketch"
+            },
+            {
+              "name": "Bore",
+              "type": "ExtrudeFeature"
+            }
+          ],
+          "label": "SolidCraft timeline",
+          "pass": true
+        }
+      },
+      "id": "baseline",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/box-attached-circle-through-all/scpf/model.sc",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "box-attached-circle-through-all"
+}

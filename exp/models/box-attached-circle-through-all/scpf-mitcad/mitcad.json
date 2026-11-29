@@ -1,0 +1,139 @@
+{
+  "backend": "mitcad",
+  "commands": [
+    {
+      "cmd": "add_parameter",
+      "name": "width",
+      "unit": "mm",
+      "value": 80.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "depth",
+      "unit": "mm",
+      "value": 50.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "height",
+      "unit": "mm",
+      "value": 12.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "bore_diameter",
+      "unit": "mm",
+      "value": 8.0
+    },
+    {
+      "cmd": "add_feature",
+      "def": {
+        "corner": [
+          "-(width / 2)",
+          "-(depth / 2)"
+        ],
+        "height": "height",
+        "length": "width",
+        "operation": "new_body",
+        "participants": [],
+        "plane": "xy",
+        "symmetric": false,
+        "type": "box",
+        "width": "depth"
+      },
+      "name": "BoxAttachedCircleThroughAllBase"
+    }
+  ],
+  "format": "scpf-mitcad",
+  "replay": [
+    {
+      "bind_face": {
+        "body": "body",
+        "face": {
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "normal_tolerance": 1e-06,
+          "surface": "plane"
+        },
+        "name": "support_face"
+      },
+      "bind_single_body": "body",
+      "commands": [
+        {
+          "as": "attached_sk",
+          "cmd": "add_feature",
+          "def": {
+            "constraints": [],
+            "dimensions": [
+              {
+                "curve": "c2",
+                "id": "k1",
+                "type": "diameter",
+                "value": "bore_diameter"
+              }
+            ],
+            "entities": [
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "fixed": true,
+                "id": "p1",
+                "type": "point"
+              },
+              {
+                "center": "p1",
+                "id": "c2",
+                "radius": 4.0,
+                "type": "circle"
+              }
+            ],
+            "plane": {
+              "body": {
+                "$mitcad_bind": "body"
+              },
+              "face": {
+                "$mitcad_bind": "support_face"
+              }
+            },
+            "type": "sketch"
+          },
+          "name": "Bore"
+        },
+        {
+          "cmd": "add_feature",
+          "def": {
+            "extent": {
+              "type": "through_all"
+            },
+            "flip": true,
+            "operation": "cut",
+            "participants": [
+              {
+                "$mitcad_bind": "body"
+              }
+            ],
+            "profiles": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "sketch": {
+                  "ref": "attached_sk.uid"
+                }
+              }
+            ],
+            "type": "extrude"
+          },
+          "name": "BoxAttachedCircleThroughAll"
+        }
+      ]
+    }
+  ],
+  "version": 1
+}
