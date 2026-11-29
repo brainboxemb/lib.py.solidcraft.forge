@@ -537,7 +537,7 @@ def _attached_top_extrude_document(
         node.operation == "cut"
         and not node.through_all
         and node.distance is not None
-        and node.direction == "positive"
+        and node.direction == "negative"
     )
     through_all_cut = (
         node.operation == "cut"
@@ -552,8 +552,8 @@ def _attached_top_extrude_document(
         or node.target != support.target
     ):
         raise ModelError(
-            "Mitcad attached ExtrudeIR currently requires positive finite join/cut "
-            "or negative TOP through-all cut semantics"
+            "Mitcad attached ExtrudeIR currently requires positive finite join "
+            "or negative finite/through-all cut semantics"
         )
     if model.configuration is not None:
         raise ModelError(
