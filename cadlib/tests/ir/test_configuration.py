@@ -1,12 +1,14 @@
 """OO configuration authoring -> semantic IR contracts."""
 import unittest
 
-from scpf import Box, Cylinder, feature
+from scpf import Box, Cylinder, Parameter, feature
 from scpf.ir import (
     BooleanIR,
     ConfigurationIR,
     FeatureRefIR,
     NamedFeatureIR,
+    ParameterColumnIR,
+    ParameterDriveIR,
     SuppressionColumnIR,
     normalize_model,
 )
@@ -46,6 +48,24 @@ class ConfigurationAuthoringIRTests(unittest.TestCase):
         rendered = repr(model.configuration).lower()
         for backend_word in ("uid", "command", "replay"):
             self.assertNotIn(backend_word, rendered)
+
+
+    def test_parameter_drive_is_semantic_configuration_state(self):
+        width = Parameter("width", 20)
+        design = Box(width, 10, 5)
+        design.configure(
+            active="Normal",
+            columns=(width,),
+            rows={"Normal": ("20 mm",), "Wide": ("30 mm",)},
+            drives={"Installed": (width, "25 mm")},
+        )
+
+        model = normalize_model(design)
+        self.assertIsInstance(model.configuration.columns[0], ParameterColumnIR)
+        self.assertEqual(
+            model.configuration.drives,
+            (ParameterDriveIR("Installed", "width", "25 mm"),),
+        )
 
 
 if __name__ == "__main__":
