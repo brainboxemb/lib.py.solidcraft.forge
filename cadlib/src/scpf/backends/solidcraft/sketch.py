@@ -442,6 +442,7 @@ def _solidcraft_profile_commands(
         relations = sketch.relations
         if (
             relations is not None
+            and relations.authored
             and not relations.coordinate_dimensions
             and (relations.constraints or relations.dimensions)
         ):
