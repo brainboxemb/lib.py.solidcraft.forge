@@ -22,6 +22,63 @@ from ..core import (
 from .model_assembly import Assembly
 from .model_components import ModelDefinition, ModelInstance, Placement
 
+def component(cls=None, *, include=()):
+    """Declare one reusable physical component definition.
+
+    Parameters:
+        cls: Model class whose build() returns one physical part. Omit when using @component(...) as a decorator factory.
+        include: Child default parameters to publish. Use names, "*", or a mapping for renamed shared parameters.
+
+    Use when:
+        Decorate a model class whose build() result represents one reusable
+        physical part. Child defaults stay fixed unless explicitly published
+        with include=. Parent Parameter/Expression inputs remain symbolic.
+
+    Limits:
+        build() must produce one Shape when reused as a component.
+
+    Example:
+        @component(include=("inside_corner_radius",))
+        class CornerBracket:
+            pass
+    """
+    def decorate(model_cls):
+        if not isinstance(model_cls, type) or not callable(
+            getattr(model_cls, "build", None)
+        ):
+            raise TypeError("component() expects a model class with build()")
+        return _model_factory(model_cls, include=include)
+
+    if cls is None:
+        return decorate
+    return decorate(cls)
+
+def assembly(cls):
+    """Declare a reusable class that composes component occurrences.
+
+    Parameters:
+        cls: Model class whose build() returns a component occurrence or Assembly.
+
+    Use when:
+        Decorate a class when the class itself represents a reusable assembly
+        or subassembly built from component occurrences and their relationships.
+
+    Limits:
+        build() must return a component occurrence or Assembly. The decorator
+        does not itself create grouping or attachment relationships; those come
+        from the objects returned by build().
+
+    Example:
+        @assembly
+        class Frame:
+            pass
+    """
+    if not isinstance(cls, type) or not callable(getattr(cls, "build", None)):
+        raise TypeError("assembly() expects a model class with build()")
+    return _assembly_factory(cls)
+
+
+
 @dataclass(frozen=True)
 class _BuiltDesign:
     result: object
@@ -661,37 +718,6 @@ def _model_factory(cls, include=()):
     return factory
 
 
-def component(cls=None, *, include=()):
-    """Declare one reusable physical component definition.
-
-    Parameters:
-        cls: Model class whose build() returns one physical part. Omit when using @component(...) as a decorator factory.
-        include: Child default parameters to publish. Use names, "*", or a mapping for renamed shared parameters.
-
-    Use when:
-        Decorate a model class whose build() result represents one reusable
-        physical part. Child defaults stay fixed unless explicitly published
-        with include=. Parent Parameter/Expression inputs remain symbolic.
-
-    Limits:
-        build() must produce one Shape when reused as a component.
-
-    Example:
-        @component(include=("inside_corner_radius",))
-        class CornerBracket:
-            pass
-    """
-    def decorate(model_cls):
-        if not isinstance(model_cls, type) or not callable(
-            getattr(model_cls, "build", None)
-        ):
-            raise TypeError("component() expects a model class with build()")
-        return _model_factory(model_cls, include=include)
-
-    if cls is None:
-        return decorate
-    return decorate(cls)
-
 def _reusable_assembly_object(cls, *args, **kwargs):
     """Build an imported assembly class without exposing build_* helpers."""
     result, _, _, _, _, _, _ = _build_object(cls, *args, **kwargs)
@@ -708,32 +734,6 @@ def _assembly_factory(cls):
         return _reusable_assembly_object(cls, *args, **kwargs)
     factory._scpf_assembly_class = cls
     return factory
-
-
-def assembly(cls):
-    """Declare a reusable class that composes component occurrences.
-
-    Parameters:
-        cls: Model class whose build() returns a component occurrence or Assembly.
-
-    Use when:
-        Decorate a class when the class itself represents a reusable assembly
-        or subassembly built from component occurrences and their relationships.
-
-    Limits:
-        build() must return a component occurrence or Assembly. The decorator
-        does not itself create grouping or attachment relationships; those come
-        from the objects returned by build().
-
-    Example:
-        @assembly
-        class Frame:
-            pass
-    """
-    if not isinstance(cls, type) or not callable(getattr(cls, "build", None)):
-        raise TypeError("assembly() expects a model class with build()")
-    return _assembly_factory(cls)
-
 
 
 __all__ = ["component", "assembly"]
