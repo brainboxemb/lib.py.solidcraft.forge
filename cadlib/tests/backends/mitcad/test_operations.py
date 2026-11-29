@@ -8,6 +8,7 @@ from scpf.ir import (
     BooleanIR,
     BoxIR,
     ChamferIR,
+    CircleProfileIR,
     ConeIR,
     CylinderIR,
     DirectionPairEdgeSetIR,
@@ -167,7 +168,39 @@ class MitcadOperationLoweringTests(unittest.TestCase):
 
 
 
-    def test_boolean_with_extrude_tool_fails_closed_at_backend_boundary(self):
+    def test_boolean_with_circle_extrude_tool_uses_native_cut(self):
+        tool = ExtrudeIR(
+            sketch=SketchIR(
+                name="Tool",
+                plane=PlaneIR("XY"),
+                profiles=(CircleProfileIR(10),),
+            ),
+            regions=(RegionIR(outer=0),),
+            distance=20,
+            direction="positive",
+        )
+        model = ModelIR(
+            root=BooleanIR(
+                "cut",
+                placement(BoxIR(30, 30, 10)),
+                tool,
+            ),
+            parameters=(),
+        )
+
+        features = [
+            row["def"]
+            for row in compile_ir(model, "ExtrudeTool")["commands"]
+            if row["cmd"] == "add_feature"
+        ]
+        self.assertEqual(
+            [feature["type"] for feature in features],
+            ["box", "sketch", "extrude"],
+        )
+        self.assertEqual(features[-1]["operation"], "cut")
+        self.assertEqual(features[-1]["participants"], [])
+
+    def test_boolean_extrude_tool_keeps_unqualified_profile_fail_closed(self):
         tool = ExtrudeIR(
             sketch=SketchIR(
                 name="Tool",
@@ -186,8 +219,11 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             ),
             parameters=(),
         )
-        with self.assertRaisesRegex(ModelError, "unsupported typed tool ExtrudeIR"):
-            compile_ir(model, "ExtrudeTool")
+        with self.assertRaisesRegex(
+            ModelError,
+            "requires one qualified profile family",
+        ):
+            compile_ir(model, "UnsupportedExtrudeTool")
 
 
     def test_parallel_edge_fillet_uses_runtime_edge_binding(self):
