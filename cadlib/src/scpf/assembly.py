@@ -36,32 +36,8 @@ def _definition_names(assembly):
     return names
 
 
-def _compile_assembly_legacy_with_dependencies(value, name):
-    """Delegate the bounded presentation exception to compiler compatibility."""
-    from .compiler.legacy_assembly import (
-        compile_assembly_presentation_with_dependencies,
-    )
-    return compile_assembly_presentation_with_dependencies(value, name)
-
-
 def _compile_assembly_with_dependencies(value, name):
-    """Compile Assembly authoring through semantic IR.
-
-    Drawings and exploded views are the one remaining presentation-only
-    compatibility exception because that state is not represented in AssemblyIR.
-    Core geometry, relationships and configuration always use semantic design IR.
-    """
-    assembly = _as_assembly(value)
-    has_presentation = bool(
-        assembly.drawings
-        or assembly.exploded_views
-        or assembly.exploded_display_set
-    )
-    if has_presentation:
-        model = normalize_assembly(assembly)
-        _validate_semantic_relationships(model)
-        return _compile_assembly_legacy_with_dependencies(value, name)
-
+    """Compile all Assembly authoring through persisted semantic design IR."""
     from .backends import get_backend
     from .ir import normalize_design
 
