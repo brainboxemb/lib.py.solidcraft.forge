@@ -14,7 +14,7 @@ VERIFICATION = SolidCraftVerification(
     baseline=SolidCraftModelExpectation(
         body_count=1,
         body_envelopes=(
-            BodyEnvelope((-24.0, -14.0, 0.0), (24.0, 14.0, 8.0)),
+            BodyEnvelope((-12.0, -20.0, 0.0), (36.0, 8.0, 8.0)),
         ),
         bounds_tolerance=0.01,
         named_bodies=(

@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "bounds_min": [
-    -24,
-    -14,
+    -12,
+    -20,
     0
   ],
   "bounds_max": [
-    24,
-    14,
+    36,
+    8,
     8
   ],
   "bounds_tolerance_mm": 0.2,
@@ -17,20 +17,20 @@
   "bounds_sufficient": false,
   "surface_distance_probes": [
     {
-      "label": "solid centre",
+      "label": "shifted solid centre",
       "point": [
-        0,
-        0,
+        12,
+        -6,
         4
       ],
       "distance_mm": 4,
       "tolerance_mm": 0.2
     },
     {
-      "label": "long side",
+      "label": "shifted long side",
       "point": [
-        23,
-        0,
+        35,
+        -6,
         4
       ],
       "distance_mm": 1,
