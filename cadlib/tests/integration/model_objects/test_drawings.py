@@ -12,6 +12,8 @@ from scpf import (
     component,
 )
 from scpf.assembly import compile_assembly
+from scpf.assembly_ir import normalize_assembly
+from scpf.ir import dumps_semantic_design, loads_semantic_design
 
 
 @component
@@ -27,6 +29,18 @@ class ComponentDrawingTests(unittest.TestCase):
         assembly = (first + second).with_drawing(
             second,
             name="Second panel drawing",
+        )
+
+        semantic = normalize_assembly(assembly)
+        self.assertIsNotNone(semantic.presentation)
+        self.assertEqual(len(semantic.presentation.drawings), 1)
+        self.assertEqual(
+            semantic.presentation.drawings[0].target,
+            "occurrence_2",
+        )
+        self.assertEqual(
+            loads_semantic_design(dumps_semantic_design(semantic)),
+            semantic,
         )
 
         commands = compile_assembly(assembly, "DrawingAssembly")["commands"]
@@ -218,8 +232,7 @@ class ComponentDrawingTests(unittest.TestCase):
 
     def test_consumer_can_author_layout_metadata_notes_and_dimensions(self):
         panel = DrawingPanel()
-        document = compile_assembly(
-            panel.with_drawing(
+        authored = panel.with_drawing(
                 name="Panel drawing",
                 scale="2:1",
                 gap_mm=12,
@@ -275,9 +288,21 @@ class ComponentDrawingTests(unittest.TestCase):
                         line_through_mm=(80, 75),
                     ),
                 ),
-            ),
-            "Panel",
+            )
+        semantic = normalize_assembly(authored)
+        drawing = semantic.presentation.drawings[0]
+        self.assertEqual(drawing.target, "occurrence_1")
+        self.assertEqual(drawing.views[3][0], "iso")
+        self.assertEqual(drawing.views[3][1].visual_style, "shaded")
+        self.assertEqual(drawing.revision.revision, "A")
+        self.assertEqual(len(drawing.notes), 1)
+        self.assertEqual(len(drawing.dimensions), 2)
+        self.assertEqual(
+            loads_semantic_design(dumps_semantic_design(semantic)),
+            semantic,
         )
+
+        document = compile_assembly(authored, "Panel")
         commands = document["commands"]
 
         sheet = next(
