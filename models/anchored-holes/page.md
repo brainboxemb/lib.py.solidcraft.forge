@@ -26,7 +26,10 @@ One plate with two through holes at the requested Y spacing, one source cut and 
 
 ## Saved-design test
 
-No saved-design mutation in this fixture; geometry and feature placement are measured at geometry.
+Change `thickness` from 10 to 20 mm in the saved SolidCraft design. The Hole sketch
+must remain attached to the semantic TOP face, the source cut must remain
+THROUGH_ALL through the thicker plate, and the native rectangular pattern must
+remain healthy. Forge Python is not rerun for this mutation.
 
 ## Geometry evidence
 
