@@ -108,10 +108,9 @@ def _suppression_command_index(design, name, commands, feature):
             raise ModelError("suppression source has no native history feature")
         return geometry_indexes[target_offsets[-1]]
 
-    from .assembly import (
-        _as_assembly,
+    from .assembly import _as_assembly, _definition_names
+    from .backends.solidcraft.assembly_common import (
         _component_slug,
-        _definition_names,
         _namespace_commands,
     )
     from .core import _shape_contains
