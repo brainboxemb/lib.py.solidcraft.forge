@@ -196,6 +196,13 @@ def _command_has_capability(row: dict, capability: str) -> bool:
 def implementation_reference(source_root: Path) -> dict:
     """Validate code-owned provenance and return one generated reference model."""
     records = collect_implementation_records(source_root)
+    if not records:
+        return {
+            "schema": 1,
+            "solidcraft_version": None,
+            "entries": [],
+        }
+
     reviewed = _reviewed_api_names(source_root)
     ir_names = _semantic_ir_names(source_root)
     solidcraft_version, solidcraft_commands = _solidcraft_registry(source_root)
@@ -290,6 +297,9 @@ def _render(reference: dict) -> str:
 def prepare_implementation_reference(source_root: Path, site: Path) -> dict:
     """Validate and project the code-owned implementation map into Pages."""
     reference = implementation_reference(source_root)
+    if not reference["entries"]:
+        return reference
+
     root = site / "content" / "reference" / "implementation"
     root.mkdir(parents=True, exist_ok=True)
     (root / "index.md").write_text(_render(reference), encoding="utf-8")
