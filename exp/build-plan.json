@@ -207,7 +207,8 @@
     {
       "id": "attached-through-all",
       "implementations": [
-        "scpf"
+        "scpf",
+        "scpf-mitcad"
       ],
       "primary": "scpf",
       "purpose": [
@@ -909,13 +910,13 @@
       ]
     }
   ],
-  "qualification_pr": 794,
+  "qualification_pr": 799,
   "qualification_reused": true,
-  "qualification_run_id": 46295139171,
-  "qualified_head_sha": "13db82568fc6a9072aa72ef6fa81443cbe83827d",
-  "qualified_source_sha": "a3d46455e54ca945a35915e9ca286b00f73e7dbf",
+  "qualification_run_id": 46295978501,
+  "qualified_head_sha": "975bdb6a88bd70b4ef87e864593b3574dafeb43a",
+  "qualified_source_sha": "9551a439fd3043162454edb7ad25f37c2f39c133",
   "release_only": false,
   "schema": 2,
   "selected": [],
-  "source_sha": "abad1c2fa58fdb41e8d4b3f55d2e061aa1ec3f04"
+  "source_sha": "ce3fac20099492540f050697749a652d7b0acefd"
 }
