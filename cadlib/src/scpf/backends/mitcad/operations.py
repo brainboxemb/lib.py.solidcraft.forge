@@ -259,24 +259,80 @@ def _rectangle_profile_transport(profile: RectangleProfileIR):
     return center_values, entities, constraints, dimensions
 
 
-def _fixed_circle_transport(
+def _circle_transport(
     profiles: tuple[CircleProfileIR, ...] | list[CircleProfileIR],
 ) -> tuple[list[float], list[dict], list[dict]]:
-    """Lower concentric Circles with one fixed Sketch-local centre."""
+    """Lower qualified Circle profiles while preserving center associativity."""
     if not profiles:
         raise ModelError("Mitcad Circle transport requires at least one profile")
+    if any(not isinstance(profile, CircleProfileIR) for profile in profiles):
+        raise ModelError("Mitcad Circle transport requires CircleProfileIR")
 
-    centers = []
     for profile in profiles:
-        if not isinstance(profile, CircleProfileIR):
-            raise ModelError("Mitcad Circle transport requires CircleProfileIR")
-        if any(parameters_in(value) for value in profile.center):
-            raise ModelError(
-                "fixed Mitcad Circle center does not accept parameterized coordinates"
-            )
         _require_positive(profile.diameter, "circle diameter")
-        centers.append(tuple(float(pv(value)) for value in profile.center))
 
+    parameterized_center = any(
+        parameters_in(value)
+        for profile in profiles
+        for value in profile.center
+    )
+    if parameterized_center and len(profiles) != 1:
+        raise ModelError(
+            "Mitcad parameterized Circle center currently requires one profile"
+        )
+
+    if parameterized_center:
+        profile = profiles[0]
+        center_values = [float(pv(value)) for value in profile.center]
+        entities = [
+            {
+                "id": "p1",
+                "type": "point",
+                "at": [0.0, 0.0],
+                "fixed": True,
+            },
+            {
+                "id": "p2",
+                "type": "point",
+                "at": center_values,
+            },
+            {
+                "id": "c3",
+                "type": "circle",
+                "center": "p2",
+                "radius": pv(profile.diameter) / 2.0,
+            },
+        ]
+        dimensions = [
+            {
+                "id": "k1",
+                "type": "horizontal_distance",
+                "a": "p1",
+                "b": "p2",
+                "signed": True,
+                "value": command_value(profile.center[0]),
+            },
+            {
+                "id": "k2",
+                "type": "vertical_distance",
+                "a": "p1",
+                "b": "p2",
+                "signed": True,
+                "value": command_value(profile.center[1]),
+            },
+            {
+                "id": "k3",
+                "type": "diameter",
+                "curve": "c3",
+                "value": command_value(profile.diameter),
+            },
+        ]
+        return center_values, entities, dimensions
+
+    centers = [
+        tuple(float(pv(value)) for value in profile.center)
+        for profile in profiles
+    ]
     center = centers[0]
     if any(
         abs(value - expected) > 1e-12
@@ -316,7 +372,6 @@ def _fixed_circle_transport(
             }
         )
     return center_values, entities, dimensions
-
 
 def _fixed_polygon_transport(profile: PolygonProfileIR) -> list[dict]:
     """Lower one fixed Polygon profile to native point/line Sketch entities."""
@@ -468,7 +523,7 @@ def _extrude_commands(
                 )
             profiles.append(profile)
 
-        center, entities, dimensions = _fixed_circle_transport(profiles)
+        center, entities, dimensions = _circle_transport(profiles)
         selector = (
             center
             if len(sketch.profiles) == 1
@@ -666,7 +721,7 @@ def _attached_top_extrude_document(
 
     profile = sketch.profiles[0]
     if isinstance(profile, CircleProfileIR):
-        selector, entities, dimensions = _fixed_circle_transport((profile,))
+        selector, entities, dimensions = _circle_transport((profile,))
         constraints = []
         if finite_join or finite_cut:
             _require_positive(node.distance, "attached sketch extrusion distance")
