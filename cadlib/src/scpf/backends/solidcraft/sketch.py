@@ -74,6 +74,7 @@ from ...ir import (
     SketchEntityGraphIR,
     SketchEntityRefIR,
     SketchMirrorIR,
+    SketchMovePointsIR,
     SketchRectangularPatternIR,
     TextEntityIR,
     TranslationIR,
@@ -775,6 +776,7 @@ def _sketch_chain_geometry_commands(
     bind_curves: bool = False,
     binding_prefix: str = "$contour_curves",
     origin_offset=(0, 0),
+    assign_ids: bool = False,
 ) -> tuple[list[dict], str | None]:
     """Lower shared semantic line/arc chain geometry without Sketch support."""
     if not isinstance(chain, SketchChainIR):
@@ -784,6 +786,7 @@ def _sketch_chain_geometry_commands(
     curve_count = 0
     previous_line_id = None
     line_count = 0
+    arc_count = 0
 
     def value(item):
         return (
@@ -821,7 +824,7 @@ def _sketch_chain_geometry_commands(
                 "points": [point(segment.start), point(segment.end)],
                 "connect": True,
             }
-            if not chain.closed:
+            if assign_ids or not chain.closed:
                 params["ids"] = [line_id]
             append_curve(_command("sketch.line", **params))
             previous_line_id = line_id
@@ -844,29 +847,31 @@ def _sketch_chain_geometry_commands(
             continue
 
         if segment.kind == "arc_three_point":
-            append_curve(
-                _command(
-                    "sketch.arc.three_point",
-                    start=point(segment.start),
-                    end=point(segment.end),
-                    through=point(segment.through),
-                    connect=True,
-                )
-            )
+            arc_count += 1
+            params = {
+                "start": point(segment.start),
+                "end": point(segment.end),
+                "through": point(segment.through),
+                "connect": True,
+            }
+            if assign_ids:
+                params["id"] = f"a{arc_count}"
+            append_curve(_command("sketch.arc.three_point", **params))
             previous_line_id = None
             continue
 
         if segment.kind == "arc_center_point":
-            append_curve(
-                _command(
-                    "sketch.arc.center_point",
-                    center=point(segment.center),
-                    start=point(segment.start),
-                    end=point(segment.end),
-                    clockwise=segment.clockwise,
-                    connect=True,
-                )
-            )
+            arc_count += 1
+            params = {
+                "center": point(segment.center),
+                "start": point(segment.start),
+                "end": point(segment.end),
+                "clockwise": segment.clockwise,
+                "connect": True,
+            }
+            if assign_ids:
+                params["id"] = f"a{arc_count}"
+            append_curve(_command("sketch.arc.center_point", **params))
             previous_line_id = None
             continue
 
