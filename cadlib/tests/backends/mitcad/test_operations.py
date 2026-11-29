@@ -126,7 +126,7 @@ def attached_circle_finite_cut():
         sketch=sketch,
         regions=(RegionIR(outer=0),),
         distance=5,
-        direction="positive",
+        direction="negative",
         operation="cut",
         target=base,
     )
@@ -215,7 +215,7 @@ def box_attached_circle_finite_cut(
         sketch=sketch,
         regions=(RegionIR(outer=0),),
         distance=distance,
-        direction="positive",
+        direction="negative",
         operation="cut",
         target=base,
     )
@@ -239,7 +239,7 @@ def box_attached_rectangle_finite_cut(
         sketch=sketch,
         regions=(RegionIR(outer=0),),
         distance=distance,
-        direction="positive",
+        direction="negative",
         operation="cut",
         target=base,
     )
@@ -1053,7 +1053,26 @@ class MitcadOperationLoweringTests(unittest.TestCase):
                 "UnsupportedAttachedTarget",
             )
 
-    def test_top_attached_finite_circle_cut_on_extrude_target_uses_inward_flip(self):
+    def test_top_attached_positive_finite_cut_remains_outside_qualified_slice(self):
+        positive = attached_circle_finite_cut()
+        positive = ExtrudeIR(
+            sketch=positive.sketch,
+            regions=positive.regions,
+            distance=positive.distance,
+            direction="positive",
+            operation=positive.operation,
+            target=positive.target,
+        )
+        with self.assertRaisesRegex(
+            ModelError,
+            "requires positive finite join or negative finite/through-all cut semantics",
+        ):
+            compile_ir(
+                ModelIR(root=positive, parameters=()),
+                "PositiveFiniteAttachedCut",
+            )
+
+    def test_top_attached_negative_finite_circle_cut_on_extrude_target_uses_inward_flip(self):
         document = compile_ir(
             ModelIR(root=attached_circle_finite_cut(), parameters=()),
             "FiniteAttachedCut",
@@ -1070,7 +1089,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             [{"$mitcad_bind": "body"}],
         )
 
-    def test_box_attached_finite_circle_cut_uses_same_inward_semantics(self):
+    def test_box_attached_negative_finite_circle_cut_uses_same_inward_semantics(self):
         document = compile_ir(
             ModelIR(
                 root=box_attached_circle_finite_cut(),
@@ -1085,7 +1104,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         self.assertTrue(extrude["def"]["flip"])
         self.assertEqual(extrude["def"]["operation"], "cut")
 
-    def test_box_attached_finite_rectangle_cut_preserves_native_dimensions(self):
+    def test_box_attached_negative_finite_rectangle_cut_preserves_native_dimensions(self):
         pocket_width = Parameter("pocket_width", 20)
         pocket_depth = Parameter("pocket_depth", 10)
         pocket_height = Parameter("pocket_height", 5)
@@ -1121,7 +1140,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
     def test_attached_circle_non_top_support_fails_closed(self):
         with self.assertRaisesRegex(
             ModelError,
-            "requires positive finite join/cut or negative TOP through-all cut semantics",
+            "requires positive finite join or negative finite/through-all cut semantics",
         ):
             compile_ir(
                 ModelIR(root=attached_circle_join(parent="bottom"), parameters=()),
@@ -1131,7 +1150,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
     def test_attached_circle_negative_direction_fails_closed(self):
         with self.assertRaisesRegex(
             ModelError,
-            "requires positive finite join/cut or negative TOP through-all cut semantics",
+            "requires positive finite join or negative finite/through-all cut semantics",
         ):
             compile_ir(
                 ModelIR(root=attached_circle_join(direction="negative"), parameters=()),
