@@ -74,6 +74,30 @@ def _parse_command(value: str | None) -> tuple[str | None, tuple[str, ...]]:
     return command, requires
 
 
+def _local_ir_names(node) -> set[str]:
+    """Return typed names referenced by annotations or executable body."""
+    found: set[str] = set()
+    for child in ast.walk(node):
+        if isinstance(child, ast.Name):
+            found.add(child.id)
+    return found
+
+
+def _emitted_commands(node) -> set[str]:
+    """Return literal backend commands emitted through the shared _command helper."""
+    found: set[str] = set()
+    for child in ast.walk(node):
+        if not isinstance(child, ast.Call) or not child.args:
+            continue
+        function = child.func
+        if not isinstance(function, ast.Name) or function.id != "_command":
+            continue
+        command = child.args[0]
+        if isinstance(command, ast.Constant) and isinstance(command.value, str):
+            found.add(command.value)
+    return found
+
+
 def _record_from_node(path: Path, package: Path, node) -> ImplementationRecord | None:
     directives = _doc_directives(ast.get_docstring(node, clean=True))
     if not directives:
@@ -103,6 +127,16 @@ def _record_from_node(path: Path, package: Path, node) -> ImplementationRecord |
         raise ValueError("native implementation provenance requires @scpf.command")
     if strategy == "unsupported" and command is not None:
         raise ValueError("unsupported implementation provenance cannot name a command")
+    if directives["ir"] not in _local_ir_names(node):
+        raise ValueError(
+            f"{path}:{getattr(node, 'lineno', '?')}: @scpf.ir "
+            f"{directives['ir']!r} is not referenced by the marked lowering"
+        )
+    if command is not None and command not in _emitted_commands(node):
+        raise ValueError(
+            f"{path}:{getattr(node, 'lineno', '?')}: @scpf.command "
+            f"{command!r} is not emitted by the marked lowering"
+        )
 
     return ImplementationRecord(
         api=directives["api"],
