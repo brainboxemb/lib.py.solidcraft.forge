@@ -38,6 +38,7 @@
     "parametric-placement-pair",
     "parent-derived-child-size",
     "primitive-csg",
+    "rectangle-extrude",
     "rectangular-pattern",
     "repeated-parent-attachments",
     "revolute-joint",
@@ -577,6 +578,17 @@
       ]
     },
     {
+      "id": "rectangle-extrude",
+      "implementations": [
+        "scpf",
+        "scpf-mitcad"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
       "id": "rectangular-pattern",
       "implementations": [
         "scpf",
@@ -913,6 +925,7 @@
     "parametric-placement-pair",
     "parent-derived-child-size",
     "primitive-csg",
+    "rectangle-extrude",
     "rectangular-pattern",
     "repeated-parent-attachments",
     "revolute-joint",
@@ -938,5 +951,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "bcd57758cdcd7115065df448b787b2453e4e4b95"
+  "source_sha": "22d1e0f9c450f6a4668642725a353769df7df84f"
 }

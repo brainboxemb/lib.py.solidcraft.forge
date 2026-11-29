@@ -1,0 +1,84 @@
+{
+  "checks": [
+    {
+      "artifacts": [],
+      "error": null,
+      "evidence": {
+        "bounds": {
+          "actual_max": [
+            24.0,
+            14.0,
+            8.0
+          ],
+          "actual_min": [
+            -24.0,
+            -14.0,
+            0.0
+          ],
+          "expected_max": [
+            24.0,
+            14.0,
+            8.0
+          ],
+          "expected_min": [
+            -24.0,
+            -14.0,
+            0.0
+          ],
+          "max_delta_mm": 0.0,
+          "pass": true,
+          "tolerance_mm": 0.2
+        },
+        "surface_distance_probes": [
+          {
+            "actual_mm": 4.0,
+            "delta_mm": 0.0,
+            "expected_mm": 4.0,
+            "label": "solid centre",
+            "pass": true,
+            "point": [
+              0.0,
+              0.0,
+              4.0
+            ],
+            "tolerance_mm": 0.2
+          },
+          {
+            "actual_mm": 1.0,
+            "delta_mm": 0.0,
+            "expected_mm": 1.0,
+            "label": "long side",
+            "pass": true,
+            "point": [
+              23.0,
+              0.0,
+              4.0
+            ],
+            "tolerance_mm": 0.2
+          }
+        ],
+        "volume": {
+          "actual_mm3": 10752.0,
+          "delta_mm3": 0.0,
+          "expected_mm3": 10752.0,
+          "pass": true,
+          "tolerance_mm3": 5.0
+        },
+        "watertight": {
+          "actual": true,
+          "expected": true,
+          "pass": true
+        }
+      },
+      "id": "geometry",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/rectangle-extrude/scpf-mitcad/model.stl",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "rectangle-extrude-scpf-mitcad-geometry"
+}

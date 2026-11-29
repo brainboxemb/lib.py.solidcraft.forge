@@ -1,0 +1,213 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "width",
+      "expression": "48 mm",
+      "unit": "mm",
+      "value": 48.0,
+      "comment": ""
+    },
+    {
+      "name": "depth",
+      "expression": "28 mm",
+      "unit": "mm",
+      "value": 28.0,
+      "comment": ""
+    },
+    {
+      "name": "height",
+      "expression": "8 mm",
+      "unit": "mm",
+      "value": 8.0,
+      "comment": ""
+    },
+    {
+      "name": "d1",
+      "expression": "(-(width)) / 2",
+      "unit": "mm",
+      "value": -24.0,
+      "comment": "Rectangle profile horizontal_distance",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "(-(depth)) / 2",
+      "unit": "mm",
+      "value": -14.0,
+      "comment": "Rectangle profile vertical_distance",
+      "owner": "F1"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Rectangle profile",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            -24.0,
+            -14.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            24.0,
+            -14.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            24.0,
+            14.0
+          ]
+        },
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            -24.0,
+            14.0
+          ]
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p3",
+          "end": "p4"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p4",
+          "end": "p5"
+        },
+        {
+          "id": "c9",
+          "type": "line",
+          "start": "p5",
+          "end": "p2"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k10",
+          "type": "horizontal",
+          "line": "c6"
+        },
+        {
+          "id": "k11",
+          "type": "vertical",
+          "line": "c7"
+        },
+        {
+          "id": "k12",
+          "type": "horizontal",
+          "line": "c8"
+        },
+        {
+          "id": "k13",
+          "type": "vertical",
+          "line": "c9"
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "k14",
+          "type": "length",
+          "line": "c6",
+          "value": "width"
+        },
+        {
+          "id": "k15",
+          "type": "length",
+          "line": "c7",
+          "value": "depth"
+        },
+        {
+          "id": "k16",
+          "type": "horizontal_distance",
+          "a": "p1",
+          "b": "p2",
+          "signed": true,
+          "value": "d1"
+        },
+        {
+          "id": "k17",
+          "type": "vertical_distance",
+          "a": "p1",
+          "b": "p2",
+          "signed": true,
+          "value": "d2"
+        }
+      ]
+    },
+    {
+      "uid": "F2",
+      "name": "RectangleExtrude",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F1",
+          "region": "r{c6[c9,c7],c7[c6,c8],c8[c7,c9],c9[c8,c6]}"
+        }
+      ],
+      "extent": {
+        "type": "distance",
+        "distance": "height"
+      },
+      "operation": "new_body"
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F2.b0",
+      "name": "Body1"
+    }
+  ]
+}
