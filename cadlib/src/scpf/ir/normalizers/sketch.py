@@ -394,6 +394,7 @@ def _explicit_polygon_relations(
             ),
             constraints=tuple(semantic_constraints),
             dimensions=tuple(semantic_dimensions),
+            authored=True,
         )
     except ValueError:
         return None
