@@ -1,0 +1,15 @@
+schema: 1
+purpose: verification
+section: features
+priority: 41
+title: TOP Sketch after fillet
+tagline: Face-attached sketch rebinds after topology-changing vertical fillet
+description: >
+  A filleted plate with a centered through hole whose sketch is attached to
+  the resulting TOP face after the four vertical edges are rounded.
+parameters: 100 × 70 × 10 mm plate; 8 mm vertical-edge fillets; Ø12 through hole
+stages:
+  - Create the bottom-anchored Box plate
+  - Fillet the four vertical edges
+  - Rebind the resulting body and resolve its TOP face
+  - Cut the attached hole sketch through all
