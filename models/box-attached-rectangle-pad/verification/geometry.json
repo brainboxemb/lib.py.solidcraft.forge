@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "bounds_min": [
+    -40,
+    -25,
+    0
+  ],
+  "bounds_max": [
+    40,
+    25,
+    20
+  ],
+  "bounds_tolerance_mm": 0.25,
+  "volume_mm3": 49600,
+  "volume_tolerance_mm3": 15,
+  "watertight": true,
+  "bounds_sufficient": false,
+  "surface_distance_probes": [
+    {
+      "label": "joined pad center",
+      "point": [
+        12,
+        -6,
+        16
+      ],
+      "distance_mm": 4,
+      "tolerance_mm": 0.25
+    },
+    {
+      "label": "joined pad near long wall",
+      "point": [
+        20,
+        -6,
+        16
+      ],
+      "distance_mm": 2,
+      "tolerance_mm": 0.25
+    }
+  ]
+}

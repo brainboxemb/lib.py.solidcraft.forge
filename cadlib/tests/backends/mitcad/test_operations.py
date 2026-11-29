@@ -151,6 +151,53 @@ def box_attached_circle_through_all_cut(center=(0, 0)):
     )
 
 
+def box_attached_circle_join(
+    *,
+    center=(6, 4),
+    diameter=12,
+    distance=8,
+):
+    base = placement(BoxIR(80, 50, 12))
+    sketch = SketchIR(
+        name="Hub",
+        plane=PlaneIR("XY"),
+        profiles=(CircleProfileIR(diameter, center=center),),
+        support=SketchSupportIR(target=base, parent="top"),
+    )
+    return ExtrudeIR(
+        sketch=sketch,
+        regions=(RegionIR(outer=0),),
+        distance=distance,
+        direction="positive",
+        operation="join",
+        target=base,
+    )
+
+
+def box_attached_rectangle_join(
+    *,
+    center=(12, -6),
+    width=20,
+    depth=10,
+    distance=8,
+):
+    base = placement(BoxIR(80, 50, 12))
+    sketch = SketchIR(
+        name="Pad",
+        plane=PlaneIR("XY"),
+        profiles=(RectangleProfileIR(width, depth, center=center),),
+        support=SketchSupportIR(target=base, parent="top"),
+    )
+    return ExtrudeIR(
+        sketch=sketch,
+        regions=(RegionIR(outer=0),),
+        distance=distance,
+        direction="positive",
+        operation="join",
+        target=base,
+    )
+
+
 def box_attached_rectangle_through_all_cut(
     *,
     center=(12, -6),
@@ -464,6 +511,66 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             extrude["profiles"][0]["point"],
             [12.0, -7.0],
         )
+
+    def test_box_attached_rectangle_finite_join_uses_bound_box_participant(self):
+        pad_width = Parameter("pad_width", 20)
+        pad_depth = Parameter("pad_depth", 10)
+        pad_height = Parameter("pad_height", 8)
+        document = compile_ir(
+            ModelIR(
+                root=box_attached_rectangle_join(
+                    width=pad_width,
+                    depth=pad_depth,
+                    distance=pad_height,
+                ),
+                parameters=(
+                    ParameterIR("pad_width", 20),
+                    ParameterIR("pad_depth", 10),
+                    ParameterIR("pad_height", 8),
+                ),
+            ),
+            "BoxAttachedRectanglePad",
+        )
+        self.assertEqual(document["commands"][-1]["def"]["type"], "box")
+        stage = document["replay"][0]
+        self.assertEqual(stage["bind_face"]["name"], "support_face")
+        sketch, extrude = stage["commands"]
+        self.assertEqual(sketch["def"]["entities"][0]["at"], [12.0, -6.0])
+        self.assertEqual(
+            [row["value"] for row in sketch["def"]["dimensions"][:2]],
+            ["pad_width", "pad_depth"],
+        )
+        self.assertEqual(
+            extrude["def"]["profiles"][0]["point"],
+            [12.0, -6.0],
+        )
+        self.assertEqual(
+            extrude["def"]["extent"],
+            {"type": "distance", "distance": "pad_height"},
+        )
+        self.assertFalse(extrude["def"]["flip"])
+        self.assertEqual(extrude["def"]["operation"], "join")
+        self.assertEqual(
+            extrude["def"]["participants"],
+            [{"$mitcad_bind": "body"}],
+        )
+
+    def test_box_attached_circle_finite_join_uses_same_qualified_target_path(self):
+        document = compile_ir(
+            ModelIR(
+                root=box_attached_circle_join(),
+                parameters=(),
+            ),
+            "BoxAttachedCirclePad",
+        )
+        sketch, extrude = document["replay"][0]["commands"]
+        self.assertEqual(sketch["def"]["entities"][0]["at"], [6.0, 4.0])
+        self.assertEqual(
+            extrude["def"]["profiles"][0]["point"],
+            [6.0, 4.0],
+        )
+        self.assertEqual(extrude["def"]["operation"], "join")
+        self.assertFalse(extrude["def"]["flip"])
 
     def test_box_attached_rectangle_through_all_reuses_native_rectangle_transport(self):
         cut_width = Parameter("cut_width", 20)

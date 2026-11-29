@@ -575,7 +575,7 @@ def _attached_top_extrude_document(
             path=("root", "target"),
         )
     elif (
-        through_all_cut
+        (finite_join or through_all_cut)
         and isinstance(target, PlacementIR)
         and isinstance(target.primitive, BoxIR)
     ):
@@ -583,7 +583,8 @@ def _attached_top_extrude_document(
     else:
         raise ModelError(
             "Mitcad attached ExtrudeIR currently requires a standalone "
-            "CircleProfileIR Extrude target, or a Box target for through-all cut"
+            "CircleProfileIR Extrude target, or a Box target for qualified "
+            "finite join/through-all cut"
         )
 
     if len(sketch.profiles) != 1 or node.regions != (RegionIR(outer=0),):
@@ -616,7 +617,7 @@ def _attached_top_extrude_document(
             raise ModelError(str(exc)) from exc
         selector = [pick[0], pick[1]]
     elif (
-        through_all_cut
+        (finite_join or through_all_cut)
         and isinstance(target, PlacementIR)
         and isinstance(target.primitive, BoxIR)
         and isinstance(profile, RectangleProfileIR)
@@ -629,10 +630,13 @@ def _attached_top_extrude_document(
         selector, entities, constraints, dimensions = _rectangle_profile_transport(
             profile
         )
+        if finite_join:
+            _require_positive(node.distance, "attached sketch extrusion distance")
     else:
         raise ModelError(
             "Mitcad attached ExtrudeIR currently supports CircleProfileIR, "
-            "or fixed PolygonProfileIR/RectangleProfileIR for Box through-all cut"
+            "fixed RectangleProfileIR for qualified Box join/through-all cut, "
+            "or fixed PolygonProfileIR for Box through-all cut"
         )
 
     attached_sketch_binding = "attached_sk"
