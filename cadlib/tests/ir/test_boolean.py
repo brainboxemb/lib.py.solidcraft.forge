@@ -1,8 +1,17 @@
 """OO Boolean authoring -> semantic IR contracts."""
 import unittest
 
-from scpf import Anchor, Box, Cylinder, Parameter, Sphere
-from scpf.ir import BooleanIR, BoxIR, CylinderIR, PlacementIR, SphereIR, normalize_shape
+from scpf import Anchor, Axis, Box, Cone, Cylinder, Parameter, Sphere
+from scpf.ir import (
+    BooleanIR,
+    BoxIR,
+    ConeIR,
+    CylinderIR,
+    LegacyShapeIR,
+    PlacementIR,
+    SphereIR,
+    normalize_shape,
+)
 
 
 class BooleanAuthoringIRTests(unittest.TestCase):
