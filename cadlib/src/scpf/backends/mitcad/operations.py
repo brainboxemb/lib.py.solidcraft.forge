@@ -115,17 +115,25 @@ def _boolean_command_plan(
         raise ModelError("Mitcad BooleanIR has unsupported target")
 
     tool_path = (*path, "tool")
-    if not isinstance(node.tool, PlacementIR):
+    if isinstance(node.tool, PlacementIR):
+        tool_commands, relative_feature = _csg_primitive_commands(
+            node.tool,
+            f"{name}{node.operation.title()}{len(commands)}",
+            node.operation,
+            path=tool_path,
+        )
+    elif isinstance(node.tool, ExtrudeIR):
+        tool_commands = _extrude_commands(
+            node.tool,
+            f"{name}{node.operation.title()}{len(commands)}",
+            operation=node.operation,
+        )
+        relative_feature = len(tool_commands) - 1
+    else:
         raise ModelError(
             "Mitcad BooleanIR has unsupported typed tool "
             f"{type(node.tool).__name__}"
         )
-    tool_commands, relative_feature = _csg_primitive_commands(
-        node.tool,
-        f"{name}{node.operation.title()}{len(commands)}",
-        node.operation,
-        path=tool_path,
-    )
     start = len(commands)
     commands.extend(tool_commands)
     feature_index = start + relative_feature
@@ -165,6 +173,8 @@ _PLANE_NORMAL_INDEX = {"XY": 2, "XZ": 1, "YZ": 0}
 def _extrude_commands(
     node: ExtrudeIR,
     name: str,
+    *,
+    operation: str = "new_body",
 ) -> list[dict]:
     """Lower semantic Sketch/Profile + Extrude IR to native Mitcad features."""
     sketch = node.sketch
@@ -324,7 +334,7 @@ def _extrude_commands(
         ],
         "extent": extent,
         "flip": False,
-        "operation": "new_body",
+        "operation": operation,
         "participants": [],
     }
     return [
