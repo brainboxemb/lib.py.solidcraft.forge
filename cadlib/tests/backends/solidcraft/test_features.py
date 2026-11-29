@@ -6,11 +6,20 @@ from scpf.compiler import ModelError
 from scpf.ir import (
     AnchoredCylinderIR,
     BoxIR,
+    CircleProfileIR,
     CylinderIR,
+    ExtrudeIR,
     FeaturePlacementIR,
+    FeatureRefIR,
     HoleIR,
     ModelIR,
     PlacementIR,
+    PlaneIR,
+    RectangularPatternIR,
+    RegionIR,
+    SketchEntityGraphIR,
+    SketchIR,
+    SketchSupportIR,
 )
 
 
@@ -48,6 +57,61 @@ class SolidCraftHoleLoweringTests(unittest.TestCase):
         self.assertEqual(cylinder["params"]["base"], [0, 0, 8])
         self.assertEqual(cylinder["params"]["operation"], "join")
         self.assertEqual(cylinder["params"]["targets"], ["Plate"])
+
+    def test_anchored_cylinder_after_patterned_attached_cut_keeps_base_datum(self):
+        target = PlacementIR(
+            primitive=BoxIR(80, 50, 8),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        profile = CircleProfileIR(diameter=8)
+        sketch = SketchIR(
+            name="Holes",
+            plane=PlaneIR("XY"),
+            profiles=(profile,),
+            support=SketchSupportIR(target=target, parent="top"),
+            graph=SketchEntityGraphIR(entities=(profile,)),
+        )
+        cut = ExtrudeIR(
+            sketch=sketch,
+            regions=(RegionIR(outer=0),),
+            distance=None,
+            direction="positive",
+            operation="cut",
+            target=target,
+            through_all=True,
+        )
+        patterned = RectangularPatternIR(
+            base=cut,
+            sources=(FeatureRefIR(path=("root",)),),
+            direction1=(1.0, 0.0, 0.0),
+            count1=2,
+            spacing1=56,
+        )
+        node = AnchoredCylinderIR(
+            target=patterned,
+            cylinder=CylinderIR(height=14, diameter=24, axis="Z"),
+            placement=FeaturePlacementIR(
+                mode="anchored",
+                parent_anchor="top",
+                child_anchor="bottom",
+                offset=(0, 0),
+            ),
+            operation="join",
+        )
+
+        document = compile_ir(
+            ModelIR(root=node, parameters=()),
+            "PatternedPlate",
+        )
+
+        cylinder = [
+            row for row in document["commands"]
+            if row["command"] == "solid.cylinder"
+        ][-1]
+        self.assertEqual(cylinder["params"]["base"], [0, 0, 8])
+        self.assertEqual(cylinder["params"]["operation"], "join")
 
     def test_hole_family_lowers_one_to_one_to_native_hole(self):
         body = PlacementIR(
