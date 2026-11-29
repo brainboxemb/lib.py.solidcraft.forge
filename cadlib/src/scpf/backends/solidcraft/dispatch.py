@@ -31,6 +31,7 @@ from ...core import (
     parameters_in,
 )
 from ...ir import (
+    AppearanceAssignmentIR,
     AxisLineIR,
     BodyIR,
     BossFeatureIR,
@@ -54,6 +55,7 @@ from ...ir import (
     HoleIR,
     LipFeatureIR,
     LegacyShapeIR,
+    MaterialAssignmentIR,
     ModelIR,
     NamedFeatureIR,
     PlacementIR,
@@ -129,6 +131,7 @@ from .sheet_metal import (
 from .configuration import (
     _portable_named_feature_commands, _portable_configuration_commands,
 )
+from .presentation import _presentation_commands
 
 
 def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
@@ -153,6 +156,9 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
 
     if isinstance(node, SheetPerforateIR):
         return _sheet_perforate_commands(model, node, name)
+
+    if isinstance(node, (MaterialAssignmentIR, AppearanceAssignmentIR)):
+        return _presentation_commands(model, node, name)
 
     if isinstance(node, TranslationIR):
         return _body_commands(
