@@ -74,6 +74,7 @@ from ...ir import (
     SketchEntityGraphIR,
     SketchEntityRefIR,
     SketchMirrorIR,
+    SketchMovePointsIR,
     SketchRectangularPatternIR,
     TextEntityIR,
     TranslationIR,
@@ -807,6 +808,7 @@ def _sketch_chain_geometry_commands(
     bind_curves: bool = False,
     binding_prefix: str = "$contour_curves",
     origin_offset=(0, 0),
+    assign_ids: bool = False,
 ) -> tuple[list[dict], str | None]:
     """Lower shared semantic line/arc chain geometry without Sketch support."""
     if not isinstance(chain, SketchChainIR):
@@ -816,6 +818,7 @@ def _sketch_chain_geometry_commands(
     curve_count = 0
     previous_line_id = None
     line_count = 0
+    arc_count = 0
 
     def value(item):
         return (
@@ -853,7 +856,7 @@ def _sketch_chain_geometry_commands(
                 "points": [point(segment.start), point(segment.end)],
                 "connect": True,
             }
-            if not chain.closed:
+            if assign_ids or not chain.closed:
                 params["ids"] = [line_id]
             append_curve(_command("sketch.line", **params))
             previous_line_id = line_id
@@ -876,29 +879,31 @@ def _sketch_chain_geometry_commands(
             continue
 
         if segment.kind == "arc_three_point":
-            append_curve(
-                _command(
-                    "sketch.arc.three_point",
-                    start=point(segment.start),
-                    end=point(segment.end),
-                    through=point(segment.through),
-                    connect=True,
-                )
-            )
+            arc_count += 1
+            params = {
+                "start": point(segment.start),
+                "end": point(segment.end),
+                "through": point(segment.through),
+                "connect": True,
+            }
+            if assign_ids:
+                params["id"] = f"a{arc_count}"
+            append_curve(_command("sketch.arc.three_point", **params))
             previous_line_id = None
             continue
 
         if segment.kind == "arc_center_point":
-            append_curve(
-                _command(
-                    "sketch.arc.center_point",
-                    center=point(segment.center),
-                    start=point(segment.start),
-                    end=point(segment.end),
-                    clockwise=segment.clockwise,
-                    connect=True,
-                )
-            )
+            arc_count += 1
+            params = {
+                "center": point(segment.center),
+                "start": point(segment.start),
+                "end": point(segment.end),
+                "clockwise": segment.clockwise,
+                "connect": True,
+            }
+            if assign_ids:
+                params["id"] = f"a{arc_count}"
+            append_curve(_command("sketch.arc.center_point", **params))
             previous_line_id = None
             continue
 
@@ -932,7 +937,18 @@ def _solidcraft_sketch_graph_commands(
     referenced_entities = {
         operation.source.index
         for operation in graph.operations
-        if operation.source.kind == "entity"
+        if (
+            operation.source.kind == "entity"
+            and not isinstance(operation, SketchMovePointsIR)
+        )
+    }
+    move_point_entities = {
+        operation.source.index
+        for operation in graph.operations
+        if (
+            isinstance(operation, SketchMovePointsIR)
+            and operation.source.kind == "entity"
+        )
     }
 
     def entity_variable(index):
@@ -977,6 +993,7 @@ def _solidcraft_sketch_graph_commands(
                 entity,
                 model=model,
                 origin_offset=origin_offset,
+                assign_ids=index in move_point_entities,
             )
         else:
             dummy = SketchIR(
@@ -1012,6 +1029,8 @@ def _solidcraft_sketch_graph_commands(
         commands.extend(rows)
 
     for index, operation in enumerate(graph.operations):
+        if isinstance(operation, SketchMovePointsIR):
+            continue
         source = source_variable(operation.source)
         variable = operation_variable(index)
         if isinstance(operation, SketchRectangularPatternIR):
@@ -1059,4 +1078,91 @@ def _solidcraft_sketch_graph_commands(
             )
         commands.append(row)
 
+    return commands
+
+
+def _solidcraft_post_extrude_sketch_commands(
+    graph: SketchEntityGraphIR,
+    sketch_name: str,
+) -> list[dict]:
+    """Lower semantic Sketch edits that intentionally run after Extrude."""
+    operations = tuple(
+        operation
+        for operation in graph.operations
+        if isinstance(operation, SketchMovePointsIR)
+    )
+    if not operations:
+        return []
+    if len(operations) != len(graph.operations):
+        raise ModelError(
+            "Sketch move_points must be the only semantic Sketch operation"
+        )
+
+    def same_point(left, right):
+        return all(
+            abs(float(pv(a)) - float(b)) <= 1e-9
+            for a, b in zip(left, right)
+        )
+
+    def point_ref(chain: SketchChainIR, source):
+        endpoints = []
+        centres = []
+        line_index = 0
+        arc_index = 0
+        for segment in chain.segments:
+            if segment.kind == "line":
+                line_index += 1
+                for suffix, candidate in (
+                    ("start", segment.start),
+                    ("end", segment.end),
+                ):
+                    if same_point(candidate, source):
+                        endpoints.append(f"l{line_index}.{suffix}")
+                continue
+            if segment.kind in {"arc_three_point", "arc_center_point"}:
+                arc_index += 1
+                for suffix, candidate in (
+                    ("start", segment.start),
+                    ("end", segment.end),
+                ):
+                    if same_point(candidate, source):
+                        endpoints.append(f"a{arc_index}.{suffix}")
+                if (
+                    segment.kind == "arc_center_point"
+                    and same_point(segment.center, source)
+                ):
+                    centres.append(f"a{arc_index}.center")
+                continue
+        if endpoints:
+            return endpoints[0]
+        if len(centres) == 1:
+            return centres[0]
+        if len(centres) > 1:
+            raise ModelError(
+                "Sketch move source matches multiple semantic arc centres"
+            )
+        raise ModelError(
+            f"Sketch move source {tuple(source)!r} is not a connected-profile point"
+        )
+
+    commands = [_command("sketch.edit", sketch=sketch_name)]
+    for operation in operations:
+        entity = graph.entities[operation.source.index]
+        if not isinstance(entity, SketchChainIR) or not entity.closed:
+            raise ModelError(
+                "Sketch move_points requires one closed connected profile"
+            )
+        commands.append(
+            _command(
+                "sketch.move_points",
+                moves=[
+                    {
+                        "point": point_ref(entity, source),
+                        "to": [float(target[0]), float(target[1])],
+                    }
+                    for source, target in operation.moves
+                ],
+            )
+        )
+    commands.append(_command("sketch.finish"))
     return commands

@@ -17,6 +17,7 @@ from ...frontend.sketch import (
     Sketch,
     SketchLengthDimension,
     SketchMirrorShape,
+    SketchMovePointsShape,
     SketchOrientationConstraint,
     SketchRectangularPatternShape,
     StandaloneSketchExtrusionShape,
@@ -44,6 +45,7 @@ from ..sketch import (
     SketchLengthDimensionIR,
     SketchLineIR,
     SketchMirrorIR,
+    SketchMovePointsIR,
     SketchOrientationConstraintIR,
     SketchPointIR,
     SketchRectangularPatternIR,
@@ -241,12 +243,26 @@ def _sketch_graph_from_payload(
         if isinstance(operation, SketchRectangularPatternShape):
             source = operation.source
             operation_kind = "rectangular_pattern"
+        elif isinstance(operation, SketchMovePointsShape):
+            if len(profiles) != 1 or len(operations) != 1:
+                return None
+            source = profiles[0][0]
+            if not isinstance(source, ConnectedProfileShape):
+                return None
+            operation_kind = "move_points"
         elif isinstance(operation, SketchMirrorShape):
             source = operation.source
             operation_kind = "mirror"
         elif _legacy_shape_kind(operation, "sketch_pattern_rectangular"):
             source = operation.data[0]
             operation_kind = "rectangular_pattern"
+        elif _legacy_shape_kind(operation, "sketch_move_points"):
+            if len(profiles) != 1 or len(operations) != 1:
+                return None
+            source = profiles[0][0]
+            if not _legacy_shape_kind(source, "connected_profile"):
+                return None
+            operation_kind = "move_points"
         elif _legacy_shape_kind(operation, "sketch_mirror"):
             source = operation.data[0]
             operation_kind = "mirror"
@@ -299,6 +315,19 @@ def _sketch_graph_from_payload(
                     alignment2=alignment2,
                     reversed=reversed1,
                     reversed2=reversed2,
+                )
+            elif operation_kind == "move_points":
+                moves = (
+                    operation.moves
+                    if isinstance(operation, SketchMovePointsShape)
+                    else operation.data[0]
+                )
+                semantic = SketchMovePointsIR(
+                    source=source_ref,
+                    moves=tuple(
+                        (tuple(source), tuple(target))
+                        for source, target in moves
+                    ),
                 )
             else:
                 axis = (
@@ -631,6 +660,10 @@ def _portable_attached_extrude(
         dimensions = ()
     if authored_target is not target_shape:
         return None
+    if any(isinstance(operation, SketchMovePointsShape) for operation in operations):
+        raise ValueError(
+            "Sketch.move_points() is currently qualified only for standalone Extrude"
+        )
     plane_name, sketch_origin, sketch_rotation = plane_info
 
     # A default supported Sketch uses the public anchor surface. An explicit
