@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "d1dk63m50jzs5",
+  "id": "ecpxx8431n7wh",
   "language": "en",
   "line_group": "0.5",
   "name": "Compact Sample Plate Drawing",
@@ -25,14 +25,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "3eqft6ebpzfkw"
+        "source": "f8jvkvnv0tcsk"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "cf3g2svhf16f1",
+      "id": "be3m4mn38f9a2",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -524,15 +524,7 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "3hv4se0mqs0pt",
-          "kind": "base",
-          "label": "Iso front right",
-          "notes": []
-        },
-        {
-          "balloons": [],
-          "dimensions": [],
-          "id": "f343nw5r0kpd0",
+          "id": "77v015a24wzsv",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -540,29 +532,37 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "45hf4ytf7jbv7",
+          "id": "331z40gsyda1t",
           "kind": "projected",
           "label": "Right of Front",
           "notes": [],
-          "parent": "f343nw5r0kpd0",
+          "parent": "77v015a24wzsv",
           "side": "right"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "dpgs75k76e58q",
+          "id": "ebnaynztg2hk4",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "f343nw5r0kpd0",
+          "parent": "77v015a24wzsv",
           "side": "above"
+        },
+        {
+          "balloons": [],
+          "dimensions": [],
+          "id": "9jj5jf17jerzd",
+          "kind": "base",
+          "label": "Iso front right",
+          "notes": []
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "3eqft6ebpzfkw"
+      "id": "f8jvkvnv0tcsk"
     }
   ],
   "symbols": [],
