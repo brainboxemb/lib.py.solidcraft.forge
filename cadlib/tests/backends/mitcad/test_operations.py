@@ -466,10 +466,18 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         )
 
     def test_box_attached_rectangle_through_all_reuses_native_rectangle_transport(self):
+        cut_width = Parameter("cut_width", 20)
+        cut_depth = Parameter("cut_depth", 10)
         document = compile_ir(
             ModelIR(
-                root=box_attached_rectangle_through_all_cut(),
-                parameters=(),
+                root=box_attached_rectangle_through_all_cut(
+                    width=cut_width,
+                    depth=cut_depth,
+                ),
+                parameters=(
+                    ParameterIR("cut_width", 20),
+                    ParameterIR("cut_depth", 10),
+                ),
             ),
             "BoxAttachedRectangle",
         )
@@ -485,7 +493,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         )
         self.assertEqual(
             [row["value"] for row in sketch["def"]["dimensions"][:2]],
-            [20, 10],
+            ["cut_width", "cut_depth"],
         )
         self.assertEqual(
             extrude["def"]["profiles"][0]["point"],
