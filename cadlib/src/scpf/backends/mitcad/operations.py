@@ -533,6 +533,12 @@ def _attached_top_extrude_document(
         and node.distance is not None
         and node.direction == "positive"
     )
+    finite_cut = (
+        node.operation == "cut"
+        and not node.through_all
+        and node.distance is not None
+        and node.direction == "positive"
+    )
     through_all_cut = (
         node.operation == "cut"
         and node.through_all
@@ -540,13 +546,13 @@ def _attached_top_extrude_document(
         and node.direction == "negative"
     )
     if (
-        not (finite_join or through_all_cut)
+        not (finite_join or finite_cut or through_all_cut)
         or not isinstance(support, SketchSupportIR)
         or support.parent != "top"
         or node.target != support.target
     ):
         raise ModelError(
-            "Mitcad attached ExtrudeIR currently requires positive finite join "
+            "Mitcad attached ExtrudeIR currently requires positive finite join/cut "
             "or negative TOP through-all cut semantics"
         )
     if model.configuration is not None:
@@ -575,7 +581,7 @@ def _attached_top_extrude_document(
             path=("root", "target"),
         )
     elif (
-        (finite_join or through_all_cut)
+        (finite_join or finite_cut or through_all_cut)
         and isinstance(target, PlacementIR)
         and isinstance(target.primitive, BoxIR)
     ):
@@ -584,7 +590,7 @@ def _attached_top_extrude_document(
         raise ModelError(
             "Mitcad attached ExtrudeIR currently requires a standalone "
             "CircleProfileIR Extrude target, or a Box target for qualified "
-            "finite join/through-all cut"
+            "finite join/cut or through-all cut"
         )
 
     if len(sketch.profiles) != 1 or node.regions != (RegionIR(outer=0),):
@@ -596,7 +602,7 @@ def _attached_top_extrude_document(
     if isinstance(profile, CircleProfileIR):
         selector, entities, dimensions = _fixed_circle_transport((profile,))
         constraints = []
-        if finite_join:
+        if finite_join or finite_cut:
             _require_positive(node.distance, "attached sketch extrusion distance")
     elif (
         through_all_cut
@@ -617,7 +623,7 @@ def _attached_top_extrude_document(
             raise ModelError(str(exc)) from exc
         selector = [pick[0], pick[1]]
     elif (
-        (finite_join or through_all_cut)
+        (finite_join or finite_cut or through_all_cut)
         and isinstance(target, PlacementIR)
         and isinstance(target.primitive, BoxIR)
         and isinstance(profile, RectangleProfileIR)
@@ -635,7 +641,7 @@ def _attached_top_extrude_document(
     else:
         raise ModelError(
             "Mitcad attached ExtrudeIR currently supports CircleProfileIR, "
-            "fixed RectangleProfileIR for qualified Box join/through-all cut, "
+            "fixed RectangleProfileIR for qualified Box finite/through-all operations, "
             "or fixed PolygonProfileIR for Box through-all cut"
         )
 
@@ -675,10 +681,10 @@ def _attached_top_extrude_document(
                         "distance": command_value(node.distance),
                     }
                 ),
-                # TOP support faces outward along +Z. Through-all cut must
-                # travel into the material, matching Mitcad v0.70 face-sketch
-                # semantics; finite join remains outward from the same face.
-                "flip": through_all_cut,
+                # TOP support faces outward along +Z. Both finite and
+                # through-all cuts must travel inward into the participant;
+                # finite join remains outward from the same face.
+                "flip": finite_cut or through_all_cut,
                 "operation": node.operation,
                 "participants": [{"$mitcad_bind": "body"}],
             },
