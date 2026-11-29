@@ -341,6 +341,69 @@ class DrawingDimensionIR:
     decimals: int = 2
     line_through_mm: tuple[float, float] | None = None
 
+    def __post_init__(self):
+        if self.view not in {"front", "top", "right", "iso"}:
+            raise ValueError("DrawingDimensionIR view is unsupported")
+        if self.kind not in {"linear", "faces", "radial"}:
+            raise ValueError("DrawingDimensionIR kind is unsupported")
+
+        def finite_point(value, size):
+            return (
+                isinstance(value, tuple)
+                and len(value) == size
+                and all(isfinite(float(item)) for item in value)
+            )
+
+        if self.kind in {"linear", "faces"}:
+            if (
+                not finite_point(self.a, 3)
+                or not finite_point(self.b, 3)
+                or self.edge is not None
+            ):
+                raise ValueError(
+                    "linear/faces DrawingDimensionIR requires finite a/b"
+                )
+            if self.direction not in {"aligned", "horizontal", "vertical"}:
+                raise ValueError("DrawingDimensionIR direction is unsupported")
+            if self.diameter is not None:
+                raise ValueError(
+                    "linear/faces DrawingDimensionIR cannot set diameter"
+                )
+        else:
+            if (
+                not finite_point(self.edge, 3)
+                or self.a is not None
+                or self.b is not None
+            ):
+                raise ValueError(
+                    "radial DrawingDimensionIR requires one finite edge pick"
+                )
+            if self.diameter is not None and not isinstance(self.diameter, bool):
+                raise ValueError("DrawingDimensionIR diameter must be bool or None")
+
+        if not isfinite(float(self.offset_mm)):
+            raise ValueError("DrawingDimensionIR offset_mm must be finite")
+        if (
+            isinstance(self.decimals, bool)
+            or not isinstance(self.decimals, int)
+            or not 0 <= self.decimals <= 6
+        ):
+            raise ValueError("DrawingDimensionIR decimals must be 0..6")
+        if self.override_text is not None and (
+            not isinstance(self.override_text, str)
+            or not self.override_text.strip()
+        ):
+            raise ValueError(
+                "DrawingDimensionIR override_text must be non-empty text"
+            )
+        if (
+            self.line_through_mm is not None
+            and not finite_point(self.line_through_mm, 2)
+        ):
+            raise ValueError(
+                "DrawingDimensionIR line_through_mm must be finite paper XY"
+            )
+
 
 @dataclass(frozen=True)
 class ComponentDrawingIR:
