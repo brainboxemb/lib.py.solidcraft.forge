@@ -4,10 +4,7 @@ from __future__ import annotations
 from fnmatch import fnmatchcase
 from math import isfinite
 
-from ...compiler import (
-    ModelError,
-    _compile_shape_legacy_with_dependencies,
-)
+from ...compiler import ModelError
 from ...core import (
     Expression,
     Parameter,
@@ -262,9 +259,10 @@ def compile_ir_commands_with_dependencies(model: ModelIR, name: str):
         raise ModelError("the model name must be a valid identifier")
 
     if isinstance(model.root, LegacyShapeIR):
-        from ...compiler import _compile_model_commands
-        commands = _compile_model_commands(model.root.shape, name)
-        return commands, _native_dependencies(commands)
+        raise ModelError(
+            "SolidCraft semantic backend requires typed Forge IR; "
+            "LegacyShapeIR cannot enter normal backend lowering"
+        )
 
     commands = _portable_commands(model, name)
     if model.named_features:
