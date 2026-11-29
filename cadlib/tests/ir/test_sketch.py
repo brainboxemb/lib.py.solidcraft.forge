@@ -184,6 +184,34 @@ class SketchAuthoringIRTests(unittest.TestCase):
                 ).root
                 self.assertIsInstance(legacy, LegacyShapeIR)
 
+    def test_shifted_concentric_circle_regions_are_center_relative(self):
+        center = (12, -4)
+        with Sketch(name="Shifted circles", plane="XY") as sketch:
+            for diameter in (10, 8, 6):
+                circle = Circle2D(d=diameter)
+                sketch.add(circle, offset=center)
+
+        annulus = normalize_shape(
+            sketch.extrude(
+                20,
+                profiles=[(16.5, -4)],
+                exact_regions=True,
+            )
+        ).root
+        self.assertEqual(
+            annulus.regions,
+            (RegionIR(outer=0, holes=(1,)),),
+        )
+
+        inner = normalize_shape(
+            sketch.extrude(
+                20,
+                profiles=[(14, -4)],
+                exact_regions=True,
+            )
+        ).root
+        self.assertEqual(inner.regions, (RegionIR(outer=2),))
+
     def test_region_ir_rejects_invalid_profile_membership_shape(self):
         for kwargs in (
             {"outer": -1},

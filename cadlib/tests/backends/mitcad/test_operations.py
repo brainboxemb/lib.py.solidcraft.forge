@@ -41,12 +41,19 @@ def placement(primitive, point=(0, 0, 0), anchor=(0, 0, -1)):
         explicit=point != (0, 0, 0),
     )
 
-def circle_extrude(diameter, distance, *, offset=0, rotation=None):
+def circle_extrude(
+    diameter,
+    distance,
+    *,
+    offset=0,
+    rotation=None,
+    center=(0, 0),
+):
     return ExtrudeIR(
         sketch=SketchIR(
             name="Circle",
             plane=PlaneIR("XY", (0, 0, offset)),
-            profiles=(CircleProfileIR(diameter),),
+            profiles=(CircleProfileIR(diameter, center=center),),
             rotation=rotation,
         ),
         regions=(RegionIR(outer=0),),
@@ -124,12 +131,12 @@ def attached_circle_finite_cut():
     )
 
 
-def box_attached_circle_through_all_cut():
+def box_attached_circle_through_all_cut(center=(0, 0)):
     base = placement(BoxIR(80, 50, 12))
     sketch = SketchIR(
         name="Bore",
         plane=PlaneIR("XY"),
-        profiles=(CircleProfileIR(8),),
+        profiles=(CircleProfileIR(8, center=center),),
         support=SketchSupportIR(target=base, parent="top"),
     )
     return ExtrudeIR(
@@ -418,6 +425,99 @@ class MitcadOperationLoweringTests(unittest.TestCase):
                          placement(CylinderIR(20, 8, "Z")))
         with self.assertRaisesRegex(ModelError, "rotated sketches"):
             compile_ir(ModelIR(root=root, parameters=()), "RotatedExtrude")
+
+    def test_standalone_circle_extrude_preserves_fixed_non_origin_center(self):
+        model = ModelIR(
+            root=circle_extrude(10, 8, center=(12, -7)),
+            parameters=(),
+        )
+        document = compile_ir(model, "OffsetCircleExtrude")
+        sketch = document["commands"][-2]["def"]
+        extrude = document["commands"][-1]["def"]
+        self.assertEqual(sketch["entities"][0]["at"], [12.0, -7.0])
+        self.assertEqual(
+            extrude["profiles"][0]["point"],
+            [12.0, -7.0],
+        )
+
+    def test_attached_circle_through_all_preserves_fixed_non_origin_center(self):
+        document = compile_ir(
+            ModelIR(
+                root=box_attached_circle_through_all_cut(center=(15, -6)),
+                parameters=(),
+            ),
+            "OffsetAttachedCircle",
+        )
+        sketch, extrude = document["replay"][0]["commands"]
+        self.assertEqual(sketch["def"]["entities"][0]["at"], [15.0, -6.0])
+        self.assertEqual(
+            extrude["def"]["profiles"][0]["point"],
+            [15.0, -6.0],
+        )
+
+    def test_parameterized_circle_center_remains_fail_closed(self):
+        circle_x = Parameter("circle_x", 15)
+        root = box_attached_circle_through_all_cut(center=(circle_x, 0))
+        with self.assertRaisesRegex(
+            ModelError,
+            "fixed Mitcad Circle center does not accept parameterized coordinates",
+        ):
+            compile_ir(
+                ModelIR(
+                    root=root,
+                    parameters=(ParameterIR("circle_x", 15),),
+                ),
+                "ParameterizedCircleCenter",
+            )
+
+    def test_shifted_concentric_circle_region_uses_center_relative_selector(self):
+        root = ExtrudeIR(
+            sketch=SketchIR(
+                name="ShiftedAnnulus",
+                plane=PlaneIR("XY"),
+                profiles=(
+                    CircleProfileIR(20, center=(4, -3)),
+                    CircleProfileIR(10, center=(4, -3)),
+                ),
+            ),
+            regions=(RegionIR(outer=0, holes=(1,)),),
+            distance=8,
+            direction="positive",
+        )
+        document = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "ShiftedAnnulus",
+        )
+        sketch = document["commands"][-2]["def"]
+        extrude = document["commands"][-1]["def"]
+        self.assertEqual(sketch["entities"][0]["at"], [4.0, -3.0])
+        self.assertEqual(
+            extrude["profiles"][0]["point"],
+            [11.5, -3.0],
+        )
+
+    def test_multi_circle_extrude_requires_one_shared_fixed_center(self):
+        root = ExtrudeIR(
+            sketch=SketchIR(
+                name="NonConcentric",
+                plane=PlaneIR("XY"),
+                profiles=(
+                    CircleProfileIR(20, center=(4, 0)),
+                    CircleProfileIR(8, center=(5, 0)),
+                ),
+            ),
+            regions=(RegionIR(outer=0, holes=(1,)),),
+            distance=8,
+            direction="positive",
+        )
+        with self.assertRaisesRegex(
+            ModelError,
+            "requires one shared center",
+        ):
+            compile_ir(
+                ModelIR(root=root, parameters=()),
+                "NonConcentricCircleExtrude",
+            )
 
     def test_rectangle_extrude_preserves_parameter_dimensions(self):
         width = Parameter("width", 40)

@@ -241,6 +241,65 @@ def _rectangle_profile_transport(profile: RectangleProfileIR):
     return entities, constraints, dimensions
 
 
+def _fixed_circle_transport(
+    profiles: tuple[CircleProfileIR, ...] | list[CircleProfileIR],
+) -> tuple[list[float], list[dict], list[dict]]:
+    """Lower concentric Circles with one fixed Sketch-local centre."""
+    if not profiles:
+        raise ModelError("Mitcad Circle transport requires at least one profile")
+
+    centers = []
+    for profile in profiles:
+        if not isinstance(profile, CircleProfileIR):
+            raise ModelError("Mitcad Circle transport requires CircleProfileIR")
+        if any(parameters_in(value) for value in profile.center):
+            raise ModelError(
+                "fixed Mitcad Circle center does not accept parameterized coordinates"
+            )
+        _require_positive(profile.diameter, "circle diameter")
+        centers.append(tuple(float(pv(value)) for value in profile.center))
+
+    center = centers[0]
+    if any(
+        abs(value - expected) > 1e-12
+        for candidate in centers[1:]
+        for value, expected in zip(candidate, center)
+    ):
+        raise ModelError(
+            "Mitcad multi-circle Extrude requires one shared fixed center"
+        )
+
+    center_values = [center[0], center[1]]
+    entities = [
+        {
+            "id": "p1",
+            "type": "point",
+            "at": center_values,
+            "fixed": True,
+        }
+    ]
+    dimensions = []
+    for index, profile in enumerate(profiles, start=2):
+        curve = f"c{index}"
+        entities.append(
+            {
+                "id": curve,
+                "type": "circle",
+                "center": "p1",
+                "radius": pv(profile.diameter) / 2.0,
+            }
+        )
+        dimensions.append(
+            {
+                "id": f"k{index - 1}",
+                "type": "diameter",
+                "curve": curve,
+                "value": command_value(profile.diameter),
+            }
+        )
+    return center_values, entities, dimensions
+
+
 def _fixed_polygon_transport(profile: PolygonProfileIR) -> list[dict]:
     """Lower one fixed Polygon profile to native point/line Sketch entities."""
     if any(
@@ -390,47 +449,9 @@ def _extrude_commands(
                 raise ModelError(
                     "Mitcad Extrude IR requires one qualified profile family"
                 )
-            if any(
-                parameters_in(value) or pv(value) != 0
-                for value in profile.center
-            ):
-                raise ModelError(
-                    "Mitcad CircleProfileIR currently requires origin center"
-                )
-            _require_positive(profile.diameter, "circle diameter")
             profiles.append(profile)
 
-        center = [
-            command_value(value)
-            for value in profiles[0].center
-        ]
-        entities.append(
-            {
-                "id": "p1",
-                "type": "point",
-                "at": center,
-                "fixed": True,
-            }
-        )
-        for index, profile in enumerate(profiles, start=2):
-            curve = f"c{index}"
-            entities.append(
-                {
-                    "id": curve,
-                    "type": "circle",
-                    "center": "p1",
-                    "radius": pv(profile.diameter) / 2.0,
-                }
-            )
-            dimensions.append(
-                {
-                    "id": f"k{index - 1}",
-                    "type": "diameter",
-                    "curve": curve,
-                    "value": command_value(profile.diameter),
-                }
-            )
-
+        center, entities, dimensions = _fixed_circle_transport(profiles)
         selector = (
             center
             if len(sketch.profiles) == 1
@@ -555,36 +576,9 @@ def _attached_top_extrude_document(
 
     profile = sketch.profiles[0]
     if isinstance(profile, CircleProfileIR):
-        if any(parameters_in(value) or pv(value) != 0 for value in profile.center):
-            raise ModelError(
-                "Mitcad attached CircleProfileIR currently requires origin center"
-            )
-        _require_positive(profile.diameter, "attached circle diameter")
+        selector, entities, dimensions = _fixed_circle_transport((profile,))
         if finite_join:
             _require_positive(node.distance, "attached sketch extrusion distance")
-        selector = [command_value(value) for value in profile.center]
-        entities = [
-            {
-                "id": "p1",
-                "type": "point",
-                "at": selector,
-                "fixed": True,
-            },
-            {
-                "id": "c2",
-                "type": "circle",
-                "center": "p1",
-                "radius": pv(profile.diameter) / 2.0,
-            },
-        ]
-        dimensions = [
-            {
-                "id": "k1",
-                "type": "diameter",
-                "curve": "c2",
-                "value": command_value(profile.diameter),
-            },
-        ]
     elif (
         through_all_cut
         and isinstance(target, PlacementIR)
