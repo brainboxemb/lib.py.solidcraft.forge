@@ -183,7 +183,15 @@ def _taper_commands(
     node: TaperIR,
     name: str,
 ) -> list[dict]:
-    """Lower semantic Box taper to SolidCraft's native tapered Extrude."""
+    """Lower semantic Box taper to SolidCraft's native tapered Extrude.
+
+    @scpf.api Shape.taper
+    @scpf.ir TaperIR
+    @scpf.backend solidcraft
+    @scpf.strategy native
+    @scpf.command solid.extrude requires=taper
+    @scpf.reason Native tapered Extrude preserves editable taper intent; legacy Loft reconstruction is retired.
+    """
     base = node.base
     if (
         not isinstance(base, PlacementIR)
