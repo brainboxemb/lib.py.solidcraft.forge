@@ -11,7 +11,6 @@ an implicit return. No show() or main() is required.
 from pathlib import Path
 import warnings
 
-from .compiler import ModelError
 from .core import Shape
 from .model_objects import Assembly, ModelInstance
 from .frontend.model_factories import assembly, component
@@ -79,27 +78,10 @@ def _warn_missing_model_parameters(
 
 
 def _compile_assembly_result(value, name, backend_adapter):
-    """Compile one assembly through semantic IR, except presentation-only state."""
+    """Compile one assembly only through persisted semantic design IR."""
     assembly = Assembly((value,)) if isinstance(value, ModelInstance) else value
     if not isinstance(assembly, Assembly):
         raise TypeError("assembly result must contain reusable model instances")
-
-    has_presentation = bool(
-        assembly.drawings
-        or assembly.exploded_views
-        or assembly.exploded_display_set
-    )
-    if has_presentation:
-        if backend_adapter.id != "solidcraft":
-            raise ModelError(
-                f"{backend_adapter.display_name} backend does not support "
-                "Forge assembly presentation state"
-            )
-        # Presentation is the one intentional compatibility exception because
-        # drawings/exploded state is not represented in AssemblyIR yet. The
-        # compatibility facade normalizes/validates the core AssemblyIR first.
-        from .assembly import _compile_assembly_with_dependencies
-        return _compile_assembly_with_dependencies(assembly, name)
 
     return backend_adapter.compile_design(
         normalize_design(value),

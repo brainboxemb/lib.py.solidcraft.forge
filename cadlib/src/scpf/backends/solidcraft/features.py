@@ -198,6 +198,12 @@ def _typed_rectangular_base(node: BodyIR):
         return _typed_rectangular_base(node.base)
 
     if isinstance(node, ExtrudeIR):
+        if node.operation != "new_body":
+            if isinstance(node.target, BodyIR):
+                return _typed_rectangular_base(node.target)
+            raise ModelError(
+                "attached ExtrudeIR requires typed target body semantics"
+            )
         if (
             node.sketch.plane.orientation != "XY"
             or node.sketch.plane.origin != (0, 0, 0)
@@ -246,6 +252,12 @@ def _typed_rectangular_base(node: BodyIR):
 
 
 def _typed_shell_thickness(node: BodyIR):
+    if (
+        isinstance(node, ExtrudeIR)
+        and node.operation != "new_body"
+        and isinstance(node.target, BodyIR)
+    ):
+        return _typed_shell_thickness(node.target)
     if isinstance(node, ShellIR):
         return node.thickness
     if isinstance(node, FilletIR):

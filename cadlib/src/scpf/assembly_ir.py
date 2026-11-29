@@ -248,13 +248,278 @@ class AssemblyAnchorIR:
 
 
 @dataclass(frozen=True)
+class DrawingViewIR:
+    """Backend-neutral paper placement/display intent for one standard view."""
+
+    at: tuple[float, float] | None = None
+    scale: str | None = None
+    visual_style: str | None = None
+
+    def __post_init__(self):
+        if self.at is not None and (
+            not isinstance(self.at, tuple)
+            or len(self.at) != 2
+            or any(not isfinite(float(value)) for value in self.at)
+        ):
+            raise ValueError("DrawingViewIR at must be finite paper XY")
+        if self.scale is not None and (
+            not isinstance(self.scale, str) or not self.scale.strip()
+        ):
+            raise ValueError("DrawingViewIR scale must be non-empty text")
+        if self.visual_style not in {None, "shaded"}:
+            raise ValueError("DrawingViewIR visual_style is unsupported")
+
+
+@dataclass(frozen=True)
+class DrawingNoteIR:
+    """Backend-neutral technical drawing note."""
+
+    content: str
+    at: tuple[float, float]
+    cap_mm: float = 3.5
+    align: str = "left"
+
+    def __post_init__(self):
+        if not isinstance(self.content, str) or not self.content.strip():
+            raise ValueError("DrawingNoteIR content must be non-empty")
+        if (
+            not isinstance(self.at, tuple)
+            or len(self.at) != 2
+            or any(not isfinite(float(value)) for value in self.at)
+        ):
+            raise ValueError("DrawingNoteIR at must be finite paper XY")
+        if not isfinite(float(self.cap_mm)) or not 0.5 <= float(self.cap_mm) <= 100:
+            raise ValueError("DrawingNoteIR cap_mm is outside qualified range")
+        if self.align not in {"left", "centre", "right"}:
+            raise ValueError("DrawingNoteIR align is unsupported")
+
+
+@dataclass(frozen=True)
+class DrawingRevisionIR:
+    """Backend-neutral drawing revision row."""
+
+    revision: str | None = None
+    description: str | None = None
+    designer: str | None = None
+    checker: str | None = None
+    date: str | None = None
+    hidden: bool = False
+
+    def __post_init__(self):
+        values = (
+            self.revision,
+            self.description,
+            self.designer,
+            self.checker,
+            self.date,
+        )
+        if not any(value is not None for value in values):
+            raise ValueError("DrawingRevisionIR requires one text field")
+        if any(
+            value is not None
+            and (not isinstance(value, str) or not value.strip())
+            for value in values
+        ):
+            raise ValueError("DrawingRevisionIR text fields must be non-empty")
+        if not isinstance(self.hidden, bool):
+            raise ValueError("DrawingRevisionIR hidden must be bool")
+
+
+@dataclass(frozen=True)
+class DrawingDimensionIR:
+    """Backend-neutral model-space drawing dimension intent."""
+
+    view: str
+    kind: str
+    a: tuple[float, float, float] | None = None
+    b: tuple[float, float, float] | None = None
+    edge: tuple[float, float, float] | None = None
+    direction: str = "aligned"
+    diameter: bool | None = None
+    offset_mm: float = 10.0
+    override_text: str | None = None
+    decimals: int = 2
+    line_through_mm: tuple[float, float] | None = None
+
+    def __post_init__(self):
+        if self.view not in {"front", "top", "right", "iso"}:
+            raise ValueError("DrawingDimensionIR view is unsupported")
+        if self.kind not in {"linear", "faces", "radial"}:
+            raise ValueError("DrawingDimensionIR kind is unsupported")
+
+        def finite_point(value, size):
+            return (
+                isinstance(value, tuple)
+                and len(value) == size
+                and all(isfinite(float(item)) for item in value)
+            )
+
+        if self.kind in {"linear", "faces"}:
+            if (
+                not finite_point(self.a, 3)
+                or not finite_point(self.b, 3)
+                or self.edge is not None
+            ):
+                raise ValueError(
+                    "linear/faces DrawingDimensionIR requires finite a/b"
+                )
+            if self.direction not in {"aligned", "horizontal", "vertical"}:
+                raise ValueError("DrawingDimensionIR direction is unsupported")
+            if self.diameter is not None:
+                raise ValueError(
+                    "linear/faces DrawingDimensionIR cannot set diameter"
+                )
+        else:
+            if (
+                not finite_point(self.edge, 3)
+                or self.a is not None
+                or self.b is not None
+            ):
+                raise ValueError(
+                    "radial DrawingDimensionIR requires one finite edge pick"
+                )
+            if self.diameter is not None and not isinstance(self.diameter, bool):
+                raise ValueError("DrawingDimensionIR diameter must be bool or None")
+
+        if not isfinite(float(self.offset_mm)):
+            raise ValueError("DrawingDimensionIR offset_mm must be finite")
+        if (
+            isinstance(self.decimals, bool)
+            or not isinstance(self.decimals, int)
+            or not 0 <= self.decimals <= 6
+        ):
+            raise ValueError("DrawingDimensionIR decimals must be 0..6")
+        if self.override_text is not None and (
+            not isinstance(self.override_text, str)
+            or not self.override_text.strip()
+        ):
+            raise ValueError(
+                "DrawingDimensionIR override_text must be non-empty text"
+            )
+        if (
+            self.line_through_mm is not None
+            and not finite_point(self.line_through_mm, 2)
+        ):
+            raise ValueError(
+                "DrawingDimensionIR line_through_mm must be finite paper XY"
+            )
+
+
+@dataclass(frozen=True)
+class ComponentDrawingIR:
+    """One final-design drawing referencing semantic assembly occurrence identity."""
+
+    name: str
+    target: str
+    template: str
+    sheet_name: str
+    pdf_path: str
+    scale: str | None = None
+    gap_mm: float = 20.0
+    views: tuple[tuple[str, DrawingViewIR], ...] = ()
+    properties: tuple[tuple[str, str], ...] = ()
+    title_block: tuple[tuple[str, str | None], ...] = ()
+    title_block_style: str | None = None
+    revision: DrawingRevisionIR | None = None
+    notes: tuple[DrawingNoteIR, ...] = ()
+    dimensions: tuple[DrawingDimensionIR, ...] = ()
+
+    def __post_init__(self):
+        if not isinstance(self.name, str) or not self.name:
+            raise ValueError("ComponentDrawingIR name must be non-empty")
+        if not isinstance(self.template, str) or not self.template:
+            raise ValueError("ComponentDrawingIR template must be non-empty")
+        if not isinstance(self.sheet_name, str) or not self.sheet_name:
+            raise ValueError("ComponentDrawingIR sheet_name must be non-empty")
+        if not isinstance(self.pdf_path, str) or not self.pdf_path:
+            raise ValueError("ComponentDrawingIR pdf_path must be non-empty")
+        if not isfinite(float(self.gap_mm)):
+            raise ValueError("ComponentDrawingIR gap_mm must be finite")
+        if self.scale is not None and (
+            not isinstance(self.scale, str) or not self.scale.strip()
+        ):
+            raise ValueError("ComponentDrawingIR scale must be non-empty text")
+        if self.title_block_style not in {None, "built-in", "compact"}:
+            raise ValueError("ComponentDrawingIR title_block_style is unsupported")
+        if not self.target.startswith("occurrence_"):
+            raise ValueError("ComponentDrawingIR target must be semantic occurrence id")
+        if any(
+            name not in {"front", "top", "right", "iso"}
+            or not isinstance(view, DrawingViewIR)
+            for name, view in self.views
+        ):
+            raise ValueError("ComponentDrawingIR views are invalid")
+        if any(not isinstance(note, DrawingNoteIR) for note in self.notes):
+            raise ValueError("ComponentDrawingIR notes must use DrawingNoteIR")
+        if any(
+            not isinstance(dimension, DrawingDimensionIR)
+            for dimension in self.dimensions
+        ):
+            raise ValueError(
+                "ComponentDrawingIR dimensions must use DrawingDimensionIR"
+            )
+        if self.revision is not None and not isinstance(
+            self.revision,
+            DrawingRevisionIR,
+        ):
+            raise ValueError(
+                "ComponentDrawingIR revision must use DrawingRevisionIR"
+            )
+
+
+@dataclass(frozen=True)
+class ExplodedMoveIR:
+    """One presentation-only translation of a semantic occurrence."""
+
+    occurrence: str
+    translation: tuple[float, float, float]
+
+    def __post_init__(self):
+        if not self.occurrence.startswith("occurrence_"):
+            raise ValueError("ExplodedMoveIR occurrence must be semantic id")
+        if (
+            not isinstance(self.translation, tuple)
+            or len(self.translation) != 3
+            or any(not isfinite(float(value)) for value in self.translation)
+        ):
+            raise ValueError("ExplodedMoveIR translation must be finite XYZ")
+        if not any(float(value) != 0 for value in self.translation):
+            raise ValueError("ExplodedMoveIR translation must be non-zero")
+
+
+@dataclass(frozen=True)
+class ExplodedViewIR:
+    """One persistent exploded-presentation definition."""
+
+    name: str
+    scale: float | None = None
+    moves: tuple[ExplodedMoveIR, ...] = ()
+
+    def __post_init__(self):
+        if not isinstance(self.name, str) or not self.name:
+            raise ValueError("ExplodedViewIR name must be non-empty")
+        if self.scale is not None and (
+            not isfinite(float(self.scale)) or float(self.scale) <= 0
+        ):
+            raise ValueError("ExplodedViewIR scale must be positive finite")
+        if self.scale is not None and self.moves:
+            raise ValueError("ExplodedViewIR uses either scale or explicit moves")
+        if any(not isinstance(move, ExplodedMoveIR) for move in self.moves):
+            raise ValueError("ExplodedViewIR moves must use ExplodedMoveIR")
+
+
+@dataclass(frozen=True)
 class AssemblyIR:
-    """Core reusable-component/occurrence/relationship compiler contract."""
+    """Reusable assembly geometry plus final-design presentation intent."""
 
     definitions: tuple[ComponentDefinitionIR, ...]
     occurrences: tuple[OccurrenceIR, ...]
     relationships: tuple[RelationshipIR, ...] = ()
     anchors: tuple[AssemblyAnchorIR, ...] = ()
+    drawings: tuple[ComponentDrawingIR, ...] = ()
+    exploded_views: tuple[ExplodedViewIR, ...] = ()
+    exploded_display: str | None = None
+    exploded_display_set: bool = False
 
     def __post_init__(self):
         definition_ids = {item.id for item in self.definitions}
@@ -274,6 +539,37 @@ class AssemblyIR:
             raise ValueError("AssemblyIR relationship references missing occurrence")
         if any(item.target not in occurrence_ids for item in self.anchors):
             raise ValueError("AssemblyIR anchor references missing occurrence")
+        if (
+            not isinstance(self.drawings, tuple)
+            or any(not isinstance(item, ComponentDrawingIR) for item in self.drawings)
+        ):
+            raise ValueError("AssemblyIR drawings must use ComponentDrawingIR")
+        if (
+            not isinstance(self.exploded_views, tuple)
+            or any(not isinstance(item, ExplodedViewIR) for item in self.exploded_views)
+        ):
+            raise ValueError("AssemblyIR exploded_views must use ExplodedViewIR")
+        if not isinstance(self.exploded_display_set, bool):
+            raise ValueError("AssemblyIR exploded_display_set must be bool")
+        if not self.exploded_display_set and self.exploded_display is not None:
+            raise ValueError("AssemblyIR exploded display requires explicit display state")
+        if any(item.target not in occurrence_ids for item in self.drawings):
+            raise ValueError("AssemblyIR drawing references missing occurrence")
+        if any(
+            move.occurrence not in occurrence_ids
+            for view in self.exploded_views
+            for move in view.moves
+        ):
+            raise ValueError("AssemblyIR exploded view references missing occurrence")
+        view_names = {view.name for view in self.exploded_views}
+        if len(view_names) != len(self.exploded_views):
+            raise ValueError("AssemblyIR exploded view names must be unique")
+        if (
+            self.exploded_display_set
+            and self.exploded_display is not None
+            and self.exploded_display not in view_names
+        ):
+            raise ValueError("AssemblyIR exploded display references missing view")
 
 
 def _frame_ir(value: AnchorFrame) -> AnchorFrameIR:
@@ -322,6 +618,89 @@ def _definition_bounds(instance: ModelInstance):
         return tuple(tuple(pair) for pair in _rectangular_bounds(instance))
     except ValueError:
         return None
+
+
+def _drawing_view_ir(value) -> DrawingViewIR:
+    return DrawingViewIR(
+        at=None if value.at is None else tuple(value.at),
+        scale=value.scale,
+        visual_style=value.visual_style,
+    )
+
+
+def _drawing_note_ir(value) -> DrawingNoteIR:
+    return DrawingNoteIR(
+        content=value.content,
+        at=tuple(value.at),
+        cap_mm=value.cap_mm,
+        align=value.align,
+    )
+
+
+def _drawing_revision_ir(value) -> DrawingRevisionIR:
+    return DrawingRevisionIR(
+        revision=value.revision,
+        description=value.description,
+        designer=value.designer,
+        checker=value.checker,
+        date=value.date,
+        hidden=value.hidden,
+    )
+
+
+def _drawing_dimension_ir(value) -> DrawingDimensionIR:
+    return DrawingDimensionIR(
+        view=value.view,
+        kind=value.kind,
+        a=None if value.a is None else tuple(value.a),
+        b=None if value.b is None else tuple(value.b),
+        edge=None if value.edge is None else tuple(value.edge),
+        direction=value.direction,
+        diameter=value.diameter,
+        offset_mm=value.offset_mm,
+        override_text=value.override_text,
+        decimals=value.decimals,
+        line_through_mm=(
+            None
+            if value.line_through_mm is None
+            else tuple(value.line_through_mm)
+        ),
+    )
+
+
+def _component_drawing_ir(value, occurrence_ids) -> ComponentDrawingIR:
+    try:
+        target = occurrence_ids[value.target_occurrence_id]
+    except KeyError as exc:
+        raise ValueError(
+            "drawing target must belong to normalized Assembly"
+        ) from exc
+    return ComponentDrawingIR(
+        name=value.name,
+        target=target,
+        template=value.template,
+        sheet_name=value.sheet_name,
+        pdf_path=value.pdf_path,
+        scale=value.scale,
+        gap_mm=value.gap_mm,
+        views=tuple(
+            (name, _drawing_view_ir(view))
+            for name, view in value.views
+        ),
+        properties=tuple(value.properties),
+        title_block=tuple(value.title_block),
+        title_block_style=value.title_block_style,
+        revision=(
+            None
+            if value.revision is None
+            else _drawing_revision_ir(value.revision)
+        ),
+        notes=tuple(_drawing_note_ir(note) for note in value.notes),
+        dimensions=tuple(
+            _drawing_dimension_ir(dimension)
+            for dimension in value.dimensions
+        ),
+    )
 
 
 def component_feature_ref(
@@ -490,11 +869,34 @@ def normalize_assembly(value: ModelInstance | Assembly) -> AssemblyIR:
         for name, anchor in assembly.anchors
     )
 
+    drawings = tuple(
+        _component_drawing_ir(drawing, occurrence_ids)
+        for drawing in assembly.drawings
+    )
+    exploded_views = tuple(
+        ExplodedViewIR(
+            name=view.name,
+            scale=view.scale,
+            moves=tuple(
+                ExplodedMoveIR(
+                    occurrence=occurrence_ids[occurrence_id],
+                    translation=tuple(translation),
+                )
+                for occurrence_id, translation in view.moves
+            ),
+        )
+        for view in assembly.exploded_views
+    )
+
     return AssemblyIR(
         definitions=tuple(definitions),
         occurrences=occurrences,
         relationships=tuple(relationships),
         anchors=anchors,
+        drawings=drawings,
+        exploded_views=exploded_views,
+        exploded_display=assembly.exploded_display,
+        exploded_display_set=assembly.exploded_display_set,
     )
 
 
@@ -508,6 +910,13 @@ __all__ = [
     "OccurrenceIR",
     "RelationshipIR",
     "AssemblyAnchorIR",
+    "DrawingViewIR",
+    "DrawingNoteIR",
+    "DrawingRevisionIR",
+    "DrawingDimensionIR",
+    "ComponentDrawingIR",
+    "ExplodedMoveIR",
+    "ExplodedViewIR",
     "AssemblyIR",
     "component_feature_ref",
     "normalize_assembly",

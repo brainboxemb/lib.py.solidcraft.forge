@@ -97,8 +97,8 @@ class UnifiedSemanticPipelineTests(unittest.TestCase):
             )
 
             with patch(
-                "scpf.assembly._compile_assembly_legacy_with_dependencies",
-                side_effect=AssertionError("legacy Assembly lowering used"),
+                "scpf.compiler.legacy._compile_model_commands",
+                side_effect=AssertionError("legacy component lowering used"),
             ):
                 document = run_script(path)
 

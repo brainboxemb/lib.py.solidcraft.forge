@@ -6,6 +6,10 @@ from scpf.assembly_ir import (
     AnchorFrameIR,
     AnchorReferenceIR,
     AssemblyIR,
+    ComponentDrawingIR,
+    DrawingViewIR,
+    ExplodedMoveIR,
+    ExplodedViewIR,
     OccurrencePlacementIR,
 )
 from scpf.backends import get_backend
@@ -40,6 +44,87 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
         self.assertTrue(str(joint["params"]["a"]["occurrence"]).startswith("$"))
         self.assertTrue(str(joint["params"]["b"]["occurrence"]).startswith("$"))
 
+    def test_persisted_presentation_lowers_without_authoring_objects(self):
+        design = persisted_design("assembly_pair")
+        design = replace(
+            design,
+            drawings=(
+                ComponentDrawingIR(
+                    name="Persisted drawing",
+                    target="occurrence_2",
+                    template="iso-a4-part",
+                    sheet_name="Sheet 1",
+                    pdf_path="drawings/Persisted-drawing.pdf",
+                    views=(
+                        (
+                            "iso",
+                            DrawingViewIR(
+                                at=(210.0, 120.0),
+                                visual_style="shaded",
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+            exploded_views=(
+                ExplodedViewIR(
+                    name="Service",
+                    moves=(
+                        ExplodedMoveIR(
+                            occurrence="occurrence_2",
+                            translation=(0.0, 25.0, 5.0),
+                        ),
+                    ),
+                ),
+            ),
+            exploded_display="Service",
+            exploded_display_set=True,
+        )
+        before = dumps_semantic_design(design)
+
+        document = compile_ir(design, "AssemblyPresentation")
+
+        self.assertEqual(dumps_semantic_design(design), before)
+        commands = document["commands"]
+        explode = next(
+            row for row in commands
+            if row["command"] == "explode.create"
+        )
+        self.assertEqual(
+            explode["params"]["moves"],
+            [
+                {
+                    "occurrence": "$right",
+                    "translate": [0.0, 25.0, 5.0],
+                }
+            ],
+        )
+        self.assertEqual(
+            next(
+                row for row in commands
+                if row["command"] == "explode.show"
+            )["params"],
+            {"view": "Service"},
+        )
+
+        drawing = next(
+            row for row in commands
+            if row["command"] == "drawing.create"
+        )
+        self.assertEqual(drawing["params"]["name"], "Persisted drawing")
+        sheet = next(
+            row for row in commands
+            if row["command"] == "drawing.sheet.set"
+        )
+        self.assertEqual(
+            sheet["params"]["documents"]["component"],
+            "$component_1",
+        )
+        self.assertEqual(
+            document["artifacts"]["drawings"][0]["pdf"],
+            "drawings/Persisted-drawing.pdf",
+        )
+
     def test_standard_anchor_lowering_uses_persisted_bounds(self):
         design = persisted_design("assembly_pair")
         definition = design.definitions[0]
@@ -56,6 +141,48 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
         self.assertEqual(joint["params"]["a"]["face"], [20, 0.0, 5.0])
         self.assertEqual(joint["params"]["b"]["face"][0], 40.0)
 
+
+    def test_configured_presentation_uses_one_semantic_backend_path(self):
+        configured = persisted_design("configured_assembly")
+        presented = replace(
+            configured,
+            design=replace(
+                configured.design,
+                drawings=(
+                    ComponentDrawingIR(
+                        name="Configured drawing",
+                        target="occurrence_2",
+                        template="iso-a4-part",
+                        sheet_name="Sheet 1",
+                        pdf_path="drawings/Configured-drawing.pdf",
+                    ),
+                ),
+                exploded_views=(
+                    ExplodedViewIR(
+                        name="Configured service",
+                        moves=(
+                            ExplodedMoveIR(
+                                occurrence="occurrence_2",
+                                translation=(0.0, 20.0, 0.0),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        document = compile_configured_ir(
+            presented,
+            "ConfiguredPresentation",
+        )
+        kinds = [row["command"] for row in document["commands"]]
+        self.assertIn("config.configure", kinds)
+        self.assertIn("drawing.create", kinds)
+        self.assertIn("explode.create", kinds)
+        self.assertEqual(
+            document["artifacts"]["drawings"][0]["name"],
+            "Configured drawing",
+        )
 
     def test_persisted_configured_assembly_lowers_without_authoring_graph(self):
         design = persisted_design("configured_assembly")
