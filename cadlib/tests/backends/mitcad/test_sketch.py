@@ -2,6 +2,7 @@
 import unittest
 
 from scpf.backends.mitcad import compile_ir
+from scpf.compiler import ModelError
 from scpf.core import Parameter
 from scpf.ir import (
     AxisLineIR,
@@ -101,6 +102,29 @@ class MitcadSketchLoweringTests(unittest.TestCase):
         )
         self.assertEqual(revolve["operation"], "new_body")
 
+
+
+    def test_symmetric_revolve_fails_closed_at_backend_boundary(self):
+        model = ModelIR(
+            root=RevolveIR(
+                sketch=SketchIR(
+                    name="Symmetric",
+                    plane=PlaneIR("XZ"),
+                    profiles=(
+                        PolygonProfileIR(
+                            points=((0, 0), (0, 4), (8, 4), (8, 0)),
+                        ),
+                    ),
+                ),
+                region=RegionIR(outer=0),
+                axis=AxisLineIR("X"),
+                angle=140,
+                direction="symmetric",
+            ),
+            parameters=(),
+        )
+        with self.assertRaises(ModelError):
+            compile_ir(model, "Symmetric")
 
 if __name__ == "__main__":
     unittest.main()
