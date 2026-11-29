@@ -801,14 +801,21 @@ Copied occurrences can therefore be valid attachment endpoints without
 predicting browser numbering. The replay document still contains only the
 variable name; concrete runtime ids remain in the separate replay log.
 
-A normal attachment currently requires both parent and child Placement
-rotations to be `None`. Forge does not yet transform every Anchor,
-AnchorFrame and AnchorTopology point/axis through occurrence rotation, so a
-rotated parent or child is rejected before command lowering rather than using a
-translation-only approximation. Ordinary rotated Placement remains supported
-outside normal attachments. `as_built=True` also remains compatible with
-rotated Placement because it relates already-positioned occurrences and does
-not lower anchor frames.
+A normal attachment may use a rotated parent or child Placement when the
+rotated side is attached through an `AnchorFrame`. SolidCraft inline
+`joint.create` point/z/x values are world-space, so Forge does not transform
+the frame itself. Instead, the SolidCraft backend creates one native
+`joint.origin` from the occurrence-local `AnchorFrame` before applying that
+occurrence's Placement rotation; SolidCraft then carries the native origin with
+the occurrence. This preserves the authored local frame without a Forge matrix
+engine.
+
+Rotated normal attachments through ordinary `Anchor` or `AnchorTopology`
+remain fail-closed until their native associative contract is separately
+qualified. Ordinary rotated Placement remains supported outside normal
+attachments. `as_built=True` also remains compatible with rotated Placement
+because it relates already-positioned occurrences and does not lower anchor
+frames.
 
 Chained normal attachments remain unsupported until their SolidCraft solve and
 replay order has been qualified. See

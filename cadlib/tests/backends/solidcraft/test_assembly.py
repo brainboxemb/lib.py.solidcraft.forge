@@ -2,7 +2,12 @@
 from dataclasses import replace
 import unittest
 
-from scpf.assembly_ir import AssemblyIR
+from scpf.assembly_ir import (
+    AnchorFrameIR,
+    AnchorReferenceIR,
+    AssemblyIR,
+    OccurrencePlacementIR,
+)
 from scpf.backends import get_backend
 from scpf.backends.solidcraft.assembly import compile_configured_ir, compile_ir
 from scpf.ir import ParameterDriveIR, dumps_semantic_design
@@ -86,6 +91,85 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
         )
         self.assertEqual(commands[-1]["command"], "config.table")
 
+
+    def _rotated_attachment_design(self, *, child_anchor):
+        design = persisted_design("assembly_pair")
+        frame = AnchorFrameIR(
+            origin=(20, 0, 5),
+            z=(1, 0, 0),
+            x=(0, 0, 1),
+        )
+        definition = replace(
+            design.definitions[0],
+            anchors=(("mount", frame),),
+        )
+        child = replace(
+            design.occurrences[1],
+            placement=OccurrencePlacementIR(
+                (60, 0, 0),
+                rotation_axis=(0.0, 0.0, 1.0),
+                rotation_angle=90.0,
+            ),
+        )
+        relationship = replace(
+            design.relationships[0],
+            parent_anchor=AnchorReferenceIR("named", "mount"),
+            child_anchor=child_anchor,
+        )
+        return replace(
+            design,
+            definitions=(definition,),
+            occurrences=(design.occurrences[0], child),
+            relationships=(relationship,),
+        )
+
+    def test_rotated_anchorframe_attachment_uses_native_origin_before_move(self):
+        design = self._rotated_attachment_design(
+            child_anchor=AnchorReferenceIR("named", "mount"),
+        )
+        document = compile_ir(design, "RotatedAnchorAttachment")
+        commands = document["commands"]
+
+        origin_index = next(
+            index for index, row in enumerate(commands)
+            if row["command"] == "joint.origin"
+        )
+        move_index = next(
+            index for index, row in enumerate(commands)
+            if row["command"] == "occurrence.move"
+            and row["params"].get("axis") == [0.0, 0.0, 1.0]
+        )
+        joint_index = next(
+            index for index, row in enumerate(commands)
+            if row["command"] == "joint.create"
+        )
+
+        self.assertLess(origin_index, move_index)
+        self.assertLess(move_index, joint_index)
+        origin = commands[origin_index]
+        self.assertEqual(origin["params"]["point"], [20, 0, 5])
+        self.assertEqual(origin["params"]["z"], [1, 0, 0])
+        self.assertEqual(origin["params"]["x"], [0, 0, 1])
+
+        move = commands[move_index]
+        self.assertEqual(move["params"]["translate"], [60, 0, 0])
+        self.assertEqual(move["params"]["angle"], "90 deg")
+
+        joint = commands[joint_index]
+        self.assertEqual(
+            joint["params"]["b"],
+            "__scpf_rotated_attach_1_child",
+        )
+
+    def test_rotated_standard_anchor_attachment_still_fails_closed(self):
+        design = self._rotated_attachment_design(
+            child_anchor=AnchorReferenceIR("standard", "left"),
+        )
+        with self.assertRaisesRegex(
+            Exception,
+            "requires an AnchorFrame on the rotated child occurrence",
+        ):
+            compile_ir(design, "RotatedStandardAnchorAttachment")
 
     def test_configured_assembly_drive_lowers_from_semantic_ir(self):
         design = persisted_design("configured_assembly")
