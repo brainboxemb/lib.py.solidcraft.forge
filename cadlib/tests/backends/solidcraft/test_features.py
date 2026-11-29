@@ -82,6 +82,30 @@ class SolidCraftHoleLoweringTests(unittest.TestCase):
         self.assertTrue(native[3]["modeled"])
         self.assertEqual(native[3]["ease_out"], "short")
 
+    def test_side_face_anchored_hole_fails_closed_at_backend_boundary(self):
+        base = PlacementIR(
+            primitive=BoxIR(40, 30, 10),
+            point=(0, 0, 0),
+            anchor=(0, 0, 0),
+            explicit=False,
+        )
+        root = HoleIR(
+            target=base,
+            placement=FeaturePlacementIR(
+                mode="anchored",
+                parent_anchor="left",
+                child_anchor="bottom",
+                offset=(0, 0),
+            ),
+            hole_type="simple",
+            diameter=4,
+        )
+        with self.assertRaisesRegex(
+            Exception,
+            "TOP or BOTTOM",
+        ):
+            compile_ir(ModelIR(root=root, parameters=()), "Plate")
+
     def test_threaded_hole_preserves_cosmetic_vs_modeled_intent(self):
         base = PlacementIR(
             primitive=BoxIR(30, 30, 12),
