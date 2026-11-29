@@ -204,6 +204,38 @@ def _typed_rectangular_support(node: BodyIR):
     )
 
 
+def _standalone_sketch_commands(
+    model: ModelIR,
+    sketch: SketchIR,
+) -> list[dict]:
+    """Lower one standalone semantic Sketch without a consuming body feature."""
+    if sketch.support is not None:
+        raise ModelError("standalone SketchIR cannot carry body support")
+
+    commands = [_solidcraft_sketch_create(sketch)]
+    if sketch.graph is not None:
+        commands.extend(
+            _solidcraft_sketch_graph_commands(
+                sketch.graph,
+                sketch_index=1,
+                model=model,
+            )
+        )
+    else:
+        for index, profile in enumerate(sketch.profiles, start=1):
+            commands.extend(
+                _solidcraft_profile_commands(
+                    sketch,
+                    profile,
+                    profile_index=index,
+                )
+            )
+    commands.extend(_solidcraft_relation_commands(sketch))
+    commands.append(_command("sketch.finish"))
+    return commands
+
+
+
 def _solidcraft_sketch_support_commands(
     sketch: SketchIR,
     name: str,
