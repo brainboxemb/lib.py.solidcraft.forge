@@ -1,9 +1,12 @@
 # Python coding style
 
-Forge follows the [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html)
-as its general Python style baseline. PEP 8 and PEP 257 remain the underlying
-language conventions. This document contains only Forge-specific additions and
-exceptions; do not copy the external guide into this repository.
+Forge follows the shared SolidCraft/CAD Python coding standard in
+`brainboxemb/meta.cad.solidcraft/docs/python-coding-style.md`. That shared
+contract uses the Google Python Style Guide as the general baseline and requires
+public/high-level-first stepdown ordering for maintained Python code, including
+support scripts and tests.
+
+This document contains only Forge-specific additions and exceptions.
 
 Architecture and ownership rules in `docs/architecture.md` take precedence
 when a generic style preference would blur a Forge layer boundary.
@@ -30,29 +33,14 @@ may use a shorter header when they do not own implementation behavior.
 
 ## Definition order
 
-Forge modules are read from domain contract toward implementation detail.
-Prefer this order:
+Forge follows the shared mandatory public/high-level-first definition order.
 
-1. module docstring;
-2. imports;
-3. constants and definition-time support values/types;
-4. public or primary domain classes;
-5. public functions and constructors;
-6. internal classes;
-7. internal helper functions;
-8. `__all__`.
-
-This is a Forge readability and ownership convention, not a Pylint or PEP 8
-requirement.
-
-An underscore does not automatically move an important typed domain class to
-the bottom. Internal domain types may remain beside the public domain model
-when that makes ownership clearer.
-
-A helper may appear before the public/domain section when Python
-definition-time semantics require it. Merely calling a helper from a method is
-not such a requirement: global names used by method bodies are resolved when
-the method executes.
+Forge adds one ownership clarification: an underscore does not automatically
+move an important typed domain class away from the domain model. Internal
+domain types may remain beside the public domain objects when that is the
+clearest representation of the ownership boundary. Ordinary procedural helper
+functions still belong after the public/high-level contract unless Python
+definition-time semantics require otherwise.
 
 Avoid opening an owner module with a large procedural helper layer when the
 module's actual domain objects appear only later. Prefer giving geometry,

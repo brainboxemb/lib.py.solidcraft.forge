@@ -20,86 +20,6 @@ _PV_TRACKERS = ContextVar("scpf_pv_trackers", default=())
 def number_text(value: float) -> str:
     return format(value, "g")
 
-class _NativeExpression(str):
-    """Internal SolidCraft expression plus the parameters it depends on."""
-
-    def __new__(cls, value, parameters=()):
-        instance = super().__new__(cls, str(value))
-        instance.parameters = tuple(dict.fromkeys(parameters))
-        return instance
-
-def _native_expression(value, parameters=()):
-    inherited = (
-        value.parameters
-        if isinstance(value, _NativeExpression)
-        else ()
-    )
-    return _NativeExpression(value, (*inherited, *parameters))
-
-def _native_dependencies(value):
-    """Return parameter names used by typed native expressions."""
-    found = set()
-    if isinstance(value, _NativeExpression):
-        found.update(value.parameters)
-    elif isinstance(value, dict):
-        for item in value.values():
-            found.update(_native_dependencies(item))
-    elif isinstance(value, (list, tuple)):
-        for item in value:
-            found.update(_native_dependencies(item))
-    return frozenset(found)
-
-def _plain_command_value(value):
-    """Convert internal expression markers to ordinary JSON-compatible values."""
-    if isinstance(value, _NativeExpression):
-        return str(value)
-    if isinstance(value, dict):
-        return {key: _plain_command_value(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [_plain_command_value(item) for item in value]
-    if isinstance(value, tuple):
-        return [_plain_command_value(item) for item in value]
-    return value
-
-def _scalar_ir_value(value) -> ScalarExpressionIR | None:
-    """Return authored scalar semantics without parsing compatibility text."""
-    if isinstance(value, Parameter):
-        return ScalarParameterRefIR(value.name)
-    if isinstance(value, Expression):
-        return value.scalar_ir
-    if (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and isfinite(value)
-    ):
-        return ScalarLiteralIR(value)
-    return None
-
-def _scalar_binary_ir(operation, left, right) -> ScalarExpressionIR | None:
-    left_ir = _scalar_ir_value(left)
-    right_ir = _scalar_ir_value(right)
-    if left_ir is None or right_ir is None:
-        return None
-    return ScalarBinaryIR(operation, left_ir, right_ir)
-
-def _scalar_power_ir(value, exponent) -> ScalarExpressionIR | None:
-    base = _scalar_ir_value(value)
-    if base is None:
-        return None
-    return ScalarPowerIR(base, exponent)
-
-def _scalar_negation_ir(value, *, collapse=False) -> ScalarExpressionIR | None:
-    operand = _scalar_ir_value(value)
-    if operand is None:
-        return None
-    if (
-        collapse
-        and isinstance(operand, ScalarUnaryIR)
-        and operand.operation == "negate"
-    ):
-        return operand.operand
-    return ScalarUnaryIR("negate", operand)
-
 @dataclass(frozen=True)
 class Parameter:
     """Represent one named editable Forge CAD dimension.
@@ -410,19 +330,6 @@ class Expression:
             _scalar_negation_ir(self),
         )
 
-def _scaled_direction(direction, distance):
-    """Return one cardinal direction scaled by a CAD dimension."""
-    from .selectors import _direction_selector
-    vector = _direction_selector(direction).vector
-    return tuple(
-        0
-        if component == 0
-        else distance
-        if component > 0
-        else -distance
-        for component in vector
-    )
-
 def up(distance):
     """Return a symbolic-safe XYZ offset in the +Z direction.
 
@@ -573,31 +480,6 @@ def midpoint(start, end):
     """
     return (start + end) / 2
 
-def _pv(dim) -> float:
-    """Read one CAD dimension numerically without recording a user pv() read."""
-    if isinstance(dim, Parameter):
-        return dim.value
-    if isinstance(dim, Expression):
-        return dim.value
-    if isinstance(dim, (int, float)):
-        return float(dim)
-    raise TypeError(f"expected a CAD dimension, got {type(dim).__name__}")
-
-@contextmanager
-def _track_pv_reads(parameters):
-    """Record public pv() reads of these exact Parameter objects."""
-    names_by_id = {
-        id(parameter): parameter.name
-        for parameter in parameters
-    }
-    reads = set()
-    current = _PV_TRACKERS.get()
-    token = _PV_TRACKERS.set((*current, (names_by_id, reads)))
-    try:
-        yield reads
-    finally:
-        _PV_TRACKERS.reset(token)
-
 def pv(dim) -> float:
     """Return the concrete Python value of a symbolic CAD dimension.
 
@@ -648,6 +530,124 @@ def parameters_in(*values) -> tuple[Parameter, ...]:
             for param in parameters_in(value.delta):
                 found.setdefault(param.name, param)
     return tuple(found.values())
+
+class _NativeExpression(str):
+    """Internal SolidCraft expression plus the parameters it depends on."""
+
+    def __new__(cls, value, parameters=()):
+        instance = super().__new__(cls, str(value))
+        instance.parameters = tuple(dict.fromkeys(parameters))
+        return instance
+
+def _native_expression(value, parameters=()):
+    inherited = (
+        value.parameters
+        if isinstance(value, _NativeExpression)
+        else ()
+    )
+    return _NativeExpression(value, (*inherited, *parameters))
+
+def _native_dependencies(value):
+    """Return parameter names used by typed native expressions."""
+    found = set()
+    if isinstance(value, _NativeExpression):
+        found.update(value.parameters)
+    elif isinstance(value, dict):
+        for item in value.values():
+            found.update(_native_dependencies(item))
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            found.update(_native_dependencies(item))
+    return frozenset(found)
+
+def _plain_command_value(value):
+    """Convert internal expression markers to ordinary JSON-compatible values."""
+    if isinstance(value, _NativeExpression):
+        return str(value)
+    if isinstance(value, dict):
+        return {key: _plain_command_value(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_plain_command_value(item) for item in value]
+    if isinstance(value, tuple):
+        return [_plain_command_value(item) for item in value]
+    return value
+
+def _scalar_ir_value(value) -> ScalarExpressionIR | None:
+    """Return authored scalar semantics without parsing compatibility text."""
+    if isinstance(value, Parameter):
+        return ScalarParameterRefIR(value.name)
+    if isinstance(value, Expression):
+        return value.scalar_ir
+    if (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and isfinite(value)
+    ):
+        return ScalarLiteralIR(value)
+    return None
+
+def _scalar_binary_ir(operation, left, right) -> ScalarExpressionIR | None:
+    left_ir = _scalar_ir_value(left)
+    right_ir = _scalar_ir_value(right)
+    if left_ir is None or right_ir is None:
+        return None
+    return ScalarBinaryIR(operation, left_ir, right_ir)
+
+def _scalar_power_ir(value, exponent) -> ScalarExpressionIR | None:
+    base = _scalar_ir_value(value)
+    if base is None:
+        return None
+    return ScalarPowerIR(base, exponent)
+
+def _scalar_negation_ir(value, *, collapse=False) -> ScalarExpressionIR | None:
+    operand = _scalar_ir_value(value)
+    if operand is None:
+        return None
+    if (
+        collapse
+        and isinstance(operand, ScalarUnaryIR)
+        and operand.operation == "negate"
+    ):
+        return operand.operand
+    return ScalarUnaryIR("negate", operand)
+
+def _scaled_direction(direction, distance):
+    """Return one cardinal direction scaled by a CAD dimension."""
+    from .selectors import _direction_selector
+    vector = _direction_selector(direction).vector
+    return tuple(
+        0
+        if component == 0
+        else distance
+        if component > 0
+        else -distance
+        for component in vector
+    )
+
+def _pv(dim) -> float:
+    """Read one CAD dimension numerically without recording a user pv() read."""
+    if isinstance(dim, Parameter):
+        return dim.value
+    if isinstance(dim, Expression):
+        return dim.value
+    if isinstance(dim, (int, float)):
+        return float(dim)
+    raise TypeError(f"expected a CAD dimension, got {type(dim).__name__}")
+
+@contextmanager
+def _track_pv_reads(parameters):
+    """Record public pv() reads of these exact Parameter objects."""
+    names_by_id = {
+        id(parameter): parameter.name
+        for parameter in parameters
+    }
+    reads = set()
+    current = _PV_TRACKERS.get()
+    token = _PV_TRACKERS.set((*current, (names_by_id, reads)))
+    try:
+        yield reads
+    finally:
+        _PV_TRACKERS.reset(token)
 
 def _dim_add(left, right):
     """Add CAD dimensions without turning a zero into noisy expressions."""

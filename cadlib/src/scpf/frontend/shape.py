@@ -26,205 +26,6 @@ _FEATURE_HISTORY_CHAIN_KINDS = frozenset({
 })
 
 
-def _shape_center(shape):
-    """Compatibility facade for placement-owned center resolution."""
-    from .placement import _shape_center as resolve
-    return resolve(shape)
-
-def _pattern_count(value, label):
-    """Compatibility facade for pattern-owned count validation."""
-    from .patterns import _pattern_count as validate
-    return validate(value, label)
-
-def _pattern_angle(value, label):
-    """Compatibility facade for pattern-owned angle validation."""
-    from .patterns import _pattern_angle as validate
-    return validate(value, label)
-
-def _circular_pattern_axis(axis, origin):
-    """Compatibility facade for pattern-owned axis validation."""
-    from .patterns import _circular_pattern_axis as validate
-    return validate(axis, origin)
-
-def _shape_contains(root, needle):
-    """Return whether the exact source Shape is already in a feature tree.
-
-    Typed authoring objects are traversed through named attributes. Raw
-    Shape(kind, data) remains the bounded compatibility fallback.
-    """
-    if root is needle:
-        return True
-    if isinstance(root, TypedShape):
-        for name, value in vars(root).items():
-            if name in {
-                "kind",
-                "data",
-                "_configuration",
-                "_feature_name",
-                "_feature_suppressed",
-            }:
-                continue
-            if _shape_contains(value, needle):
-                return True
-        return False
-    if type(root) is Shape:
-        return _shape_contains(root.data, needle)
-    if isinstance(root, dict):
-        return any(_shape_contains(item, needle) for item in root.values())
-    if isinstance(root, (tuple, list)):
-        return any(_shape_contains(item, needle) for item in root)
-    return False
-
-def _feature_pattern_sources(root, feature, operation):
-    """Compatibility facade for pattern-owned feature-source validation."""
-    from .patterns import _feature_pattern_sources as validate
-    return validate(root, feature, operation)
-
-def _feature_history_step_count(node, created_ids):
-    """Count authored history steps on one feature scope's result spine."""
-    if not isinstance(node, Shape):
-        return 0
-
-    from .history import ExportedFeatureShape
-    from .modifiers import ChamferShape, FilletShape, ShellShape
-    from .operations import BooleanShape, SolidTransformShape
-    from .patterns import CircularPatternShape, RectangularPatternShape
-    from .placement import AnchoredFeatureShape, PlacedShape, TranslationShape
-    from .presentation import AppearanceAssignmentShape, MaterialAssignmentShape
-    from .sheet_metal import (
-        SheetEdgeFlangeShape,
-        SheetFoldShape,
-        SheetHemShape,
-        SheetPathFlangeShape,
-        SheetPerforateShape,
-    )
-
-    transparent = (
-        TranslationShape,
-        PlacedShape,
-        AnchoredFeatureShape,
-        MaterialAssignmentShape,
-        AppearanceAssignmentShape,
-        ExportedFeatureShape,
-    )
-    if isinstance(node, transparent):
-        return _feature_history_step_count(node.source, created_ids)
-
-    chain = (
-        BooleanShape,
-        FilletShape,
-        ChamferShape,
-        ShellShape,
-        RectangularPatternShape,
-        CircularPatternShape,
-        SheetFoldShape,
-        SheetEdgeFlangeShape,
-        SheetHemShape,
-        SheetPathFlangeShape,
-        SheetPerforateShape,
-        SolidTransformShape,
-    )
-    if isinstance(node, chain):
-        parent = node.target if isinstance(node, BooleanShape) else node.source
-        return (
-            (1 if id(node) in created_ids else 0)
-            + _feature_history_step_count(parent, created_ids)
-        )
-
-    if type(node) is Shape:
-        if node.kind in _FEATURE_TRANSPARENT_KINDS:
-            return _feature_history_step_count(node.data[0], created_ids)
-        if node.kind in _FEATURE_HISTORY_CHAIN_KINDS:
-            return (
-                (1 if id(node) in created_ids else 0)
-                + _feature_history_step_count(node.data[0], created_ids)
-            )
-
-    return 1 if id(node) in created_ids else 0
-
-class _FeatureHandle:
-    """Reference one named Forge-authored history feature."""
-
-    def __init__(self, name, suppressed):
-        self.name = name
-        self.suppressed = suppressed
-        self._shape = None
-
-    @property
-    def shape(self):
-        if self._shape is None:
-            raise RuntimeError("feature handle is not bound until its scope exits")
-        return self._shape
-
-class _FeatureScope(_FeatureHandle):
-    """Capture exactly one Forge history step and name its result."""
-
-    def __init__(self, name, suppressed):
-        if (
-            not isinstance(name, str)
-            or not name.isidentifier()
-            or name.startswith("_")
-        ):
-            raise ValueError("feature name must be a public Python identifier")
-        if not isinstance(suppressed, bool):
-            raise TypeError("feature suppressed must be True or False")
-        super().__init__(name, suppressed)
-        self._created = []
-        self._token = None
-
-    def _register(self, shape):
-        self._created.append(shape)
-
-    def __enter__(self):
-        if _ACTIVE_FEATURE_SCOPE.get() is not None:
-            raise RuntimeError("feature scopes cannot be nested")
-        self._token = _ACTIVE_FEATURE_SCOPE.set(self)
-        return self
-
-    def __exit__(self, exc_type, exc_value, traceback):
-        token = self._token
-        self._token = None
-        if token is not None:
-            _ACTIVE_FEATURE_SCOPE.reset(token)
-        if exc_type is not None:
-            return False
-
-        created = tuple(self._created)
-        terminals = [
-            shape
-            for shape in created
-            if not any(
-                other is not shape and _shape_contains(other, shape)
-                for other in created
-            )
-        ]
-        if len(terminals) != 1:
-            raise ValueError(
-                "feature scope must produce exactly one terminal Shape"
-            )
-
-        terminal = terminals[0]
-        created_ids = {id(shape) for shape in created}
-        if _feature_history_step_count(terminal, created_ids) != 1:
-            raise ValueError(
-                "feature scope must author exactly one CAD history feature"
-            )
-
-        # Preserve the typed authored operation as the named feature source.
-        # The outer terminal keeps the historical tagged snapshot for bounded
-        # compatibility consumers; semantic normalization uses typed state.
-        source = copy(terminal)
-        object.__setattr__(terminal, "_feature_name", self.name)
-        object.__setattr__(terminal, "_feature_suppressed", self.suppressed)
-        object.__setattr__(terminal, "kind", "named_feature")
-        object.__setattr__(
-            terminal,
-            "data",
-            (source, self.name, self.suppressed),
-        )
-        self._shape = terminal
-        return False
-
 def feature(name, *, suppressed=False):
     """Author and name exactly one suppressible CAD history feature.
 
@@ -970,6 +771,205 @@ class TypedShape(Shape):
     def __setattr__(self, name, value):
         raise FrozenInstanceError(f"cannot assign to field {name!r}")
 
+
+def _shape_center(shape):
+    """Compatibility facade for placement-owned center resolution."""
+    from .placement import _shape_center as resolve
+    return resolve(shape)
+
+def _pattern_count(value, label):
+    """Compatibility facade for pattern-owned count validation."""
+    from .patterns import _pattern_count as validate
+    return validate(value, label)
+
+def _pattern_angle(value, label):
+    """Compatibility facade for pattern-owned angle validation."""
+    from .patterns import _pattern_angle as validate
+    return validate(value, label)
+
+def _circular_pattern_axis(axis, origin):
+    """Compatibility facade for pattern-owned axis validation."""
+    from .patterns import _circular_pattern_axis as validate
+    return validate(axis, origin)
+
+def _shape_contains(root, needle):
+    """Return whether the exact source Shape is already in a feature tree.
+
+    Typed authoring objects are traversed through named attributes. Raw
+    Shape(kind, data) remains the bounded compatibility fallback.
+    """
+    if root is needle:
+        return True
+    if isinstance(root, TypedShape):
+        for name, value in vars(root).items():
+            if name in {
+                "kind",
+                "data",
+                "_configuration",
+                "_feature_name",
+                "_feature_suppressed",
+            }:
+                continue
+            if _shape_contains(value, needle):
+                return True
+        return False
+    if type(root) is Shape:
+        return _shape_contains(root.data, needle)
+    if isinstance(root, dict):
+        return any(_shape_contains(item, needle) for item in root.values())
+    if isinstance(root, (tuple, list)):
+        return any(_shape_contains(item, needle) for item in root)
+    return False
+
+def _feature_pattern_sources(root, feature, operation):
+    """Compatibility facade for pattern-owned feature-source validation."""
+    from .patterns import _feature_pattern_sources as validate
+    return validate(root, feature, operation)
+
+def _feature_history_step_count(node, created_ids):
+    """Count authored history steps on one feature scope's result spine."""
+    if not isinstance(node, Shape):
+        return 0
+
+    from .history import ExportedFeatureShape
+    from .modifiers import ChamferShape, FilletShape, ShellShape
+    from .operations import BooleanShape, SolidTransformShape
+    from .patterns import CircularPatternShape, RectangularPatternShape
+    from .placement import AnchoredFeatureShape, PlacedShape, TranslationShape
+    from .presentation import AppearanceAssignmentShape, MaterialAssignmentShape
+    from .sheet_metal import (
+        SheetEdgeFlangeShape,
+        SheetFoldShape,
+        SheetHemShape,
+        SheetPathFlangeShape,
+        SheetPerforateShape,
+    )
+
+    transparent = (
+        TranslationShape,
+        PlacedShape,
+        AnchoredFeatureShape,
+        MaterialAssignmentShape,
+        AppearanceAssignmentShape,
+        ExportedFeatureShape,
+    )
+    if isinstance(node, transparent):
+        return _feature_history_step_count(node.source, created_ids)
+
+    chain = (
+        BooleanShape,
+        FilletShape,
+        ChamferShape,
+        ShellShape,
+        RectangularPatternShape,
+        CircularPatternShape,
+        SheetFoldShape,
+        SheetEdgeFlangeShape,
+        SheetHemShape,
+        SheetPathFlangeShape,
+        SheetPerforateShape,
+        SolidTransformShape,
+    )
+    if isinstance(node, chain):
+        parent = node.target if isinstance(node, BooleanShape) else node.source
+        return (
+            (1 if id(node) in created_ids else 0)
+            + _feature_history_step_count(parent, created_ids)
+        )
+
+    if type(node) is Shape:
+        if node.kind in _FEATURE_TRANSPARENT_KINDS:
+            return _feature_history_step_count(node.data[0], created_ids)
+        if node.kind in _FEATURE_HISTORY_CHAIN_KINDS:
+            return (
+                (1 if id(node) in created_ids else 0)
+                + _feature_history_step_count(node.data[0], created_ids)
+            )
+
+    return 1 if id(node) in created_ids else 0
+
+class _FeatureHandle:
+    """Reference one named Forge-authored history feature."""
+
+    def __init__(self, name, suppressed):
+        self.name = name
+        self.suppressed = suppressed
+        self._shape = None
+
+    @property
+    def shape(self):
+        if self._shape is None:
+            raise RuntimeError("feature handle is not bound until its scope exits")
+        return self._shape
+
+class _FeatureScope(_FeatureHandle):
+    """Capture exactly one Forge history step and name its result."""
+
+    def __init__(self, name, suppressed):
+        if (
+            not isinstance(name, str)
+            or not name.isidentifier()
+            or name.startswith("_")
+        ):
+            raise ValueError("feature name must be a public Python identifier")
+        if not isinstance(suppressed, bool):
+            raise TypeError("feature suppressed must be True or False")
+        super().__init__(name, suppressed)
+        self._created = []
+        self._token = None
+
+    def _register(self, shape):
+        self._created.append(shape)
+
+    def __enter__(self):
+        if _ACTIVE_FEATURE_SCOPE.get() is not None:
+            raise RuntimeError("feature scopes cannot be nested")
+        self._token = _ACTIVE_FEATURE_SCOPE.set(self)
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        token = self._token
+        self._token = None
+        if token is not None:
+            _ACTIVE_FEATURE_SCOPE.reset(token)
+        if exc_type is not None:
+            return False
+
+        created = tuple(self._created)
+        terminals = [
+            shape
+            for shape in created
+            if not any(
+                other is not shape and _shape_contains(other, shape)
+                for other in created
+            )
+        ]
+        if len(terminals) != 1:
+            raise ValueError(
+                "feature scope must produce exactly one terminal Shape"
+            )
+
+        terminal = terminals[0]
+        created_ids = {id(shape) for shape in created}
+        if _feature_history_step_count(terminal, created_ids) != 1:
+            raise ValueError(
+                "feature scope must author exactly one CAD history feature"
+            )
+
+        # Preserve the typed authored operation as the named feature source.
+        # The outer terminal keeps the historical tagged snapshot for bounded
+        # compatibility consumers; semantic normalization uses typed state.
+        source = copy(terminal)
+        object.__setattr__(terminal, "_feature_name", self.name)
+        object.__setattr__(terminal, "_feature_suppressed", self.suppressed)
+        object.__setattr__(terminal, "kind", "named_feature")
+        object.__setattr__(
+            terminal,
+            "data",
+            (source, self.name, self.suppressed),
+        )
+        self._shape = terminal
+        return False
 
 def _legacy_shape_kind(value, *kinds):
     """Match only the bounded raw Shape compatibility representation.
