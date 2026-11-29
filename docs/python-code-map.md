@@ -192,14 +192,14 @@ support retained historical Shape lowering only.
 
 | Module | Historical role |
 | --- | --- |
-| `legacy_features/__init__.py` | Legacy feature-lowering facade. |
-| `legacy_features/detect.py` | Detect old CSG/feature-tree routing. |
-| `legacy_features/dispatch.py` | Ordered legacy feature command dispatch. |
-| `legacy_features/features.py` | Legacy hole/plastic/attached-feature lowering. |
-| `legacy_features/history.py` | Legacy authored-history/name handling. |
-| `legacy_features/parameters.py` | Legacy parameter classification helpers. |
-| `legacy_features/sketch.py` | Legacy explicit-Sketch command lowering. |
-| `legacy_features/topology.py` | Legacy topology/edge/face command helpers. |
+| `compiler/legacy_features/__init__.py` | Legacy feature-lowering facade. |
+| `compiler/legacy_features/detect.py` | Detect old CSG/feature-tree routing. |
+| `compiler/legacy_features/dispatch.py` | Ordered legacy feature command dispatch. |
+| `compiler/legacy_features/features.py` | Legacy hole/plastic/attached-feature lowering. |
+| `compiler/legacy_features/history.py` | Legacy authored-history/name handling. |
+| `compiler/legacy_features/parameters.py` | Legacy parameter classification helpers. |
+| `compiler/legacy_features/sketch.py` | Legacy explicit-Sketch command lowering. |
+| `compiler/legacy_features/topology.py` | Legacy topology/edge/face command helpers. |
 
 Do not add a new public feature here. A missing semantic feature belongs in
 frontend -> IR -> backend. Legacy code may receive correctness fixes needed by
