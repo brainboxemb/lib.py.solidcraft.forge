@@ -140,6 +140,9 @@ def _normalize_node(shape: Shape) -> IRNode:
                 return attached_extrude
             hole = _portable_hole(target, target_shape, tool_shape)
             if hole is not None:
+                from ..sheet_metal import SheetBodyIR, SheetFeatureIR
+                if isinstance(hole.target, SheetBodyIR):
+                    return SheetFeatureIR(feature=hole)
                 return hole
         if boolean_operation == "join":
             plastic = _portable_plastic_feature(
