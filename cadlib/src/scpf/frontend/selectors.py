@@ -12,6 +12,52 @@ from typing import Any
 
 from .scalars import Parameter, Expression, _pv
 
+@dataclass(frozen=True)
+class _BoundOffset:
+    """Position relative to one named axis of the parent bounds."""
+    axis: str
+    reference: str
+    delta: Any = 0
+
+    def __add__(self, value):
+        if isinstance(value, bool):
+            return NotImplemented
+        delta = value if self.delta == 0 else self.delta + value
+        return _BoundOffset(self.axis, self.reference, delta)
+
+    __radd__ = __add__
+
+    def __sub__(self, value):
+        if isinstance(value, bool):
+            return NotImplemented
+        delta = -value if self.delta == 0 else self.delta - value
+        return _BoundOffset(self.axis, self.reference, delta)
+
+class _AxisRef(str):
+    """Axis token with MIN, CENTER and MAX parent-bound placement selectors.
+
+    Use when:
+        Public X, Y and Z tokens let feature offsets refer to a parent bound,
+        for example X.MIN + 10 or Y.MAX - 10, without hard-coding the current
+        global coordinate.
+
+    Limits:
+        These X/Y/Z tokens are bound selectors, not Axis.X/Y/Z primitive-axis
+        enum values.
+    """
+
+    @property
+    def MIN(self):
+        return _BoundOffset(str(self), "min")
+
+    @property
+    def CENTER(self):
+        return _BoundOffset(str(self), "center")
+
+    @property
+    def MAX(self):
+        return _BoundOffset(str(self), "max")
+
 class Anchor(str, Enum):
     """Select component attachment references and cardinal directions.
 
@@ -463,52 +509,6 @@ class _FaceBoundarySelection:
     """Internal request for native boundary edges of cardinal Faces."""
 
     faces: tuple[Faces, ...]
-
-@dataclass(frozen=True)
-class _BoundOffset:
-    """Position relative to one named axis of the parent bounds."""
-    axis: str
-    reference: str
-    delta: Any = 0
-
-    def __add__(self, value):
-        if isinstance(value, bool):
-            return NotImplemented
-        delta = value if self.delta == 0 else self.delta + value
-        return _BoundOffset(self.axis, self.reference, delta)
-
-    __radd__ = __add__
-
-    def __sub__(self, value):
-        if isinstance(value, bool):
-            return NotImplemented
-        delta = -value if self.delta == 0 else self.delta - value
-        return _BoundOffset(self.axis, self.reference, delta)
-
-class _AxisRef(str):
-    """Axis token with MIN, CENTER and MAX parent-bound placement selectors.
-
-    Use when:
-        Public X, Y and Z tokens let feature offsets refer to a parent bound,
-        for example X.MIN + 10 or Y.MAX - 10, without hard-coding the current
-        global coordinate.
-
-    Limits:
-        These X/Y/Z tokens are bound selectors, not Axis.X/Y/Z primitive-axis
-        enum values.
-    """
-
-    @property
-    def MIN(self):
-        return _BoundOffset(str(self), "min")
-
-    @property
-    def CENTER(self):
-        return _BoundOffset(str(self), "center")
-
-    @property
-    def MAX(self):
-        return _BoundOffset(str(self), "max")
 
 def _pattern_direction(value, label):
     """Convert one public pattern direction to a native XYZ vector."""
