@@ -120,6 +120,47 @@ class SolidCraftSheetMetalLoweringTests(unittest.TestCase):
         self.assertEqual(fold["points"], [[20, -20, 0], [20, 20, 0]])
         self.assertEqual(fold["fixed"], [-30, 0, 0])
 
+    def test_fold_accepts_semantic_sketch_line_with_symbolic_points(self):
+        depth = Parameter("depth", 40)
+        fold_line = SketchChainIR(
+            name="Fold line",
+            plane=PlaneIR("XY"),
+            segments=(
+                SketchChainSegmentIR(
+                    "line",
+                    (20, -(depth / 2)),
+                    (20, depth / 2),
+                ),
+            ),
+            closed=False,
+        )
+        root = SheetFoldIR(
+            base=rectangle_blank(SheetRuleIR("Rule", 2, 2, 0.5)),
+            line=fold_line,
+            angle=90,
+            fixed=(-30, 0, 0),
+        )
+        commands = compile_ir(
+            ModelIR(
+                root=root,
+                parameters=(ParameterIR("depth", 40),),
+            ),
+            "AssociativeFold",
+        )["commands"]
+
+        line = next(
+            row for row in commands
+            if row["command"] == "sketch.line"
+        )
+        self.assertEqual(
+            line["params"]["points"],
+            [[20, "-(depth / 2)"], [20, "depth / 2"]],
+        )
+        fold = commands[-1]["params"]
+        self.assertEqual(fold["sketch"], "Fold line")
+        self.assertEqual(fold["curve"], "l1")
+        self.assertNotIn("points", fold)
+
     def test_sheet_continuation_feature_matrix_lowers_native_history(self):
         rule = SheetRuleIR("Rule", 2, 2, 0.5)
         builders = (
