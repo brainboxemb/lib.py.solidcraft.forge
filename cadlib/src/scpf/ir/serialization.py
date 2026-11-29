@@ -455,8 +455,11 @@ def _decode_node(value, parameters):
     payload = value["fields"]
     expected = tuple(field.name for field in fields(node_type))
     if node_type is ConfigurationIR:
-        allowed = {set(expected), set(expected) - {"drives"}}
-        if set(payload) not in allowed:
+        allowed = (
+            set(expected),
+            set(expected) - {"drives"},
+        )
+        if not any(set(payload) == fields_set for fields_set in allowed):
             raise SemanticIRSerializationError(
                 "ConfigurationIR fields must match the v1 table contract"
             )
