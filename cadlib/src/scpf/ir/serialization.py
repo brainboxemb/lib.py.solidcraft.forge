@@ -72,6 +72,7 @@ from .operations import (
     ParallelEdgeSetIR,
     ProfileEdgeSetIR,
     RevolveIR,
+    SolidTransformIR,
 )
 from .profiles import (
     CircleProfileIR,
@@ -167,6 +168,7 @@ _NODE_TYPES = (
     FaceBoundaryIR,
     ExtrudeIR,
     RevolveIR,
+    SolidTransformIR,
     FilletIR,
     ChamferIR,
     HoleIR,
