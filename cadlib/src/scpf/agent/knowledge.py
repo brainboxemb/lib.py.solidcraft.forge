@@ -242,6 +242,17 @@ def api_index() -> dict:
         }
         if row["kind"] == "group":
             entry["members"] = [item["name"] for item in row.get("members", ())]
+            for member in row.get("members", ()):
+                member_row = _group_member(member["name"])
+                obj = _resolve(member["name"])
+                member_signature = _signature(obj)
+                entries.append({
+                    "name": member["name"],
+                    "kind": "group-member",
+                    "topic": row["topic"],
+                    "group": row["name"],
+                })
+                fingerprint_rows.append((member["name"], member_signature))
         else:
             members = _members_for(name)
             if members:
