@@ -68,6 +68,7 @@ def _normalize_node(shape: Shape) -> IRNode:
         _portable_fillet,
         _portable_revolve,
         _portable_solid_transform,
+        _portable_taper,
     )
     from .placement import _portable_placement
     from .presentation import _portable_presentation
@@ -183,6 +184,10 @@ def _normalize_node(shape: Shape) -> IRNode:
     revolve = _portable_revolve(shape)
     if revolve is not None:
         return revolve
+
+    taper = _portable_taper(shape)
+    if taper is not None:
+        return taper
 
     fillet = _portable_fillet(shape)
     if fillet is not None:
