@@ -1,0 +1,106 @@
+"""Mitcad Sketch/Revolve lowering starts at semantic IR."""
+import unittest
+
+from scpf.backends.mitcad import compile_ir
+from scpf.core import Parameter
+from scpf.ir import (
+    AxisLineIR,
+    ModelIR,
+    ParameterIR,
+    PlaneIR,
+    PolygonProfileIR,
+    RegionIR,
+    RevolveIR,
+    SketchIR,
+    SketchLengthDimensionIR,
+    SketchLineIR,
+    SketchOrientationConstraintIR,
+    SketchPointIR,
+    SketchRelationsIR,
+)
+
+
+class MitcadSketchLoweringTests(unittest.TestCase):
+    def test_parameterized_polygon_revolve_uses_native_solver_relations(self):
+        radius = Parameter("radius", 4)
+        length = Parameter("length", 10)
+        sweep = Parameter("sweep", 360)
+        points = (
+            (0, 0),
+            (0, radius),
+            (length, radius),
+            (length, 0),
+        )
+        relations = SketchRelationsIR(
+            points=tuple(SketchPointIR(point) for point in points),
+            lines=(
+                SketchLineIR(0, 1),
+                SketchLineIR(1, 2),
+                SketchLineIR(2, 3),
+                SketchLineIR(3, 0),
+            ),
+            constraints=(
+                SketchOrientationConstraintIR(0, "vertical"),
+                SketchOrientationConstraintIR(1, "horizontal"),
+                SketchOrientationConstraintIR(2, "vertical"),
+                SketchOrientationConstraintIR(3, "horizontal"),
+            ),
+            dimensions=(
+                SketchLengthDimensionIR(0, radius),
+                SketchLengthDimensionIR(1, length),
+            ),
+        )
+        model = ModelIR(
+            root=RevolveIR(
+                sketch=SketchIR(
+                    name="RadialProfile",
+                    plane=PlaneIR("XZ"),
+                    profiles=(PolygonProfileIR(points=points),),
+                    relations=relations,
+                ),
+                region=RegionIR(outer=0),
+                axis=AxisLineIR("X"),
+                angle=sweep,
+            ),
+            parameters=(
+                ParameterIR("radius", 4),
+                ParameterIR("length", 10),
+                ParameterIR("sweep", 360, ("angle",)),
+            ),
+        )
+
+        document = compile_ir(model, "NativeRevolve")
+        self.assertEqual(
+            [(row["name"], row["unit"]) for row in document["commands"][:3]],
+            [
+                ("radius", "mm"),
+                ("length", "mm"),
+                ("sweep", "deg"),
+            ],
+        )
+        self.assertEqual(
+            document["commands"][2]["expression"],
+            "360 deg",
+        )
+        sketch = document["commands"][-2]["def"]
+        revolve = document["commands"][-1]["def"]
+        self.assertEqual(sketch["type"], "sketch")
+        self.assertEqual(
+            [row["type"] for row in sketch["constraints"]],
+            ["vertical", "horizontal", "vertical", "horizontal"],
+        )
+        self.assertEqual(
+            [row["value"] for row in sketch["dimensions"]],
+            ["radius", "length"],
+        )
+        self.assertEqual(revolve["type"], "revolve")
+        self.assertEqual(revolve["axis"], "x")
+        self.assertEqual(
+            revolve["extent"],
+            {"type": "angle", "angle": "sweep"},
+        )
+        self.assertEqual(revolve["operation"], "new_body")
+
+
+if __name__ == "__main__":
+    unittest.main()
