@@ -78,6 +78,7 @@ from ...ir import (
     TextEntityIR,
     TranslationIR,
     SheetBaseIR,
+    SheetBodyIR,
     SheetContourFlangeIR,
     SheetEdgeFlangeIR,
     SheetFoldIR,
@@ -225,12 +226,25 @@ def _sheet_contour_commands(
     return [rule, *sketch, _command("sheet.flange", **params)]
 
 
+def _sheet_history_base_commands(
+    model: ModelIR,
+    base: SheetBodyIR,
+    name: str,
+) -> list[dict]:
+    """Lower one validated existing sheet history, never an ordinary solid."""
+    if not isinstance(base, SheetBodyIR):
+        raise ModelError(
+            "sheet continuation requires existing semantic sheet material"
+        )
+    return _body_commands(model, base, name)
+
+
 def _sheet_fold_commands(
     model: ModelIR,
     node: SheetFoldIR,
     name: str,
 ) -> list[dict]:
-    commands = _body_commands(model, node.base, name)
+    commands = _sheet_history_base_commands(model, node.base, name)
     params = {
         "angle": _role_command_value(model, node.angle, "angle"),
         "position": node.position,
@@ -257,7 +271,7 @@ def _sheet_edge_flange_commands(
     node: SheetEdgeFlangeIR,
     name: str,
 ) -> list[dict]:
-    commands = _body_commands(model, node.base, name)
+    commands = _sheet_history_base_commands(model, node.base, name)
     params = {
         "type": "edge",
         "edges": [
@@ -282,7 +296,7 @@ def _sheet_hem_commands(
     node: SheetHemIR,
     name: str,
 ) -> list[dict]:
-    commands = _body_commands(model, node.base, name)
+    commands = _sheet_history_base_commands(model, node.base, name)
     params = {
         "edges": [
             [command_value(value) for value in point]
@@ -303,7 +317,7 @@ def _sheet_path_flange_commands(
     node: SheetPathFlangeIR,
     name: str,
 ) -> list[dict]:
-    commands = _body_commands(model, node.base, name)
+    commands = _sheet_history_base_commands(model, node.base, name)
     sketch, curves = _sheet_chain_commands(
         model,
         node.path,
@@ -333,7 +347,7 @@ def _sheet_perforate_commands(
     node: SheetPerforateIR,
     name: str,
 ) -> list[dict]:
-    commands = _body_commands(model, node.base, name)
+    commands = _sheet_history_base_commands(model, node.base, name)
     params = {
         "diameter": _role_command_value(model, node.diameter, "length"),
         "pitch": _role_command_value(model, node.pitch, "length"),
