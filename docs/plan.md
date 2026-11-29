@@ -246,12 +246,15 @@ backend and integration tests; a layout guard prevents the shadow directory
 from being recreated. Exact-head PR CI 46252846228 is green with 416 library
 tests, and permanent dev build/qualification/publication 46253297653 is green.
 
-Continue the selected architecture cleanup in this order:
+#721 / PR #731 is complete on permanent `dev`. `scpf.model_objects`
+is now a thin compatibility facade; component/occurrence authoring, drawing
+values and Assembly/presentation authoring live in explicit frontend owners.
+PR CI 46254104282 is green with 421 library tests, and permanent dev
+build/qualification/publication 46254498872 is green.
 
-1. #721 — split component/occurrence, drawing/presentation and Assembly
-   implementation ownership out of `model_objects.py` while preserving public
-   identities;
-2. #722 — move the presentation-only legacy Assembly lowering under explicit
+Continue the selected architecture cleanup with:
+
+1. #722 — move the presentation-only legacy Assembly lowering under explicit
    compiler compatibility ownership and leave the active Assembly facade thin.
 
 After #721/#722, re-audit `runner.py`; split its reusable-model reflection,
