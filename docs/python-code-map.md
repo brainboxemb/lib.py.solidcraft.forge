@@ -101,7 +101,7 @@ they must not reconstruct semantic intent from frontend-private payloads.
 | `ir/base.py` | Base parameter, primitive and placement semantic nodes. |
 | `ir/profiles.py` | Closed profiles and regions. |
 | `ir/sketch.py` | Sketch frames, entities, constraints, chains and relations. |
-| `ir/operations.py` | Extrude/Revolve, topology selectors and modifiers. |
+| `ir/operations.py` | Extrude/Revolve/Taper, rigid transforms, topology selectors and modifiers. |
 | `ir/features.py` | Holes, plastic features and feature patterns. |
 | `ir/sheet_metal.py` | Sheet rules and type-preserving sheet-history nodes. |
 | `ir/body.py` | Generic body-history composition and the explicit legacy-body boundary. |
