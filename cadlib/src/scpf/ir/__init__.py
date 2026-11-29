@@ -94,7 +94,7 @@ from .sheet_metal import (
     SheetPerforateIR,
     SheetRuleIR,
 )
-from .body import BooleanIR, IRNode, LegacyShapeIR, ShellIR, TranslationIR
+from .body import BooleanIR, IRNode, LegacyShapeIR, ShellIR, TaperIR, TranslationIR
 from .presentation import AppearanceAssignmentIR, MaterialAssignmentIR
 from .configuration import (
     ConfiguredDesignIR,
@@ -197,6 +197,7 @@ __all__ = [
     "SketchMirrorIR",
     "SketchRectangularPatternIR",
     "TextEntityIR",
+    "TaperIR",
     "TranslationIR",
     "SheetRuleIR",
     "SheetBodyIR",

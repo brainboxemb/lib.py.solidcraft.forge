@@ -4,6 +4,8 @@ from __future__ import annotations
 from fnmatch import fnmatchcase
 from math import isfinite
 
+from ... import cadmath
+
 from ...compiler import (
     ModelError,
     _compile_shape_legacy_with_dependencies,
@@ -77,6 +79,7 @@ from ...ir import (
     SketchMirrorIR,
     SketchRectangularPatternIR,
     TextEntityIR,
+    TaperIR,
     TranslationIR,
     SheetBaseIR,
     SheetContourFlangeIR,
@@ -172,6 +175,79 @@ def _fillet_commands(model: ModelIR, node: FilletIR, name: str) -> list[dict]:
             body=name,
         ),
     ]
+
+
+def _taper_commands(
+    model: ModelIR,
+    node: TaperIR,
+    name: str,
+) -> list[dict]:
+    """Lower semantic Box taper to SolidCraft's native tapered Extrude."""
+    base = node.base
+    if (
+        not isinstance(base, PlacementIR)
+        or not isinstance(base.primitive, BoxIR)
+    ):
+        raise ModelError("SolidCraft TaperIR requires one placed BoxIR")
+
+    box = base.primitive
+    selector = _DirectionSelector(base.anchor)
+    x0, y0, z0 = _box_corner_from_anchor(
+        box.length,
+        box.width,
+        box.height,
+        base.point,
+        selector,
+    )
+    x1 = _dim_add(x0, box.length)
+    y1 = _dim_add(y0, box.width)
+    z_start = _dim_add(z0, node.from_z)
+    remaining = _dim_sub(box.height, node.from_z)
+    taper_angle = -cadmath.atan(node.inset / remaining)
+
+    def rectangle(sketch_name, offset):
+        sketch_params = {"plane": "XY", "name": sketch_name}
+        if pv(offset) != 0:
+            sketch_params["offset"] = command_value(offset)
+        return [
+            _command("sketch.create", **sketch_params),
+            _command(
+                "sketch.rectangle.two_point",
+                p0=[command_value(x0), command_value(y0)],
+                p1=[command_value(x1), command_value(y1)],
+            ),
+            _command("sketch.finish"),
+        ]
+
+    front = f"{name} footprint"
+    taper_start = f"{name} taper start"
+
+    commands = rectangle(front, z0)
+    commands.append(
+        _command(
+            "solid.extrude",
+            distance=_role_command_value(model, node.from_z, "length"),
+            body_name=name,
+        )
+    )
+    commands.extend(rectangle(taper_start, z_start))
+
+    taper_value = (
+        _role_command_value(model, taper_angle, "angle")
+        if parameters_in(taper_angle)
+        else f"{number_text(taper_angle)} deg"
+    )
+    commands.append(
+        _command(
+            "solid.extrude",
+            distance=_role_command_value(model, remaining, "length"),
+            taper=taper_value,
+            operation="join",
+            targets=[name],
+        )
+    )
+    return commands
+
 
 
 def _solid_transform_commands(

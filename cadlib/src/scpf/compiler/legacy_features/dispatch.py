@@ -326,7 +326,7 @@ def _to_commands(shape, name):
             params["fixed"] = [command_value(v) for v in fixed]
         return steps + [_command("sheet.fold", **params)], base
 
-    if shape.kind in ("box", "placed_box", "tapered_box", "sketch_base_extrusion", "sketch_base_revolve"):
+    if shape.kind in ("box", "placed_box", "sketch_base_extrusion", "sketch_base_revolve"):
         return compile_base(shape, name)
     if _is_pure_csg_tree(shape):
         from ...csg import _csg_new

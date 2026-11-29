@@ -134,7 +134,11 @@ are already centered by default from change 0018. Polygon2D and Text2D keep
 authored coordinates/insertion points.
 
 `Box.taper(from_z=..., inset=...)` is anchor-aware: `from_z` is measured
-from the actual Box bottom face regardless of the constructor anchor.
+from the actual Box bottom face regardless of the constructor anchor. Forge
+retains this as typed `TaperIR`; the SolidCraft backend uses a straight
+extrusion through `from_z` followed by native `solid.extrude(taper=...)` for
+the remaining depth. The historical Loft reconstruction is not part of the
+public contract.
 
 This is intentionally a breaking cleanup while Forge remains unstable. Models
 that require an old base/bottom datum must state it explicitly with `anchor=`.

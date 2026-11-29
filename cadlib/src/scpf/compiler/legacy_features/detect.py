@@ -83,7 +83,6 @@ def _is_feature_tree(shape):
         "named_feature",
         "box",
         "placed_box",
-        "tapered_box",
         "sketch_base_extrusion",
         "sketch_base_revolve",
         "sketch_open_chain",
