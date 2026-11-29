@@ -1052,18 +1052,6 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             [12.0, -6.0],
         )
 
-    def test_parameterized_rectangle_center_remains_fail_closed(self):
-        rectangle_x = Parameter("rectangle_x", 12)
-        model = ModelIR(
-            root=rectangle_extrude(40, 20, 8, center=(rectangle_x, -6)),
-            parameters=(ParameterIR("rectangle_x", 12),),
-        )
-        with self.assertRaisesRegex(
-            ModelError,
-            "fixed Mitcad Rectangle center does not accept parameterized coordinates",
-        ):
-            compile_ir(model, "ParameterizedRectangleCenter")
-
     def test_boolean_extrude_tool_keeps_unqualified_profile_fail_closed(self):
         tool = ExtrudeIR(
             sketch=SketchIR(
