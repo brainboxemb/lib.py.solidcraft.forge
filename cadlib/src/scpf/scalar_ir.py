@@ -141,20 +141,6 @@ ScalarExpressionIR = (
 )
 
 
-def _is_scalar_expression(value) -> bool:
-    return isinstance(
-        value,
-        (
-            ScalarLiteralIR,
-            ScalarParameterRefIR,
-            ScalarUnaryIR,
-            ScalarBinaryIR,
-            ScalarPowerIR,
-            ScalarFunctionIR,
-        ),
-    )
-
-
 def scalar_parameter_names(
     value: ScalarExpressionIR,
 ) -> tuple[str, ...]:
@@ -229,6 +215,20 @@ def is_affine_scalar_expression(value: ScalarExpressionIR) -> bool:
         )
 
     return False
+
+
+def _is_scalar_expression(value) -> bool:
+    return isinstance(
+        value,
+        (
+            ScalarLiteralIR,
+            ScalarParameterRefIR,
+            ScalarUnaryIR,
+            ScalarBinaryIR,
+            ScalarPowerIR,
+            ScalarFunctionIR,
+        ),
+    )
 
 
 __all__ = [
