@@ -650,6 +650,13 @@ def _design_node_types():
         OccurrenceIR,
         RelationshipIR,
         AssemblyAnchorIR,
+        DrawingViewIR,
+        DrawingNoteIR,
+        DrawingRevisionIR,
+        DrawingDimensionIR,
+        ComponentDrawingIR,
+        ExplodedMoveIR,
+        ExplodedViewIR,
         AssemblyIR,
     )
     return (
@@ -663,6 +670,13 @@ def _design_node_types():
         OccurrenceIR,
         RelationshipIR,
         AssemblyAnchorIR,
+        DrawingViewIR,
+        DrawingNoteIR,
+        DrawingRevisionIR,
+        DrawingDimensionIR,
+        ComponentDrawingIR,
+        ExplodedMoveIR,
+        ExplodedViewIR,
         AssemblyIR,
         ConfiguredDesignIR,
     )
