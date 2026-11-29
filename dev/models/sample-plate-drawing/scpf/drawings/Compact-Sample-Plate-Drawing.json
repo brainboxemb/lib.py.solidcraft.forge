@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "eakvd446ebcf3",
+  "id": "1p4bt29t0hgfz",
   "language": "en",
   "line_group": "0.5",
   "name": "Compact Sample Plate Drawing",
@@ -25,14 +25,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "66c83nhpsczzz"
+        "source": "ca7g4jfajk5br"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "asvw802k9days",
+      "id": "f3z88zyej7d3t",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -524,7 +524,15 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "5cahjrx2np8tf",
+          "id": "48bbgvqa6yhrr",
+          "kind": "base",
+          "label": "Iso front right",
+          "notes": []
+        },
+        {
+          "balloons": [],
+          "dimensions": [],
+          "id": "4j74kkhhmfbb2",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -532,37 +540,29 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "2swrh5sp308qc",
+          "id": "b8jjehzprd0ta",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "5cahjrx2np8tf",
+          "parent": "4j74kkhhmfbb2",
           "side": "above"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "egy5dfmxjf3yy",
+          "id": "bv6dt9bvbz3gz",
           "kind": "projected",
           "label": "Right of Front",
           "notes": [],
-          "parent": "5cahjrx2np8tf",
+          "parent": "4j74kkhhmfbb2",
           "side": "right"
-        },
-        {
-          "balloons": [],
-          "dimensions": [],
-          "id": "av3a4480pz35a",
-          "kind": "base",
-          "label": "Iso front right",
-          "notes": []
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "66c83nhpsczzz"
+      "id": "ca7g4jfajk5br"
     }
   ],
   "symbols": [],
