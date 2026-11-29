@@ -11,7 +11,7 @@ from scpf.runner import run_script
 
 class UnifiedSemanticPipelineTests(unittest.TestCase):
     def test_default_runner_backend_matches_explicit_solidcraft(self):
-        root = Path(__file__).resolve().parents[2]
+        root = Path(__file__).resolve().parents[3]
         model = root / "models" / "simple-box" / "scpf" / "model.py"
         self.assertEqual(
             run_script(model),
@@ -24,6 +24,11 @@ class UnifiedSemanticPipelineTests(unittest.TestCase):
 
         get_backend("solidcraft")
         self.assertTrue(callable(assembly))
+        root = Path(__file__).resolve().parents[3]
+        document = run_script(
+            root / "models" / "revolute-joint" / "scpf" / "model.py"
+        )
+        self.assertEqual(document["format"], "scpf-replay")
 
     def test_normalize_design_covers_plain_and_configured_shape(self):
         plain = Box(20, 10, 5)
