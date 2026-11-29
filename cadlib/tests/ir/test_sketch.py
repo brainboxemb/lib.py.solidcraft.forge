@@ -20,6 +20,7 @@ from scpf import (
 from scpf.ir import (
     CircleProfileIR,
     ExtrudeIR,
+    LegacyShapeIR,
     PlaneIR,
     PolygonProfileIR,
     RectangleProfileIR,
@@ -172,14 +173,29 @@ class SketchAuthoringIRTests(unittest.TestCase):
         ).root
         self.assertEqual(inner.regions, (RegionIR(outer=2),))
 
-        for point in ((5, 0), (20, 0)):
+        for point in ((5, 0), (6, 0)):
             with self.subTest(point=point):
-                with self.assertRaises(ValueError):
+                legacy = normalize_shape(
                     sketch.extrude(
                         20,
                         profiles=[point],
                         exact_regions=True,
                     )
+                ).root
+                self.assertIsInstance(legacy, LegacyShapeIR)
+
+    def test_region_ir_rejects_invalid_profile_membership_shape(self):
+        for kwargs in (
+            {"outer": -1},
+            {"outer": True},
+            {"outer": 0, "holes": [1]},
+            {"outer": 0, "holes": (-1,)},
+            {"outer": 0, "holes": (0,)},
+            {"outer": 0, "holes": (1, 1)},
+        ):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    RegionIR(**kwargs)
 
     def test_symbolic_explicit_and_shifted_sketch_frames_are_semantic(self):
         frame_x = Parameter("frame_x", 12)
