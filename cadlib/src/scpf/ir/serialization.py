@@ -652,6 +652,15 @@ def _design_node_types():
         AssemblyAnchorIR,
         AssemblyIR,
     )
+    from ..assembly_presentation_ir import (
+        AssemblyPresentationIR,
+        ComponentDrawingIR,
+        DrawingDimensionIR,
+        DrawingNoteIR,
+        DrawingRevisionIR,
+        DrawingViewIR,
+        ExplodedViewIR,
+    )
     return (
         *_NODE_TYPES,
         AnchorFrameIR,
@@ -663,6 +672,13 @@ def _design_node_types():
         OccurrenceIR,
         RelationshipIR,
         AssemblyAnchorIR,
+        ExplodedViewIR,
+        DrawingViewIR,
+        DrawingNoteIR,
+        DrawingRevisionIR,
+        DrawingDimensionIR,
+        ComponentDrawingIR,
+        AssemblyPresentationIR,
         AssemblyIR,
         ConfiguredDesignIR,
     )
@@ -961,6 +977,23 @@ def _decode_design_node(value):
             field.name: (
                 False
                 if field.name == "authored" and field.name not in payload
+                else _decode_design_value(payload[field.name])
+            )
+            for field in fields(node_type)
+        }
+    elif node_type.__name__ == "AssemblyIR":
+        allowed = (
+            set(expected),
+            set(expected) - {"presentation"},
+        )
+        if not any(set(payload) == fields_set for fields_set in allowed):
+            raise SemanticIRSerializationError(
+                "AssemblyIR fields must match the v1 assembly contract"
+            )
+        kwargs = {
+            field.name: (
+                None
+                if field.name == "presentation" and field.name not in payload
                 else _decode_design_value(payload[field.name])
             )
             for field in fields(node_type)
