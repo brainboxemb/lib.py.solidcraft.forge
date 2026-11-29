@@ -11,8 +11,7 @@ maintain competing branch-local plans.
 
 ## Accepted baseline
 
-The Forge migration is complete and the current public product baseline is
-released as **v0.28.0**.
+The current released public product baseline is **v0.29.0**.
 
 The accepted baseline now includes:
 - 59 physical model owners, with SCPF primary per owner and historically real
@@ -208,10 +207,15 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-Forge v0.28.0 is the released stable baseline.
+Forge v0.29.0 is the released stable baseline.
 
-The compiler-boundary rewrite and its post-rewrite architecture/test cleanup are
-complete. The normal product path is now the accepted architecture:
+The compiler-boundary rewrite established the intended architecture, but the
+normal product implementation is **not yet fully migrated** to typed semantic
+IR. Current normalization can still return `LegacyShapeIR` for unsupported or
+not-yet-migrated Shape history, and the SolidCraft backend then delegates that
+root to `compiler/legacy.py` / `_compile_model_commands()`.
+
+The target architecture remains:
 
 ```text
 Python OO authoring
@@ -222,17 +226,21 @@ Python OO authoring
     -> real CAD runtime verification
 ```
 
-The test structure follows those same boundaries: frontend authoring, semantic
-IR, serialization, backend lowering, replay/binding and integration/runtime
-qualification have explicit ownership. Do not start another general
-architecture or test-infrastructure refactor without a newly demonstrated
-cross-boundary defect.
+#776 owns the remaining normal-lane migration. It must first inventory the real
+supported SCPF/model surface that still reaches `LegacyShapeIR`, then migrate
+those semantic families and remove the generic legacy escape hatch. This is a
+bounded completion of the existing architecture, not permission for another
+size-driven general rewrite.
 
-Sheet-metal continuation now requires semantic `SheetBodyIR` for fold,
-flange, hem, path-flange and perforate. Normal rotated assembly attachments
-through local `AnchorFrame` are qualified through native SolidCraft joint
-origins without a Forge matrix engine. Pages static API validation follows the
-current nested `scpf` source ownership.
+The current test structure remains the accepted ownership model: frontend
+authoring, semantic IR, serialization, backend lowering, replay/binding and
+runtime/model qualification have separate owners. New migration tests should
+strengthen those seams rather than recreate whole-path shadow suites.
+
+Compatibility import facades such as `core.py`, `model_objects.py` and
+`explicit_sketch.py` are not #776 cleanup targets by themselves. The concern
+is executable legacy lowering still reachable from the supported normal CAD
+path.
 
 ## Next
 
@@ -240,19 +248,30 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 ### Normal `dev`
 
-1. #59 — re-audit the migrated generic anchors/parametric-constraints backlog
-   against the current v0.28.0 API and native SolidCraft behavior. Current Forge
-   already has substantial anchor, frame, symbolic-placement and face-relative
-   capability, so first identify a concrete remaining generic contract and
-   native saved-design qualification before choosing any new public API.
-2. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
+1. #776 — finish semantic pipeline migration:
+   - add a product/model portability inventory using the existing
+     `is_portable()` semantic predicate;
+   - identify every supported normal-path `LegacyShapeIR` fallback;
+   - migrate real remaining families to typed frontend/IR/SolidCraft lowering;
+   - make unsupported semantics fail closed instead of silently entering the
+     legacy compiler;
+   - once the inventory is zero, remove the SolidCraft
+     `LegacyShapeIR -> _compile_model_commands()` escape hatch.
+2. Keep `compiler/legacy_assembly.py` separate from #776: drawings/exploded
+   presentation still need an explicit semantic representation before that
+   bounded exception can be retired.
+3. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
    invent a Forge-local plan/log contract before the shared template contract is
    accepted.
+4. Resume new generic CAD/API backlog work (#60-#67, #70-#72) only after #776
+   has established a zero-legacy normal product gate or has split any remaining
+   intentional exception into an explicit separately-owned contract.
 
 ### Experimental `exp`
 
-1. Continue bounded Mitcad backend parity against the already-complete semantic
-   IR; do not start another general compiler/frontend architecture rewrite.
+1. Continue bounded Mitcad backend parity against the typed semantic IR already
+   available on the experimental lane; do not use Mitcad work to preserve or
+   expand normal-lane `LegacyShapeIR`.
 2. #771 — qualify centered `RectangleProfileIR -> ExtrudeIR` lowering as the
    current backend slice. Keep broader profile, attached/through-all and rotated
    Sketch support fail-closed until separately selected.
