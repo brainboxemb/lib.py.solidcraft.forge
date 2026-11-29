@@ -1,0 +1,115 @@
+{
+  "backend": "mitcad",
+  "commands": [
+    {
+      "cmd": "add_parameter",
+      "name": "width",
+      "unit": "mm",
+      "value": 60.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "depth",
+      "unit": "mm",
+      "value": 40.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "height",
+      "unit": "mm",
+      "value": 12.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "bore_diameter",
+      "unit": "mm",
+      "value": 10.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "cutter_height",
+      "unit": "mm",
+      "value": 20.0
+    },
+    {
+      "cmd": "add_feature",
+      "def": {
+        "corner": [
+          "-(width / 2)",
+          "-(depth / 2)"
+        ],
+        "height": "height",
+        "length": "width",
+        "operation": "new_body",
+        "participants": [],
+        "plane": "xy",
+        "symmetric": false,
+        "type": "box",
+        "width": "depth"
+      },
+      "name": "ExtrudeBooleanCutBase"
+    },
+    {
+      "as": "sk",
+      "cmd": "add_feature",
+      "def": {
+        "constraints": [],
+        "dimensions": [
+          {
+            "curve": "c2",
+            "id": "k1",
+            "type": "diameter",
+            "value": "bore_diameter"
+          }
+        ],
+        "entities": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "fixed": true,
+            "id": "p1",
+            "type": "point"
+          },
+          {
+            "center": "p1",
+            "id": "c2",
+            "radius": 5.0,
+            "type": "circle"
+          }
+        ],
+        "plane": "xy",
+        "type": "sketch"
+      },
+      "name": "Bore profile"
+    },
+    {
+      "cmd": "add_feature",
+      "def": {
+        "extent": {
+          "distance": "cutter_height",
+          "type": "distance"
+        },
+        "flip": false,
+        "operation": "cut",
+        "participants": [],
+        "profiles": [
+          {
+            "point": [
+              0,
+              0
+            ],
+            "sketch": {
+              "ref": "sk.uid"
+            }
+          }
+        ],
+        "type": "extrude"
+      },
+      "name": "ExtrudeBooleanCutCut1"
+    }
+  ],
+  "format": "scpf-mitcad",
+  "version": 1
+}

@@ -1,0 +1,148 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "width",
+      "expression": "60 mm",
+      "unit": "mm",
+      "value": 60.0,
+      "comment": ""
+    },
+    {
+      "name": "depth",
+      "expression": "40 mm",
+      "unit": "mm",
+      "value": 40.0,
+      "comment": ""
+    },
+    {
+      "name": "height",
+      "expression": "12 mm",
+      "unit": "mm",
+      "value": 12.0,
+      "comment": ""
+    },
+    {
+      "name": "bore_diameter",
+      "expression": "10 mm",
+      "unit": "mm",
+      "value": 10.0,
+      "comment": ""
+    },
+    {
+      "name": "cutter_height",
+      "expression": "20 mm",
+      "unit": "mm",
+      "value": 20.0,
+      "comment": ""
+    },
+    {
+      "name": "d1",
+      "expression": "-(width / 2)",
+      "unit": "mm",
+      "value": -30.0,
+      "comment": "ExtrudeBooleanCutBase x",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "-(depth / 2)",
+      "unit": "mm",
+      "value": -20.0,
+      "comment": "ExtrudeBooleanCutBase y",
+      "owner": "F1"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "ExtrudeBooleanCutBase",
+      "component": "C1",
+      "type": "box",
+      "plane": "xy",
+      "corner": [
+        "d1",
+        "d2"
+      ],
+      "length": "width",
+      "width": "depth",
+      "height": "height",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Bore profile",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "c2",
+          "type": "circle",
+          "center": "p1",
+          "radius": 5.0
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "k1",
+          "type": "diameter",
+          "curve": "c2",
+          "value": "bore_diameter"
+        }
+      ]
+    },
+    {
+      "uid": "F3",
+      "name": "ExtrudeBooleanCutCut1",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F2",
+          "region": "r{c2}"
+        }
+      ],
+      "extent": {
+        "type": "distance",
+        "distance": "cutter_height"
+      },
+      "operation": "cut"
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    }
+  ]
+}

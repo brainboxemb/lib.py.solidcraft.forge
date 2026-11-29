@@ -1,0 +1,10 @@
+{
+  "adapter": "solidcraft-model",
+  "id": "extrude-boolean-cut--scpf",
+  "implementation": "scpf",
+  "owner": "extrude-boolean-cut",
+  "schema": 1,
+  "stage_id": "native",
+  "status": "pass",
+  "verification_runtime": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.8"
+}

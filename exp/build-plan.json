@@ -23,6 +23,7 @@
     "eight-corner-brackets",
     "eight-flightcase-corners",
     "exploded-views",
+    "extrude-boolean-cut",
     "four-corner-l",
     "group-hierarchy",
     "hole-family",
@@ -369,6 +370,17 @@
       "id": "exploded-views",
       "implementations": [
         "scpf"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
+      "id": "extrude-boolean-cut",
+      "implementations": [
+        "scpf",
+        "scpf-mitcad"
       ],
       "primary": "scpf",
       "purpose": [
@@ -848,11 +860,11 @@
       ]
     }
   ],
-  "qualification_pr": 756,
+  "qualification_pr": 759,
   "qualification_reused": true,
-  "qualification_run_id": 46269979418,
-  "qualified_head_sha": "de71c3fab18a5e038769717fc6450728604bbbc2",
-  "qualified_source_sha": "183da0c802a38463ad561ce5413f44ac8bc8e4ec",
+  "qualification_run_id": 46270754790,
+  "qualified_head_sha": "be5fc6960827f004b3c97151d03cb98c9770bb06",
+  "qualified_source_sha": "3c28f89d7d52bd919d125202675e2fe660767fb3",
   "release_only": false,
   "schema": 2,
   "selected": [
@@ -879,6 +891,7 @@
     "eight-corner-brackets",
     "eight-flightcase-corners",
     "exploded-views",
+    "extrude-boolean-cut",
     "four-corner-l",
     "group-hierarchy",
     "hole-family",
@@ -917,5 +930,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "b75d6708d58d0979d475cb6e548440370154e5d4"
+  "source_sha": "45c6869a3c4455cafa602d71e54d7fba9653e0b9"
 }

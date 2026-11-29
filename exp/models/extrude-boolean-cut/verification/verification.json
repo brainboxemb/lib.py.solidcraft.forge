@@ -1,0 +1,71 @@
+{
+  "checks": [
+    {
+      "artifacts": [],
+      "error": null,
+      "evidence": {
+        "bounds": {
+          "actual_max": [
+            30.0,
+            20.0,
+            12.0
+          ],
+          "actual_min": [
+            -30.0,
+            -20.0,
+            0.0
+          ],
+          "expected_max": [
+            30.0,
+            20.0,
+            12.0
+          ],
+          "expected_min": [
+            -30.0,
+            -20.0,
+            0.0
+          ],
+          "max_delta_mm": 0.0,
+          "pass": true,
+          "tolerance_mm": 0.25
+        },
+        "surface_distance_probes": [
+          {
+            "actual_mm": 4.9965191713746435,
+            "delta_mm": 0.00348082862535648,
+            "expected_mm": 5.0,
+            "label": "center of extruded cylindrical through bore",
+            "pass": true,
+            "point": [
+              0.0,
+              0.0,
+              6.0
+            ],
+            "tolerance_mm": 0.3
+          }
+        ],
+        "volume": {
+          "actual_mm3": 27857.91805833989,
+          "delta_mm3": 0.39585441682720557,
+          "expected_mm3": 27857.52220392306,
+          "pass": true,
+          "tolerance_mm3": 40.0
+        },
+        "watertight": {
+          "actual": true,
+          "expected": true,
+          "pass": true
+        }
+      },
+      "id": "geometry",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/extrude-boolean-cut/scpf/model.stl",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "extrude-boolean-cut-scpf-geometry"
+}
