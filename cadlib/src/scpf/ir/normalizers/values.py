@@ -6,6 +6,12 @@ from __future__ import annotations
 
 from ...frontend.features import HoleFeatureShape, _hole_spec
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
+from ...frontend.primitives import (
+    BoxPrimitive,
+    ConePrimitive,
+    CylinderPrimitive,
+    SpherePrimitive,
+)
 from ...frontend.scalars import Parameter, parameters_in
 from ...frontend.selectors import Depth
 from ...frontend.shape import Shape, TypedShape
@@ -43,13 +49,36 @@ def _typed_values(value: TypedShape):
     )
 
 
+def _typed_parameter_values(value: TypedShape):
+    """Return semantic parameter-discovery order for typed authoring objects.
+
+    Attribute insertion order is an implementation detail and must not change
+    the stable first-use ordering exposed by existing compiler documents.
+    """
+    if isinstance(value, BoxPrimitive):
+        return (value.length, value.width, value.thickness, value.anchor)
+    if isinstance(value, CylinderPrimitive):
+        return (value.height, value.diameter, value.axis, value.anchor)
+    if isinstance(value, ConePrimitive):
+        return (
+            value.height,
+            value.diameter,
+            value.top_diameter,
+            value.axis,
+            value.anchor,
+        )
+    if isinstance(value, SpherePrimitive):
+        return (value.radius, value.anchor)
+    return _typed_values(value)
+
+
 def _collect_parameters(value, found=None):
     """Collect named symbolic parameters in deterministic first-use order."""
     if found is None:
         found = {}
 
     if isinstance(value, TypedShape):
-        _collect_parameters(_typed_values(value), found)
+        _collect_parameters(_typed_parameter_values(value), found)
         return found
     if type(value) is Shape:
         _collect_parameters(value.data, found)
