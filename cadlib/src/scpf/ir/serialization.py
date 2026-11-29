@@ -686,6 +686,17 @@ def _encode_design_value(value):
     if scalar is not None:
         return scalar
 
+    if isinstance(value, ConfigurationIR):
+        payload = {
+            field.name: _encode_design_value(getattr(value, field.name))
+            for field in fields(value)
+            if field.name != "drives" or value.drives
+        }
+        return {
+            "$type": "ConfigurationIR",
+            "fields": payload,
+        }
+
     _by_tag, tag_by_type = _design_type_maps()
     value_type = type(value)
     tag = tag_by_type.get(value_type)
@@ -871,11 +882,29 @@ def _decode_design_node(value):
     _require_exact_keys(value, {"$type", "fields"}, f"{tag} node")
     payload = value["fields"]
     expected = tuple(field.name for field in fields(node_type))
-    _require_exact_keys(payload, expected, f"{tag} fields")
-    kwargs = {
-        field.name: _decode_design_value(payload[field.name])
-        for field in fields(node_type)
-    }
+    if node_type is ConfigurationIR:
+        allowed = (
+            set(expected),
+            set(expected) - {"drives"},
+        )
+        if not any(set(payload) == fields_set for fields_set in allowed):
+            raise SemanticIRSerializationError(
+                "ConfigurationIR fields must match the v1 table contract"
+            )
+        kwargs = {
+            field.name: (
+                ()
+                if field.name == "drives" and field.name not in payload
+                else _decode_design_value(payload[field.name])
+            )
+            for field in fields(node_type)
+        }
+    else:
+        _require_exact_keys(payload, expected, f"{tag} fields")
+        kwargs = {
+            field.name: _decode_design_value(payload[field.name])
+            for field in fields(node_type)
+        }
     try:
         return node_type(**kwargs)
     except (TypeError, ValueError) as exc:
