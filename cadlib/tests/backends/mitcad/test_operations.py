@@ -2,6 +2,7 @@
 import unittest
 
 from scpf.backends.mitcad import compile_ir
+from scpf.compiler import ModelError
 from scpf.core import Parameter
 from scpf.ir import (
     BooleanIR,
@@ -19,6 +20,15 @@ from scpf.ir import (
     RegionIR,
     SketchIR,
 )
+
+
+def placement(primitive, point=(0, 0, 0), anchor=(0, 0, -1)):
+    return PlacementIR(
+        primitive=primitive,
+        point=point,
+        anchor=anchor,
+        explicit=point != (0, 0, 0),
+    )
 
 
 class MitcadOperationLoweringTests(unittest.TestCase):
