@@ -66,6 +66,7 @@ from ...ir import (
     RectangleProfileIR,
     RectangularPatternIR,
     RevolveIR,
+    SolidTransformIR,
     RoundedRectangleProfileIR,
     SketchRelationsIR,
     SketchIR,
@@ -118,6 +119,7 @@ from .features import (
 from .operations import (
     _fillet_commands, _translated_body_ir, _boolean_commands,
     _extrude_commands, _revolve_commands, _chamfer_commands, _shell_commands,
+    _solid_transform_commands,
 )
 from .sheet_metal import (
     _sheet_base_commands, _sheet_contour_commands, _sheet_fold_commands,
@@ -195,6 +197,9 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
 
     if isinstance(node, ChamferIR):
         return _chamfer_commands(model, node, name)
+
+    if isinstance(node, SolidTransformIR):
+        return _solid_transform_commands(model, node, name)
 
     if isinstance(node, ShellIR):
         return _shell_commands(model, node, name)
