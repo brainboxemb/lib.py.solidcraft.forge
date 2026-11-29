@@ -57,6 +57,7 @@ def _translation_ir(shape: Shape) -> TranslationIR | None:
 
 def _normalize_node(shape: Shape) -> IRNode:
     from .features import (
+        _portable_anchored_cylinder,
         _portable_hole,
         _portable_pattern,
         _portable_plastic_feature,
@@ -130,6 +131,14 @@ def _normalize_node(shape: Shape) -> IRNode:
 
         target = _normalize_node(target_shape)
         if boolean_operation in {"join", "cut"}:
+            anchored_cylinder = _portable_anchored_cylinder(
+                target,
+                target_shape,
+                tool_shape,
+                boolean_operation,
+            )
+            if anchored_cylinder is not None:
+                return anchored_cylinder
             attached_extrude = _portable_attached_extrude(
                 target,
                 target_shape,
