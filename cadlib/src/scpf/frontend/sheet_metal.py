@@ -392,6 +392,10 @@ def _fold_shape(
                 "fold Sketch line must contain exactly one straight line"
             )
         fold_line = line
+    elif isinstance(line, TypedShape):
+        raise ValueError(
+            "fold line Shape must be returned by Sketch.line(...)"
+        )
     else:
         if not isinstance(line, (list, tuple)) or len(line) != 2:
             raise ValueError(
