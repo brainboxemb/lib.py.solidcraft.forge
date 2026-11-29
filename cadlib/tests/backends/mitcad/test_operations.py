@@ -24,6 +24,7 @@ from scpf.ir import (
     ProfileEdgeSetIR,
     PlacementIR,
     PlaneIR,
+    PolygonProfileIR,
     RectangleProfileIR,
     RegionIR,
     SketchIR,
@@ -148,6 +149,30 @@ def cylinder_attached_circle_through_all_cut():
         name="Unsupported bore",
         plane=PlaneIR("XY"),
         profiles=(CircleProfileIR(8),),
+        support=SketchSupportIR(target=base, parent="top"),
+    )
+    return ExtrudeIR(
+        sketch=sketch,
+        regions=(RegionIR(outer=0),),
+        distance=None,
+        direction="negative",
+        operation="cut",
+        target=base,
+        through_all=True,
+    )
+
+
+def box_attached_polygon_through_all_cut(points=(
+    (-10, -8),
+    (10, -8),
+    (10, 8),
+    (-10, 8),
+)):
+    base = placement(BoxIR(80, 60, 5))
+    sketch = SketchIR(
+        name="Through cut",
+        plane=PlaneIR("XY"),
+        profiles=(PolygonProfileIR(points=tuple(points)),),
         support=SketchSupportIR(target=base, parent="top"),
     )
     return ExtrudeIR(
@@ -568,6 +593,60 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             extrude["def"]["participants"],
             [{"$mitcad_bind": "body"}],
         )
+
+    def test_box_target_top_attached_fixed_polygon_through_all(self):
+        document = compile_ir(
+            ModelIR(root=box_attached_polygon_through_all_cut(), parameters=()),
+            "AttachedPolygonThroughAll",
+        )
+        self.assertEqual(
+            [row["def"]["type"] for row in document["commands"]],
+            ["box"],
+        )
+        stage = document["replay"][0]
+        sketch, extrude = stage["commands"]
+        self.assertEqual(sketch["def"]["type"], "sketch")
+        self.assertEqual(
+            [row["type"] for row in sketch["def"]["entities"]],
+            ["point", "point", "point", "point", "line", "line", "line", "line"],
+        )
+        self.assertTrue(
+            all(
+                row.get("fixed") is True
+                for row in sketch["def"]["entities"]
+                if row["type"] == "point"
+            )
+        )
+        self.assertEqual(sketch["def"]["dimensions"], [])
+        self.assertEqual(extrude["def"]["extent"], {"type": "through_all"})
+        self.assertTrue(extrude["def"]["flip"])
+        self.assertEqual(extrude["def"]["operation"], "cut")
+        self.assertEqual(
+            extrude["def"]["participants"],
+            [{"$mitcad_bind": "body"}],
+        )
+
+    def test_attached_parameterized_polygon_remains_fail_closed(self):
+        half = Parameter("half", 10)
+        root = box_attached_polygon_through_all_cut(
+            points=(
+                (-half, -8),
+                (half, -8),
+                (half, 8),
+                (-half, 8),
+            )
+        )
+        with self.assertRaisesRegex(
+            ModelError,
+            "fixed Mitcad Polygon transport does not accept parameterized points",
+        ):
+            compile_ir(
+                ModelIR(
+                    root=root,
+                    parameters=(ParameterIR("half", 10),),
+                ),
+                "ParameterizedAttachedPolygon",
+            )
 
     def test_box_target_top_attached_through_all_reuses_bound_face_cut(self):
         document = compile_ir(

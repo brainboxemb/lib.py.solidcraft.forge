@@ -241,6 +241,45 @@ def _rectangle_profile_transport(profile: RectangleProfileIR):
     return entities, constraints, dimensions
 
 
+def _fixed_polygon_transport(profile: PolygonProfileIR) -> list[dict]:
+    """Lower one fixed Polygon profile to native point/line Sketch entities."""
+    if any(
+        parameters_in(value)
+        for point in profile.points
+        for value in point
+    ):
+        raise ModelError(
+            "fixed Mitcad Polygon transport does not accept parameterized points"
+        )
+
+    point_ids = []
+    entities = []
+    for index, point in enumerate(profile.points, start=1):
+        point_id = f"p{index}"
+        point_ids.append(point_id)
+        entities.append(
+            {
+                "id": point_id,
+                "type": "point",
+                "at": [pv(value) for value in point],
+                "fixed": True,
+            }
+        )
+
+    first_curve = len(point_ids) + 1
+    for offset, start_id in enumerate(point_ids):
+        end_id = point_ids[(offset + 1) % len(point_ids)]
+        entities.append(
+            {
+                "id": f"c{first_curve + offset}",
+                "type": "line",
+                "start": start_id,
+                "end": end_id,
+            }
+        )
+    return entities
+
+
 def _extrude_commands(
     node: ExtrudeIR,
     name: str,
@@ -331,30 +370,7 @@ def _extrude_commands(
             )
         else:
             constraints = []
-            point_ids = []
-            for index, point in enumerate(profile.points, start=1):
-                point_id = f"p{index}"
-                point_ids.append(point_id)
-                entities.append(
-                    {
-                        "id": point_id,
-                        "type": "point",
-                        "at": [pv(value) for value in point],
-                        "fixed": True,
-                    }
-                )
-
-            first_curve = len(point_ids) + 1
-            for offset, start_id in enumerate(point_ids):
-                end_id = point_ids[(offset + 1) % len(point_ids)]
-                entities.append(
-                    {
-                        "id": f"c{first_curve + offset}",
-                        "type": "line",
-                        "start": start_id,
-                        "end": end_id,
-                    }
-                )
+            entities = _fixed_polygon_transport(profile)
 
         selector = [pick[0], pick[1]]
         extent = {
@@ -465,12 +481,12 @@ def _extrude_commands(
     ]
 
 
-def _attached_top_circle_extrude_document(
+def _attached_top_extrude_document(
     model: ModelIR,
     node: ExtrudeIR,
     name: str,
 ):
-    """Lower one TOP-attached circle Sketch as replay-bound join/cut."""
+    """Lower one bounded TOP-attached Sketch as replay-bound join/cut."""
     sketch = node.sketch
     support = sketch.support
     finite_join = (
@@ -532,25 +548,67 @@ def _attached_top_circle_extrude_document(
             "CircleProfileIR Extrude target, or a Box target for through-all cut"
         )
 
-    if (
-        len(sketch.profiles) != 1
-        or not isinstance(sketch.profiles[0], CircleProfileIR)
-        or node.regions != (RegionIR(outer=0),)
-    ):
+    if len(sketch.profiles) != 1 or node.regions != (RegionIR(outer=0),):
         raise ModelError(
-            "Mitcad attached ExtrudeIR currently requires one CircleProfileIR region"
+            "Mitcad attached ExtrudeIR currently requires one qualified region"
         )
+
     profile = sketch.profiles[0]
-    if any(parameters_in(value) or pv(value) != 0 for value in profile.center):
+    if isinstance(profile, CircleProfileIR):
+        if any(parameters_in(value) or pv(value) != 0 for value in profile.center):
+            raise ModelError(
+                "Mitcad attached CircleProfileIR currently requires origin center"
+            )
+        _require_positive(profile.diameter, "attached circle diameter")
+        if finite_join:
+            _require_positive(node.distance, "attached sketch extrusion distance")
+        selector = [command_value(value) for value in profile.center]
+        entities = [
+            {
+                "id": "p1",
+                "type": "point",
+                "at": selector,
+                "fixed": True,
+            },
+            {
+                "id": "c2",
+                "type": "circle",
+                "center": "p1",
+                "radius": pv(profile.diameter) / 2.0,
+            },
+        ]
+        dimensions = [
+            {
+                "id": "k1",
+                "type": "diameter",
+                "curve": "c2",
+                "value": command_value(profile.diameter),
+            },
+        ]
+    elif (
+        through_all_cut
+        and isinstance(target, PlacementIR)
+        and isinstance(target.primitive, BoxIR)
+        and isinstance(profile, PolygonProfileIR)
+    ):
+        if sketch.relations is not None:
+            raise ModelError(
+                "Mitcad attached PolygonProfileIR currently requires fixed points"
+            )
+        entities = _fixed_polygon_transport(profile)
+        dimensions = []
+        try:
+            pick = _region_interior_point(sketch, node.regions[0])
+        except ValueError as exc:
+            raise ModelError(str(exc)) from exc
+        selector = [pick[0], pick[1]]
+    else:
         raise ModelError(
-            "Mitcad attached CircleProfileIR currently requires origin center"
+            "Mitcad attached ExtrudeIR currently supports CircleProfileIR, "
+            "or fixed PolygonProfileIR for Box through-all cut"
         )
-    _require_positive(profile.diameter, "attached circle diameter")
-    if finite_join:
-        _require_positive(node.distance, "attached sketch extrusion distance")
 
     attached_sketch_binding = "attached_sk"
-    center = [command_value(value) for value in profile.center]
     replay_commands = [
         {
             "cmd": "add_feature",
@@ -562,29 +620,9 @@ def _attached_top_circle_extrude_document(
                     "face": {"$mitcad_bind": "support_face"},
                     "body": {"$mitcad_bind": "body"},
                 },
-                "entities": [
-                    {
-                        "id": "p1",
-                        "type": "point",
-                        "at": center,
-                        "fixed": True,
-                    },
-                    {
-                        "id": "c2",
-                        "type": "circle",
-                        "center": "p1",
-                        "radius": pv(profile.diameter) / 2.0,
-                    },
-                ],
+                "entities": entities,
                 "constraints": [],
-                "dimensions": [
-                    {
-                        "id": "k1",
-                        "type": "diameter",
-                        "curve": "c2",
-                        "value": command_value(profile.diameter),
-                    },
-                ],
+                "dimensions": dimensions,
             },
         },
         {
@@ -595,7 +633,7 @@ def _attached_top_circle_extrude_document(
                 "profiles": [
                     {
                         "sketch": {"ref": f"{attached_sketch_binding}.uid"},
-                        "point": center,
+                        "point": selector,
                     }
                 ],
                 "extent": (
