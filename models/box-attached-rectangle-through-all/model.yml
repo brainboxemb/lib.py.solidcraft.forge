@@ -1,0 +1,17 @@
+schema: 1
+purpose: verification
+section: features
+priority: 102
+title: Box attached rectangle through-all
+tagline: A TOP-attached fixed-offset Rectangle2D cuts through a primitive Box
+description: >
+  An 80 × 50 × 12 mm bottom-anchored Box receives a 20 × 10 mm Rectangle2D
+  centered at local (12, -6) mm on its semantic TOP face. The Sketch cuts
+  THROUGH_ALL through the Box. SolidCraft and Mitcad consume the same SCPF
+  source.
+parameters: 80 × 50 × 12 mm plate; 20 × 10 mm through window at local center (12, -6) mm
+stages:
+  - Create the bottom-anchored Box target
+  - Resolve the native TOP support face
+  - Attach the rectangular window Sketch at fixed local center (12, -6) mm
+  - Cut THROUGH_ALL into the bound Box body
