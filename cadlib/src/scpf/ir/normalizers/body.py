@@ -80,7 +80,11 @@ def _normalize_node(shape: Shape) -> IRNode:
     from .placement import _portable_placement
     from .presentation import _portable_presentation
     from .sheet_metal import _portable_sheet
-    from .sketch import _portable_attached_extrude, _portable_extrude
+    from .sketch import (
+        _portable_attached_extrude,
+        _portable_extrude,
+        _portable_standalone_sketch,
+    )
 
     if isinstance(shape, ExportedFeatureShape):
         return _normalize_node(shape.source)
@@ -183,6 +187,10 @@ def _normalize_node(shape: Shape) -> IRNode:
             "intersect": "intersection",
         }[boolean_operation]
         return LegacyShapeIR(shape=shape, source_kind=source_kind)
+
+    standalone_sketch = _portable_standalone_sketch(shape)
+    if standalone_sketch is not None:
+        return standalone_sketch
 
     extrude = _portable_extrude(shape)
     if extrude is not None:
