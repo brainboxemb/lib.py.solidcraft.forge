@@ -1,0 +1,17 @@
+schema: 1
+purpose: verification
+section: features
+priority: 103
+title: Box attached rectangle pad
+tagline: A TOP-attached fixed-offset Rectangle2D joins a finite pad to a Box
+description: >
+  An 80 × 50 × 12 mm bottom-anchored Box receives a 20 × 10 mm Rectangle2D
+  centered at local (12, -6) mm on its semantic TOP face. The Sketch extrudes
+  outward by 8 mm as a native join. SolidCraft and Mitcad consume the same SCPF
+  source.
+parameters: 80 × 50 × 12 mm plate; 20 × 10 × 8 mm joined pad at local center (12, -6) mm
+stages:
+  - Create the bottom-anchored Box target
+  - Resolve the native TOP support face
+  - Attach the rectangular pad Sketch at fixed local center (12, -6) mm
+  - Extrude 8 mm outward and join into the bound Box body
