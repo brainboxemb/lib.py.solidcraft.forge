@@ -18,10 +18,10 @@ from ...core import (
     _pv as pv,
 )
 from ...frontend.modifiers import ChamferShape, FilletShape
-from ...frontend.operations import SolidTransformShape
+from ...frontend.operations import SolidTransformShape, TaperedBoxShape
 from ...frontend.sketch import SketchRevolveShape
 from ...frontend.shape import Shape, TypedShape, _legacy_shape_kind
-from ..base import BodyIR, PlacementIR
+from ..base import BodyIR, BoxIR, PlacementIR
 from ..operations import (
     AxisLineIR,
     ChamferIR,
@@ -42,6 +42,7 @@ from ..profiles import (
     RegionIR,
     RoundedRectangleProfileIR,
 )
+from ..body import TaperIR
 from ..sketch import PlaneIR, SketchChainIR
 from .profiles import _region_interior_point
 from .body import _normalize_node
@@ -380,6 +381,28 @@ def _portable_chamfer(shape: Shape) -> ChamferIR | None:
             edges=semantic_edges,
             distance2=distance2,
             flip=flip,
+        )
+    except ValueError:
+        return None
+
+
+
+def _portable_taper(shape: Shape) -> TaperIR | None:
+    """Normalize public Box taper intent without retaining legacy Loft detail."""
+    if not isinstance(shape, TaperedBoxShape):
+        return None
+
+    base = _normalize_node(shape.source)
+    if (
+        not isinstance(base, PlacementIR)
+        or not isinstance(base.primitive, BoxIR)
+    ):
+        return None
+    try:
+        return TaperIR(
+            base=base,
+            from_z=shape.from_z,
+            inset=shape.inset,
         )
     except ValueError:
         return None
