@@ -265,21 +265,22 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 1. Continue bounded Mitcad backend parity against the already-complete semantic
    IR; do not start another general compiler/frontend architecture rewrite.
-2. #771, #775, #782, #787, #791, #800, #804, #815, #821, #827
-   and #832 are complete: centered/fixed-offset `RectangleProfileIR` finite
-   extrusion, bounded TOP-attached join/cut semantics, the
+2. #771, #775, #782, #787, #791, #800, #804, #815, #821, #827,
+   #832 and #846 are complete: centered/fixed-offset `RectangleProfileIR`
+   finite extrusion, bounded TOP-attached join/cut semantics, the
    `PlacementIR(BoxIR)` target generalization, fixed attached
    Polygon/Rectangle THROUGH_ALL cuts, fixed non-origin Circle/Rectangle
-   centers, and equal-distance Z-parallel Box Chamfer are qualified. Negative
-   finite TOP cut preserves authored direction with positive stored distance
-   and native inward `flip: true`; positive finite distance still follows the
-   TOP sketch normal outward. Mitcad end-to-end owner evidence is 21 / 69
-   (30.4%). #846 is the current backend slice: qualify the existing
-   `top-sketch-after-chamfer` owner through two ordered replay stages: first
-   bind body/Z-parallel edges and execute the Chamfer, then rebind the resulting
-   body/TOP face and execute the attached Circle THROUGH_ALL cut. Do not carry
-   pre-Chamfer topology identity across that boundary. Keep other
-   modifier-history targets, finite operations after Chamfer, broader
+   centers, equal-distance Z-parallel Box Chamfer, and ordered post-Chamfer
+   topology rebinding before an attached Circle THROUGH_ALL cut are qualified.
+   Negative finite TOP cut preserves authored direction with positive stored
+   distance and native inward `flip: true`; positive finite distance still
+   follows the TOP sketch normal outward. Mitcad end-to-end owner evidence is
+   22 / 69 (31.9%). #874 is the current backend slice: extend the same ordered
+   history rule to a Z-parallel Box `FilletIR`, executing the Fillet first and
+   then freshly rebinding the resulting body/TOP face before the attached Circle
+   THROUGH_ALL cut. Use the focused `top-sketch-after-fillet` owner; do not
+   carry pre-Fillet topology identity across that boundary. Keep face-boundary
+   or non-Z Fillet history, finite operations after Fillet, broader
    profiles/support faces, configuration and PatternIR fail-closed until
    separately selected.
 3. For short-lived experimental product branches, use targeted host-side
