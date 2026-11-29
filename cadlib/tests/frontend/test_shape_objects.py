@@ -10,6 +10,7 @@ from scpf import (
     Cylinder,
     Edges,
     Faces,
+    FRONT,
     Hole,
     Rectangle2D,
     Sketch,
@@ -153,6 +154,33 @@ class TypedShapeObjectTests(unittest.TestCase):
         tapered = plate.taper(from_z=4, inset=2)
         self.assertIsInstance(tapered, TaperedBoxShape)
         self.assertEqual((tapered.from_z, tapered.inset), (4, 2))
+
+    def test_modifier_selector_and_taper_authoring_validation(self):
+        body = Box(80, 50, 8)
+
+        for operation in ("fillet", "chamfer"):
+            method = getattr(body, operation)
+            for invalid in (FRONT, "vertical", [(0, 0)]):
+                with self.subTest(operation=operation, invalid=invalid):
+                    with self.assertRaises(ValueError):
+                        method(2, edges=invalid)
+
+        with self.assertRaisesRegex(TypeError, "flip must be True or False"):
+            body.chamfer(1, distance2=2, flip="yes")
+        with self.assertRaisesRegex(ValueError, "flip requires distance2"):
+            body.chamfer(1, flip=True)
+        with self.assertRaisesRegex(ValueError, "one or more Faces"):
+            Edges.from_faces()
+
+        for kwargs in (
+            {"from_z": 0, "inset": 1.25},
+            {"from_z": 20, "inset": 1.25},
+            {"from_z": 2, "inset": 100},
+            {"from_z": 2, "inset": 0},
+        ):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    Box(159.70, 319.71, 14.50).taper(**kwargs)
 
     def test_sheet_history_methods_return_named_objects(self):
         with Sketch(name="Blank", plane="XY") as blank:
