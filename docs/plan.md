@@ -225,9 +225,12 @@ Sketch constraint slice from #61 / PR #715 is also qualified on permanent
 `dev`.
 
 Post-rewrite architecture audit #718 confirms that the vertical compiler,
-backend and replay boundaries are now sound. The remaining structural debt is
-primarily horizontal ownership inside the authoring/frontend and the retained
-migration-test compatibility layer.
+backend and replay boundaries are now sound. #719 and #720 have since removed
+the two largest remaining transition structures: the multi-domain Shape
+implementation hub and the mixed-layer compatibility-test shadow. Remaining
+structural debt is primarily horizontal ownership inside the reusable
+component/Assembly authoring facade and the explicitly bounded legacy Assembly
+presentation path.
 
 Do not split modules merely by size. The audit explicitly did not select
 `frontend/sketch.py`, `ir/serialization.py`, replay, or backend domain
@@ -235,22 +238,20 @@ modules for size-only refactors.
 
 ## Next
 
-#719 / PR #724 is complete on permanent `dev`. `Shape` remains the public
-fluent facade while operations, placement, patterns, modifiers, sheet-metal
-continuation, presentation and feature-export implementation live with their
-frontend domain owners. Typed Shape methods no longer use `self.kind/data` as
-semantic state; exact-head PR CI 46248624909 and permanent dev qualification
-46249051743 are green.
+#719 / PR #724 and #720 / PR #727 are complete on permanent `dev`.
+
+#720 retired `tests/contracts/compatibility/` completely. Historical
+whole-pipeline comparisons are now decomposed into source-owned frontend, IR,
+backend and integration tests; a layout guard prevents the shadow directory
+from being recreated. Exact-head PR CI 46252846228 is green with 416 library
+tests, and permanent dev build/qualification/publication 46253297653 is green.
 
 Continue the selected architecture cleanup in this order:
 
-1. #720 — finish decomposition/retirement of the
-   `tests/contracts/compatibility/` shadow suites once modern owners cover the
-   retained behavior;
-2. #721 — split component/occurrence, drawing/presentation and Assembly
+1. #721 — split component/occurrence, drawing/presentation and Assembly
    implementation ownership out of `model_objects.py` while preserving public
    identities;
-3. #722 — move the presentation-only legacy Assembly lowering under explicit
+2. #722 — move the presentation-only legacy Assembly lowering under explicit
    compiler compatibility ownership and leave the active Assembly facade thin.
 
 After #721/#722, re-audit `runner.py`; split its reusable-model reflection,
@@ -262,8 +263,11 @@ a Forge-local plan/log contract before the template contract is accepted.
 
 ## Later
 
-1. Continue the migrated generic Forge CAD/API backlog (#59-#72), including the
+1. #728 — make sheet-history continuation require semantic sheet material
+   (`SheetBodyIR`) rather than generic `BodyIR`; this correctness invariant
+   was exposed by #720 and remains separately owned.
+2. Continue the migrated generic Forge CAD/API backlog (#59-#72), including the
    remaining #61 Sketch/constraint questions, after the selected architecture
    cleanup unless a correctness blocker requires earlier work.
-2. Retire duplicated historical orchestration only after all real public or
+3. Retire duplicated historical orchestration only after all real public or
    compatibility consumers have equivalent coverage.
