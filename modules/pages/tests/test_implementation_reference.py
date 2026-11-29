@@ -19,6 +19,7 @@ class ImplementationReferenceTests(unittest.TestCase):
         command="solid.extrude",
         requires="taper",
         command_params="distance: expr; taper?: angle expr",
+        emitted_command=None,
     ):
         backend = root / "cadlib/src/scpf/backends/solidcraft"
         backend.mkdir(parents=True)
@@ -32,8 +33,11 @@ class ImplementationReferenceTests(unittest.TestCase):
             "class TaperIR:\n    pass\n",
             encoding="utf-8",
         )
+        emitted = command if emitted_command is None else emitted_command
         (backend / "operations.py").write_text(
-            "def lower():\n"
+            "def _command(name, **params):\n"
+            "    return {\\"command\\": name, \\"params\\": params}\n\n"
+            f"def lower(node: {ir}):\n"
             '    """Lower taper.\n\n'
             f"    @scpf.api {api}\n"
             f"    @scpf.ir {ir}\n"
@@ -42,7 +46,7 @@ class ImplementationReferenceTests(unittest.TestCase):
             f"    @scpf.command {command} requires={requires}\n"
             "    @scpf.reason Native feature preserves editable intent.\n"
             '    """\n'
-            "    pass\n",
+            f"    return _command(\\"{emitted}\\")\n",
             encoding="utf-8",
         )
 
@@ -134,6 +138,17 @@ class ImplementationReferenceTests(unittest.TestCase):
             root = Path(tmp)
             self._fixture(root, command="solid.missing")
             with self.assertRaisesRegex(ValueError, "has no command"):
+                implementation_reference(root)
+
+    def test_rejects_marker_for_command_not_emitted_by_lowering(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._fixture(
+                root,
+                command="solid.extrude",
+                emitted_command="solid.loft",
+            )
+            with self.assertRaisesRegex(ValueError, "is not emitted"):
                 implementation_reference(root)
 
     def test_rejects_missing_solidcraft_capability(self):
