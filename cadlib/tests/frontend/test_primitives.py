@@ -51,6 +51,10 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
         self.assertEqual(cone.height, 16)
         self.assertIs(cone.axis, Axis.Y)
 
+    def test_cylinder_rejects_non_principal_axis(self):
+        with self.assertRaisesRegex(ValueError, "Cylinder axis"):
+            Cylinder(d=12, h=30, axis="diagonal")
+
     def test_kind_data_remain_legacy_compatibility_snapshots(self):
         box = Box(10, 20, 30, anchor=Anchor.BOTTOM)
         self.assertEqual(box.kind, "box")
