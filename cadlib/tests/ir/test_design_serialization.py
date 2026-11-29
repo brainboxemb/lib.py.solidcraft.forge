@@ -1,5 +1,6 @@
 """Versioned semantic-design persistence across compiler root families."""
 
+import json
 import unittest
 
 from scpf.assembly_ir import (
@@ -151,6 +152,19 @@ class SemanticDesignSerializationTests(unittest.TestCase):
             tuple(parameter.name for parameter in gap.parameters),
             ("spacing",),
         )
+
+    def test_v1_assembly_without_presentation_field_remains_loadable(self):
+        rendered = dumps_semantic_design(assembly_design())
+        document = json.loads(rendered)
+        self.assertIn("presentation", document["design"]["fields"])
+        document["design"]["fields"].pop("presentation")
+
+        restored = loads_semantic_design(
+            json.dumps(document, sort_keys=True)
+        )
+        self.assertIsInstance(restored, AssemblyIR)
+        self.assertIsNone(restored.presentation)
+        self.assertEqual(restored.definitions, assembly_design().definitions)
 
     def test_configured_assembly_round_trips_as_one_semantic_design(self):
         configured = ConfiguredDesignIR(
