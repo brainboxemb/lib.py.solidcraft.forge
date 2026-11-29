@@ -11,7 +11,6 @@ an implicit return. No show() or main() is required.
 from pathlib import Path
 import warnings
 
-from .compiler import ModelError
 from .core import Shape
 from .model_objects import Assembly, ModelInstance
 from .frontend.model_factories import assembly, component
