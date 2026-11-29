@@ -1,10 +1,14 @@
 """Forge-owned agent knowledge must stay release-matched to the public API."""
 import json
+from pathlib import Path
+import re
+import tempfile
 import unittest
 from unittest.mock import patch
 
 import scpf
 from scpf.agent import knowledge
+from scpf.runner import run_script
 
 
 class AgentKnowledgeTests(unittest.TestCase):
@@ -28,6 +32,56 @@ class AgentKnowledgeTests(unittest.TestCase):
         self.assertNotIn("references/api.md", row["content"])
         self.assertNotIn("references/cheatsheet.yml", row["content"])
         self.assertLess(len(row["content"]), 12000)
+
+    def test_all_index_documents_are_packaged_and_skill_example_compiles(self):
+        index = knowledge.index()
+        for row in index["topics"]:
+            with self.subTest(path=row["path"]):
+                document = knowledge.read(row["path"])
+                self.assertTrue(document["content"].strip())
+
+        skill = knowledge.read(index["skill"]["path"])["content"]
+        blocks = re.findall(r"\`\`\`python\n(.*?)\n\`\`\`", skill, re.S)
+        self.assertEqual(len(blocks), 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "model.py"
+            source.write_text(blocks[0] + "\n", encoding="utf-8")
+            document = run_script(source)
+        self.assertTrue(document["commands"])
+
+    def test_packaged_descriptions_track_reviewed_api_reference(self):
+        repo = Path(__file__).resolve().parents[3]
+        human = json.loads(
+            (repo / "site/source/api-reference.json").read_text(encoding="utf-8")
+        )
+        packaged = knowledge._api_data()
+
+        packaged_by_name = {
+            row["name"]: row
+            for row in packaged["references"]
+        }
+        self.assertEqual(
+            set(packaged_by_name),
+            {row["name"] for row in human["references"]},
+        )
+        for row in human["references"]:
+            actual = packaged_by_name[row["name"]]
+            self.assertEqual(actual["kind"], row["kind"])
+            self.assertEqual(actual.get("summary", ""), row.get("summary", ""))
+            for key in ("use_when", "limits", "parameters", "aliases"):
+                if key in row:
+                    self.assertEqual(actual.get(key), row[key])
+            if row["kind"] == "group":
+                self.assertEqual(
+                    [
+                        (item["name"], item.get("summary", ""))
+                        for item in actual["members"]
+                    ],
+                    [
+                        (item["name"], item.get("summary", ""))
+                        for item in row.get("members", ())
+                    ],
+                )
 
     def test_every_exported_modeling_name_has_exact_lookup(self):
         for name in scpf.__all__:
@@ -74,6 +128,10 @@ class AgentKnowledgeTests(unittest.TestCase):
         self.assertIn("Occurrence", names)
         self.assertIn("Assembly", names)
         self.assertLess(len(json.dumps(row)), 30000)
+        self.assertLess(
+            len(json.dumps(knowledge.api_lookup("Occurrence.attach"))),
+            12000,
+        )
 
     def test_unknown_or_unsafe_resource_and_api_names_fail_closed(self):
         for path in ("../api.json", "/api.json", "topics/missing.md"):
