@@ -93,6 +93,7 @@ from .sheet_metal import (
     SheetRuleIR,
 )
 from .body import BooleanIR, IRNode, LegacyShapeIR, ShellIR, TranslationIR
+from .presentation import AppearanceAssignmentIR, MaterialAssignmentIR
 from .configuration import (
     ConfiguredDesignIR,
     ConfigurationIR,
@@ -126,6 +127,7 @@ from .serialization import (
 )
 
 __all__ = [
+    "AppearanceAssignmentIR",
     "AxisLineIR",
     "BodyIR",
     "BossFeatureIR",
@@ -156,6 +158,7 @@ __all__ = [
     "SuppressionColumnIR",
     "IRNode",
     "LegacyShapeIR",
+    "MaterialAssignmentIR",
     "ModelIR",
     "NamedFeatureIR",
     "ParameterIR",
