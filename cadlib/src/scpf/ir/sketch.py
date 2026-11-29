@@ -485,6 +485,45 @@ class SketchRectangularPatternIR:
 
 
 @dataclass(frozen=True)
+class SketchMovePointsIR:
+    """Move authored connected-profile points without backend curve ids."""
+
+    source: SketchEntityRefIR
+    moves: tuple[tuple[tuple[float, float], tuple[float, float]], ...]
+    source_kind: str = "sketch_move_points"
+
+    def __post_init__(self):
+        if (
+            not isinstance(self.source, SketchEntityRefIR)
+            or self.source.kind != "entity"
+        ):
+            raise ValueError(
+                "SketchMovePointsIR source must reference one Sketch entity"
+            )
+        if not isinstance(self.moves, tuple) or not self.moves:
+            raise ValueError("SketchMovePointsIR requires one or more point moves")
+        for move in self.moves:
+            if not isinstance(move, tuple) or len(move) != 2:
+                raise ValueError(
+                    "SketchMovePointsIR moves must contain source/target pairs"
+                )
+            for point in move:
+                if (
+                    not isinstance(point, tuple)
+                    or len(point) != 2
+                    or any(
+                        isinstance(value, bool)
+                        or not isinstance(value, (int, float))
+                        or not isfinite(value)
+                        for value in point
+                    )
+                ):
+                    raise ValueError(
+                        "SketchMovePointsIR points must be fixed finite 2D coordinates"
+                    )
+
+
+@dataclass(frozen=True)
 class SketchMirrorIR:
     """Mirror one semantic Sketch source over a local origin axis."""
 
@@ -499,7 +538,7 @@ class SketchMirrorIR:
             raise ValueError("SketchMirrorIR axis must be x or y")
 
 
-SketchOperationIR = SketchRectangularPatternIR | SketchMirrorIR
+SketchOperationIR = SketchRectangularPatternIR | SketchMovePointsIR | SketchMirrorIR
 
 
 @dataclass(frozen=True)
@@ -555,7 +594,11 @@ class SketchEntityGraphIR:
             or any(
                 not isinstance(
                     operation,
-                    (SketchRectangularPatternIR, SketchMirrorIR),
+                    (
+                        SketchRectangularPatternIR,
+                        SketchMovePointsIR,
+                        SketchMirrorIR,
+                    ),
                 )
                 for operation in self.operations
             )
