@@ -695,7 +695,17 @@ def _sketch_graph_profile_ir(
         if profile_anchor is not None:
             return None
         text, height, font = profile.text, profile.height, profile.font
-    elif _legacy_shape_kind(profile, "text"):
+        try:
+            return TextEntityIR(
+                text=text,
+                height=height,
+                font=font,
+                position=tuple(offset),
+            )
+        except (TypeError, ValueError):
+            return None
+
+    if _legacy_shape_kind(profile, "text"):
         if profile_anchor is not None:
             return None
         text, height, font = profile.data
@@ -776,21 +786,31 @@ def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
 
     operations = []
     for index, operation in enumerate(sketch._operations):
-        source = (
-            operation.source
-            if isinstance(
-                operation,
-                (SketchRectangularPatternShape, SketchMirrorShape),
+        if isinstance(operation, SketchRectangularPatternShape):
+            source = operation.source
+            operation_kind = "rectangular_pattern"
+        elif isinstance(operation, SketchMirrorShape):
+            source = operation.source
+            operation_kind = "mirror"
+        elif _legacy_shape_kind(operation, "sketch_pattern_rectangular"):
+            source = operation.data[0]
+            operation_kind = "rectangular_pattern"
+        elif _legacy_shape_kind(operation, "sketch_mirror"):
+            source = operation.data[0]
+            operation_kind = "mirror"
+        else:
+            raise ValueError(
+                f"unsupported Sketch operation {operation.kind!r}"
             )
-            else operation.data[0]
-        )
+
         source_ref = references.get(id(source))
         if source_ref is None:
             raise ValueError(
                 "Sketch operation source has no semantic graph identity"
             )
 
-        if isinstance(operation, SketchRectangularPatternShape):
+        if operation_kind == "rectangular_pattern":
+            if isinstance(operation, SketchRectangularPatternShape):
                 count = operation.count
                 spacing = operation.spacing
                 direction = operation.direction
@@ -832,52 +852,15 @@ def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
                 reversed=reversed1,
                 reversed2=reversed2,
             )
-        elif _legacy_shape_kind(operation, "sketch_pattern_rectangular"):
-            (
-                _source,
-                count,
-                spacing,
-                direction,
-                count2,
-                spacing2,
-                direction2,
-                alignment,
-                alignment2,
-                reversed1,
-                reversed2,
-            ) = operation.data
-            semantic = SketchRectangularPatternIR(
-                source=source_ref,
-                count=count,
-                spacing=spacing,
-                direction=tuple(direction),
-                count2=count2,
-                spacing2=spacing2,
-                direction2=(
-                    tuple(direction2)
-                    if direction2 is not None
-                    else None
-                ),
-                alignment=alignment,
-                alignment2=alignment2,
-                reversed=reversed1,
-                reversed2=reversed2,
-            )
-        elif isinstance(operation, SketchMirrorShape):
-            axis = operation.axis
-            semantic = SketchMirrorIR(
-                source=source_ref,
-                axis=axis,
-            )
-        elif _legacy_shape_kind(operation, "sketch_mirror"):
-            axis = operation.data[1]
-            semantic = SketchMirrorIR(
-                source=source_ref,
-                axis=axis,
-            )
         else:
-            raise ValueError(
-                f"unsupported Sketch operation {operation.kind!r}"
+            axis = (
+                operation.axis
+                if isinstance(operation, SketchMirrorShape)
+                else operation.data[1]
+            )
+            semantic = SketchMirrorIR(
+                source=source_ref,
+                axis=axis,
             )
 
         operations.append(semantic)
@@ -891,3 +874,4 @@ def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
         open_chains=tuple(open_chains),
         operations=tuple(operations),
     )
+
