@@ -9,10 +9,15 @@ from scpf.ir import (
     ChamferIR,
     ConeIR,
     CylinderIR,
+    ExtrudeIR,
     FaceBoundaryIR,
     ModelIR,
     ParameterIR,
     PlacementIR,
+    PlaneIR,
+    RectangleProfileIR,
+    RegionIR,
+    SketchIR,
 )
 
 
@@ -146,6 +151,29 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         self.assertEqual(features[0]["operation"], "new_body")
         self.assertEqual(features[1]["operation"], "join")
 
+
+
+    def test_boolean_with_extrude_tool_fails_closed_at_backend_boundary(self):
+        tool = ExtrudeIR(
+            sketch=SketchIR(
+                name="Tool",
+                plane=PlaneIR("XY"),
+                profiles=(RectangleProfileIR(10, 10),),
+            ),
+            regions=(RegionIR(outer=0),),
+            distance=5,
+            direction="positive",
+        )
+        model = ModelIR(
+            root=BooleanIR(
+                "join",
+                placement(BoxIR(30, 30, 10)),
+                tool,
+            ),
+            parameters=(),
+        )
+        with self.assertRaisesRegex(ModelError, "unsupported typed tool ExtrudeIR"):
+            compile_ir(model, "ExtrudeTool")
 
 if __name__ == "__main__":
     unittest.main()
