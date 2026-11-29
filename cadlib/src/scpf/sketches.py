@@ -291,7 +291,7 @@ def _sketch_plane_frame(plane, *, origin=None, rotation=None):
         )
 
     return {
-        "origin": [pv(value) for value in (origin or (0, 0, 0))],
+        "origin": [command_value(value) for value in (origin or (0, 0, 0))],
         "x_dir": list(rotate(x_dir)),
         "y_dir": list(rotate(y_dir)),
     }
