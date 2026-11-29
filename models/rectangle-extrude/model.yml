@@ -1,0 +1,15 @@
+schema: 1
+purpose: verification
+section: features
+priority: 99
+title: Rectangle extrusion
+tagline: One centered Rectangle2D Sketch becomes one native finite extrusion
+description: >
+  A centered rectangular profile on the XY plane is extruded in positive Z.
+  The same SCPF source proves RectangleProfileIR and finite ExtrudeIR lowering
+  independently in SolidCraft and Mitcad.
+parameters: 48 × 28 mm profile; 8 mm extrusion
+stages:
+  - Create one centered Rectangle2D on XY
+  - Preserve the rectangular sketch as native point/line solver geometry
+  - Extrude the selected rectangular region by 8 mm
