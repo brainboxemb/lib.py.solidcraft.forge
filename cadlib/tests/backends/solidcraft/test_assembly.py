@@ -152,6 +152,27 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
             "__scpf_rotated_attach_1_child",
         )
 
+    def test_rotated_standard_anchor_attachment_still_fails_closed(self):
+        parent = RotatedAnchorBlock(name="parent")
+        child = RotatedAnchorBlock(
+            name="child",
+            placement=Placement(
+                x=60,
+                rotation=((0, 0, 1), 90),
+            ),
+        ).attach(
+            parent,
+            parent=Anchor.RIGHT,
+            child=Anchor.LEFT,
+        )
+
+        design = normalize_assembly(parent + child)
+        with self.assertRaisesRegex(
+            Exception,
+            "requires an AnchorFrame on the rotated child occurrence",
+        ):
+            compile_ir(design, "RotatedStandardAnchorAttachment")
+
     def test_configured_assembly_drive_lowers_from_semantic_ir(self):
         design = persisted_design("configured_assembly")
         configured = replace(
