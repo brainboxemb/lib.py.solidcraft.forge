@@ -1,10 +1,10 @@
 schema: 1
-branch: issue/804-mitcad-fixed-rectangle-center
+branch: issue/815-mitcad-attached-rectangle
 modules: []
 library: true
 library_tests:
   - backends/mitcad/test_operations.py
 models:
-  - rectangle-extrude
+  - box-attached-rectangle-through-all
 api_probes: []
 tasks: [test]
