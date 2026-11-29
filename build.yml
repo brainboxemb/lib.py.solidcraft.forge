@@ -1,10 +1,10 @@
 schema: 1
-branch: issue/787-mitcad-box-attached-through-all
+branch: issue/791-mitcad-attached-polygon
 modules: [ci]
 library: true
 library_tests:
   - backends/mitcad/test_operations.py
 models:
-  - box-attached-circle-through-all
+  - attached-through-all
 api_probes: []
 tasks: [test]
