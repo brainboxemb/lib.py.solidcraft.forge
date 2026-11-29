@@ -353,6 +353,25 @@ class MitcadOperationLoweringTests(unittest.TestCase):
                 document = compile_ir(model, "RectangleDirection")
                 self.assertEqual(document["commands"][-1]["def"]["extent"], extent)
 
+    def test_rectangle_extrude_uses_path_local_binding_as_boolean_tool(self):
+        root = BooleanIR(
+            "cut",
+            placement(BoxIR(60, 40, 10)),
+            rectangle_extrude(12, 8, 20),
+        )
+        commands = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "RectangleBoolean",
+        )["commands"]
+        sketch = next(row for row in commands if row["def"]["type"] == "sketch")
+        extrude = next(row for row in commands if row["def"]["type"] == "extrude")
+        self.assertNotEqual(sketch["as"], "sk")
+        self.assertEqual(
+            extrude["def"]["profiles"][0]["sketch"],
+            {"ref": sketch["as"] + ".uid"},
+        )
+        self.assertEqual(extrude["def"]["operation"], "cut")
+
     def test_rectangle_extrude_nonzero_center_fails_closed(self):
         model = ModelIR(
             root=rectangle_extrude(40, 20, 8, center=(5, 0)),
