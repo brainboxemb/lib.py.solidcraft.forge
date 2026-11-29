@@ -10,7 +10,7 @@ from scpf.compiler import ModelError
 from scpf.runner import run_script
 from scpf import Sketch
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[6]
 
 class GeometryPrimitives(unittest.TestCase):
     def test_cylinder_keyword_form_is_direct_3d_primitive(self):

@@ -32,7 +32,11 @@ topology.
 source ownership boundaries. Physical CAD/runtime verification remains with the
 model owner.
 
-During #697, `contracts/compatibility/` temporarily retains the historical
-mixed authoring/IR/backend equivalence suite so coverage is not weakened while
-`tests/ir/` is made pure. That directory is a migration owner, not a pattern
-for new tests.
+`contracts/compatibility/` retains historical mixed authoring/IR/backend
+evidence so boundary cleanup does not weaken coverage. Block B moved the old
+whole-path backend suites here; they are migration evidence, not backend-unit
+ownership and not a pattern for new tests.
+
+`tests/backends/` is a hard persisted/constructed-IR -> backend-document seam.
+Its ownership guard rejects public authoring imports, frontend normalizers,
+runner/assembly facades and compiler-generated test input.

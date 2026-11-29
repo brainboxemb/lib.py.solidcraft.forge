@@ -1,0 +1,90 @@
+"""SolidCraft AssemblyIR lowering starts at persisted semantic design."""
+import unittest
+
+from scpf.assembly_ir import AssemblyIR
+from scpf.backends import get_backend
+from scpf.backends.solidcraft.assembly import compile_configured_ir, compile_ir
+from scpf.ir import dumps_semantic_design
+
+from .._support import persisted_design
+
+
+class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
+    def test_persisted_assembly_lowers_without_authoring_reconstruction(self):
+        design = persisted_design("assembly_pair")
+        self.assertIsInstance(design, AssemblyIR)
+        before = dumps_semantic_design(design)
+
+        first = compile_ir(design, "AssemblyPair")
+        second = compile_ir(design, "AssemblyPair")
+
+        self.assertEqual(second, first)
+        self.assertEqual(dumps_semantic_design(design), before)
+        self.assertEqual(first["format"], "scpf-replay")
+
+        commands = first["commands"]
+        names = [row["command"] for row in commands]
+        self.assertIn("component.create", names)
+        self.assertIn("occurrence.copy", names)
+        self.assertIn("occurrence.move", names)
+        self.assertIn("joint.create", names)
+
+        joint = next(row for row in commands if row["command"] == "joint.create")
+        self.assertEqual(joint["params"]["type"], "rigid")
+        self.assertTrue(str(joint["params"]["a"]["occurrence"]).startswith("$"))
+        self.assertTrue(str(joint["params"]["b"]["occurrence"]).startswith("$"))
+
+    def test_standard_anchor_lowering_uses_persisted_bounds(self):
+        design = persisted_design("assembly_pair")
+        definition = design.definitions[0]
+        self.assertEqual(
+            definition.bounds,
+            ((-20, 20), (-15, 15), (0, 10)),
+        )
+
+        document = compile_ir(design, "AssemblyPair")
+        joint = next(
+            row for row in document["commands"]
+            if row["command"] == "joint.create"
+        )
+        self.assertEqual(joint["params"]["a"]["face"], [20, 0.0, 5.0])
+        self.assertEqual(joint["params"]["b"]["face"][0], 40.0)
+
+
+    def test_persisted_configured_assembly_lowers_without_authoring_graph(self):
+        design = persisted_design("configured_assembly")
+        direct = compile_configured_ir(design, "ConfiguredAssembly")
+        via_adapter, _dependencies = get_backend("solidcraft").compile_design(
+            design,
+            "ConfiguredAssembly",
+        )
+        self.assertEqual(via_adapter, direct)
+
+        commands = direct["commands"]
+        configure = next(
+            row for row in commands
+            if row["command"] == "config.configure"
+        )
+        self.assertEqual(configure["params"], {"params": ["spacing"]})
+
+        rows = [
+            row for row in commands
+            if row["command"] == "config.row"
+        ]
+        self.assertEqual(
+            [row["params"]["name"] for row in rows],
+            ["Default", "Normal", "Wide"],
+        )
+        self.assertEqual(
+            rows[1]["params"]["values"],
+            {"param:spacing": "60"},
+        )
+        self.assertEqual(
+            rows[2]["params"]["values"],
+            {"param:spacing": "80"},
+        )
+        self.assertEqual(commands[-1]["command"], "config.table")
+
+
+if __name__ == "__main__":
+    unittest.main()

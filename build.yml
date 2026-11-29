@@ -1,9 +1,11 @@
 schema: 1
-branch: issue/697-typed-parameter-order
+branch: issue/704-persisted-ir-backend-boundary
 modules: []
 library: true
 library_tests:
   - ir
+  - compiler
+  - backends
   - contracts
 models: []
 api_probes: []

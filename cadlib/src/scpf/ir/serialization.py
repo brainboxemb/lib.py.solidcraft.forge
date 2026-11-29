@@ -1,14 +1,15 @@
-"""Versioned JSON serialization for backend-neutral Forge semantic IR.
+"""Versioned JSON persistence for backend-neutral Forge semantic design.
 
-This module persists typed ''ModelIR'' values only. It deliberately refuses
-''LegacyShapeIR'' and arbitrary Python dataclasses so the on-disk contract
-cannot accidentally depend on frontend objects or implementation module paths.
+The historical ModelIR-v1 entrypoints remain strict compatibility wrappers.
+The semantic-design envelope also persists AssemblyIR and ConfiguredDesignIR
+without frontend object identity, backend/native ids or implementation module
+paths.
 
-Frontend ''Parameter''/''Expression'' instances still occur as scalar leaves in
-the current in-memory IR. The serialized form stores only their semantic
-parameter identity and typed scalar-expression tree. Deserialization rehydrates
-the existing scalar compatibility objects from ''ModelIR.parameters'' so
-current backends can consume the round-tripped IR unchanged.
+Frontend Parameter/Expression instances still occur as scalar leaves in the
+current in-memory IR. Persisted documents encode only semantic parameter
+identity/value and typed scalar-expression trees; deserialization rehydrates
+the existing scalar compatibility values so current backends can consume the
+round-tripped semantic design unchanged.
 """
 from __future__ import annotations
 
@@ -40,6 +41,7 @@ from .body import BooleanIR, LegacyShapeIR, ShellIR, TranslationIR
 from .configuration import (
     ConfigurationIR,
     ConfigurationRowIR,
+    ConfiguredDesignIR,
     FeatureRefIR,
     ModelIR,
     NamedFeatureIR,
@@ -109,6 +111,9 @@ from .sketch import (
 
 SEMANTIC_IR_FORMAT = "scpf-semantic-ir"
 SEMANTIC_IR_VERSION = 1
+
+SEMANTIC_DESIGN_FORMAT = "scpf-semantic-design"
+SEMANTIC_DESIGN_VERSION = 1
 
 
 class SemanticIRSerializationError(ValueError):
@@ -554,12 +559,380 @@ def loads_model_ir(text: str) -> ModelIR:
     return deserialize_model_ir(document)
 
 
+
+
+# Generic semantic-design persistence.
+#
+# The historical ModelIR serializer above remains the strict v1 compatibility
+# contract. The design envelope adds AssemblyIR/ConfiguredDesignIR without
+# flattening component-local parameter scopes into one global namespace.
+
+
+def _design_node_types():
+    from ..assembly_ir import (
+        AnchorFrameIR,
+        AnchorTopologyIR,
+        AnchorReferenceIR,
+        OccurrencePlacementIR,
+        ComponentDefinitionIR,
+        ComponentFeatureRefIR,
+        OccurrenceIR,
+        RelationshipIR,
+        AssemblyAnchorIR,
+        AssemblyIR,
+    )
+    return (
+        *_NODE_TYPES,
+        AnchorFrameIR,
+        AnchorTopologyIR,
+        AnchorReferenceIR,
+        OccurrencePlacementIR,
+        ComponentDefinitionIR,
+        ComponentFeatureRefIR,
+        OccurrenceIR,
+        RelationshipIR,
+        AssemblyAnchorIR,
+        AssemblyIR,
+        ConfiguredDesignIR,
+    )
+
+
+def _design_type_maps():
+    node_types = _design_node_types()
+    by_tag = {node_type.__name__: node_type for node_type in node_types}
+    return by_tag, {node_type: tag for tag, node_type in by_tag.items()}
+
+
+def _encode_design_scalar(value):
+    if isinstance(value, Parameter):
+        return {
+            "$design_scalar": "parameter",
+            "name": value.name,
+            "value": value.value,
+        }
+    if isinstance(value, Expression):
+        if value.scalar_ir is None:
+            raise SemanticIRSerializationError(
+                "semantic design cannot serialize compatibility-only expression text"
+            )
+        names = tuple(parameter.name for parameter in value.parameters)
+        if names != scalar_parameter_names(value.scalar_ir):
+            raise SemanticIRSerializationError(
+                "Expression parameter dependencies disagree with scalar IR"
+            )
+        if not isfinite(value.value):
+            raise SemanticIRSerializationError(
+                "semantic scalar expression current value must be finite"
+            )
+        return {
+            "$design_scalar": "expression",
+            "authored": value.expression,
+            "current": value.value,
+            "parameters": [
+                {"name": parameter.name, "value": parameter.value}
+                for parameter in value.parameters
+            ],
+            "semantic": _encode_design_value(value.scalar_ir),
+        }
+    return None
+
+
+def _encode_design_value(value):
+    if isinstance(value, LegacyShapeIR):
+        raise SemanticIRSerializationError(
+            "LegacyShapeIR cannot cross the canonical semantic-design boundary"
+        )
+
+    # A nested ModelIR owns its own parameter namespace. Reuse the established
+    # ModelIR encoder so duplicate names in different component definitions do
+    # not collide.
+    if isinstance(value, ModelIR):
+        return _encode(value, _declared_parameters(value))
+
+    scalar = _encode_design_scalar(value)
+    if scalar is not None:
+        return scalar
+
+    _by_tag, tag_by_type = _design_type_maps()
+    value_type = type(value)
+    tag = tag_by_type.get(value_type)
+    if tag is not None:
+        return {
+            "$type": tag,
+            "fields": {
+                field.name: _encode_design_value(getattr(value, field.name))
+                for field in fields(value)
+            },
+        }
+
+    if value is None or isinstance(value, (str, bool)):
+        return value
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if not isfinite(value):
+            raise SemanticIRSerializationError(
+                "semantic design numbers must be finite"
+            )
+        return value
+    if isinstance(value, (tuple, list)):
+        return [_encode_design_value(item) for item in value]
+    if isinstance(value, dict):
+        if any(not isinstance(key, str) for key in value):
+            raise SemanticIRSerializationError(
+                "semantic design mappings require string keys"
+            )
+        return {
+            key: _encode_design_value(item)
+            for key, item in value.items()
+        }
+
+    raise SemanticIRSerializationError(
+        f"unsupported semantic design value {type(value).__name__}"
+    )
+
+
+def serialize_semantic_design(design) -> dict:
+    """Return one versioned document for ModelIR, AssemblyIR or configured IR."""
+    from ..assembly_ir import AssemblyIR
+
+    if not isinstance(design, (ModelIR, AssemblyIR, ConfiguredDesignIR)):
+        raise TypeError(
+            "semantic design serialization requires ModelIR, AssemblyIR "
+            "or ConfiguredDesignIR"
+        )
+    return {
+        "format": SEMANTIC_DESIGN_FORMAT,
+        "version": SEMANTIC_DESIGN_VERSION,
+        "design": _encode_design_value(design),
+    }
+
+
+def dumps_semantic_design(design) -> str:
+    """Serialize one backend-neutral semantic compiler input."""
+    return (
+        json.dumps(
+            serialize_semantic_design(design),
+            indent=2,
+            sort_keys=True,
+            allow_nan=False,
+        )
+        + "\n"
+    )
+
+
+def _decode_design_scalar(value):
+    kind = value.get("$design_scalar")
+    if kind == "parameter":
+        _require_exact_keys(
+            value,
+            {"$design_scalar", "name", "value"},
+            "design parameter scalar",
+        )
+        try:
+            return Parameter(value["name"], value["value"])
+        except (TypeError, ValueError) as exc:
+            raise SemanticIRSerializationError(
+                f"invalid semantic design parameter: {exc}"
+            ) from exc
+
+    if kind == "expression":
+        _require_exact_keys(
+            value,
+            {
+                "$design_scalar",
+                "authored",
+                "current",
+                "parameters",
+                "semantic",
+            },
+            "design expression scalar",
+        )
+        authored = value["authored"]
+        current = value["current"]
+        raw_parameters = value["parameters"]
+        if not isinstance(authored, str) or not authored:
+            raise SemanticIRSerializationError(
+                "design expression authored text must be non-empty"
+            )
+        if (
+            isinstance(current, bool)
+            or not isinstance(current, (int, float))
+            or not isfinite(current)
+        ):
+            raise SemanticIRSerializationError(
+                "design expression current value must be finite numeric"
+            )
+        if not isinstance(raw_parameters, list):
+            raise SemanticIRSerializationError(
+                "design expression parameters must be an array"
+            )
+        parameters = []
+        names = []
+        for raw in raw_parameters:
+            _require_exact_keys(raw, {"name", "value"}, "design expression parameter")
+            try:
+                parameter = Parameter(raw["name"], raw["value"])
+            except (TypeError, ValueError) as exc:
+                raise SemanticIRSerializationError(
+                    f"invalid design expression parameter: {exc}"
+                ) from exc
+            if parameter.name in names:
+                raise SemanticIRSerializationError(
+                    "design expression parameter names must be unique"
+                )
+            names.append(parameter.name)
+            parameters.append(parameter)
+        semantic = _decode_design_value(value["semantic"])
+        if not isinstance(
+            semantic,
+            (
+                ScalarLiteralIR,
+                ScalarParameterRefIR,
+                ScalarUnaryIR,
+                ScalarBinaryIR,
+                ScalarPowerIR,
+                ScalarFunctionIR,
+            ),
+        ):
+            raise SemanticIRSerializationError(
+                "design expression semantic value must be scalar expression IR"
+            )
+        if tuple(names) != scalar_parameter_names(semantic):
+            raise SemanticIRSerializationError(
+                "design expression dependencies disagree with scalar IR"
+            )
+        return Expression(
+            current,
+            authored,
+            tuple(parameters),
+            semantic,
+        )
+
+    raise SemanticIRSerializationError(
+        f"unknown semantic design scalar kind {kind!r}"
+    )
+
+
+def _decode_model_node_from_design(value):
+    return deserialize_model_ir(
+        {
+            "format": SEMANTIC_IR_FORMAT,
+            "version": SEMANTIC_IR_VERSION,
+            "model": value,
+        }
+    )
+
+
+def _decode_design_node(value):
+    tag = value.get("$type")
+    by_tag, _tag_by_type = _design_type_maps()
+    try:
+        node_type = by_tag[tag]
+    except (KeyError, TypeError) as exc:
+        raise SemanticIRSerializationError(
+            f"unknown semantic design node type {tag!r}"
+        ) from exc
+
+    if node_type is ModelIR:
+        return _decode_model_node_from_design(value)
+
+    _require_exact_keys(value, {"$type", "fields"}, f"{tag} node")
+    payload = value["fields"]
+    expected = tuple(field.name for field in fields(node_type))
+    _require_exact_keys(payload, expected, f"{tag} fields")
+    kwargs = {
+        field.name: _decode_design_value(payload[field.name])
+        for field in fields(node_type)
+    }
+    try:
+        return node_type(**kwargs)
+    except (TypeError, ValueError) as exc:
+        raise SemanticIRSerializationError(
+            f"invalid {tag} semantic design: {exc}"
+        ) from exc
+
+
+def _decode_design_value(value):
+    if isinstance(value, dict):
+        if "$design_scalar" in value:
+            return _decode_design_scalar(value)
+        if "$scalar" in value:
+            raise SemanticIRSerializationError(
+                "model-scoped scalar cannot appear outside ModelIR"
+            )
+        if "$type" in value:
+            return _decode_design_node(value)
+        return {
+            key: _decode_design_value(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return tuple(_decode_design_value(item) for item in value)
+    if value is None or isinstance(value, (str, bool)):
+        return value
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if not isfinite(value):
+            raise SemanticIRSerializationError(
+                "semantic design numbers must be finite"
+            )
+        return value
+    raise SemanticIRSerializationError(
+        f"unsupported JSON semantic design value {type(value).__name__}"
+    )
+
+
+def deserialize_semantic_design(document: dict):
+    """Rehydrate one versioned semantic compiler input."""
+    _require_exact_keys(
+        document,
+        {"format", "version", "design"},
+        "semantic design document",
+    )
+    if document["format"] != SEMANTIC_DESIGN_FORMAT:
+        raise SemanticIRSerializationError(
+            f"unsupported semantic design format {document['format']!r}"
+        )
+    if document["version"] != SEMANTIC_DESIGN_VERSION:
+        raise SemanticIRSerializationError(
+            f"unsupported semantic design version {document['version']!r}"
+        )
+    design = _decode_design_value(document["design"])
+    from ..assembly_ir import AssemblyIR
+    if not isinstance(design, (ModelIR, AssemblyIR, ConfiguredDesignIR)):
+        raise SemanticIRSerializationError(
+            "semantic design root must be ModelIR, AssemblyIR or ConfiguredDesignIR"
+        )
+    return design
+
+
+def loads_semantic_design(text: str):
+    """Parse canonical JSON and rehydrate one semantic compiler input."""
+    if not isinstance(text, str):
+        raise TypeError("semantic design JSON must be text")
+    try:
+        document = json.loads(
+            text,
+            parse_constant=_reject_json_constant,
+        )
+    except SemanticIRSerializationError:
+        raise
+    except (TypeError, ValueError) as exc:
+        raise SemanticIRSerializationError(
+            f"invalid semantic design JSON: {exc}"
+        ) from exc
+    return deserialize_semantic_design(document)
+
 __all__ = [
     "SEMANTIC_IR_FORMAT",
     "SEMANTIC_IR_VERSION",
+    "SEMANTIC_DESIGN_FORMAT",
+    "SEMANTIC_DESIGN_VERSION",
     "SemanticIRSerializationError",
     "deserialize_model_ir",
     "dumps_model_ir",
     "loads_model_ir",
     "serialize_model_ir",
+    "deserialize_semantic_design",
+    "dumps_semantic_design",
+    "loads_semantic_design",
+    "serialize_semantic_design",
 ]

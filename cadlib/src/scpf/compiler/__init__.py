@@ -10,6 +10,10 @@ from .legacy import (
     _compile_shape_legacy_with_dependencies,
 )
 from .dispatch import compile_model_with_dependencies, _compile_model_with_dependencies
+from .semantic import (
+    compile_semantic_design_with_dependencies,
+    _compile_semantic_design_with_dependencies,
+)
 
 
 def compile_model(shape: Shape, name: str) -> dict:

@@ -8,7 +8,7 @@ from scpf.backends.mitcad import compile_model
 from scpf.compiler import ModelError
 from scpf.runner import run_script
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[6]
 SIMPLE_BOX = ROOT / "models/simple-box/scpf/model.py"
 
 

@@ -7,7 +7,7 @@ from scpf import Anchor, Box, Cone
 from scpf.backends.mitcad import compile_model
 from scpf.runner import run_script
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[6]
 TOPOLOGY_BOX = ROOT / "models/topology-face-boundary-box/scpf/model.py"
 CYLINDER_SUBTRACT = ROOT / "models/cylinder-subtract/scpf/model.py"
 

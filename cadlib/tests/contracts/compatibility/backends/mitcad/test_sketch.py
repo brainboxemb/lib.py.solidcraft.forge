@@ -5,7 +5,7 @@ import unittest
 
 from scpf.runner import run_script
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[6]
 NEGATIVE_CIRCLE = ROOT / "models/circle-negative-extrude/scpf/model.py"
 NATIVE_REVOLVE = ROOT / "models/native-revolve/scpf/model.py"
 

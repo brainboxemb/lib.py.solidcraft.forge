@@ -47,6 +47,13 @@ docstrings and executable tests.
 5. Semantic identity must survive serialization/deserialization; correctness
    must not depend on Python object identity that cannot persist across the
    boundary.
+6. Backend compilation starts from semantic `ModelIR`, `AssemblyIR` or
+   `ConfiguredDesignIR` (or an explicit unsupported/fail-closed result);
+   backend unit tests must not manufacture their input through public authoring,
+   frontend normalization, `compile_model()` or `run_script()`.
+7. Backend documents may introduce Forge logical handles for later commands,
+   but lowering must not predict backend-assigned native names/ids. Replay owns
+   binding those handles to execution results.
 
 ## Verification
 

@@ -18,18 +18,19 @@ Python OO authoring
   must not import backend lowering, replay or legacy compiler compatibility.
 - `compiler/`: compiler facade/orchestration and explicit compatibility
   boundaries; it does not own CAD semantics.
-- `backends/`: backend-specific lowering. The target contract is semantic or
-  persisted IR -> backend document; backend tests must not depend on native
-  runtime-assigned ids.
+- `backends/`: backend-specific lowering. Tests start from constructed or
+  persisted semantic IR and stop at backend documents/logical handles. They do
+  not import public authoring constructors, run frontend normalizers, call
+  `compile_model()`/`run_script()`, or depend on runtime-assigned ids.
 - `replay/`: backend document -> execution/binding mechanics. Scripted
   transports may return backend-assigned identities but never infer geometry or
   topology.
 - `contracts/`: horizontal contracts that deliberately cross more than one
   owner.
-- `contracts/compatibility/`: retained pre-Block-A authoring/IR/backend
-  equivalence coverage. It preserves old-vs-new evidence while Block A makes
-  `ir/` pure. Block B must decompose this compatibility set into persisted-IR
-  and backend-owned tests; do not add new product contracts here.
+- `contracts/compatibility/`: retained whole-path migration evidence from
+  before the explicit pipeline boundaries, including former backend tests that
+  begin at authoring/run_script. It remains coverage, not backend ownership;
+  do not add new product contracts here.
 - `integration/`: assertions that genuinely require multiple source owners but
   are not runtime geometry qualification.
 - `package/`: CLI, metadata, release and version contracts.
