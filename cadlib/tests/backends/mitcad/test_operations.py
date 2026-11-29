@@ -638,7 +638,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(
             ModelError,
-            "fixed Polygon transport does not accept parameterized points",
+            "fixed Mitcad Polygon transport does not accept parameterized points",
         ):
             compile_ir(
                 ModelIR(
