@@ -31,6 +31,8 @@ from ...core import (
     parameters_in,
 )
 from ...ir import (
+    AppearanceAssignmentIR,
+    AnchoredCylinderIR,
     AxisLineIR,
     BodyIR,
     BossFeatureIR,
@@ -54,6 +56,7 @@ from ...ir import (
     HoleIR,
     LipFeatureIR,
     LegacyShapeIR,
+    MaterialAssignmentIR,
     ModelIR,
     NamedFeatureIR,
     PlacementIR,
@@ -82,6 +85,7 @@ from ...ir import (
     SheetContourFlangeIR,
     SheetEdgeFlangeIR,
     SheetFoldIR,
+    SheetFeatureIR,
     SheetHemIR,
     SheetPathFlangeIR,
     SheetPerforateIR,
@@ -113,7 +117,7 @@ from .primitives import (
     _csg_primitive_command,
 )
 from .features import (
-    _hole_commands, _plastic_feature_commands,
+    _anchored_cylinder_commands, _hole_commands, _plastic_feature_commands,
     _rectangular_pattern_commands, _circular_pattern_commands,
 )
 from .operations import (
@@ -129,10 +133,14 @@ from .sheet_metal import (
 from .configuration import (
     _portable_named_feature_commands, _portable_configuration_commands,
 )
+from .presentation import _presentation_commands
 
 
 def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
     """Lower one typed semantic body history without re-reading Shape.data."""
+    if isinstance(node, SheetFeatureIR):
+        return _body_commands(model, node.feature, name)
+
     if isinstance(node, SheetBaseIR):
         return _sheet_base_commands(model, node, name)
 
@@ -153,6 +161,9 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
 
     if isinstance(node, SheetPerforateIR):
         return _sheet_perforate_commands(model, node, name)
+
+    if isinstance(node, (MaterialAssignmentIR, AppearanceAssignmentIR)):
+        return _presentation_commands(model, node, name)
 
     if isinstance(node, TranslationIR):
         return _body_commands(
@@ -182,6 +193,9 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
 
     if isinstance(node, BooleanIR):
         return _boolean_commands(model, node, name)
+
+    if isinstance(node, AnchoredCylinderIR):
+        return _anchored_cylinder_commands(model, node, name)
 
     if isinstance(node, HoleIR):
         return _hole_commands(model, node, name)

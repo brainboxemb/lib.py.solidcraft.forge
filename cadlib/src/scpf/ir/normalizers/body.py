@@ -57,6 +57,7 @@ def _translation_ir(shape: Shape) -> TranslationIR | None:
 
 def _normalize_node(shape: Shape) -> IRNode:
     from .features import (
+        _portable_anchored_cylinder,
         _portable_hole,
         _portable_pattern,
         _portable_plastic_feature,
@@ -69,6 +70,7 @@ def _normalize_node(shape: Shape) -> IRNode:
         _portable_solid_transform,
     )
     from .placement import _portable_placement
+    from .presentation import _portable_presentation
     from .sheet_metal import _portable_sheet
     from .sketch import _portable_attached_extrude, _portable_extrude
 
@@ -80,6 +82,10 @@ def _normalize_node(shape: Shape) -> IRNode:
     if _legacy_shape_kind(shape, "named_feature"):
         source, _name, _suppressed = shape.data
         return _normalize_node(source)
+
+    presentation = _portable_presentation(shape, _normalize_node)
+    if presentation is not None:
+        return presentation
 
     sheet = _portable_sheet(shape)
     if sheet is not None:
@@ -125,6 +131,14 @@ def _normalize_node(shape: Shape) -> IRNode:
 
         target = _normalize_node(target_shape)
         if boolean_operation in {"join", "cut"}:
+            anchored_cylinder = _portable_anchored_cylinder(
+                target,
+                target_shape,
+                tool_shape,
+                boolean_operation,
+            )
+            if anchored_cylinder is not None:
+                return anchored_cylinder
             attached_extrude = _portable_attached_extrude(
                 target,
                 target_shape,
@@ -135,6 +149,9 @@ def _normalize_node(shape: Shape) -> IRNode:
                 return attached_extrude
             hole = _portable_hole(target, target_shape, tool_shape)
             if hole is not None:
+                from ..sheet_metal import SheetBodyIR, SheetFeatureIR
+                if isinstance(hole.target, SheetBodyIR):
+                    return SheetFeatureIR(feature=hole)
                 return hole
         if boolean_operation == "join":
             plastic = _portable_plastic_feature(

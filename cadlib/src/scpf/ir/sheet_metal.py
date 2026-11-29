@@ -47,6 +47,26 @@ class SheetBodyIR(BodyIR):
 
 
 @dataclass(frozen=True)
+class SheetFeatureIR(SheetBodyIR):
+    """General body feature that preserves native sheet material/history."""
+
+    feature: BodyIR
+    source_kind: str = "sheet_feature"
+
+    def __post_init__(self):
+        from .features import HoleIR
+
+        if not isinstance(self.feature, HoleIR):
+            raise ValueError(
+                "SheetFeatureIR currently supports qualified HoleIR history"
+            )
+        if not isinstance(self.feature.target, SheetBodyIR):
+            raise ValueError(
+                "SheetFeatureIR feature target must be SheetBodyIR"
+            )
+
+
+@dataclass(frozen=True)
 class SheetBaseIR(SheetBodyIR):
     """Flat sheet body created from one closed semantic Sketch/profile."""
 

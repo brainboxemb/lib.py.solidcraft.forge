@@ -56,6 +56,7 @@ from .sketch import (
     TextEntityIR,
 )
 from .operations import (
+    AnchoredCylinderIR,
     AxisLineIR,
     ChamferIR,
     DirectionPairEdgeSetIR,
@@ -87,12 +88,14 @@ from .sheet_metal import (
     SheetContourFlangeIR,
     SheetEdgeFlangeIR,
     SheetFoldIR,
+    SheetFeatureIR,
     SheetHemIR,
     SheetPathFlangeIR,
     SheetPerforateIR,
     SheetRuleIR,
 )
 from .body import BooleanIR, IRNode, LegacyShapeIR, ShellIR, TranslationIR
+from .presentation import AppearanceAssignmentIR, MaterialAssignmentIR
 from .configuration import (
     ConfiguredDesignIR,
     ConfigurationIR,
@@ -126,6 +129,8 @@ from .serialization import (
 )
 
 __all__ = [
+    "AppearanceAssignmentIR",
+    "AnchoredCylinderIR",
     "AxisLineIR",
     "BodyIR",
     "BossFeatureIR",
@@ -156,6 +161,7 @@ __all__ = [
     "SuppressionColumnIR",
     "IRNode",
     "LegacyShapeIR",
+    "MaterialAssignmentIR",
     "ModelIR",
     "NamedFeatureIR",
     "ParameterIR",
@@ -197,6 +203,7 @@ __all__ = [
     "SheetBaseIR",
     "SheetContourFlangeIR",
     "SheetFoldIR",
+    "SheetFeatureIR",
     "SheetEdgeFlangeIR",
     "SheetHemIR",
     "SheetPathFlangeIR",

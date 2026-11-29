@@ -38,6 +38,7 @@ from .base import (
     SphereIR,
 )
 from .body import BooleanIR, LegacyShapeIR, ShellIR, TranslationIR
+from .presentation import AppearanceAssignmentIR, MaterialAssignmentIR
 from .configuration import (
     ConfigurationIR,
     ConfigurationRowIR,
@@ -61,6 +62,7 @@ from .features import (
     SnapFitFeatureIR,
 )
 from .operations import (
+    AnchoredCylinderIR,
     AxisLineIR,
     ChamferIR,
     DirectionPairEdgeSetIR,
@@ -87,6 +89,7 @@ from .sheet_metal import (
     SheetContourFlangeIR,
     SheetEdgeFlangeIR,
     SheetFoldIR,
+    SheetFeatureIR,
     SheetHemIR,
     SheetPathFlangeIR,
     SheetPerforateIR,
@@ -159,6 +162,7 @@ _NODE_TYPES = (
     SketchRectangularPatternIR,
     SketchMirrorIR,
     SketchEntityGraphIR,
+    AnchoredCylinderIR,
     AxisLineIR,
     ParallelEdgeSetIR,
     DirectionPairEdgeSetIR,
@@ -183,6 +187,7 @@ _NODE_TYPES = (
     SheetBaseIR,
     SheetContourFlangeIR,
     SheetFoldIR,
+    SheetFeatureIR,
     SheetEdgeFlangeIR,
     SheetHemIR,
     SheetPathFlangeIR,
@@ -190,6 +195,8 @@ _NODE_TYPES = (
     TranslationIR,
     BooleanIR,
     ShellIR,
+    AppearanceAssignmentIR,
+    MaterialAssignmentIR,
     FeatureRefIR,
     NamedFeatureIR,
     ParameterColumnIR,

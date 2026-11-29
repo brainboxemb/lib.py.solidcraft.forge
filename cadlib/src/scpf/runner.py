@@ -8,32 +8,14 @@ standalone without a launcher or duplicate model definition.
 Within build() or a final model function, a last geometry expression acts as
 an implicit return. No show() or main() is required.
 """
-import ast
-from dataclasses import dataclass
 from pathlib import Path
 import warnings
 
-from . import core, cadmath
 from .compiler import ModelError
 from .core import Shape
-from .model_objects import (
-    Assembly,
-    DrawingDimension,
-    DrawingNote,
-    DrawingRevision,
-    DrawingView,
-    ModelInstance,
-    Placement,
-)
-from .frontend.sketch import Sketch
-from .frontend.model_factories import (
-    _design_object,
-    _model_factory,
-    _model_function,
-    assembly,
-    component,
-)
-from .source_loader import _model_import_context, _prepare_model_source
+from .model_objects import Assembly, ModelInstance
+from .frontend.model_factories import assembly, component
+from .source_loader import _evaluate_script
 from .backends import get_backend
 from .ir import normalize_design
 
@@ -147,182 +129,28 @@ def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
         document = run_script("models/panel/scpf/model.py")
     """
     backend_adapter = get_backend(backend)
-
-    prepared = _prepare_model_source(path)
-    path = prepared.path
-    syntax = prepared.syntax
-    last = prepared.last
-    name = prepared.name
-    definition = prepared.definition
-    model_classes = prepared.model_classes
-    context = {
-        "__name__": "__scpf_model__",
-        "__file__": str(path.resolve()),
-        "dataclass": dataclass,
-        "Box": core.Box,
-        "Cylinder": core.Cylinder,
-        "Cone": core.Cone,
-        "Hole": core.Hole,
-        "CounterboreHole": core.CounterboreHole,
-        "CountersinkHole": core.CountersinkHole,
-        "ThreadedHole": core.ThreadedHole,
-        "Lip": core.Lip,
-        "SnapFit": core.SnapFit,
-        "Boss": core.Boss,
-        "Rest": core.Rest,
-        "Depth": core.Depth,
-        "Sphere": core.Sphere,
-        "Polygon2D": core.Polygon2D,
-        "Rectangle2D": core.Rectangle2D,
-        "RoundedRectangle2D": core.RoundedRectangle2D,
-        "Circle2D": core.Circle2D,
-        "SlotCenterToCenter2D": core.SlotCenterToCenter2D,
-        "SlotOverall2D": core.SlotOverall2D,
-        "SlotCenterPoint2D": core.SlotCenterPoint2D,
-        "SlotArcThreePoint2D": core.SlotArcThreePoint2D,
-        "SlotArcCenter2D": core.SlotArcCenter2D,
-        "Text2D": core.Text2D,
-        "Edges": core.Edges,
-        "Faces": core.Faces,
-        "Anchor": core.Anchor,
-        "AnchorFrame": core.AnchorFrame,
-        "AnchorTopology": core.AnchorTopology,
-        "Axis": core.Axis,
-        "AxisLine": core.AxisLine,
-        "Shape": core.Shape,
-        "Parameter": core.Parameter,
-        "cadmath": cadmath,
-        "CENTER": core.CENTER,
-        "TOP": core.TOP,
-        "BOTTOM": core.BOTTOM,
-        "LEFT": core.LEFT,
-        "RIGHT": core.RIGHT,
-        "FRONT": core.FRONT,
-        "BACK": core.BACK,
-        "Placement": Placement,
-        "DrawingView": DrawingView,
-        "DrawingNote": DrawingNote,
-        "DrawingRevision": DrawingRevision,
-        "DrawingDimension": DrawingDimension,
-        "up": core.up,
-        "down": core.down,
-        "left": core.left,
-        "right": core.right,
-        "front": core.front,
-        "back": core.back,
-        "half": core.half,
-        "midpoint": core.midpoint,
-        "pv": core.pv,
-        "X": core.X,
-        "Y": core.Y,
-        "Z": core.Z,
-        "Sketch": Sketch,
-        "feature": core.feature,
-        "component": component,
-        "assembly": assembly,
-    }
-    with _model_import_context(path):
-        exec(compile(syntax, str(path), "exec"), context)
-
-        root_object = context.get(name)
-        root_component_class = getattr(
-            root_object, "_scpf_component_class", None
-        )
-        root_assembly_class = getattr(
-            root_object, "_scpf_assembly_class", None
-        )
-        root_is_class = isinstance(root_object, type)
-        root_is_component = root_component_class is not None
-        root_is_assembly = root_assembly_class is not None
-        for class_name in model_classes:
-            if class_name == name:
-                continue
-            model_object = context[class_name]
-            if (
-                getattr(model_object, "_scpf_component_class", None) is not None
-                or getattr(model_object, "_scpf_assembly_class", None) is not None
-            ):
-                continue
-            context[class_name] = _model_factory(model_object)
-
-        if isinstance(definition, ast.FunctionDef):
-            context[name] = _model_function(context[name])
-            result = eval(
-                compile(ast.Expression(body=last.value), str(path), "eval"), context
-            )
-        elif root_is_class or root_is_component:
-            root_has_placement = any(
-                keyword.arg == "placement"
-                for keyword in last.value.keywords
-            )
-            if root_has_placement:
-                raise ModelError(
-                    "root component placement requires the identity-aware "
-                    "occurrence executor; this foundational capability is not "
-                    "qualified yet"
-                )
-            # A reusable @component source remains directly runnable as a
-            # standalone design. Compile its original model class as the root
-            # shape, while imported/nested uses keep the component factory.
-            root_class = (
-                root_object if root_is_class else root_component_class
-            )
-            constructor = ast.Call(
-                func=ast.Name(id="_scpf_design_object", ctx=ast.Load()),
-                args=[ast.Name(id="_scpf_root_class", ctx=ast.Load()), *last.value.args],
-                keywords=last.value.keywords,
-            )
-            context["_scpf_design_object"] = _design_object
-            context["_scpf_root_class"] = root_class
-            ast.fix_missing_locations(constructor)
-            built = eval(
-                compile(ast.Expression(body=constructor), str(path), "eval"),
-                context,
-            )
-            result = built.result
-        elif root_is_assembly:
-            constructor = ast.Call(
-                func=ast.Name(id="_scpf_design_object", ctx=ast.Load()),
-                args=[
-                    ast.Name(id="_scpf_root_assembly_class", ctx=ast.Load()),
-                    *last.value.args,
-                ],
-                keywords=last.value.keywords,
-            )
-            context["_scpf_design_object"] = _design_object
-            context["_scpf_root_assembly_class"] = root_assembly_class
-            ast.fix_missing_locations(constructor)
-            built = eval(
-                compile(ast.Expression(body=constructor), str(path), "eval"),
-                context,
-            )
-            result = built.result
-        else:
-            raise SyntaxError(
-                f"the last call must use a defined function/class or "
-                f"an imported model/component/assembly: {name}"
-            )
+    evaluated = _evaluate_script(path)
+    result = evaluated.result
+    name = evaluated.name
 
     if isinstance(result, Shape):
         document, dependencies = backend_adapter.compile_design(
             normalize_design(result),
             name,
         )
-    elif isinstance(result, (ModelInstance, Assembly)):
+    else:
         document, dependencies = _compile_assembly_result(
             result,
             name,
             backend_adapter,
         )
-    else:
-        raise TypeError(f"{name}() must produce CAD geometry or an assembly")
 
-    if root_is_class or root_is_component or root_is_assembly:
+    if evaluated.warn_parameters:
         _warn_missing_model_parameters(
-            built.parameters,
+            evaluated.built.parameters,
             dependencies,
             context=name,
-            pv_parameters=built.pv_parameters,
+            pv_parameters=evaluated.built.pv_parameters,
             backend_name=backend_adapter.display_name,
         )
     return document

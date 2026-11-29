@@ -126,11 +126,13 @@ domain-specific rather than growing one giant lowering function.
 | `ir/normalizers/sheet_metal.py` | Sheet-history semantics. |
 | `ir/normalizers/body.py` | Body-history composition. |
 | `ir/normalizers/configuration.py` | Named feature/configuration semantics. |
+| `ir/normalizers/presentation.py` | Material/appearance assignment semantics over typed body history. |
 
 ### Semantic modules outside `ir/`
 
 | Module | Status | Current ownership / note |
 | --- | --- | --- |
+| `ir/presentation.py` | canonical | Engine-neutral material/appearance body-history wrappers. |
 | `scalar_ir.py` | canonical | Engine-neutral scalar arithmetic IR. Its top-level location is historical but not itself a cleanup target. |
 | `assembly_ir.py` | canonical | Engine-neutral reusable-component/assembly semantic IR. Its top-level location is historical but authoritative; do not move it merely for symmetry. |
 | `assembly.py` | transitional facade | Normal assembly compilation is semantic. Drawings/exploded presentation still take one bounded legacy SolidCraft path because that state is not in `AssemblyIR`. |
@@ -149,6 +151,7 @@ domain-specific rather than growing one giant lowering function.
 | `backends/solidcraft/features.py` | canonical | Hole/plastic/pattern IR lowering. |
 | `backends/solidcraft/sheet_metal.py` | canonical | Sheet IR lowering. |
 | `backends/solidcraft/configuration.py` | canonical | Semantic configuration lowering. |
+| `backends/solidcraft/presentation.py` | canonical | Semantic material/appearance assignment lowering. |
 | `backends/solidcraft/assembly_common.py` | canonical | Shared assembly namespace/reference helpers. |
 | `backends/solidcraft/assembly.py` | canonical | Semantic `AssemblyIR` lowering and relationship validation. |
 
@@ -224,7 +227,7 @@ These modules are active **tooling**, not legacy compiler semantics.
 
 | Module | Status | Current ownership |
 | --- | --- | --- |
-| `source_loader.py` | canonical tooling | Trusted Python source parsing, root-call selection, implicit-return rules and model-local import isolation. |
+| `source_loader.py` | canonical tooling | Trusted Python source parsing/evaluation, root-call selection, implicit-return rules and model-local import isolation before semantic/backend compilation. |
 | `runner.py` | canonical tooling | Execute prepared model source, normalize semantic design, choose backend and warn about lost parameter dependencies. |
 | `replay.py` | canonical tooling | Versioned replay documents, logical-handle binding and resolved-command rules. |
 | `headless.py` | canonical tooling | SolidCraft CLI replay transport and phase/checkpoint execution. |

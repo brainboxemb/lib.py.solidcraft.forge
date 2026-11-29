@@ -4,7 +4,9 @@ import unittest
 from scpf.backends.solidcraft import compile_ir
 from scpf.compiler import ModelError
 from scpf.ir import (
+    AnchoredCylinderIR,
     BoxIR,
+    CylinderIR,
     FeaturePlacementIR,
     HoleIR,
     ModelIR,
@@ -17,6 +19,36 @@ def absolute(point):
 
 
 class SolidCraftHoleLoweringTests(unittest.TestCase):
+    def test_anchored_cylinder_join_uses_target_relative_base(self):
+        target = PlacementIR(
+            primitive=BoxIR(80, 50, 8),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        node = AnchoredCylinderIR(
+            target=target,
+            cylinder=CylinderIR(height=14, diameter=24, axis="Z"),
+            placement=FeaturePlacementIR(
+                mode="anchored",
+                parent_anchor="top",
+                child_anchor="bottom",
+                offset=(0, 0),
+            ),
+            operation="join",
+        )
+        document = compile_ir(
+            ModelIR(root=node, parameters=()),
+            "Plate",
+        )
+        cylinder = next(
+            row for row in document["commands"]
+            if row["command"] == "solid.cylinder"
+        )
+        self.assertEqual(cylinder["params"]["base"], [0, 0, 8])
+        self.assertEqual(cylinder["params"]["operation"], "join")
+        self.assertEqual(cylinder["params"]["targets"], ["Plate"])
+
     def test_hole_family_lowers_one_to_one_to_native_hole(self):
         body = PlacementIR(
             primitive=BoxIR(120, 40, 12),

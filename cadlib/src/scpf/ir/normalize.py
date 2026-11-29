@@ -61,18 +61,17 @@ def normalize_shape(shape: Shape) -> ModelIR:
     return normalize_model(shape)
 
 
-def is_portable(model: ModelIR | ConfiguredDesignIR) -> bool:
+def is_portable(model) -> bool:
     """Return whether one semantic design no longer depends on LegacyShapeIR."""
+    from ..assembly_ir import AssemblyIR
+
     if isinstance(model, ModelIR):
         return not isinstance(model.root, LegacyShapeIR)
+    if isinstance(model, AssemblyIR):
+        return all(
+            is_portable(definition.model)
+            for definition in model.definitions
+        )
     if isinstance(model, ConfiguredDesignIR):
-        from ..assembly_ir import AssemblyIR
-
-        if isinstance(model.design, ModelIR):
-            return is_portable(model.design)
-        if isinstance(model.design, AssemblyIR):
-            return all(
-                is_portable(definition.model)
-                for definition in model.design.definitions
-            )
+        return is_portable(model.design)
     return False
