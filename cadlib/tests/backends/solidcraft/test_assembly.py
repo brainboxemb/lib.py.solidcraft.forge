@@ -142,6 +142,48 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
         self.assertEqual(joint["params"]["b"]["face"][0], 40.0)
 
 
+    def test_configured_presentation_uses_one_semantic_backend_path(self):
+        configured = persisted_design("configured_assembly")
+        presented = replace(
+            configured,
+            design=replace(
+                configured.design,
+                drawings=(
+                    ComponentDrawingIR(
+                        name="Configured drawing",
+                        target="occurrence_2",
+                        template="iso-a4-part",
+                        sheet_name="Sheet 1",
+                        pdf_path="drawings/Configured-drawing.pdf",
+                    ),
+                ),
+                exploded_views=(
+                    ExplodedViewIR(
+                        name="Configured service",
+                        moves=(
+                            ExplodedMoveIR(
+                                occurrence="occurrence_2",
+                                translation=(0.0, 20.0, 0.0),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        document = compile_configured_ir(
+            presented,
+            "ConfiguredPresentation",
+        )
+        kinds = [row["command"] for row in document["commands"]]
+        self.assertIn("config.configure", kinds)
+        self.assertIn("drawing.create", kinds)
+        self.assertIn("explode.create", kinds)
+        self.assertEqual(
+            document["artifacts"]["drawings"][0]["name"],
+            "Configured drawing",
+        )
+
     def test_persisted_configured_assembly_lowers_without_authoring_graph(self):
         design = persisted_design("configured_assembly")
         direct = compile_configured_ir(design, "ConfiguredAssembly")
