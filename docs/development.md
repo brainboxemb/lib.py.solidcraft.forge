@@ -14,6 +14,11 @@ and conflict-recovery rules live in `AGENTS.md`.
 
 ## Tests and evidence
 
+Before adding or moving Python code/tests, use `python-code-map.md` and
+`../cadlib/tests/OWNERSHIP.md` to identify the canonical owner and whether a
+nearby module is compatibility-only or retained legacy. Do not extend a legacy
+lowering path merely because it is the shortest route to a new feature.
+
 - `cadlib/tests/` contains package-owner tests.
 - module tests stay with their module.
 - model-specific tests/evidence stay with the physical model owner.
