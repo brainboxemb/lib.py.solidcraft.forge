@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "skill": {
+    "name": "forge-modeling",
+    "path": "skills/forge-modeling/SKILL.md",
+    "description": "Author maintainable Python Forge CAD from the installed release."
+  },
+  "topics": [
+    {
+      "id": "model-source",
+      "path": "topics/model-source.md",
+      "description": "Model source contract, root classes and maintained Python."
+    },
+    {
+      "id": "parameters",
+      "path": "topics/parameters.md",
+      "description": "Editable parameters, symbolic relationships and positioning."
+    },
+    {
+      "id": "geometry",
+      "path": "topics/geometry.md",
+      "description": "Primitives, coordinates, placement and Boolean composition."
+    },
+    {
+      "id": "sketches",
+      "path": "topics/sketches.md",
+      "description": "Sketch planes, profiles and extrusion intent."
+    },
+    {
+      "id": "features",
+      "path": "topics/features.md",
+      "description": "Native feature history, modifiers, patterns and feature identity."
+    },
+    {
+      "id": "assemblies",
+      "path": "topics/assemblies.md",
+      "description": "Components, occurrences, anchors and relationships."
+    },
+    {
+      "id": "configurations",
+      "path": "topics/configurations.md",
+      "description": "Configuration rows, feature state and parameter drives."
+    },
+    {
+      "id": "sheet-metal",
+      "path": "topics/sheet-metal.md",
+      "description": "Native sheet creation and continuation features."
+    },
+    {
+      "id": "drawings",
+      "path": "topics/drawings.md",
+      "description": "Native engineering drawing authoring."
+    }
+  ]
+}
