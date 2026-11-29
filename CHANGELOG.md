@@ -8,6 +8,39 @@ by `scpf.version.TESTED_SOLIDCRAFT_VERSION`.
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-11-29
+
+### Added
+
+- Ship the release-matched `forge-modeling` skill and focused authoring topics
+  inside the `scpf` distribution so agent modeling guidance versions with the
+  Forge API it teaches.
+- Add `scpf.agent.knowledge` with compact discovery/read, public API indexing
+  and exact reviewed lookup. Current signatures come from the installed
+  implementation instead of a separately maintained MCP signature catalog.
+- Add Forge-owned conceptual API mappings for `Occurrence` and `Assembly`,
+  allowing agent lookup of public authoring methods such as
+  `Occurrence.attach` and `Assembly.with_anchor` without exposing internal
+  implementation class names.
+
+### Changed
+
+- Make agent-facing API discovery registry-first and fail-closed: reviewed Forge
+  metadata selects the public surface while arbitrary reflected internals remain
+  unavailable.
+- Make Forge, rather than an MCP consumer, the durable owner of modeling skill
+  text and release-matched authoring semantics. MCP/runtime operational
+  knowledge remains a separate consumer concern.
+
+### Qualification
+
+- Require every `scpf.__all__` export to resolve through exact agent lookup,
+  validate conceptual occurrence/assembly members, compile the packaged skill
+  example, bound knowledge payload sizes and detect descriptive drift from the
+  reviewed Forge API reference.
+- Qualify face-relative Sketch/THROUGH_ALL/pattern history through a saved
+  SolidCraft parent-thickness mutation without rerunning Forge Python.
+
 ## [0.28.0] - 2026-11-29
 
 ### Added
