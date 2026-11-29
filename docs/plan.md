@@ -253,18 +253,19 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 1. Continue bounded Mitcad backend parity against the already-complete semantic
    IR; do not start another general compiler/frontend architecture rewrite.
-2. #771, #775, #782, #787, #791 and #800 are complete: centered
-   `RectangleProfileIR` finite extrusion, TOP-attached Circle join and
-   THROUGH_ALL cut, the `PlacementIR(BoxIR)` target generalization, fixed
-   attached `PolygonProfileIR`, and fixed non-origin `CircleProfileIR`
-   centers with center-relative concentric region selection are qualified.
-   Mitcad end-to-end owner evidence remains 17 / 65 because #800 strengthened
-   an existing owner. #804 is the current backend slice: allow fixed non-origin
-   `RectangleProfileIR` centers in standalone finite Extrude, translate the
-   native solver seed geometry into that authored local frame, and use the same
-   center as the region selector. Reuse `rectangle-extrude`; keep
-   parameter-driven centers, attached Rectangle, RoundedRectangle/Slot and
-   PatternIR fail-closed until separately selected.
+2. #771, #775, #782, #787, #791, #800 and #804 are complete:
+   centered/fixed-offset `RectangleProfileIR` finite extrusion, TOP-attached
+   Circle join and THROUGH_ALL cut, the `PlacementIR(BoxIR)` target
+   generalization, fixed attached `PolygonProfileIR`, and fixed non-origin
+   Circle/Rectangle centers are qualified. Mitcad end-to-end owner evidence
+   remains 17 / 65 because #800/#804 strengthened existing owners. #815 is the
+   current backend slice: add one fixed-center `RectangleProfileIR` region to
+   the already-qualified Box/TOP/THROUGH_ALL attached cut path by reusing
+   `_rectangle_profile_transport()` and the existing replay-bound support
+   selection. Qualify one focused `box-attached-rectangle-through-all` owner;
+   keep parameter-driven centers, finite attached Rectangle, RoundedRectangle/
+   Slot, modifier/history targets and PatternIR fail-closed until separately
+   selected.
 3. For short-lived experimental product branches, use targeted host-side
    `build.yml.library_tests` plus only the physical owners needed for real
    runtime qualification. Product PRs do not edit `docs/ir-coverage.md`;
