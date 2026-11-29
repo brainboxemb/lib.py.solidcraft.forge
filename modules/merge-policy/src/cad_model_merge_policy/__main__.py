@@ -22,6 +22,7 @@ _ALLOWED_CI_RESULTS = {"success", "neutral", "skipped"}
 _MAIN_GOVERNANCE_PATHS = frozenset({
     "AGENTS.md",
     "docs/plan.md",
+    "docs/log.md",
     "docs/handoff.md",
 })
 
@@ -90,7 +91,7 @@ def require_main_governance_paths(
     if forbidden:
         raise MergePolicyError(
             "main governance pull request may change only "
-            "AGENTS.md, docs/plan.md and docs/handoff.md; "
+            "AGENTS.md, docs/plan.md, docs/log.md and docs/handoff.md; "
             f"forbidden: {', '.join(forbidden)}"
         )
 

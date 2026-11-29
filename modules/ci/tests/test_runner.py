@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from cad_library_ci.runner import (
     execute,
+    execute_library_tests,
     execute_model_tests,
     selected_dependencies,
 )
@@ -44,6 +45,53 @@ class RunnerTests(unittest.TestCase):
                     .kwargs["env"]["PYTHONPATH"]
                     .startswith(str(root / "a" / "src"))
                 )
+
+    def test_library_tests_can_target_one_file_or_directory(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "cadlib"
+            (root / "src").mkdir(parents=True)
+            (root / "tests" / "frontend").mkdir(parents=True)
+            (root / "tests" / "frontend" / "__init__.py").write_text("")
+            (root / "tests" / "frontend" / "test_shape.py").write_text(
+                "import unittest\n"
+            )
+            (root / "tests" / "test_import.py").write_text("import unittest\n")
+            (root / "pyproject.toml").write_text("[project]\ndependencies = []\n")
+            owner = SimpleNamespace(root=root)
+
+            with patch("cad_library_ci.runner.subprocess.run") as run:
+                execute_library_tests(owner, ("frontend", "test_import.py"))
+
+            self.assertEqual(run.call_count, 2)
+            directory_command = run.call_args_list[0].args[0]
+            self.assertEqual(directory_command[2:4], ["unittest", "discover"])
+            self.assertIn(str(root / "tests" / "frontend"), directory_command)
+            self.assertIn(str(root / "tests"), directory_command)
+            file_command = run.call_args_list[1].args[0]
+            self.assertIn("-p", file_command)
+            self.assertIn("test_import.py", file_command)
+            for call in run.call_args_list:
+                self.assertTrue(
+                    call.kwargs["env"]["PYTHONPATH"].startswith(
+                        str(root / "src")
+                    )
+                )
+
+    def test_library_tests_default_to_complete_suite(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "cadlib"
+            (root / "src").mkdir(parents=True)
+            (root / "tests").mkdir()
+            (root / "pyproject.toml").write_text("[project]\ndependencies = []\n")
+            owner = SimpleNamespace(root=root)
+
+            with patch("cad_library_ci.runner.subprocess.run") as run:
+                execute_library_tests(owner)
+
+            self.assertEqual(run.call_count, 1)
+            command = run.call_args.args[0]
+            self.assertEqual(command[2:5], ["unittest", "discover", "-s"])
+            self.assertEqual(Path(command[5]), root / "tests")
 
     def test_model_tests_run_only_for_selected_owners_with_tests(self):
         with TemporaryDirectory() as tmp:

@@ -1,0 +1,115 @@
+{
+  "format": "scpf-replay",
+  "version": 2,
+  "commands": [
+    {
+      "command": "component.create",
+      "params": {
+        "name": "RotatedAnchorBlock",
+        "grounded": true
+      },
+      "bind": {
+        "$parent": "occurrence"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 40,
+        "width": 20,
+        "height": 10,
+        "center": [
+          0,
+          0,
+          5
+        ],
+        "operation": "new",
+        "body_name": "Block"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "component": "RotatedAnchorBlock"
+      },
+      "bind": {
+        "$child": "occurrence"
+      }
+    },
+    {
+      "command": "joint.origin",
+      "params": {
+        "name": "Rotated child mount",
+        "occurrence": "$child",
+        "point": [
+          20,
+          0,
+          5
+        ],
+        "z": [
+          1,
+          0,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$child",
+        "translate": [
+          60,
+          0,
+          0
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "angle": "90 deg"
+      }
+    },
+    {
+      "command": "joint.create",
+      "params": {
+        "type": "rigid",
+        "name": "Rotated AnchorFrame",
+        "a": {
+          "occurrence": "$parent",
+          "point": [
+            20,
+            0,
+            5
+          ],
+          "z": [
+            1,
+            0,
+            0
+          ],
+          "x": [
+            0,
+            0,
+            1
+          ]
+        },
+        "b": "Rotated child mount"
+      }
+    },
+    {
+      "command": "joint.list",
+      "params": {}
+    }
+  ]
+}

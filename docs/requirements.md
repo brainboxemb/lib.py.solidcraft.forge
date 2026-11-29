@@ -41,6 +41,28 @@ docstrings and executable tests.
 3. Saved-design/native qualification is required where the contract claims
    editability, state switching, history identity, topology identity or other
    native persistence.
+4. Persisted semantic IR is a deterministic, explicitly versioned,
+   backend-neutral data contract. Frontend Shape payloads, Python implementation
+   paths and backend-native ids do not cross that boundary.
+5. Semantic identity must survive serialization/deserialization; correctness
+   must not depend on Python object identity that cannot persist across the
+   boundary.
+6. Backend compilation starts from semantic `ModelIR`, `AssemblyIR` or
+   `ConfiguredDesignIR` (or an explicit unsupported/fail-closed result);
+   backend unit tests must not manufacture their input through public authoring,
+   frontend normalization, `compile_model()` or `run_script()`.
+7. Backend documents may introduce Forge logical handles for later commands,
+   but lowering must not predict backend-assigned native names/ids. Replay owns
+   binding those handles to execution results.
+8. Replay binding is fail-closed: a logical handle is bound once from explicit
+   backend result evidence, cannot be used before binding or rebound at runtime,
+   and later command resolution must consume the returned identity rather than
+   the logical name or a predicted native id.
+9. Sheet-metal continuation IR preserves material history explicitly:
+   fold, edge-flange, hem, path-flange and perforation continue only from
+   `SheetBodyIR`. General `BodyIR` features may consume a sheet body where
+   their own semantics allow it, but an ordinary solid is never reinterpreted
+   as existing sheet material.
 
 ## Verification
 
@@ -61,6 +83,10 @@ docstrings and executable tests.
 3. Releases are prepared from qualified `main` and publication is explicit.
 4. Runtime/version pins come from machine-readable repository configuration,
    not copied prose.
+5. Temporary development work may select focused host-side `cadlib` Python
+   tests without selecting physical CAD owners or runtime probes; permanent
+   qualification must not treat that targeted evidence as complete library
+   qualification.
 
 ## Documentation
 

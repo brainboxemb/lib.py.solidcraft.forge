@@ -1,4 +1,4 @@
-"""Execute internal module and selected model-owner tests directly from source."""
+"""Execute internal module, library and selected model-owner tests from source."""
 import os
 import subprocess
 import sys
@@ -29,16 +29,20 @@ def install_dependencies(dependencies):
         )
 
 
+def _source_env(owner):
+    env = dict(os.environ)
+    source = str((owner.root / "src").resolve())
+    previous = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = source + (
+        os.pathsep + previous if previous else ""
+    )
+    return env
+
+
 def execute(modules):
     install_dependencies(selected_dependencies(modules))
 
     for module in modules:
-        env = dict(os.environ)
-        source = str((module.root / "src").resolve())
-        previous = env.get("PYTHONPATH", "")
-        env["PYTHONPATH"] = source + (
-            os.pathsep + previous if previous else ""
-        )
         subprocess.run(
             [
                 sys.executable,
@@ -49,9 +53,66 @@ def execute(modules):
                 str(module.root / "tests"),
                 "-v",
             ],
-            env=env,
+            env=_source_env(module),
             check=True,
         )
+
+
+def execute_library_tests(library, selectors=None):
+    """Run all or selected host-side tests below cadlib/tests."""
+    install_dependencies(selected_dependencies((library,)))
+    tests = (library.root / "tests").resolve()
+    env = _source_env(library)
+
+    if selectors is None:
+        commands = [
+            [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                str(tests),
+                "-v",
+            ]
+        ]
+    else:
+        commands = []
+        for selector in selectors:
+            target = tests / selector
+            if target.is_dir():
+                commands.append(
+                    [
+                        sys.executable,
+                        "-m",
+                        "unittest",
+                        "discover",
+                        "-s",
+                        str(target),
+                        "-t",
+                        str(tests),
+                        "-v",
+                    ]
+                )
+            else:
+                commands.append(
+                    [
+                        sys.executable,
+                        "-m",
+                        "unittest",
+                        "discover",
+                        "-s",
+                        str(target.parent),
+                        "-p",
+                        target.name,
+                        "-t",
+                        str(tests),
+                        "-v",
+                    ]
+                )
+
+    for command in commands:
+        subprocess.run(command, env=env, check=True)
 
 
 def execute_model_tests(repo, models, library, *, dependencies_installed=False):

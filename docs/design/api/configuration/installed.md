@@ -1,89 +1,116 @@
-# Free / Installed configuration
+# Free / Installed parameter state
 
-Status: consumer contract correction under #506  
-Tracking: #444, #506
+Status: qualified consumer direction under #669  
+Tracking: #315, #444, #506, #669
 
-`Free` and `Installed` are useful physical-state row names, but they do not
-imply one particular implementation mechanism.
+HUB75 Free / Installed is a parameter-driven state of one parametric clamp.
 
-Choose the configuration target from the model's real CAD intent.
+It is not a second body, a deformation history feature, a Free/Installed row
+axis, or a feature-suppression workaround.
 
-## Parameter state
+## Geometry model
 
-The retained HUB75 tube clamp is parameter-driven:
+One dimensionless parameter owns the state:
 
 ~~~text
-Free       clamp_bore = tube_d - clamp_interference
-Installed  clamp_bore = tube_d
+installed = 0  -> Free
+installed = 1  -> Installed
 ~~~
 
-The public authoring remains an ordinary Parameter column:
+The real clamp geometry derives from it:
 
-~~~python
-clamp.configure(
-    active="Free",
-    columns=(self.clamp_bore,),
-    rows={
-        "Free": ("tube_d-clamp_interference",),
-        "Installed": ("tube_d",),
-    },
-)
+~~~text
+bore    = 9.6 mm + installed * 0.4 mm
+opening = 90 deg  + installed * 9 deg
+
+inner_r = bore / 2
+outer_r = inner_r + 2 mm
+mid_r   = (inner_r + outer_r) / 2
 ~~~
 
-This is not a reason to add a Forge flex/deformation API. The consumer owns its
-parametric geometry.
+The four-arc Sketch uses the derived endpoint and lip-centre expressions
+directly. The same Sketch and Extrude therefore recompute between both physical
+states.
 
-## Feature state
+## Configuration presentation
 
-Use feature suppression only when the model genuinely has one history operation
-whose presence changes by configuration.
+The ordinary row stores the base value:
 
-Author that operation with stable semantic identity:
-
-~~~python
-with feature("installed", suppressed=True):
-    body = body - installed_cut
+~~~text
+Configuration     installed
+Normal            0
 ~~~
 
-A reusable occurrence then exposes the same definition-level identity:
+An independent checkbox named `Installed` drives that same Parameter to 1:
 
-~~~python
-clamp.feature("installed")
+~~~text
+Installed [ ]  -> active row value 0 -> Free
+Installed [x]  -> drive value 1      -> Installed
 ~~~
 
-and the final model may use it directly:
+The public Forge authoring is:
 
 ~~~python
 model.configure(
-    active="Free",
-    columns=(clamp.feature("installed"),),
+    active="Normal",
+    columns=(installed,),
     rows={
-        "Free": (True,),
-        "Installed": (False,),
+        "Normal": (0,),
+    },
+    drives={
+        "Installed": (installed, 1),
     },
 )
 ~~~
 
-The boolean is native suppression data:
+The drive target must already be a Parameter column. Turning the checkbox off
+therefore has an unambiguous base value to restore from the active row.
+
+## Native lowering
+
+SolidCraft 0.50 lowers one public drive to one disabled-by-default native
+Configuration Rule:
 
 ~~~text
-True   -> feature suppressed
-False  -> feature active
+name      = Installed
+condition = always
+effect    = drive_parameter(installed, 1)
 ~~~
 
-No public Configuration Rule or synthetic boolean State object is required.
+This native vocabulary is backend transport. Forge model code does not author
+`ConfigRule`, `Always` or `DriveParameter` objects.
 
-## Consumer proof versus backend proof
+## Evidence
 
-The synthetic `configuration-installed-feature` probe deliberately uses a
-simple extra cut. It proves native identity, initial suppression and saved-row
-switching only.
+Probe `configuration-installed-parameterized-clamp` uses the real four-arc
+clamp profile.
 
-It is not a mechanical model of a flexible clamp and must not be cited as one.
+With the drive disabled the live Clamp matches the independent Ø9.6 / 90°
+target.
 
-The consumer-level named-feature proof is the real stepped shifted-axis
-panel-pin pass-through used by the HUB75 frame-coupler family: one revolve
-history feature, Small/Medium suppressed, Large enabled.
+After enabling the drive and reapplying the `Normal` row, SolidCraft evaluates
+the same `ClampProfile` at the independent Ø10.0 / 99° target coordinates.
+The checked outer endpoint, inner endpoint and lip-centre coordinates have
+maximum error `0.0`.
 
-The standalone HUB75 tube clamp remains the separate parameter-driven consumer
-described above.
+Qualification run: `46187509022`.
+
+Therefore the clamp does not require:
+
+- a second Installed Sketch;
+- a reprofile/deformation feature;
+- body scaling;
+- an oversized bore cut;
+- Free/Installed Cartesian rows.
+
+## Boundary
+
+The first public drive slice is deliberately small:
+
+- one named independent checkbox;
+- one existing Parameter target;
+- one finite numeric or expression value;
+- disabled by default;
+- target Parameter must also be a configuration column;
+- SolidCraft is the qualified backend; other backends fail closed until they
+  qualify equivalent semantics.

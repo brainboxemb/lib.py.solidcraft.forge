@@ -1,0 +1,78 @@
+{
+  "format": "scpf-semantic-ir",
+  "model": {
+    "$type": "ModelIR",
+    "fields": {
+      "configuration": null,
+      "named_features": [],
+      "parameters": [
+        {
+          "$type": "ParameterIR",
+          "fields": {
+            "name": "length",
+            "roles": [
+              "length"
+            ],
+            "value": 40.0
+          }
+        },
+        {
+          "$type": "ParameterIR",
+          "fields": {
+            "name": "width",
+            "roles": [
+              "length"
+            ],
+            "value": 30.0
+          }
+        },
+        {
+          "$type": "ParameterIR",
+          "fields": {
+            "name": "height",
+            "roles": [
+              "length"
+            ],
+            "value": 10.0
+          }
+        }
+      ],
+      "root": {
+        "$type": "PlacementIR",
+        "fields": {
+          "anchor": [
+            0,
+            0,
+            -1
+          ],
+          "explicit": false,
+          "point": [
+            0,
+            0,
+            0
+          ],
+          "primitive": {
+            "$type": "BoxIR",
+            "fields": {
+              "height": {
+                "$scalar": "parameter",
+                "name": "height"
+              },
+              "length": {
+                "$scalar": "parameter",
+                "name": "length"
+              },
+              "source_kind": "box",
+              "width": {
+                "$scalar": "parameter",
+                "name": "width"
+              }
+            }
+          },
+          "source_kind": "placement"
+        }
+      }
+    }
+  },
+  "version": 1
+}

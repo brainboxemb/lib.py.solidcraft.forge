@@ -1,7 +1,7 @@
 schema: 1
-branch: resolve/636-dev-exp
-modules: all
-models: all
-library: true
+branch: issue/571-log-governance
+modules: [merge-policy]
+library: false
+models: []
 api_probes: []
 tasks: [test]

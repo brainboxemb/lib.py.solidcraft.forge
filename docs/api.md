@@ -267,6 +267,34 @@ omitted-anchor rule that preserves coordinate-defined Text2D placement is
 recorded in
 [change 0020](background/changes/0020-coordinate-profile-default-anchor.md).
 
+Explicit straight-segment constraints are Sketch-owned authoring intent. The
+first qualified form addresses segments of a `Polygon2D` by semantic index,
+not by SolidCraft curve id:
+
+```python
+width = Parameter("width", 40)
+
+with Sketch(name="Plate", plane="XY") as sketch:
+    outline = Polygon2D(
+        [(0, 0), (0, 20), (40, 20), (40, 0)],
+        plane="XY",
+    )
+    left = sketch.segment(outline, 0)
+    top = sketch.segment(outline, 1)
+    sketch.vertical(left)
+    sketch.horizontal(top)
+    sketch.length(top, width)
+
+plate = sketch.extrude(5)
+```
+
+For a polygon with `n` points, segment `i` runs from point `i` to point
+`(i + 1) % n`. Segment handles belong to the Sketch that created them and
+never expose backend ids. `horizontal()` and `vertical()` add one orientation
+constraint; `length()` adds one positive driving length and may retain a
+`Parameter` or expression. The first slice does not yet expose coincident,
+equal, symmetry, parallel, perpendicular, tangent, point or arc constraints.
+
 Selective Sketch extrusion uses SolidCraft's own profile selection. Pass fixed
 sketch-local points with `Sketch.extrude(..., profiles=[(x, y), ...])`.
 Forge sends those points as native `solid.extrude profiles` selections; it
@@ -773,14 +801,21 @@ Copied occurrences can therefore be valid attachment endpoints without
 predicting browser numbering. The replay document still contains only the
 variable name; concrete runtime ids remain in the separate replay log.
 
-A normal attachment currently requires both parent and child Placement
-rotations to be `None`. Forge does not yet transform every Anchor,
-AnchorFrame and AnchorTopology point/axis through occurrence rotation, so a
-rotated parent or child is rejected before command lowering rather than using a
-translation-only approximation. Ordinary rotated Placement remains supported
-outside normal attachments. `as_built=True` also remains compatible with
-rotated Placement because it relates already-positioned occurrences and does
-not lower anchor frames.
+A normal attachment may use a rotated parent or child Placement when the
+rotated side is attached through an `AnchorFrame`. SolidCraft inline
+`joint.create` point/z/x values are world-space, so Forge does not transform
+the frame itself. Instead, the SolidCraft backend creates one native
+`joint.origin` from the occurrence-local `AnchorFrame` before applying that
+occurrence's Placement rotation; SolidCraft then carries the native origin with
+the occurrence. This preserves the authored local frame without a Forge matrix
+engine.
+
+Rotated normal attachments through ordinary `Anchor` or `AnchorTopology`
+remain fail-closed until their native associative contract is separately
+qualified. Ordinary rotated Placement remains supported outside normal
+attachments. `as_built=True` also remains compatible with rotated Placement
+because it relates already-positioned occurrences and does not lower anchor
+frames.
 
 Chained normal attachments remain unsupported until their SolidCraft solve and
 replay order has been qualified. See

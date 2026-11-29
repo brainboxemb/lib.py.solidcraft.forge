@@ -1,0 +1,509 @@
+{
+  "format": "scpf-replay",
+  "version": 2,
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "installed",
+        "expression": "0",
+        "unit": ""
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "tube_d",
+        "expression": "10 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "clamp_interference",
+        "expression": "0.4 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "wall",
+        "expression": "2 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "height",
+        "expression": "12 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "bore",
+        "expression": "tube_d - clamp_interference + installed * clamp_interference",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "opening",
+        "expression": "90 deg + installed * 9 deg",
+        "unit": "deg"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "half_open",
+        "expression": "opening / 2",
+        "unit": "deg"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "inner_r",
+        "expression": "bore / 2",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "outer_r",
+        "expression": "inner_r + wall",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "mid_r",
+        "expression": "(inner_r + outer_r) / 2",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "outer_x",
+        "expression": "outer_r * cos(half_open)",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "outer_y",
+        "expression": "outer_r * sin(half_open)",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "inner_x",
+        "expression": "inner_r * cos(half_open)",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "inner_y",
+        "expression": "inner_r * sin(half_open)",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "lip_x",
+        "expression": "mid_r * cos(half_open)",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "lip_y",
+        "expression": "mid_r * sin(half_open)",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "ClampProfile"
+      }
+    },
+    {
+      "command": "sketch.arc.center_point",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "start": [
+          "outer_x",
+          "outer_y"
+        ],
+        "end": [
+          "outer_x",
+          "-outer_y"
+        ],
+        "clockwise": false
+      }
+    },
+    {
+      "command": "sketch.arc.center_point",
+      "params": {
+        "center": [
+          "lip_x",
+          "-lip_y"
+        ],
+        "start": [
+          "outer_x",
+          "-outer_y"
+        ],
+        "end": [
+          "inner_x",
+          "-inner_y"
+        ],
+        "clockwise": false
+      }
+    },
+    {
+      "command": "sketch.arc.center_point",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "start": [
+          "inner_x",
+          "-inner_y"
+        ],
+        "end": [
+          "inner_x",
+          "inner_y"
+        ],
+        "clockwise": true
+      }
+    },
+    {
+      "command": "sketch.arc.center_point",
+      "params": {
+        "center": [
+          "lip_x",
+          "lip_y"
+        ],
+        "start": [
+          "inner_x",
+          "inner_y"
+        ],
+        "end": [
+          "outer_x",
+          "outer_y"
+        ],
+        "clockwise": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "ClampProfile",
+        "distance": "height",
+        "operation": "new",
+        "name": "ClampExtrude",
+        "body_name": "Clamp"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "FreeTargetProfile"
+      }
+    },
+    {
+      "command": "sketch.arc.center_point",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "start": [
+          4.8083261120685235,
+          4.808326112068523
+        ],
+        "end": [
+          4.8083261120685235,
+          -4.808326112068523
+        ],
+        "clockwise": false
+      }
+    },
+    {
+      "command": "sketch.arc.center_point",
+      "params": {
+        "center": [
+          4.1012193308819755,
+          -4.1012193308819755
+        ],
+        "start": [
+          4.8083261120685235,
+          -4.808326112068523
+        ],
+        "end": [
+          3.394112549695428,
+          -3.3941125496954276
+        ],
+        "clockwise": false
+      }
+    },
+    {
+      "command": "sketch.arc.center_point",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "start": [
+          3.394112549695428,
+          -3.3941125496954276
+        ],
+        "end": [
+          3.394112549695428,
+          3.3941125496954276
+        ],
+        "clockwise": true
+      }
+    },
+    {
+      "command": "sketch.arc.center_point",
+      "params": {
+        "center": [
+          4.1012193308819755,
+          4.1012193308819755
+        ],
+        "start": [
+          3.394112549695428,
+          3.3941125496954276
+        ],
+        "end": [
+          4.8083261120685235,
+          4.808326112068523
+        ],
+        "clockwise": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "FreeTargetProfile",
+        "distance": 12,
+        "operation": "new",
+        "name": "FreeTargetExtrude",
+        "body_name": "FreeTarget"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "InstalledTargetProfile"
+      }
+    },
+    {
+      "command": "sketch.arc.center_point",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "start": [
+          4.546136338311285,
+          5.322841759200217
+        ],
+        "end": [
+          4.546136338311285,
+          -5.322841759200217
+        ],
+        "clockwise": false
+      }
+    },
+    {
+      "command": "sketch.arc.center_point",
+      "params": {
+        "center": [
+          3.896688289981102,
+          -4.562435793600185
+        ],
+        "start": [
+          4.546136338311285,
+          -5.322841759200217
+        ],
+        "end": [
+          3.2472402416509185,
+          -3.8020298280001548
+        ],
+        "clockwise": false
+      }
+    },
+    {
+      "command": "sketch.arc.center_point",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "start": [
+          3.2472402416509185,
+          -3.8020298280001548
+        ],
+        "end": [
+          3.2472402416509185,
+          3.8020298280001548
+        ],
+        "clockwise": true
+      }
+    },
+    {
+      "command": "sketch.arc.center_point",
+      "params": {
+        "center": [
+          3.896688289981102,
+          4.562435793600185
+        ],
+        "start": [
+          3.2472402416509185,
+          3.8020298280001548
+        ],
+        "end": [
+          4.546136338311285,
+          5.322841759200217
+        ],
+        "clockwise": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "InstalledTargetProfile",
+        "distance": 12,
+        "operation": "new",
+        "name": "InstalledTargetExtrude",
+        "body_name": "InstalledTarget"
+      }
+    },
+    {
+      "command": "inspect.compare",
+      "params": {
+        "a": "Clamp",
+        "b": "FreeTarget",
+        "tolerance": 0.001,
+        "spacing": 0.2
+      }
+    },
+    {
+      "command": "config.configure",
+      "params": {
+        "params": [
+          "installed"
+        ]
+      }
+    },
+    {
+      "command": "config.row",
+      "params": {
+        "name": "Default",
+        "rename": "Normal"
+      }
+    },
+    {
+      "command": "config.row",
+      "params": {
+        "name": "Normal",
+        "values": {
+          "param:installed": "0"
+        }
+      }
+    },
+    {
+      "command": "config.rule",
+      "params": {
+        "rule": {
+          "id": "installed",
+          "name": "Installed",
+          "enabled": false,
+          "condition": {
+            "type": "always"
+          },
+          "effect": {
+            "type": "drive_parameter",
+            "parameter": "installed",
+            "expression": "1"
+          }
+        }
+      }
+    },
+    {
+      "command": "config.table",
+      "params": {}
+    },
+    {
+      "command": "config.rule",
+      "params": {
+        "rule": {
+          "id": "installed",
+          "name": "Installed",
+          "enabled": true,
+          "condition": {
+            "type": "always"
+          },
+          "effect": {
+            "type": "drive_parameter",
+            "parameter": "installed",
+            "expression": "1"
+          }
+        }
+      }
+    },
+    {
+      "command": "config.activate",
+      "params": {
+        "row": "Normal"
+      }
+    },
+    {
+      "command": "inspect.compare",
+      "params": {
+        "a": "Clamp",
+        "b": "InstalledTarget",
+        "tolerance": 0.001,
+        "spacing": 0.2
+      }
+    },
+    {
+      "command": "config.table",
+      "params": {}
+    }
+  ]
+}

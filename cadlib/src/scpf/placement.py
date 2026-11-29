@@ -204,25 +204,46 @@ def _shell_thickness(shape):
 
 def _combine(*terms):
     """Compose symbolic coordinates using the same named model dimensions."""
-    from .core import Expression, Parameter, parameters_in, number_text
+    from .core import (
+        Expression,
+        Parameter,
+        _scalar_ir_value,
+        parameters_in,
+        number_text,
+    )
+    from .scalar_ir import ScalarBinaryIR
+
     numeric = sum(pv(x) for x in terms)
     used = parameters_in(*terms)
     if not used:
         return numeric
     symbolic = []
     literal = 0
+    semantic_terms = []
     for term in terms:
+        semantic = _scalar_ir_value(term)
+        if semantic is not None:
+            semantic_terms.append(semantic)
         if isinstance(term, (Parameter, Expression)):
-            text = str(command_value(term))
-            symbolic.append(text if text.startswith("(") and text.endswith(")")
-                            else f"({text})")
+            text_value = str(command_value(term))
+            symbolic.append(
+                text_value
+                if text_value.startswith("(") and text_value.endswith(")")
+                else f"({text_value})"
+            )
         else:
             literal += pv(term)
     expression = " + ".join(symbolic)
     if literal:
         expression += f" + ({number_text(literal)} mm)"
-    return Expression(numeric, expression, used)
 
+    scalar_ir = None
+    if len(semantic_terms) == len(terms):
+        scalar_ir = semantic_terms[0]
+        for semantic in semantic_terms[1:]:
+            scalar_ir = ScalarBinaryIR("add", scalar_ir, semantic)
+
+    return Expression(numeric, expression, used, scalar_ir)
 
 def _bound_offset(value, size, axis):
     """Resolve X/Y MIN/CENTER/MAX to an offset from the parent axis centre."""
