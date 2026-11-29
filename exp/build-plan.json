@@ -63,19 +63,25 @@
   ],
   "api_probes": {
     "available": [
+      "configuration-clamp-curve-edit",
       "configuration-installed-clamp",
       "configuration-installed-current",
       "configuration-installed-fanout",
       "configuration-installed-feature",
       "configuration-installed-feature-native-name",
       "configuration-installed-group",
+      "configuration-installed-parameterized-clamp",
       "configuration-installed-single-feature",
-      "configuration-position-suppression"
+      "configuration-position-suppression",
+      "configuration-position-transform-suppression",
+      "configuration-second-sketch-suppression",
+      "rotated-anchorframe-attachment"
     ],
     "selected": []
   },
   "full": true,
   "library": true,
+  "library_tests": "all",
   "models": [
     {
       "id": "anchor-topology-mutation",
@@ -842,11 +848,11 @@
       ]
     }
   ],
-  "qualification_pr": 654,
+  "qualification_pr": 756,
   "qualification_reused": true,
-  "qualification_run_id": 46146309056,
-  "qualified_head_sha": "70d3ac7a558387c17efeafb1860d719c22dba5ad",
-  "qualified_source_sha": "bd7cc51badaf9f3dc8241333df9e1f62de474178",
+  "qualification_run_id": 46269979418,
+  "qualified_head_sha": "de71c3fab18a5e038769717fc6450728604bbbc2",
+  "qualified_source_sha": "183da0c802a38463ad561ce5413f44ac8bc8e4ec",
   "release_only": false,
   "schema": 2,
   "selected": [
@@ -911,5 +917,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "f3698ca697a1977fad79cb4c2137768a443e0b2c"
+  "source_sha": "b75d6708d58d0979d475cb6e548440370154e5d4"
 }
