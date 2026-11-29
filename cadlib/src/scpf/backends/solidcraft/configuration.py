@@ -1,115 +1,24 @@
-"""SolidCraft lowering for feature identity and configurations."""
+"""SolidCraft lowering for semantic feature identity and configurations."""
 from __future__ import annotations
 
 import hashlib
-from fnmatch import fnmatchcase
-from math import isfinite
 
-from ...compiler import (
-    ModelError,
-    _compile_shape_legacy_with_dependencies,
-)
-from ...core import (
-    Expression,
-    Parameter,
-    _DirectionSelector,
-    _dim_abs,
-    _dim_add,
-    _dim_sub,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
-    _cylinder_base_from_anchor,
-    _primitive_center_from_anchor,
-    _sphere_center_from_anchor,
-    _native_dependencies,
-    _native_expression,
-    _plain_command_value,
-    _pv as pv,
-    command_value,
-    half,
-    midpoint,
-    number_text,
-    parameters_in,
-)
+from ...compiler.errors import ModelError
 from ...ir import (
-    AxisLineIR,
     BodyIR,
-    BossFeatureIR,
-    BoundOffsetIR,
     BooleanIR,
-    BoxIR,
-    ChamferIR,
-    CircleProfileIR,
-    CircularPatternIR,
     ConfigurationIR,
-    ConeIR,
-    CylinderIR,
-    DirectionPairEdgeSetIR,
-    ExplicitEdgePicksIR,
-    ExtrudeIR,
-    FaceBoundaryIR,
-    FaceSetIR,
-    FeaturePlacementIR,
     FeatureRefIR,
     FilletIR,
-    HoleIR,
-    LipFeatureIR,
-    LegacyShapeIR,
     ModelIR,
     NamedFeatureIR,
     ParameterCellIR,
     ParameterColumnIR,
     ParameterDriveIR,
     PlacementIR,
-    PlaneIR,
-    ParallelEdgeSetIR,
-    PlasticFeatureIR,
-    PolygonProfileIR,
-    ProfileEdgeSetIR,
-    RegionIR,
-    RectangleProfileIR,
-    RectangularPatternIR,
-    RevolveIR,
-    RoundedRectangleProfileIR,
-    SketchRelationsIR,
-    SketchIR,
-    SketchSupportIR,
-    SketchChainIR,
-    SketchEntityGraphIR,
-    SketchEntityRefIR,
-    SketchMirrorIR,
-    SketchRectangularPatternIR,
-    TextEntityIR,
-    TranslationIR,
-    SheetBaseIR,
-    SheetContourFlangeIR,
-    SheetEdgeFlangeIR,
-    SheetFoldIR,
-    SheetHemIR,
-    SheetPathFlangeIR,
-    SheetPerforateIR,
-    SheetRuleIR,
-    ShellIR,
-    SlotProfileIR,
-    SnapFitFeatureIR,
-    SphereIR,
-    RestFeatureIR,
     SuppressionColumnIR,
-    _region_interior_point,
     resolve_feature_ref,
 )
-from ...placement import _combine
-from ...replay import replay_document
-from ...scalar_ir import (
-    ScalarBinaryIR,
-    ScalarLiteralIR,
-    ScalarParameterRefIR,
-    ScalarUnaryIR,
-    is_affine_scalar_expression,
-    scalar_parameter_names,
-)
-
-
 from .common import _command
 
 
@@ -219,28 +128,6 @@ def _semantic_feature_command_index(
             "semantic feature reference has no matching SolidCraft history command"
         )
     return full_history[len(prefix_history) - 1]
-
-
-def _configured_feature_command_index(
-    model: ModelIR,
-    configuration: ConfigurationIR,
-    commands: list[dict],
-    name: str,
-) -> int:
-    """Resolve one qualified configuration feature through semantic identity."""
-    if (
-        len(configuration.columns) != 1
-        or not isinstance(configuration.columns[0], SuppressionColumnIR)
-    ):
-        raise ModelError(
-            "portable SolidCraft configuration requires one suppression feature"
-        )
-    return _semantic_feature_command_index(
-        model,
-        configuration.columns[0].feature,
-        commands,
-        name,
-    )
 
 
 def _portable_named_feature_commands(
