@@ -4,6 +4,8 @@ import unittest
 
 from scpf import Box, Placement, component
 from scpf.assembly import compile_assembly
+from scpf.assembly_ir import normalize_assembly
+from scpf.ir import dumps_semantic_design, loads_semantic_design
 from scpf.model_objects import Assembly
 
 
@@ -26,6 +28,18 @@ class ExplodedViewTests(unittest.TestCase):
             "Service",
             scale=1.5,
         ).show_exploded("Service")
+
+        semantic = normalize_assembly(assembly)
+        self.assertIsNotNone(semantic.presentation)
+        self.assertEqual(
+            semantic.presentation.exploded_display,
+            "Service",
+        )
+        self.assertTrue(semantic.presentation.exploded_display_set)
+        self.assertEqual(
+            loads_semantic_design(dumps_semantic_design(semantic)),
+            semantic,
+        )
 
         commands = compile_assembly(assembly, "Exploded")["commands"]
         create_index = next(
@@ -69,6 +83,18 @@ class ExplodedViewTests(unittest.TestCase):
                 (third, (0, 50, 10)),
             ],
         ).show_assembled()
+
+        semantic = normalize_assembly(assembly)
+        view = semantic.presentation.exploded_views[0]
+        self.assertEqual(
+            view.moves,
+            (
+                ("occurrence_2", (0.0, 25.0, 0.0)),
+                ("occurrence_3", (0.0, 50.0, 10.0)),
+            ),
+        )
+        self.assertIsNone(semantic.presentation.exploded_display)
+        self.assertTrue(semantic.presentation.exploded_display_set)
 
         commands = compile_assembly(assembly, "Exploded")["commands"]
         create = next(
