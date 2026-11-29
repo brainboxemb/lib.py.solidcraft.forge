@@ -12,19 +12,6 @@ from math import isfinite
 from .base import BodyIR
 
 
-def _color(value: str | None, *, required: bool) -> str | None:
-    if value is None and not required:
-        return None
-    if (
-        not isinstance(value, str)
-        or len(value) != 7
-        or value[0] != "#"
-        or any(char not in "0123456789ABCDEFabcdef" for char in value[1:])
-    ):
-        raise ValueError("presentation color must be #RRGGBB")
-    return value.upper()
-
-
 @dataclass(frozen=True)
 class MaterialAssignmentIR(BodyIR):
     """Assign one reviewed material definition to a typed body history."""
@@ -72,3 +59,16 @@ class AppearanceAssignmentIR(BodyIR):
             "color",
             _color(self.color, required=True),
         )
+
+def _color(value: str | None, *, required: bool) -> str | None:
+    if value is None and not required:
+        return None
+    if (
+        not isinstance(value, str)
+        or len(value) != 7
+        or value[0] != "#"
+        or any(char not in "0123456789ABCDEFabcdef" for char in value[1:])
+    ):
+        raise ValueError("presentation color must be #RRGGBB")
+    return value.upper()
+
