@@ -90,6 +90,10 @@ class ModuleDocumentationTests(unittest.TestCase):
                 "live.py",
                 "cadmath.py",
                 "scalar_ir.py",
+                "ir/features.py",
+                "ir/presentation.py",
+                "ir/normalizers/configuration.py",
+                "ir/normalizers/sketch.py",
             )
         )
         definition_time_exceptions = {

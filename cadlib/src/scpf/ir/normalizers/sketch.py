@@ -65,6 +65,134 @@ _PLANE_AXES = {
 }
 
 
+def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
+    """Normalize public Sketch contents independently from support/consumers."""
+    if not isinstance(sketch, Sketch):
+        raise TypeError("Sketch entity normalization requires a Sketch")
+    if not sketch._closed or sketch._token is not None:
+        raise ValueError(
+            "Sketch entity normalization requires a completed Sketch scope"
+        )
+
+    entities = []
+    references = {}
+    for index, (profile, profile_anchor, offset) in enumerate(
+        sketch._profiles
+    ):
+        semantic = _sketch_graph_profile_ir(
+            sketch,
+            profile,
+            profile_anchor,
+            offset,
+        )
+        if semantic is None:
+            raise ValueError(
+                f"Sketch entity {profile.kind!r} is outside semantic graph IR"
+            )
+        entities.append(semantic)
+        references[id(profile)] = SketchEntityRefIR("entity", index)
+
+    open_chains = []
+    for chain in sketch._chains:
+        semantic = _sketch_chain_ir(chain, closed=False)
+        if semantic is None:
+            raise ValueError(
+                "Sketch open chain is outside semantic SketchChainIR"
+            )
+        open_chains.append(semantic)
+
+    operations = []
+    for index, operation in enumerate(sketch._operations):
+        if isinstance(operation, SketchRectangularPatternShape):
+            source = operation.source
+            operation_kind = "rectangular_pattern"
+        elif isinstance(operation, SketchMirrorShape):
+            source = operation.source
+            operation_kind = "mirror"
+        elif _legacy_shape_kind(operation, "sketch_pattern_rectangular"):
+            source = operation.data[0]
+            operation_kind = "rectangular_pattern"
+        elif _legacy_shape_kind(operation, "sketch_mirror"):
+            source = operation.data[0]
+            operation_kind = "mirror"
+        else:
+            raise ValueError(
+                f"unsupported Sketch operation {operation.kind!r}"
+            )
+
+        source_ref = references.get(id(source))
+        if source_ref is None:
+            raise ValueError(
+                "Sketch operation source has no semantic graph identity"
+            )
+
+        if operation_kind == "rectangular_pattern":
+            if isinstance(operation, SketchRectangularPatternShape):
+                count = operation.count
+                spacing = operation.spacing
+                direction = operation.direction
+                count2 = operation.count2
+                spacing2 = operation.spacing2
+                direction2 = operation.direction2
+                alignment = operation.alignment
+                alignment2 = operation.alignment2
+                reversed1 = operation.reversed
+                reversed2 = operation.reversed2
+            else:
+                (
+                    _source,
+                    count,
+                    spacing,
+                    direction,
+                    count2,
+                    spacing2,
+                    direction2,
+                    alignment,
+                    alignment2,
+                    reversed1,
+                    reversed2,
+                ) = operation.data
+            semantic = SketchRectangularPatternIR(
+                source=source_ref,
+                count=count,
+                spacing=spacing,
+                direction=tuple(direction),
+                count2=count2,
+                spacing2=spacing2,
+                direction2=(
+                    tuple(direction2)
+                    if direction2 is not None
+                    else None
+                ),
+                alignment=alignment,
+                alignment2=alignment2,
+                reversed=reversed1,
+                reversed2=reversed2,
+            )
+        else:
+            axis = (
+                operation.axis
+                if isinstance(operation, SketchMirrorShape)
+                else operation.data[1]
+            )
+            semantic = SketchMirrorIR(
+                source=source_ref,
+                axis=axis,
+            )
+
+        operations.append(semantic)
+        references[id(operation)] = SketchEntityRefIR(
+            "operation",
+            index,
+        )
+
+    return SketchEntityGraphIR(
+        entities=tuple(entities),
+        open_chains=tuple(open_chains),
+        operations=tuple(operations),
+    )
+
+
 def _plane_ir(orientation: str, offset=None) -> PlaneIR | None:
     """Normalize one principal standalone Sketch plane without native ids."""
     if orientation not in _PLANE_NORMAL_INDEX:
@@ -903,133 +1031,5 @@ def _sketch_graph_profile_ir(
         profile_anchor,
         offset,
         semantic_plane,
-    )
-
-
-def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
-    """Normalize public Sketch contents independently from support/consumers."""
-    if not isinstance(sketch, Sketch):
-        raise TypeError("Sketch entity normalization requires a Sketch")
-    if not sketch._closed or sketch._token is not None:
-        raise ValueError(
-            "Sketch entity normalization requires a completed Sketch scope"
-        )
-
-    entities = []
-    references = {}
-    for index, (profile, profile_anchor, offset) in enumerate(
-        sketch._profiles
-    ):
-        semantic = _sketch_graph_profile_ir(
-            sketch,
-            profile,
-            profile_anchor,
-            offset,
-        )
-        if semantic is None:
-            raise ValueError(
-                f"Sketch entity {profile.kind!r} is outside semantic graph IR"
-            )
-        entities.append(semantic)
-        references[id(profile)] = SketchEntityRefIR("entity", index)
-
-    open_chains = []
-    for chain in sketch._chains:
-        semantic = _sketch_chain_ir(chain, closed=False)
-        if semantic is None:
-            raise ValueError(
-                "Sketch open chain is outside semantic SketchChainIR"
-            )
-        open_chains.append(semantic)
-
-    operations = []
-    for index, operation in enumerate(sketch._operations):
-        if isinstance(operation, SketchRectangularPatternShape):
-            source = operation.source
-            operation_kind = "rectangular_pattern"
-        elif isinstance(operation, SketchMirrorShape):
-            source = operation.source
-            operation_kind = "mirror"
-        elif _legacy_shape_kind(operation, "sketch_pattern_rectangular"):
-            source = operation.data[0]
-            operation_kind = "rectangular_pattern"
-        elif _legacy_shape_kind(operation, "sketch_mirror"):
-            source = operation.data[0]
-            operation_kind = "mirror"
-        else:
-            raise ValueError(
-                f"unsupported Sketch operation {operation.kind!r}"
-            )
-
-        source_ref = references.get(id(source))
-        if source_ref is None:
-            raise ValueError(
-                "Sketch operation source has no semantic graph identity"
-            )
-
-        if operation_kind == "rectangular_pattern":
-            if isinstance(operation, SketchRectangularPatternShape):
-                count = operation.count
-                spacing = operation.spacing
-                direction = operation.direction
-                count2 = operation.count2
-                spacing2 = operation.spacing2
-                direction2 = operation.direction2
-                alignment = operation.alignment
-                alignment2 = operation.alignment2
-                reversed1 = operation.reversed
-                reversed2 = operation.reversed2
-            else:
-                (
-                    _source,
-                    count,
-                    spacing,
-                    direction,
-                    count2,
-                    spacing2,
-                    direction2,
-                    alignment,
-                    alignment2,
-                    reversed1,
-                    reversed2,
-                ) = operation.data
-            semantic = SketchRectangularPatternIR(
-                source=source_ref,
-                count=count,
-                spacing=spacing,
-                direction=tuple(direction),
-                count2=count2,
-                spacing2=spacing2,
-                direction2=(
-                    tuple(direction2)
-                    if direction2 is not None
-                    else None
-                ),
-                alignment=alignment,
-                alignment2=alignment2,
-                reversed=reversed1,
-                reversed2=reversed2,
-            )
-        else:
-            axis = (
-                operation.axis
-                if isinstance(operation, SketchMirrorShape)
-                else operation.data[1]
-            )
-            semantic = SketchMirrorIR(
-                source=source_ref,
-                axis=axis,
-            )
-
-        operations.append(semantic)
-        references[id(operation)] = SketchEntityRefIR(
-            "operation",
-            index,
-        )
-
-    return SketchEntityGraphIR(
-        entities=tuple(entities),
-        open_chains=tuple(open_chains),
-        operations=tuple(operations),
     )
 

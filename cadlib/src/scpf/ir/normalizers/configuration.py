@@ -76,6 +76,61 @@ def resolve_feature_ref(root: IRNode, reference: FeatureRefIR) -> IRNode:
     return node
 
 
+def normalize_configured_design(
+    design,
+) -> ModelIR | ConfiguredDesignIR:
+    """Normalize v0.26 final-model configuration over Shape or Assembly."""
+    from ...frontend.configuration import _Configuration
+    from ...model_objects import Assembly, ModelInstance
+
+    configured = getattr(design, "_configuration", None)
+    if not isinstance(configured, _Configuration):
+        raise TypeError(
+            "configured Forge IR normalization requires final-model configuration"
+        )
+
+    if isinstance(design, Shape):
+        root = _normalize_node(design)
+        if isinstance(root, LegacyShapeIR):
+            raise ValueError(
+                "configured design is outside the qualified portable IR slice"
+            )
+        configuration = _normalize_configuration(
+            configured,
+            lambda feature: _configuration_feature_ref(
+                design,
+                feature,
+                root,
+            ),
+        )
+        return ModelIR(
+            root=root,
+            parameters=_parameter_ir(design),
+            configuration=configuration,
+            named_features=_named_feature_ir(design, root),
+        )
+
+    if isinstance(design, (ModelInstance, Assembly)):
+        from ...assembly_ir import normalize_assembly
+
+        assembly_ir = normalize_assembly(design)
+        configuration = _normalize_configuration(
+            configured,
+            lambda feature: _assembly_configuration_feature_ref(
+                design,
+                assembly_ir,
+                feature,
+            ),
+        )
+        return ConfiguredDesignIR(
+            design=assembly_ir,
+            configuration=configuration,
+        )
+
+    raise TypeError(
+        "configured design target is outside current public semantics"
+    )
+
 def _pattern_authored_feature_ref(
     design: Shape,
     root: BodyIR,
@@ -533,58 +588,3 @@ def _named_feature_ir(design: Shape, root: IRNode) -> tuple[NamedFeatureIR, ...]
     visit(design)
     return tuple(found)
 
-
-def normalize_configured_design(
-    design,
-) -> ModelIR | ConfiguredDesignIR:
-    """Normalize v0.26 final-model configuration over Shape or Assembly."""
-    from ...frontend.configuration import _Configuration
-    from ...model_objects import Assembly, ModelInstance
-
-    configured = getattr(design, "_configuration", None)
-    if not isinstance(configured, _Configuration):
-        raise TypeError(
-            "configured Forge IR normalization requires final-model configuration"
-        )
-
-    if isinstance(design, Shape):
-        root = _normalize_node(design)
-        if isinstance(root, LegacyShapeIR):
-            raise ValueError(
-                "configured design is outside the qualified portable IR slice"
-            )
-        configuration = _normalize_configuration(
-            configured,
-            lambda feature: _configuration_feature_ref(
-                design,
-                feature,
-                root,
-            ),
-        )
-        return ModelIR(
-            root=root,
-            parameters=_parameter_ir(design),
-            configuration=configuration,
-            named_features=_named_feature_ir(design, root),
-        )
-
-    if isinstance(design, (ModelInstance, Assembly)):
-        from ...assembly_ir import normalize_assembly
-
-        assembly_ir = normalize_assembly(design)
-        configuration = _normalize_configuration(
-            configured,
-            lambda feature: _assembly_configuration_feature_ref(
-                design,
-                assembly_ir,
-                feature,
-            ),
-        )
-        return ConfiguredDesignIR(
-            design=assembly_ir,
-            configuration=configuration,
-        )
-
-    raise TypeError(
-        "configured design target is outside current public semantics"
-    )
