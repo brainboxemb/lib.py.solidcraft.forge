@@ -30,6 +30,12 @@ docstrings and executable tests.
    it but does not rebuild or duplicate it.
 4. API probes are opt-in executable design evidence, separate from physical
    model owners.
+5. Release-matched Forge modeling skill/API knowledge is owned and distributed
+   by Forge. MCP or other consumers may expose that contract but must not
+   maintain a parallel Forge skill, signature catalog or authoring semantics.
+6. Agent-facing API lookup is registry-first and fail-closed: reviewed public
+   names may map to internal implementation owners, but arbitrary internal
+   classes/members are never exposed merely because reflection can see them.
 
 ## Compiler/backend boundary
 

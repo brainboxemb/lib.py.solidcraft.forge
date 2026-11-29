@@ -21,6 +21,25 @@ API for SolidCraft. It is an authoring/compiler layer, not a second CAD kernel.
 Do not duplicate a capability across these boundaries merely to make one
 consumer convenient.
 
+### Agent knowledge ownership
+
+Release-matched Forge authoring knowledge lives inside the `scpf` distribution
+under `scpf.agent`. Forge owns the `forge-modeling` skill, focused authoring
+topics, reviewed API metadata and mapping from public conceptual vocabulary to
+implementation owners. The public modeling `scpf.__all__` namespace is not
+expanded merely to support tooling.
+
+`scpf.agent.knowledge` provides bounded discovery/read and exact API lookup.
+Reviewed metadata decides which names are public to agents; signatures are
+resolved from the installed implementation. Concept names such as
+`Occurrence` and `Assembly` may therefore resolve to internal owner classes
+without exposing those implementation class names as public modeling API.
+
+MCP and other agent hosts own transport, workspace policy and runtime control.
+They consume this packaged knowledge from the installed Forge release rather
+than copying Forge skill text, pinning a parallel API catalog or reconstructing
+public semantics from unrestricted reflection.
+
 ## Authoring and lowering
 
 The public API expresses CAD intent with Python objects, parameters,

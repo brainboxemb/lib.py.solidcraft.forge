@@ -1,14 +1,7 @@
 schema: 1
-branch: issue/711-unified-semantic-pipeline
-modules: []
-library: true
-library_tests:
-  - frontend
-  - ir
-  - compiler
-  - backends
-  - integration
-  - contracts
+branch: issue/571-log-governance
+modules: [merge-policy]
+library: false
 models: []
 api_probes: []
 tasks: [test]

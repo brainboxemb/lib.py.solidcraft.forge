@@ -12,3 +12,10 @@ dependencies = []
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["scpf*"]
+
+[tool.setuptools.package-data]
+"scpf.agent" = [
+  "resources/*.json",
+  "resources/skills/forge-modeling/*.md",
+  "resources/topics/*.md",
+]
