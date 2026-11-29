@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "bounds_min": [
+    -40,
+    -30,
+    0
+  ],
+  "bounds_max": [
+    40,
+    30,
+    5
+  ],
+  "bounds_tolerance_mm": 0.25,
+  "volume_mm3": 22400,
+  "volume_tolerance_mm3": 20,
+  "watertight": true,
+  "bounds_sufficient": false,
+  "surface_distance_probes": [
+    {
+      "label": "rectangular through-cut center",
+      "point": [
+        0,
+        0,
+        2.5
+      ],
+      "distance_mm": 8,
+      "tolerance_mm": 0.3
+    },
+    {
+      "label": "outer long edge",
+      "point": [
+        39,
+        0,
+        2.5
+      ],
+      "distance_mm": 1,
+      "tolerance_mm": 0.3
+    }
+  ]
+}
