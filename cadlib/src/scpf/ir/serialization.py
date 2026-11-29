@@ -38,6 +38,7 @@ from .base import (
     SphereIR,
 )
 from .body import BooleanIR, LegacyShapeIR, ShellIR, TranslationIR
+from .presentation import AppearanceAssignmentIR, MaterialAssignmentIR
 from .configuration import (
     ConfigurationIR,
     ConfigurationRowIR,
@@ -190,6 +191,8 @@ _NODE_TYPES = (
     TranslationIR,
     BooleanIR,
     ShellIR,
+    AppearanceAssignmentIR,
+    MaterialAssignmentIR,
     FeatureRefIR,
     NamedFeatureIR,
     ParameterColumnIR,
