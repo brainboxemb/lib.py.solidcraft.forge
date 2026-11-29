@@ -1510,7 +1510,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
     def test_attached_through_all_non_box_placement_target_fails_closed(self):
         with self.assertRaisesRegex(
             ModelError,
-            "CircleProfileIR Extrude target, a Box target",
+            "Circle/Rectangle Extrude target, a Box target",
         ):
             compile_ir(
                 ModelIR(
