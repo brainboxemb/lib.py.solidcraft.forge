@@ -304,24 +304,32 @@ class Shape:
             )
         raise AttributeError(f"Shape has no attribute {name!r}")
 
-    def _csg_operand(self, other, operator):
-        from .operations import _csg_operand
-        return _csg_operand(self, other, operator)
-
     def __and__(self, other):
-        from .operations import _boolean_shape
-        return _boolean_shape(self, other, "intersect", "&")
+        from .operations import BooleanShape, _csg_operand
+        return BooleanShape(
+            "intersect",
+            self,
+            _csg_operand(self, other, "&"),
+        )
 
     def __add__(self, other):
-        from .operations import _boolean_shape
-        return _boolean_shape(self, other, "join", "+")
+        from .operations import BooleanShape, _csg_operand
+        return BooleanShape(
+            "join",
+            self,
+            _csg_operand(self, other, "+"),
+        )
 
     def __or__(self, other):
         return self + other
 
     def __sub__(self, other):
-        from .operations import _boolean_shape
-        return _boolean_shape(self, other, "cut", "-")
+        from .operations import BooleanShape, _csg_operand
+        return BooleanShape(
+            "cut",
+            self,
+            _csg_operand(self, other, "-"),
+        )
 
     def configure(self, *, active, columns, rows, drives=None):
         """Attach editable configuration intent to this final model.
@@ -355,8 +363,8 @@ class Shape:
         SolidCraft history name and is resolved only after the component
         definition has been compiled.
         """
-        from .history import _export_feature_shape
-        return _export_feature_shape(self, name)
+        from .history import ExportedFeatureShape
+        return ExportedFeatureShape(self, name)
 
     def move(self, x=0, y=0, z=0):
         """Translate supported geometry without adding a Move history feature.
@@ -377,8 +385,8 @@ class Shape:
             suppressible SolidCraft Move/Copy feature. Feature-relative bodies
             such as fillet, shell and pattern histories remain outside move().
         """
-        from .placement import _move_shape
-        return _move_shape(self, x, y, z)
+        from .placement import TranslationShape
+        return TranslationShape(self, (x, y, z))
 
     def transform(
         self,
@@ -393,8 +401,8 @@ class Shape:
         Translation and rotation are stored in the same SolidCraft Move/Copy
         feature so one feature scope suppresses the complete positional state.
         """
-        from .operations import _transform_shape
-        return _transform_shape(
+        from .operations import SolidTransformShape
+        return SolidTransformShape(
             self,
             translate=translate,
             axis=axis,
@@ -418,8 +426,8 @@ class Shape:
             bottom face independent of its anchor, and inset must remain below
             half of the shorter footprint dimension.
         """
-        from .operations import _taper_box
-        return _taper_box(self, from_z=from_z, inset=inset)
+        from .operations import TaperedBoxShape
+        return TaperedBoxShape(self, from_z=from_z, inset=inset)
 
     def contour_flange(
         self,
@@ -438,8 +446,8 @@ class Shape:
         Material dimensions define the sheet rule used by the new body; the
         contour feature itself receives only that rule name.
         """
-        from .sheet_metal import _contour_flange_shape
-        return _contour_flange_shape(
+        from .sheet_metal import SheetContourFlangeShape
+        return SheetContourFlangeShape(
             self,
             distance=distance,
             thickness=thickness,
@@ -479,8 +487,8 @@ class Shape:
             Per-edge segment dictionaries, corner relief overrides, chained
             bends and radius overrides are intentionally not exposed.
         """
-        from .sheet_metal import _flange_shape
-        return _flange_shape(
+        from .sheet_metal import SheetEdgeFlangeShape
+        return SheetEdgeFlangeShape(
             self,
             edges=edges,
             height=height,
@@ -516,8 +524,8 @@ class Shape:
             This first slice covers the whole sheet only. Sketch/profile-bounded
             local perforation regions are intentionally outside the contract.
         """
-        from .sheet_metal import _perforate_shape
-        return _perforate_shape(
+        from .sheet_metal import SheetPerforateShape
+        return SheetPerforateShape(
             self,
             diameter=diameter,
             pitch=pitch,
@@ -550,8 +558,13 @@ class Shape:
             Tangent arcs and generic edge selectors are intentionally rejected
             until the native path-flange runtime proves those contracts.
         """
-        from .sheet_metal import _path_flange_shape
-        return _path_flange_shape(self, edge=edge, path=path, radius=radius)
+        from .sheet_metal import SheetPathFlangeShape
+        return SheetPathFlangeShape(
+            self,
+            edge=edge,
+            path=path,
+            radius=radius,
+        )
 
     def hem(
         self,
@@ -580,8 +593,14 @@ class Shape:
             Generic edge selectors and compound hem profiles are intentionally
             outside this contract.
         """
-        from .sheet_metal import _hem_shape
-        return _hem_shape(self, edges=edges, length=length, gap=gap, flip=flip)
+        from .sheet_metal import SheetHemShape
+        return SheetHemShape(
+            self,
+            edges=edges,
+            length=length,
+            gap=gap,
+            flip=flip,
+        )
 
     def fold(
         self,
@@ -625,8 +644,8 @@ class Shape:
                 fixed=(-20, 0, 0),
             )
         """
-        from .sheet_metal import _fold_shape
-        return _fold_shape(
+        from .sheet_metal import SheetFoldShape
+        return SheetFoldShape(
             self,
             line=line,
             angle=angle,
@@ -656,8 +675,8 @@ class Shape:
             body = Box(80, 50, 15)
             rounded = body.fillet(3, edges=Edges.VERTICAL)
         """
-        from .modifiers import _fillet_shape
-        return _fillet_shape(self, radius, edges=edges)
+        from .modifiers import FilletShape
+        return FilletShape(self, radius, edges=edges)
 
     def chamfer(
         self,
@@ -696,8 +715,8 @@ class Shape:
                 edges=Edges.VERTICAL,
             )
         """
-        from .modifiers import _chamfer_shape
-        return _chamfer_shape(
+        from .modifiers import ChamferShape
+        return ChamferShape(
             self,
             distance,
             distance2=distance2,
@@ -723,13 +742,13 @@ class Shape:
         Example:
             Box(80, 50, 30).shell(2, open=Faces.TOP)
         """
-        from .modifiers import _shell_shape
-        return _shell_shape(self, thickness, open=open)
+        from .modifiers import ShellShape
+        return ShellShape(self, thickness, open=open)
 
     def with_material(self, name, *, density_g_cm3, color=None):
         """Assign one design-owned physical material to the final body."""
-        from .presentation import _material_shape
-        return _material_shape(
+        from .presentation import MaterialAssignmentShape
+        return MaterialAssignmentShape(
             self,
             name,
             density_g_cm3=density_g_cm3,
@@ -750,8 +769,8 @@ class Shape:
             This first public contract assigns one opaque fixed color to the
             final body. Apply it after all geometry operations.
         """
-        from .presentation import _appearance_shape
-        return _appearance_shape(self, color)
+        from .presentation import AppearanceAssignmentShape
+        return AppearanceAssignmentShape(self, color)
 
     def at(self, x=0, y=0, z=0, *, anchor=Anchor.CENTER, child=Anchor.CENTER):
         """Place a shape at absolute coordinates or align it to another Shape.
@@ -821,8 +840,8 @@ class Shape:
         Example:
             plate.rectangular_pattern(cut, count=3, spacing=24, direction=Axis.X, count2=2, spacing2=28)
         """
-        from .patterns import _rectangular_pattern_shape
-        return _rectangular_pattern_shape(
+        from .patterns import RectangularPatternShape
+        return RectangularPatternShape(
             self,
             feature,
             count=count,
@@ -872,8 +891,8 @@ class Shape:
         Example:
             flange.circular_pattern(bolt_cut, count=6, axis=Axis.Z)
         """
-        from .patterns import _circular_pattern_shape
-        return _circular_pattern_shape(
+        from .patterns import CircularPatternShape
+        return CircularPatternShape(
             self,
             feature,
             count=count,
@@ -939,10 +958,6 @@ class Shape:
             child=child,
             offset=offset,
         )
-
-    def _anchor_to(self, target, parent_anchor, child_anchor, offset):
-        from .placement import _anchor_to_shape
-        return _anchor_to_shape(self, target, parent_anchor, child_anchor, offset)
 
 class TypedShape(Shape):
     """Immutable frontend object with named semantic state.

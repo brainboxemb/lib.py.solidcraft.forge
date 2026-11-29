@@ -17,6 +17,27 @@ class TranslationShape(TypedShape):
 
     def __init__(self, source, offset):
         offset = tuple(offset)
+        if len(offset) != 3 or not all(isfinite(_pv(value)) for value in offset):
+            raise ValueError("move() requires finite coordinates")
+
+        from .modifiers import FilletShape, ShellShape
+        from .patterns import CircularPatternShape, RectangularPatternShape
+
+        unsupported = (
+            FilletShape,
+            ShellShape,
+            RectangularPatternShape,
+            CircularPatternShape,
+        )
+        if isinstance(source, unsupported) or _legacy_shape_kind(
+            source,
+            "fillet",
+            "shell",
+            "rectangular_pattern",
+            "circular_pattern",
+        ):
+            raise ValueError("move() currently supports only primitive and CSG shapes")
+
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "offset", offset)
         super().__init__("translated", (source, offset))
@@ -141,31 +162,6 @@ def _shape_center(shape):
         "CENTER alignment currently supports direct Box, Sphere, Cylinder, Cone "
         "and centered CSG composites"
     )
-
-
-def _move_shape(shape, x=0, y=0, z=0):
-    offsets = (x, y, z)
-    if not all(isfinite(_pv(value)) for value in offsets):
-        raise ValueError("move() requires finite coordinates")
-
-    from .modifiers import FilletShape, ShellShape
-    from .patterns import CircularPatternShape, RectangularPatternShape
-
-    unsupported = (
-        FilletShape,
-        ShellShape,
-        RectangularPatternShape,
-        CircularPatternShape,
-    )
-    if isinstance(shape, unsupported) or _legacy_shape_kind(
-        shape,
-        "fillet",
-        "shell",
-        "rectangular_pattern",
-        "circular_pattern",
-    ):
-        raise ValueError("move() currently supports only primitive and CSG shapes")
-    return TranslationShape(shape, offsets)
 
 
 def _at_shape(shape, x=0, y=0, z=0, *, anchor=Anchor.CENTER, child=Anchor.CENTER):
