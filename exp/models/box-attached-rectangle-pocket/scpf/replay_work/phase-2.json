@@ -1,0 +1,49 @@
+{
+  "commands": [
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "face": [
+            -22.169905660283018,
+            -7.169905660283019,
+            12.0
+          ],
+          "body": "BoxAttachedRectanglePocket",
+          "index": 0
+        },
+        "project_edges": false,
+        "name": "Pocket"
+      }
+    },
+    {
+      "command": "sketch.rectangle.two_point",
+      "params": {
+        "p0": [
+          "(12.0) + (-(pocket_width / 2))",
+          "(-6.0) + (-(pocket_length / 2))"
+        ],
+        "p1": [
+          "(12.0) + (pocket_width / 2)",
+          "(-6.0) + (pocket_length / 2)"
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "direction": "negative",
+        "operation": "cut",
+        "targets": [
+          "BoxAttachedRectanglePocket"
+        ],
+        "name": "Pocket",
+        "distance": "pocket_depth"
+      }
+    }
+  ]
+}

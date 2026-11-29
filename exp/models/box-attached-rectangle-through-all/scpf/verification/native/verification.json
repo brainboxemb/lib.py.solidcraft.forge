@@ -1,0 +1,142 @@
+{
+  "checks": [
+    {
+      "artifacts": [
+        {
+          "kind": "file",
+          "path": "baseline/measurements.json",
+          "sha256": "ac744df03e485aeb4a9d0faca8c08d641dd5bca94ebc2e7ab725b465f30dba69",
+          "size": 2717
+        }
+      ],
+      "error": null,
+      "evidence": {
+        "body_count": {
+          "actual": 1,
+          "expected": 1,
+          "label": "SolidCraft body count",
+          "pass": true
+        },
+        "body_envelopes": {
+          "actual_count": 1,
+          "expected_count": 1,
+          "kind": "body_envelopes",
+          "matched_pairs": [
+            {
+              "actual": {
+                "label": "BoxAttachedRectangleThroughAll",
+                "max": [
+                  40.0,
+                  25.0,
+                  12.0
+                ],
+                "min": [
+                  -40.0,
+                  -25.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  40.0,
+                  25.0,
+                  12.0
+                ],
+                "min": [
+                  -40.0,
+                  -25.0,
+                  0.0
+                ]
+              },
+              "max_delta": 0.0
+            }
+          ],
+          "pass": true,
+          "tolerance": 0.01,
+          "unmatched_actual": [],
+          "unmatched_expected": []
+        },
+        "named_bodies": [
+          {
+            "closed": {
+              "actual": true,
+              "expected": true,
+              "label": "sole body closed",
+              "pass": true
+            },
+            "selector": "sole",
+            "volume": {
+              "actual": 45599.99999999999,
+              "delta": 7.275957614183426e-12,
+              "expected": 45600.0,
+              "kind": "scalar",
+              "label": "sole body volume",
+              "pass": true,
+              "tolerance": 0.5
+            }
+          }
+        ],
+        "sketch_count": {
+          "actual": 1,
+          "expected": 1,
+          "label": "SolidCraft sketch count",
+          "pass": true
+        },
+        "sketches": [
+          {
+            "actual": {
+              "name": "Window",
+              "status": "solved"
+            },
+            "expected": {
+              "name": "Window",
+              "status": "solved"
+            },
+            "label": "Window sketch",
+            "pass": true
+          }
+        ],
+        "timeline": {
+          "actual": [
+            {
+              "type": "BoxFeature"
+            },
+            {
+              "name": "Window",
+              "type": "Sketch"
+            },
+            {
+              "name": "Window",
+              "type": "ExtrudeFeature"
+            }
+          ],
+          "expected": [
+            {
+              "type": "BoxFeature"
+            },
+            {
+              "name": "Window",
+              "type": "Sketch"
+            },
+            {
+              "name": "Window",
+              "type": "ExtrudeFeature"
+            }
+          ],
+          "label": "SolidCraft timeline",
+          "pass": true
+        }
+      },
+      "id": "baseline",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/box-attached-rectangle-through-all/scpf/model.sc",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "box-attached-rectangle-through-all"
+}

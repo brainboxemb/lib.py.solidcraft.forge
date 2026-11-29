@@ -1,0 +1,141 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "80",
+        "name": "width",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "50",
+        "name": "depth",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "12",
+        "name": "height",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "20",
+        "name": "pocket_width",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "10",
+        "name": "pocket_length",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "5",
+        "name": "pocket_depth",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "BoxAttachedRectanglePocket",
+        "corner": [
+          "-width / 2",
+          "-depth / 2",
+          0
+        ],
+        "height": "height",
+        "length": "width",
+        "width": "depth"
+      }
+    },
+    {
+      "bind": {
+        "$face_index_1": {
+          "field": "faces",
+          "max": "area",
+          "select": "index",
+          "where": {
+            "plane_normal": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        "$face_point_1": {
+          "field": "faces",
+          "max": "area",
+          "select": "point",
+          "where": {
+            "plane_normal": [
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      },
+      "command": "model.faces",
+      "params": {
+        "body": "BoxAttachedRectanglePocket"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Pocket",
+        "plane": {
+          "body": "BoxAttachedRectanglePocket",
+          "face": "$face_point_1",
+          "index": "$face_index_1"
+        },
+        "project_edges": false
+      }
+    },
+    {
+      "command": "sketch.rectangle.two_point",
+      "params": {
+        "p0": [
+          "(12.0) + (-(pocket_width / 2))",
+          "(-6.0) + (-(pocket_length / 2))"
+        ],
+        "p1": [
+          "(12.0) + (pocket_width / 2)",
+          "(-6.0) + (pocket_length / 2)"
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "direction": "negative",
+        "distance": "pocket_depth",
+        "name": "Pocket",
+        "operation": "cut",
+        "targets": [
+          "BoxAttachedRectanglePocket"
+        ]
+      }
+    }
+  ],
+  "format": "scpf-replay",
+  "version": 2
+}

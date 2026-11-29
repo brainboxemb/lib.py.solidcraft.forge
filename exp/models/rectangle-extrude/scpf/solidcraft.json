@@ -35,12 +35,12 @@
       "command": "sketch.rectangle.two_point",
       "params": {
         "p0": [
-          "-(width / 2)",
-          "-(depth / 2)"
+          "(12.0) + (-(width / 2))",
+          "(-6.0) + (-(depth / 2))"
         ],
         "p1": [
-          "width / 2",
-          "depth / 2"
+          "(12.0) + (width / 2)",
+          "(-6.0) + (depth / 2)"
         ]
       }
     },

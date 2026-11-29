@@ -1,0 +1,140 @@
+{
+  "format": "scpf-replay-log",
+  "version": 1,
+  "replay_sha256": "2166f63c8aca8d667d91e1764123d6e7c05aa12183aebd30abcbd46fd48e1294",
+  "variables": {
+    "$face_point_1": [
+      -22.169905660283018,
+      -7.169905660283019,
+      12.0
+    ],
+    "$face_index_1": 0
+  },
+  "commands": [
+    {
+      "index": 0,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "width",
+        "expression": "80",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 1,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "depth",
+        "expression": "50",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 2,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "height",
+        "expression": "12",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 3,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "cut_width",
+        "expression": "20",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 4,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "cut_depth",
+        "expression": "10",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 5,
+      "command": "solid.box",
+      "resolved_params": {
+        "length": "width",
+        "width": "depth",
+        "height": "height",
+        "corner": [
+          "-width / 2",
+          "-depth / 2",
+          0
+        ],
+        "body_name": "BoxAttachedRectangleThroughAll"
+      }
+    },
+    {
+      "index": 6,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "BoxAttachedRectangleThroughAll"
+      },
+      "bindings": {
+        "$face_point_1": [
+          -22.169905660283018,
+          -7.169905660283019,
+          12.0
+        ],
+        "$face_index_1": 0
+      }
+    },
+    {
+      "index": 7,
+      "command": "sketch.create",
+      "resolved_params": {
+        "plane": {
+          "face": [
+            -22.169905660283018,
+            -7.169905660283019,
+            12.0
+          ],
+          "body": "BoxAttachedRectangleThroughAll",
+          "index": 0
+        },
+        "project_edges": false,
+        "name": "Window"
+      }
+    },
+    {
+      "index": 8,
+      "command": "sketch.rectangle.two_point",
+      "resolved_params": {
+        "p0": [
+          "(12.0) + (-(cut_width / 2))",
+          "(-6.0) + (-(cut_depth / 2))"
+        ],
+        "p1": [
+          "(12.0) + (cut_width / 2)",
+          "(-6.0) + (cut_depth / 2)"
+        ]
+      }
+    },
+    {
+      "index": 9,
+      "command": "sketch.finish",
+      "resolved_params": {}
+    },
+    {
+      "index": 10,
+      "command": "solid.extrude",
+      "resolved_params": {
+        "direction": "negative",
+        "operation": "cut",
+        "targets": [
+          "BoxAttachedRectangleThroughAll"
+        ],
+        "name": "Window",
+        "through_all": true
+      }
+    }
+  ],
+  "completed": 11
+}

@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "e46e42ad56fedb40fcd9e28d216db7e39ae9d512fc04b5d819f192facf389800",
-          "size": 2768
+          "sha256": "b6d4dd02bee64ef60c1bee4f35b22a8e1dff027a88833894c1df459d61788311",
+          "size": 2780
         }
       ],
       "error": null,
@@ -28,12 +28,12 @@
                 "max": [
                   40.0,
                   25.0,
-                  12.0
+                  12.000000000000002
                 ],
                 "min": [
                   -40.0,
                   -25.0,
-                  -1.3405868857607831e-31
+                  -1.3405868857607827e-31
                 ]
               },
               "expected": {
@@ -49,7 +49,7 @@
                   0.0
                 ]
               },
-              "max_delta": 1.3405868857607831e-31
+              "max_delta": 1.7763568394002505e-15
             }
           ],
           "pass": true,

@@ -1,0 +1,84 @@
+{
+  "checks": [
+    {
+      "artifacts": [],
+      "error": null,
+      "evidence": {
+        "bounds": {
+          "actual_max": [
+            40.0,
+            30.0,
+            5.0
+          ],
+          "actual_min": [
+            -40.0,
+            -30.0,
+            0.0
+          ],
+          "expected_max": [
+            40.0,
+            30.0,
+            5.0
+          ],
+          "expected_min": [
+            -40.0,
+            -30.0,
+            0.0
+          ],
+          "max_delta_mm": 0.0,
+          "pass": true,
+          "tolerance_mm": 0.25
+        },
+        "surface_distance_probes": [
+          {
+            "actual_mm": 8.0,
+            "delta_mm": 0.0,
+            "expected_mm": 8.0,
+            "label": "rectangular through-cut center",
+            "pass": true,
+            "point": [
+              0.0,
+              0.0,
+              2.5
+            ],
+            "tolerance_mm": 0.3
+          },
+          {
+            "actual_mm": 1.0,
+            "delta_mm": 0.0,
+            "expected_mm": 1.0,
+            "label": "outer long edge",
+            "pass": true,
+            "point": [
+              39.0,
+              0.0,
+              2.5
+            ],
+            "tolerance_mm": 0.3
+          }
+        ],
+        "volume": {
+          "actual_mm3": 22400.0,
+          "delta_mm3": 0.0,
+          "expected_mm3": 22400.0,
+          "pass": true,
+          "tolerance_mm3": 20.0
+        },
+        "watertight": {
+          "actual": true,
+          "expected": true,
+          "pass": true
+        }
+      },
+      "id": "geometry",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/attached-through-all/scpf-mitcad/model.stl",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "attached-through-all-scpf-mitcad-geometry"
+}

@@ -1,0 +1,245 @@
+{
+  "backend": "mitcad",
+  "commands": [
+    {
+      "cmd": "add_parameter",
+      "name": "width",
+      "unit": "mm",
+      "value": 80.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "depth",
+      "unit": "mm",
+      "value": 50.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "height",
+      "unit": "mm",
+      "value": 12.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "pad_width",
+      "unit": "mm",
+      "value": 20.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "pad_depth",
+      "unit": "mm",
+      "value": 10.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "pad_height",
+      "unit": "mm",
+      "value": 8.0
+    },
+    {
+      "cmd": "add_feature",
+      "def": {
+        "corner": [
+          "-(width / 2)",
+          "-(depth / 2)"
+        ],
+        "height": "height",
+        "length": "width",
+        "operation": "new_body",
+        "participants": [],
+        "plane": "xy",
+        "symmetric": false,
+        "type": "box",
+        "width": "depth"
+      },
+      "name": "BoxAttachedRectanglePadBase"
+    }
+  ],
+  "format": "scpf-mitcad",
+  "replay": [
+    {
+      "bind_face": {
+        "body": "body",
+        "face": {
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "normal_tolerance": 1e-06,
+          "surface": "plane"
+        },
+        "name": "support_face"
+      },
+      "bind_single_body": "body",
+      "commands": [
+        {
+          "as": "attached_sk",
+          "cmd": "add_feature",
+          "def": {
+            "constraints": [
+              {
+                "id": "k10",
+                "line": "c6",
+                "type": "horizontal"
+              },
+              {
+                "id": "k11",
+                "line": "c7",
+                "type": "vertical"
+              },
+              {
+                "id": "k12",
+                "line": "c8",
+                "type": "horizontal"
+              },
+              {
+                "id": "k13",
+                "line": "c9",
+                "type": "vertical"
+              }
+            ],
+            "dimensions": [
+              {
+                "id": "k14",
+                "line": "c6",
+                "type": "length",
+                "value": "pad_width"
+              },
+              {
+                "id": "k15",
+                "line": "c7",
+                "type": "length",
+                "value": "pad_depth"
+              },
+              {
+                "a": "p1",
+                "b": "p2",
+                "id": "k16",
+                "signed": true,
+                "type": "horizontal_distance",
+                "value": "(-(pad_width)) / 2"
+              },
+              {
+                "a": "p1",
+                "b": "p2",
+                "id": "k17",
+                "signed": true,
+                "type": "vertical_distance",
+                "value": "(-(pad_depth)) / 2"
+              }
+            ],
+            "entities": [
+              {
+                "at": [
+                  12.0,
+                  -6.0
+                ],
+                "fixed": true,
+                "id": "p1",
+                "type": "point"
+              },
+              {
+                "at": [
+                  2.0,
+                  -11.0
+                ],
+                "id": "p2",
+                "type": "point"
+              },
+              {
+                "at": [
+                  22.0,
+                  -11.0
+                ],
+                "id": "p3",
+                "type": "point"
+              },
+              {
+                "at": [
+                  22.0,
+                  -1.0
+                ],
+                "id": "p4",
+                "type": "point"
+              },
+              {
+                "at": [
+                  2.0,
+                  -1.0
+                ],
+                "id": "p5",
+                "type": "point"
+              },
+              {
+                "end": "p3",
+                "id": "c6",
+                "start": "p2",
+                "type": "line"
+              },
+              {
+                "end": "p4",
+                "id": "c7",
+                "start": "p3",
+                "type": "line"
+              },
+              {
+                "end": "p5",
+                "id": "c8",
+                "start": "p4",
+                "type": "line"
+              },
+              {
+                "end": "p2",
+                "id": "c9",
+                "start": "p5",
+                "type": "line"
+              }
+            ],
+            "plane": {
+              "body": {
+                "$mitcad_bind": "body"
+              },
+              "face": {
+                "$mitcad_bind": "support_face"
+              }
+            },
+            "type": "sketch"
+          },
+          "name": "Pad"
+        },
+        {
+          "cmd": "add_feature",
+          "def": {
+            "extent": {
+              "distance": "pad_height",
+              "type": "distance"
+            },
+            "flip": false,
+            "operation": "join",
+            "participants": [
+              {
+                "$mitcad_bind": "body"
+              }
+            ],
+            "profiles": [
+              {
+                "point": [
+                  12.0,
+                  -6.0
+                ],
+                "sketch": {
+                  "ref": "attached_sk.uid"
+                }
+              }
+            ],
+            "type": "extrude"
+          },
+          "name": "BoxAttachedRectanglePad"
+        }
+      ]
+    }
+  ],
+  "version": 1
+}

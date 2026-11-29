@@ -1,0 +1,177 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "width",
+      "expression": "80 mm",
+      "unit": "mm",
+      "value": 80.0,
+      "comment": ""
+    },
+    {
+      "name": "depth",
+      "expression": "60 mm",
+      "unit": "mm",
+      "value": 60.0,
+      "comment": ""
+    },
+    {
+      "name": "thickness",
+      "expression": "5 mm",
+      "unit": "mm",
+      "value": 5.0,
+      "comment": ""
+    },
+    {
+      "name": "d1",
+      "expression": "-(width / 2)",
+      "unit": "mm",
+      "value": -40.0,
+      "comment": "AttachedThroughAllBase x",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "-(depth / 2)",
+      "unit": "mm",
+      "value": -30.0,
+      "comment": "AttachedThroughAllBase y",
+      "owner": "F1"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "AttachedThroughAllBase",
+      "component": "C1",
+      "type": "box",
+      "plane": "xy",
+      "corner": [
+        "d1",
+        "d2"
+      ],
+      "length": "width",
+      "width": "depth",
+      "height": "thickness",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Through cut",
+      "component": "C1",
+      "type": "sketch",
+      "plane": {
+        "face": "F1:top",
+        "body": "F1.b0"
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -10.0,
+            -8.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            10.0,
+            -8.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            10.0,
+            8.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            -10.0,
+            8.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "c5",
+          "type": "line",
+          "start": "p1",
+          "end": "p2"
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p3",
+          "end": "p4"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p4",
+          "end": "p1"
+        }
+      ]
+    },
+    {
+      "uid": "F3",
+      "name": "AttachedThroughAll",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F2",
+          "region": "r{c5[c8,c6],c6[c5,c7],c7[c6,c8],c8[c7,c5]}"
+        }
+      ],
+      "extent": {
+        "type": "through_all"
+      },
+      "flip": true,
+      "operation": "cut",
+      "participants": [
+        "F1.b0"
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    }
+  ]
+}

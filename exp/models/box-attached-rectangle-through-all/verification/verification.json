@@ -1,0 +1,84 @@
+{
+  "checks": [
+    {
+      "artifacts": [],
+      "error": null,
+      "evidence": {
+        "bounds": {
+          "actual_max": [
+            40.0,
+            25.0,
+            12.0
+          ],
+          "actual_min": [
+            -40.0,
+            -25.0,
+            0.0
+          ],
+          "expected_max": [
+            40.0,
+            25.0,
+            12.0
+          ],
+          "expected_min": [
+            -40.0,
+            -25.0,
+            0.0
+          ],
+          "max_delta_mm": 0.0,
+          "pass": true,
+          "tolerance_mm": 0.25
+        },
+        "surface_distance_probes": [
+          {
+            "actual_mm": 5.0,
+            "delta_mm": 0.0,
+            "expected_mm": 5.0,
+            "label": "rectangular through-window center",
+            "pass": true,
+            "point": [
+              12.0,
+              -6.0,
+              6.0
+            ],
+            "tolerance_mm": 0.25
+          },
+          {
+            "actual_mm": 2.0,
+            "delta_mm": 0.0,
+            "expected_mm": 2.0,
+            "label": "inside window near long wall",
+            "pass": true,
+            "point": [
+              20.0,
+              -6.0,
+              6.0
+            ],
+            "tolerance_mm": 0.25
+          }
+        ],
+        "volume": {
+          "actual_mm3": 45600.0,
+          "delta_mm3": 0.0,
+          "expected_mm3": 45600.0,
+          "pass": true,
+          "tolerance_mm3": 15.0
+        },
+        "watertight": {
+          "actual": true,
+          "expected": true,
+          "pass": true
+        }
+      },
+      "id": "geometry",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/box-attached-rectangle-through-all/scpf/model.stl",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "box-attached-rectangle-through-all-scpf-geometry"
+}

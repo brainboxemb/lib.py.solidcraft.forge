@@ -1,0 +1,145 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 11440.0,
+      "bbox": {
+        "max": [
+          40.0,
+          25.0,
+          12.0
+        ],
+        "min": [
+          -40.0,
+          -25.0,
+          0.0
+        ]
+      },
+      "center_of_mass": [
+        -0.6315789473684238,
+        0.3157894736842126,
+        6.0
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 24,
+      "face_types": {
+        "plane": 10
+      },
+      "faces": 10,
+      "kernel": {
+        "edges": 24,
+        "faces": 10,
+        "shells": 1,
+        "vertices": 16
+      },
+      "mass_g": 58.82399999999999,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "BoxAttachedRectangleThroughAll",
+      "notes": [],
+      "vertices": 16,
+      "volume_mm3": 45599.99999999999
+    }
+  ],
+  "body_count": 1,
+  "params": [
+    {
+      "comment": "",
+      "error": null,
+      "expression": "80",
+      "model": false,
+      "name": "width",
+      "unit": "mm",
+      "value": 80.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "50",
+      "model": false,
+      "name": "depth",
+      "unit": "mm",
+      "value": 50.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "12",
+      "model": false,
+      "name": "height",
+      "unit": "mm",
+      "value": 12.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "20",
+      "model": false,
+      "name": "cut_width",
+      "unit": "mm",
+      "value": 20.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "10",
+      "model": false,
+      "name": "cut_depth",
+      "unit": "mm",
+      "value": 10.0
+    }
+  ],
+  "sketches": [
+    {
+      "curves": 4,
+      "dof": 0,
+      "id": 2,
+      "name": "Window",
+      "profiles": 1,
+      "status": "solved",
+      "visible": false,
+      "wires_ok": true
+    }
+  ],
+  "timeline": [
+    {
+      "error": null,
+      "id": 1,
+      "ms": 8.899393,
+      "name": "Box1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "BoxFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 2,
+      "ms": 0.19343100000000002,
+      "name": "Window",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "Sketch",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 3,
+      "ms": 12.654422,
+      "name": "Window",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "ExtrudeFeature",
+      "warning": null
+    }
+  ],
+  "total": {
+    "area_mm2": 11440.0,
+    "edges": 24,
+    "faces": 10,
+    "mass_g": 58.82399999999999,
+    "open_bodies_skipped": 0,
+    "vertices": 16,
+    "volume_mm3": 45599.99999999999
+  }
+}

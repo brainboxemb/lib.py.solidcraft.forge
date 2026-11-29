@@ -1,0 +1,271 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "width",
+      "expression": "80 mm",
+      "unit": "mm",
+      "value": 80.0,
+      "comment": ""
+    },
+    {
+      "name": "depth",
+      "expression": "50 mm",
+      "unit": "mm",
+      "value": 50.0,
+      "comment": ""
+    },
+    {
+      "name": "height",
+      "expression": "12 mm",
+      "unit": "mm",
+      "value": 12.0,
+      "comment": ""
+    },
+    {
+      "name": "pad_width",
+      "expression": "20 mm",
+      "unit": "mm",
+      "value": 20.0,
+      "comment": ""
+    },
+    {
+      "name": "pad_depth",
+      "expression": "10 mm",
+      "unit": "mm",
+      "value": 10.0,
+      "comment": ""
+    },
+    {
+      "name": "pad_height",
+      "expression": "8 mm",
+      "unit": "mm",
+      "value": 8.0,
+      "comment": ""
+    },
+    {
+      "name": "d1",
+      "expression": "-(width / 2)",
+      "unit": "mm",
+      "value": -40.0,
+      "comment": "BoxAttachedRectanglePadBase x",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "-(depth / 2)",
+      "unit": "mm",
+      "value": -25.0,
+      "comment": "BoxAttachedRectanglePadBase y",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "(-(pad_width)) / 2",
+      "unit": "mm",
+      "value": -10.0,
+      "comment": "Pad horizontal_distance",
+      "owner": "F2"
+    },
+    {
+      "name": "d4",
+      "expression": "(-(pad_depth)) / 2",
+      "unit": "mm",
+      "value": -5.0,
+      "comment": "Pad vertical_distance",
+      "owner": "F2"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "BoxAttachedRectanglePadBase",
+      "component": "C1",
+      "type": "box",
+      "plane": "xy",
+      "corner": [
+        "d1",
+        "d2"
+      ],
+      "length": "width",
+      "width": "depth",
+      "height": "height",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Pad",
+      "component": "C1",
+      "type": "sketch",
+      "plane": {
+        "face": "F1:top",
+        "body": "F1.b0"
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            12.0,
+            -6.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            2.0,
+            -11.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            22.0,
+            -11.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            22.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            2.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p3",
+          "end": "p4"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p4",
+          "end": "p5"
+        },
+        {
+          "id": "c9",
+          "type": "line",
+          "start": "p5",
+          "end": "p2"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k10",
+          "type": "horizontal",
+          "line": "c6"
+        },
+        {
+          "id": "k11",
+          "type": "vertical",
+          "line": "c7"
+        },
+        {
+          "id": "k12",
+          "type": "horizontal",
+          "line": "c8"
+        },
+        {
+          "id": "k13",
+          "type": "vertical",
+          "line": "c9"
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "k14",
+          "type": "length",
+          "line": "c6",
+          "value": "pad_width"
+        },
+        {
+          "id": "k15",
+          "type": "length",
+          "line": "c7",
+          "value": "pad_depth"
+        },
+        {
+          "id": "k16",
+          "type": "horizontal_distance",
+          "a": "p1",
+          "b": "p2",
+          "signed": true,
+          "value": "d3"
+        },
+        {
+          "id": "k17",
+          "type": "vertical_distance",
+          "a": "p1",
+          "b": "p2",
+          "signed": true,
+          "value": "d4"
+        }
+      ]
+    },
+    {
+      "uid": "F3",
+      "name": "BoxAttachedRectanglePad",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F2",
+          "region": "r{c6[c9,c7],c7[c6,c8],c8[c7,c9],c9[c8,c6]}"
+        }
+      ],
+      "extent": {
+        "type": "distance",
+        "distance": "pad_height"
+      },
+      "operation": "join",
+      "participants": [
+        "F1.b0"
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    }
+  ]
+}

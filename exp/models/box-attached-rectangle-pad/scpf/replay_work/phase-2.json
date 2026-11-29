@@ -1,0 +1,49 @@
+{
+  "commands": [
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "face": [
+            -22.169905660283018,
+            -7.169905660283019,
+            12.0
+          ],
+          "body": "BoxAttachedRectanglePad",
+          "index": 0
+        },
+        "project_edges": false,
+        "name": "Pad"
+      }
+    },
+    {
+      "command": "sketch.rectangle.two_point",
+      "params": {
+        "p0": [
+          "(12.0) + (-(pad_width / 2))",
+          "(-6.0) + (-(pad_depth / 2))"
+        ],
+        "p1": [
+          "(12.0) + (pad_width / 2)",
+          "(-6.0) + (pad_depth / 2)"
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "direction": "positive",
+        "operation": "join",
+        "targets": [
+          "BoxAttachedRectanglePad"
+        ],
+        "name": "Pad",
+        "distance": "pad_height"
+      }
+    }
+  ]
+}

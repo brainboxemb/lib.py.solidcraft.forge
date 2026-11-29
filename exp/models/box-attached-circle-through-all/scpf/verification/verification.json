@@ -31,13 +31,13 @@
         },
         "surface_distance_probes": [
           {
-            "actual_mm": 3.9826862369497413,
-            "delta_mm": 0.017313763050258668,
+            "actual_mm": 3.982388675085823,
+            "delta_mm": 0.01761132491417694,
             "expected_mm": 4.0,
-            "label": "centered through bore",
+            "label": "offset through bore",
             "pass": true,
             "point": [
-              0.0,
+              15.0,
               0.0,
               6.0
             ],
@@ -58,8 +58,8 @@
           }
         ],
         "volume": {
-          "actual_mm3": 47398.422173627834,
-          "delta_mm3": 1.6079631170723587,
+          "actual_mm3": 47398.41921847073,
+          "delta_mm3": 1.605007959966315,
           "expected_mm3": 47396.81421051076,
           "pass": true,
           "tolerance_mm3": 35.0

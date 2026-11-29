@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "6a06cf14db15762dfa7b499c4371f676fcffbf1cb0521aca330663976b5cc4fe",
-          "size": 2177
+          "sha256": "7c52aba8601001c2a4a5c3cbaf976b0ccdf6127d1ebc1dba4d1be79de01b804f",
+          "size": 2122
         }
       ],
       "error": null,
@@ -26,26 +26,26 @@
               "actual": {
                 "label": "RectangleExtrude",
                 "max": [
-                  24.0,
-                  14.0,
+                  36.0,
+                  8.0,
                   8.0
                 ],
                 "min": [
-                  -24.0,
-                  -14.0,
+                  -12.0,
+                  -20.0,
                   0.0
                 ]
               },
               "expected": {
                 "label": null,
                 "max": [
-                  24.0,
-                  14.0,
+                  36.0,
+                  8.0,
                   8.0
                 ],
                 "min": [
-                  -24.0,
-                  -14.0,
+                  -12.0,
+                  -20.0,
                   0.0
                 ]
               },
@@ -67,8 +67,8 @@
             },
             "selector": "sole",
             "volume": {
-              "actual": 10752.000000000002,
-              "delta": 1.8189894035458565e-12,
+              "actual": 10752.0,
+              "delta": 0.0,
               "expected": 10752.0,
               "kind": "scalar",
               "label": "sole body volume",

@@ -6,23 +6,23 @@
       "evidence": {
         "bounds": {
           "actual_max": [
-            24.0,
-            14.0,
+            36.0,
+            8.0,
             8.0
           ],
           "actual_min": [
-            -24.0,
-            -14.0,
+            -12.0,
+            -20.0,
             0.0
           ],
           "expected_max": [
-            24.0,
-            14.0,
+            36.0,
+            8.0,
             8.0
           ],
           "expected_min": [
-            -24.0,
-            -14.0,
+            -12.0,
+            -20.0,
             0.0
           ],
           "max_delta_mm": 0.0,
@@ -34,11 +34,11 @@
             "actual_mm": 4.0,
             "delta_mm": 0.0,
             "expected_mm": 4.0,
-            "label": "solid centre",
+            "label": "shifted solid centre",
             "pass": true,
             "point": [
-              0.0,
-              0.0,
+              12.0,
+              -6.0,
               4.0
             ],
             "tolerance_mm": 0.2
@@ -47,11 +47,11 @@
             "actual_mm": 1.0,
             "delta_mm": 0.0,
             "expected_mm": 1.0,
-            "label": "long side",
+            "label": "shifted long side",
             "pass": true,
             "point": [
-              23.0,
-              0.0,
+              35.0,
+              -6.0,
               4.0
             ],
             "tolerance_mm": 0.2

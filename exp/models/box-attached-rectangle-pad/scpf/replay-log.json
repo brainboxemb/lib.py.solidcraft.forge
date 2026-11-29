@@ -1,0 +1,149 @@
+{
+  "format": "scpf-replay-log",
+  "version": 1,
+  "replay_sha256": "b728504b0e4954a339534a99b91f1c18b8154b9d084580afc97315019550632c",
+  "variables": {
+    "$face_point_1": [
+      -22.169905660283018,
+      -7.169905660283019,
+      12.0
+    ],
+    "$face_index_1": 0
+  },
+  "commands": [
+    {
+      "index": 0,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "width",
+        "expression": "80",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 1,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "depth",
+        "expression": "50",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 2,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "height",
+        "expression": "12",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 3,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "pad_width",
+        "expression": "20",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 4,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "pad_depth",
+        "expression": "10",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 5,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "pad_height",
+        "expression": "8",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 6,
+      "command": "solid.box",
+      "resolved_params": {
+        "length": "width",
+        "width": "depth",
+        "height": "height",
+        "corner": [
+          "-width / 2",
+          "-depth / 2",
+          0
+        ],
+        "body_name": "BoxAttachedRectanglePad"
+      }
+    },
+    {
+      "index": 7,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "BoxAttachedRectanglePad"
+      },
+      "bindings": {
+        "$face_point_1": [
+          -22.169905660283018,
+          -7.169905660283019,
+          12.0
+        ],
+        "$face_index_1": 0
+      }
+    },
+    {
+      "index": 8,
+      "command": "sketch.create",
+      "resolved_params": {
+        "plane": {
+          "face": [
+            -22.169905660283018,
+            -7.169905660283019,
+            12.0
+          ],
+          "body": "BoxAttachedRectanglePad",
+          "index": 0
+        },
+        "project_edges": false,
+        "name": "Pad"
+      }
+    },
+    {
+      "index": 9,
+      "command": "sketch.rectangle.two_point",
+      "resolved_params": {
+        "p0": [
+          "(12.0) + (-(pad_width / 2))",
+          "(-6.0) + (-(pad_depth / 2))"
+        ],
+        "p1": [
+          "(12.0) + (pad_width / 2)",
+          "(-6.0) + (pad_depth / 2)"
+        ]
+      }
+    },
+    {
+      "index": 10,
+      "command": "sketch.finish",
+      "resolved_params": {}
+    },
+    {
+      "index": 11,
+      "command": "solid.extrude",
+      "resolved_params": {
+        "direction": "positive",
+        "operation": "join",
+        "targets": [
+          "BoxAttachedRectanglePad"
+        ],
+        "name": "Pad",
+        "distance": "pad_height"
+      }
+    }
+  ],
+  "completed": 12
+}

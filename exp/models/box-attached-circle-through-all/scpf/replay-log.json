@@ -1,7 +1,7 @@
 {
   "format": "scpf-replay-log",
   "version": 1,
-  "replay_sha256": "046ff8de72cdaec64fbd3ad61d886ab7708a147d1501191ff1132ebd41bd3f06",
+  "replay_sha256": "4f1311b22ce13b5835988bcda2eeddc89c536980f092a9ead07c359a8a1e74a3",
   "variables": {
     "$face_point_1": [
       -22.169905660283018,
@@ -99,7 +99,7 @@
       "command": "sketch.circle.center",
       "resolved_params": {
         "center": [
-          0,
+          15.0,
           0
         ],
         "diameter": "bore_diameter"
