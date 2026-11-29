@@ -928,7 +928,7 @@ def _compile_assembly_result(value, name, backend_adapter):
         return _compile_assembly_with_dependencies(assembly, name)
 
     return backend_adapter.compile_design(
-        normalize_design(assembly),
+        normalize_design(value),
         name,
     )
 
