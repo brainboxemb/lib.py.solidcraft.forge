@@ -180,6 +180,11 @@ def _portable_revolve(
     if _contains_untyped_expression(
         (profiles, angle, axis, plane_offset, constraints, dimensions)
     ):
+        if isinstance(shape, SketchRevolveShape):
+            raise ValueError(
+                "Sketch.revolve() requires typed scalar expressions; "
+                "compatibility-only Expression text is unsupported"
+            )
         return None
     if direction not in (None, "symmetric"):
         return None
@@ -218,6 +223,11 @@ def _portable_revolve(
             ),
         )
     ):
+        if isinstance(shape, SketchRevolveShape):
+            raise ValueError(
+                "Sketch.revolve() currently requires one unpatterned supported "
+                "closed profile or connected profile"
+            )
         return None
 
     axis_ir = _axis_line_ir(axis)
