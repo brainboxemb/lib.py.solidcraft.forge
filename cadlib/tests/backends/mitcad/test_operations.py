@@ -86,6 +86,43 @@ def attached_circle_join(*, parent="top", direction="positive"):
     )
 
 
+def attached_circle_through_all_cut():
+    base = circle_extrude(60, 12)
+    sketch = SketchIR(
+        name="Bore",
+        plane=PlaneIR("XY"),
+        profiles=(CircleProfileIR(10),),
+        support=SketchSupportIR(target=base, parent="top"),
+    )
+    return ExtrudeIR(
+        sketch=sketch,
+        regions=(RegionIR(outer=0),),
+        distance=None,
+        direction="positive",
+        operation="cut",
+        target=base,
+        through_all=True,
+    )
+
+
+def attached_circle_finite_cut():
+    base = circle_extrude(60, 12)
+    sketch = SketchIR(
+        name="Blind bore",
+        plane=PlaneIR("XY"),
+        profiles=(CircleProfileIR(10),),
+        support=SketchSupportIR(target=base, parent="top"),
+    )
+    return ExtrudeIR(
+        sketch=sketch,
+        regions=(RegionIR(outer=0),),
+        distance=5,
+        direction="positive",
+        operation="cut",
+        target=base,
+    )
+
+
 class MitcadOperationLoweringTests(unittest.TestCase):
     def test_face_boundary_chamfer_uses_runtime_topology_binding(self):
         model = ModelIR(
@@ -469,10 +506,45 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             {"type": "distance", "distance": 16},
         )
 
+    def test_top_attached_circle_through_all_cut_flips_into_target(self):
+        document = compile_ir(
+            ModelIR(root=attached_circle_through_all_cut(), parameters=()),
+            "AttachedThroughAll",
+        )
+        self.assertEqual(len(document["replay"]), 1)
+        stage = document["replay"][0]
+        self.assertEqual(stage["bind_single_body"], "body")
+        self.assertEqual(stage["bind_face"]["name"], "support_face")
+        sketch, extrude = stage["commands"]
+        self.assertEqual(
+            sketch["def"]["plane"],
+            {
+                "face": {"$mitcad_bind": "support_face"},
+                "body": {"$mitcad_bind": "body"},
+            },
+        )
+        self.assertEqual(extrude["def"]["extent"], {"type": "through_all"})
+        self.assertTrue(extrude["def"]["flip"])
+        self.assertEqual(extrude["def"]["operation"], "cut")
+        self.assertEqual(
+            extrude["def"]["participants"],
+            [{"$mitcad_bind": "body"}],
+        )
+
+    def test_top_attached_finite_cut_remains_fail_closed(self):
+        with self.assertRaisesRegex(
+            ModelError,
+            "finite join or through-all cut semantics",
+        ):
+            compile_ir(
+                ModelIR(root=attached_circle_finite_cut(), parameters=()),
+                "FiniteAttachedCut",
+            )
+
     def test_attached_circle_non_top_support_fails_closed(self):
         with self.assertRaisesRegex(
             ModelError,
-            "requires finite positive TOP-supported join semantics",
+            "requires positive TOP-supported finite join or through-all cut semantics",
         ):
             compile_ir(
                 ModelIR(root=attached_circle_join(parent="bottom"), parameters=()),
@@ -482,7 +554,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
     def test_attached_circle_negative_direction_fails_closed(self):
         with self.assertRaisesRegex(
             ModelError,
-            "requires finite positive TOP-supported join semantics",
+            "requires positive TOP-supported finite join or through-all cut semantics",
         ):
             compile_ir(
                 ModelIR(root=attached_circle_join(direction="negative"), parameters=()),
