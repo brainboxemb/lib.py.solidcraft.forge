@@ -11,8 +11,7 @@ maintain competing branch-local plans.
 
 ## Accepted baseline
 
-The Forge migration is complete and the current public product baseline is
-released as **v0.28.0**.
+The current released public product baseline is **v0.29.0**.
 
 The accepted baseline now includes:
 - 59 physical model owners, with SCPF primary per owner and historically real
@@ -208,10 +207,16 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-Forge v0.28.0 is the released stable baseline.
+Forge v0.29.0 is the released stable baseline.
 
-The compiler-boundary rewrite and its post-rewrite architecture/test cleanup are
-complete. The normal product path is now the accepted architecture:
+The compiler-boundary rewrite established the intended architecture, but the
+normal product implementation is **not yet fully migrated** to typed semantic
+IR. #776 owns the bounded completion: supported normal product/model sources
+must normalize without `LegacyShapeIR`, recognized unsupported semantics must
+fail closed, and the SolidCraft semantic backend must stop delegating a legacy
+root to `compiler/legacy.py`.
+
+The target architecture remains:
 
 ```text
 Python OO authoring
@@ -224,9 +229,9 @@ Python OO authoring
 
 The test structure follows those same boundaries: frontend authoring, semantic
 IR, serialization, backend lowering, replay/binding and integration/runtime
-qualification have explicit ownership. Do not start another general
-architecture or test-infrastructure refactor without a newly demonstrated
-cross-boundary defect.
+qualification have explicit ownership. #776 completes the remaining executable
+legacy path inside those boundaries; it is not permission for another general
+architecture or test-infrastructure rewrite.
 
 Sheet-metal continuation now requires semantic `SheetBodyIR` for fold,
 flange, hem, path-flange and perforate. Normal rotated assembly attachments
@@ -240,14 +245,21 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 ### Normal `dev`
 
-1. #59 — re-audit the migrated generic anchors/parametric-constraints backlog
-   against the current v0.28.0 API and native SolidCraft behavior. Current Forge
-   already has substantial anchor, frame, symbolic-placement and face-relative
-   capability, so first identify a concrete remaining generic contract and
-   native saved-design qualification before choosing any new public API.
-2. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
+1. #776 — finish semantic pipeline migration before new normal-lane CAD/API
+   growth:
+   - keep the physical SCPF owner portability gate at zero `LegacyShapeIR`;
+   - migrate remaining supported public semantics to typed IR;
+   - make recognized unsupported semantics fail closed;
+   - remove the normal SolidCraft `LegacyShapeIR -> compiler/legacy.py`
+     escape hatch once those gates are green.
+2. Keep `compiler/legacy_assembly.py` separate from #776: drawing/exploded
+   presentation remains one explicitly bounded compatibility exception until
+   presentation has its own semantic representation.
+3. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
    invent a Forge-local plan/log contract before the shared template contract is
    accepted.
+4. Resume the generic anchors/parametric-constraints backlog only after #776
+   has established the zero-legacy normal product gate.
 
 ### Experimental `exp`
 
