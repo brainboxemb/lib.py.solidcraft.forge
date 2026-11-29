@@ -924,6 +924,24 @@
     },
     {
       "kind": "callable",
+      "name": "Shape.taper",
+      "summary": "Keep a straight lower Box section and taper its side walls inward toward the top.",
+      "topic": "features",
+      "use_when": "Keep a straight lower Box section and taper all four side walls inward toward the top while retaining editable native CAD intent.",
+      "limits": "taper() currently requires a Box. from_z is measured from the Box bottom face independent of its anchor, and inset must remain below half of the shorter footprint dimension.",
+      "parameters": [
+        {
+          "name": "from_z",
+          "description": "Height above the Box bottom face where taper begins, in mm."
+        },
+        {
+          "name": "inset",
+          "description": "Inward offset per side at the Box top face, in mm."
+        }
+      ]
+    },
+    {
+      "kind": "callable",
       "name": "Shape.fold",
       "summary": "Fold existing sheet material along one straight line.",
       "topic": "sheet-metal",
