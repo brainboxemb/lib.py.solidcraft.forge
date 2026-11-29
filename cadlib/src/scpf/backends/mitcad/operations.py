@@ -767,7 +767,6 @@ def _attached_top_extrude_document(
             and target.target is None
             and target.sketch.support is None
             and not target.through_all
-            and target.regions == (RegionIR(outer=0),)
         )
         qualified_circle_target = (
             common_target
@@ -776,6 +775,7 @@ def _attached_top_extrude_document(
         qualified_rectangle_target = (
             common_target
             and isinstance(target_profile, RectangleProfileIR)
+            and target.regions == (RegionIR(outer=0),)
             and target.direction == "positive"
             and target.sketch.plane == PlaneIR("XY")
             and (
