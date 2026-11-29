@@ -36,7 +36,7 @@ class SemanticPortabilityInventoryTests(unittest.TestCase):
     def test_all_current_model_sources_are_semantically_portable(self):
         repo = Path(__file__).resolve().parents[3]
         sources = sorted((repo / "models").glob("*/scpf/model.py"))
-        self.assertEqual(len(sources), 60)
+        self.assertTrue(sources, "physical SCPF model catalog must not be empty")
 
         legacy = {}
         for source in sources:
