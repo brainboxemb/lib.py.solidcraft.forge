@@ -12,6 +12,7 @@ from scpf.ir import (
     SheetContourFlangeIR,
     SheetEdgeFlangeIR,
     SheetFoldIR,
+    SheetFeatureIR,
     SheetHemIR,
     SheetPathFlangeIR,
     SheetPerforateIR,
@@ -210,9 +211,30 @@ class SheetMetalAuthoringIRTests(unittest.TestCase):
                 direction=(0, 0, -1),
             ).at(0, 0, 2)
         )
-        self.assertIsInstance(model.root, HoleIR)
-        self.assertIsInstance(model.root.target, SheetBodyIR)
-        self.assertNotIsInstance(model.root, SheetBodyIR)
+        self.assertIsInstance(model.root, SheetFeatureIR)
+        self.assertIsInstance(model.root.feature, HoleIR)
+        self.assertIsInstance(model.root.feature.target, SheetBodyIR)
+        self.assertIsInstance(model.root, SheetBodyIR)
+
+    def test_sheet_feature_history_can_continue_into_fold(self):
+        with Sketch(name="DrilledFoldBlank", plane="XY") as blank:
+            Rectangle2D(80, 40)
+        sheet = blank.sheet_metal(thickness=2, bend_radius=2)
+        drilled = sheet + Hole(
+            d=6,
+            direction=(0, 0, -1),
+        ).at(-20, 0, 2)
+
+        root = normalize_shape(
+            drilled.fold(
+                line=((20, -20), (20, 20)),
+                angle=90,
+                fixed=(-30, 0, 0),
+            )
+        ).root
+        self.assertIsInstance(root, SheetFoldIR)
+        self.assertIsInstance(root.base, SheetFeatureIR)
+        self.assertIsInstance(root.base.feature, HoleIR)
 
 if __name__ == "__main__":
     unittest.main()
