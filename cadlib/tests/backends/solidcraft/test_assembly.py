@@ -94,7 +94,7 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
             explode["params"]["moves"],
             [
                 {
-                    "occurrence": "$block_occurrence_2",
+                    "occurrence": "$right",
                     "translate": [0.0, 25.0, 5.0],
                 }
             ],
