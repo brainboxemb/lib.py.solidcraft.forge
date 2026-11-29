@@ -107,6 +107,7 @@ These tests may create normal OO authoring values, but stop at semantic IR:
 - `ir/test_modifiers.py`
 - `ir/test_normalization.py`
 - `ir/test_ownership.py`
+- `ir/test_presentation.py`
 - `ir/test_primitives.py`
 - `ir/test_revolve.py`
 - `ir/test_scalars.py`
@@ -133,6 +134,7 @@ SolidCraft documents/logical handles:
 - `backends/solidcraft/test_features.py`
 - `backends/solidcraft/test_lowering.py`
 - `backends/solidcraft/test_operations.py`
+- `backends/solidcraft/test_presentation.py`
 - `backends/solidcraft/test_primitives.py`
 - `backends/solidcraft/test_revolve.py`
 - `backends/solidcraft/test_sheet_metal.py`
@@ -185,10 +187,17 @@ These deliberately cross one or more internal owners:
 - `contracts/test_region_membership_backend_boundary.py`
 - `contracts/test_replay_contract.py`
 - `contracts/test_semantic_design_persistence.py`
+- `contracts/test_semantic_portability_inventory.py`
 
 Support:
 - `contracts/_support.py`
 - `contracts/__init__.py`
+
+`contracts/test_semantic_portability_inventory.py` is the permanent product
+migration gate: it executes every current physical SCPF model source through
+the normal trusted source loader and semantic normalization before any backend
+can hide a fallback. Its explicit legacy baseline may only shrink while #776
+is active; after migration it becomes a zero-legacy regression gate.
 
 One retained special case:
 
