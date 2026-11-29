@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "solidcraft_version": "0.50.0",
+  "entries": [
+    {
+      "api": "Shape.taper",
+      "ir": "TaperIR",
+      "backend": "solidcraft",
+      "strategy": "native",
+      "command": "solid.extrude",
+      "requires": [
+        "taper"
+      ],
+      "reason": "Native tapered Extrude preserves editable taper intent; legacy Loft reconstruction is retired.",
+      "source": "cadlib/src/scpf/backends/solidcraft/operations.py",
+      "symbol": "_taper_commands",
+      "line": 181,
+      "backend_reference": {
+        "version": "0.50.0",
+        "path": "docs/reference/solidcraft/0.50.0/commands.json"
+      }
+    }
+  ]
+}
