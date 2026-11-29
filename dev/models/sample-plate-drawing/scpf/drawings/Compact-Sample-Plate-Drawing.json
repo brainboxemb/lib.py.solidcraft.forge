@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "8xetmzh62j652",
+  "id": "1d3jw3bzrpz24",
   "language": "en",
   "line_group": "0.5",
   "name": "Compact Sample Plate Drawing",
@@ -25,14 +25,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "dar9w9g1ck3vd"
+        "source": "17s9j11ec50cp"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "91sbammd12pxm",
+      "id": "1vzv7ed4tr756",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -524,7 +524,15 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "2br4j475vs1ds",
+          "id": "1q49wa7kxnnyq",
+          "kind": "base",
+          "label": "Iso front right",
+          "notes": []
+        },
+        {
+          "balloons": [],
+          "dimensions": [],
+          "id": "aq256h6f9pgge",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -532,37 +540,29 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "8y5ap5fka2rfv",
+          "id": "8gnrx69bgq8wy",
           "kind": "projected",
           "label": "Right of Front",
           "notes": [],
-          "parent": "2br4j475vs1ds",
+          "parent": "aq256h6f9pgge",
           "side": "right"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "971pfnc4r5d71",
+          "id": "c05b2vgtje5br",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "2br4j475vs1ds",
+          "parent": "aq256h6f9pgge",
           "side": "above"
-        },
-        {
-          "balloons": [],
-          "dimensions": [],
-          "id": "77bgwh1n91s37",
-          "kind": "base",
-          "label": "Iso front right",
-          "notes": []
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "dar9w9g1ck3vd"
+      "id": "17s9j11ec50cp"
     }
   ],
   "symbols": [],
