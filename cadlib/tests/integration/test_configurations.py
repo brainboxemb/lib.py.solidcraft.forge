@@ -121,7 +121,7 @@ class ConfigurationTests(unittest.TestCase):
                 drives={"Installed": ("installed", 1)},
             )
 
-    def test_parameter_drive_fails_closed_in_portable_ir(self):
+    def test_parameter_drive_is_part_of_portable_ir(self):
         installed = Parameter("installed", 0)
         body = Box(20 + installed, 10, 5)
         body.configure(
@@ -130,11 +130,13 @@ class ConfigurationTests(unittest.TestCase):
             rows={"Normal": (0,)},
             drives={"Installed": (installed, 1)},
         )
-        with self.assertRaisesRegex(
-            ValueError,
-            "qualified only through the SolidCraft backend",
-        ):
-            normalize_model(body)
+        model = normalize_model(body)
+        self.assertEqual(len(model.configuration.drives), 1)
+        drive = model.configuration.drives[0]
+        self.assertEqual(
+            (drive.name, drive.parameter, drive.expression),
+            ("Installed", "installed", "1"),
+        )
 
     def test_feature_binding_uses_direct_feature_handle(self):
         width = Parameter("width", 80)
