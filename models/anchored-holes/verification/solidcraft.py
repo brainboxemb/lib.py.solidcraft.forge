@@ -64,7 +64,12 @@ VERIFICATION = SolidCraftVerification(
                     BodyEnvelope((0.0, 0.0, 0.0), (100.0, 60.0, 20.0)),
                 ),
                 bounds_tolerance=0.001,
-                parameters={"thickness": 20.0},
+                parameters={
+                    "width": 100.0,
+                    "depth": 60.0,
+                    "thickness": 20.0,
+                    "spacing": 40.0,
+                },
                 named_bodies=(
                     SolidCraftBodyExpectation(
                         volume_mm3=117989.38070170254,
