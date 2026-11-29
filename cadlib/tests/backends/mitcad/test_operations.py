@@ -77,6 +77,58 @@ def rectangle_extrude(width, depth, distance, *, direction="positive", center=(0
 
 
 
+def rectangle_target_attached_circle_through_all_cut(
+    *,
+    width=100,
+    depth=60,
+    thickness=10,
+    spacing=40,
+    target_direction="positive",
+    target_plane=None,
+    target_profile=None,
+):
+    plane = PlaneIR("XY") if target_plane is None else target_plane
+    profile = (
+        RectangleProfileIR(
+            width,
+            depth,
+            center=(width / 2, depth / 2),
+        )
+        if target_profile is None
+        else target_profile
+    )
+    base = ExtrudeIR(
+        sketch=SketchIR(
+            name="Base",
+            plane=plane,
+            profiles=(profile,),
+        ),
+        regions=(RegionIR(outer=0),),
+        distance=thickness,
+        direction=target_direction,
+    )
+    sketch = SketchIR(
+        name="Hole",
+        plane=PlaneIR("XY"),
+        profiles=(
+            CircleProfileIR(
+                8,
+                center=(width / 2, (depth - spacing) / 2),
+            ),
+        ),
+        support=SketchSupportIR(target=base, parent="top"),
+    )
+    return ExtrudeIR(
+        sketch=sketch,
+        regions=(RegionIR(outer=0),),
+        distance=None,
+        direction="negative",
+        operation="cut",
+        target=base,
+        through_all=True,
+    )
+
+
 def attached_circle_join(*, parent="top", direction="positive"):
     base = circle_extrude(100, 10)
     sketch = SketchIR(
@@ -1077,6 +1129,94 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         ):
             compile_ir(model, "UnsupportedExtrudeTool")
 
+
+    def test_rectangle_extrude_target_supports_attached_circle_through_all(self):
+        width = Parameter("width", 100)
+        depth = Parameter("depth", 60)
+        thickness = Parameter("thickness", 10)
+        spacing = Parameter("spacing", 40)
+        root = rectangle_target_attached_circle_through_all_cut(
+            width=width,
+            depth=depth,
+            thickness=thickness,
+            spacing=spacing,
+        )
+        document = compile_ir(
+            ModelIR(
+                root=root,
+                parameters=(
+                    ParameterIR("width", 100),
+                    ParameterIR("depth", 60),
+                    ParameterIR("thickness", 10),
+                    ParameterIR("spacing", 40),
+                ),
+            ),
+            "AnchoredHoleSource",
+        )
+
+        base_sketch = document["commands"][-2]["def"]
+        base_extrude = document["commands"][-1]["def"]
+        self.assertEqual(base_sketch["type"], "sketch")
+        self.assertEqual(base_extrude["type"], "extrude")
+        self.assertEqual(base_extrude["operation"], "new_body")
+        self.assertEqual(
+            [row["type"] for row in base_sketch["dimensions"]],
+            [
+                "length", "length",
+                "horizontal_distance", "vertical_distance",
+                "horizontal_distance", "vertical_distance",
+            ],
+        )
+        self.assertIn("width", str(base_sketch["dimensions"][2]["value"]))
+        self.assertIn("depth", str(base_sketch["dimensions"][3]["value"]))
+        self.assertEqual(base_extrude["extent"], {
+            "type": "distance",
+            "distance": "thickness",
+        })
+
+        self.assertEqual(len(document["replay"]), 1)
+        stage = document["replay"][0]
+        self.assertEqual(stage["bind_single_body"], "body")
+        self.assertEqual(stage["bind_face"]["face"]["normal"], [0, 0, 1])
+        hole_sketch, cut = stage["commands"]
+        self.assertEqual(
+            [row["type"] for row in hole_sketch["def"]["dimensions"]],
+            ["horizontal_distance", "vertical_distance", "diameter"],
+        )
+        self.assertIn("width", str(hole_sketch["def"]["dimensions"][0]["value"]))
+        self.assertIn("depth", str(hole_sketch["def"]["dimensions"][1]["value"]))
+        self.assertIn("spacing", str(hole_sketch["def"]["dimensions"][1]["value"]))
+        self.assertEqual(cut["def"]["extent"], {"type": "through_all"})
+        self.assertTrue(cut["def"]["flip"])
+        self.assertEqual(cut["def"]["operation"], "cut")
+        self.assertEqual(cut["def"]["participants"], [{"$mitcad_bind": "body"}])
+
+    def test_rectangle_extrude_target_history_keeps_other_forms_fail_closed(self):
+        cases = (
+            rectangle_target_attached_circle_through_all_cut(
+                target_direction="symmetric",
+            ),
+            rectangle_target_attached_circle_through_all_cut(
+                target_direction="negative",
+            ),
+            rectangle_target_attached_circle_through_all_cut(
+                target_plane=PlaneIR("XZ"),
+            ),
+            rectangle_target_attached_circle_through_all_cut(
+                target_profile=RoundedRectangleProfileIR(100, 60, 5),
+            ),
+        )
+        for root in cases:
+            with self.subTest(target=root.target):
+                with self.assertRaisesRegex(
+                    ModelError,
+                    "qualified standalone CircleProfileIR Extrude or one positive "
+                    "finite XY RectangleProfileIR Extrude",
+                ):
+                    compile_ir(
+                        ModelIR(root=root, parameters=()),
+                        "UnsupportedRectangleTarget",
+                    )
 
     def test_top_attached_circle_join_binds_native_face_and_body(self):
         document = compile_ir(
