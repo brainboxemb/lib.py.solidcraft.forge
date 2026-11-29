@@ -9,19 +9,13 @@ from __future__ import annotations
 from fnmatch import fnmatchcase
 from math import isfinite
 
+from ...bounds import _AxisAlignedBounds
 from ...compiler import ModelError
 from ...core import (
     Expression,
     Parameter,
-    _DirectionSelector,
     _dim_abs,
-    _dim_add,
     _dim_sub,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
-    _cylinder_base_from_anchor,
-    _primitive_center_from_anchor,
-    _sphere_center_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
@@ -141,8 +135,6 @@ def _box_command(
     _require_positive(primitive.length, "box length")
     _require_positive(primitive.width, "box width")
     _require_positive(primitive.height, "box height")
-    selector = _DirectionSelector(node.anchor)
-
     params = {
         "length": command_value(primitive.length),
         "width": command_value(primitive.width),
@@ -162,13 +154,11 @@ def _box_command(
             for value in _origin_box_corner(primitive, node.anchor)
         ]
     else:
-        corner = _box_corner_from_anchor(
+        corner = _AxisAlignedBounds.box(
             primitive.length,
             primitive.width,
             primitive.height,
-            node.point,
-            selector,
-        )
+        ).minimum_corner_at(node.point, node.anchor)
         params["corner"] = [
             command_value(value)
             for value in corner
@@ -198,14 +188,11 @@ def _cylinder_command(
 
     _require_positive(primitive.height, "cylinder height")
     _require_positive(primitive.diameter, "cylinder diameter")
-    selector = _DirectionSelector(node.anchor)
-    base = _cylinder_base_from_anchor(
+    base = _AxisAlignedBounds.cylinder(
         primitive.height,
         primitive.diameter,
         primitive.axis,
-        node.point,
-        selector,
-    )
+    ).axis_base_at(node.point, node.anchor, primitive.axis)
     params = {
         "height": command_value(primitive.height),
         "diameter": command_value(primitive.diameter),
@@ -237,12 +224,10 @@ def _cone_command(
     if pv(primitive.top_diameter) < 0:
         raise ModelError("cone top diameter must be zero or positive")
 
-    base = _cone_base_from_anchor(
+    base = _AxisAlignedBounds.axial(
         primitive.height,
         primitive.axis,
-        node.point,
-        _DirectionSelector(node.anchor),
-    )
+    ).axis_base_at(node.point, node.anchor, primitive.axis)
     params = {
         "height": command_value(primitive.height),
         "diameter": command_value(primitive.diameter),
@@ -270,12 +255,9 @@ def _sphere_command(
             "SolidCraft sphere lowering requires PlacementIR(SphereIR)"
         )
     _require_positive(primitive.radius, "sphere radius")
-    selector = _DirectionSelector(node.anchor)
-    center = _sphere_center_from_anchor(
+    center = _AxisAlignedBounds.sphere(
         primitive.radius,
-        node.point,
-        selector,
-    )
+    ).center_at(node.point, node.anchor)
     params = {
         "radius": command_value(primitive.radius),
         "center": [command_value(value) for value in center],

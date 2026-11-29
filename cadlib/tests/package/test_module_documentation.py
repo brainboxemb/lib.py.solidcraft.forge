@@ -15,6 +15,7 @@ class ModuleDocumentationTests(unittest.TestCase):
             "__main__.py",
             "assembly.py",
             "assembly_ir.py",
+            "bounds.py",
             "cadmath.py",
             "configurations.py",
             "core.py",

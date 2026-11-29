@@ -7,86 +7,9 @@ Lifecycle: Active frontend owner; primitive placement math must stay typed and b
 
 from dataclasses import FrozenInstanceError
 
+from ..bounds import _AxisAlignedBounds
 from .selectors import Anchor, Axis, _direction_selector
-from .scalars import _dim_add, half
-from .shape import Shape, TypedShape, feature
-
-
-def _box_corner_from_anchor(length, width, height, point, anchor):
-    """Return a Box minimum corner when one box anchor is placed at point."""
-    vector = _direction_selector(anchor).vector
-    dimensions = (length, width, height)
-    corner = []
-    for coordinate, dimension, side in zip(point, dimensions, vector):
-        if side < 0:
-            corner.append(coordinate)
-        elif side > 0:
-            corner.append(_dim_add(coordinate, -dimension))
-        else:
-            corner.append(_dim_add(coordinate, -half(dimension)))
-    return tuple(corner)
-
-
-def _primitive_center_from_anchor(extents, point, anchor):
-    """Resolve a primitive center from an anchor on its world XYZ bounds."""
-    vector = _direction_selector(anchor).vector
-    return tuple(
-        _dim_add(
-            coordinate,
-            half(extent) if side < 0 else -half(extent) if side > 0 else 0,
-        )
-        for coordinate, extent, side in zip(point, extents, vector)
-    )
-
-
-def _cylinder_base_from_anchor(height, diameter, axis, point, anchor):
-    """Resolve a cylinder axial base point from one world-space anchor."""
-    extents = {
-        "X": (height, diameter, diameter),
-        "Y": (diameter, height, diameter),
-        "Z": (diameter, diameter, height),
-    }[axis]
-    center = _primitive_center_from_anchor(extents, point, anchor)
-    selector = _direction_selector(anchor)
-    index = {"X": 0, "Y": 1, "Z": 2}[axis]
-    base = list(center)
-    axial_side = selector.vector[index]
-    if axial_side < 0:
-        base[index] = point[index]
-    elif axial_side > 0:
-        base[index] = _dim_add(point[index], -height)
-    else:
-        base[index] = _dim_add(point[index], -half(height))
-    return tuple(base)
-
-
-def _cone_base_from_anchor(height, axis, point, anchor):
-    """Resolve a cone/frustum base point from an unambiguous axial anchor."""
-    selector = _direction_selector(anchor)
-    index = {"X": 0, "Y": 1, "Z": 2}[axis]
-    if any(side != 0 for i, side in enumerate(selector.vector) if i != index):
-        raise ValueError(
-            "Cone anchor must be CENTER or an axial end for the selected axis"
-        )
-    base = list(point)
-    axial_side = selector.vector[index]
-    if axial_side > 0:
-        base[index] = _dim_add(base[index], -height)
-    elif axial_side == 0:
-        base[index] = _dim_add(base[index], -half(height))
-    return tuple(base)
-
-
-def _sphere_center_from_anchor(radius, point, anchor):
-    """Resolve a sphere center from one tangent/center anchor."""
-    vector = _direction_selector(anchor).vector
-    return tuple(
-        _dim_add(
-            coordinate,
-            radius if side < 0 else -radius if side > 0 else 0,
-        )
-        for coordinate, side in zip(point, vector)
-    )
+from .shape import TypedShape
 
 
 class Primitive(TypedShape):
@@ -103,7 +26,7 @@ class Primitive(TypedShape):
         return self._center_at((0, 0, 0))
 
     def _center_at(self, point):
-        raise NotImplementedError
+        return self._bounds.center_at(point, self.anchor.vector)
 
     def _with_anchor(self, anchor):
         raise NotImplementedError
@@ -118,24 +41,16 @@ class BoxPrimitive(Primitive):
         object.__setattr__(self, "length", length)
         object.__setattr__(self, "width", width)
         object.__setattr__(self, "thickness", thickness)
+        object.__setattr__(
+            self,
+            "_bounds",
+            _AxisAlignedBounds.box(length, width, thickness),
+        )
         object.__setattr__(self, "anchor", selector)
         super().__init__("box", (length, width, thickness, selector))
 
-    def _center_at(self, point):
-        return _primitive_center_from_anchor(
-            (self.length, self.width, self.thickness),
-            point,
-            self.anchor,
-        )
-
     def _corner_at(self, point):
-        return _box_corner_from_anchor(
-            self.length,
-            self.width,
-            self.thickness,
-            point,
-            self.anchor,
-        )
+        return self._bounds.minimum_corner_at(point, self.anchor.vector)
 
     def _with_anchor(self, anchor):
         return BoxPrimitive(self.length, self.width, self.thickness, anchor)
@@ -150,11 +65,9 @@ class SpherePrimitive(Primitive):
     def __init__(self, radius, anchor):
         selector = _direction_selector(anchor)
         object.__setattr__(self, "radius", radius)
+        object.__setattr__(self, "_bounds", _AxisAlignedBounds.sphere(radius))
         object.__setattr__(self, "anchor", selector)
         super().__init__("sphere", (radius, selector))
-
-    def _center_at(self, point):
-        return _sphere_center_from_anchor(self.radius, point, self.anchor)
 
     def _with_anchor(self, anchor):
         return SpherePrimitive(self.radius, anchor)
@@ -177,27 +90,22 @@ class CylinderPrimitive(Primitive):
         object.__setattr__(self, "diameter", diameter)
         object.__setattr__(self, "height", height)
         object.__setattr__(self, "axis", axis)
+        object.__setattr__(
+            self,
+            "_bounds",
+            _AxisAlignedBounds.cylinder(height, diameter, axis.value),
+        )
         object.__setattr__(self, "anchor", selector)
         super().__init__(
             "cylinder",
             (height, diameter, axis.value, selector),
         )
 
-    def _center_at(self, point):
-        extents = {
-            Axis.X: (self.height, self.diameter, self.diameter),
-            Axis.Y: (self.diameter, self.height, self.diameter),
-            Axis.Z: (self.diameter, self.diameter, self.height),
-        }[self.axis]
-        return _primitive_center_from_anchor(extents, point, self.anchor)
-
     def _base_at(self, point):
-        return _cylinder_base_from_anchor(
-            self.height,
-            self.diameter,
-            self.axis.value,
+        return self._bounds.axis_base_at(
             point,
-            self.anchor,
+            self.anchor.vector,
+            self.axis.value,
         )
 
     def _with_anchor(self, anchor):
@@ -223,11 +131,24 @@ class ConePrimitive(Primitive):
                 "Cone axis must be Axis.X, Axis.Y or Axis.Z"
             ) from exc
         selector = _direction_selector(anchor)
-        _cone_base_from_anchor(height, axis.value, (0, 0, 0), selector)
+        index = {Axis.X: 0, Axis.Y: 1, Axis.Z: 2}[axis]
+        if any(
+            side != 0
+            for i, side in enumerate(selector.vector)
+            if i != index
+        ):
+            raise ValueError(
+                "Cone anchor must be CENTER or an axial end for the selected axis"
+            )
         object.__setattr__(self, "diameter", diameter)
         object.__setattr__(self, "top_diameter", top_diameter)
         object.__setattr__(self, "height", height)
         object.__setattr__(self, "axis", axis)
+        object.__setattr__(
+            self,
+            "_bounds",
+            _AxisAlignedBounds.axial(height, axis.value),
+        )
         object.__setattr__(self, "anchor", selector)
         super().__init__(
             "cone",
@@ -235,18 +156,11 @@ class ConePrimitive(Primitive):
         )
 
     def _base_at(self, point):
-        return _cone_base_from_anchor(
-            self.height,
-            self.axis.value,
+        return self._bounds.axis_base_at(
             point,
-            self.anchor,
+            self.anchor.vector,
+            self.axis.value,
         )
-
-    def _center_at(self, point):
-        base = list(self._base_at(point))
-        index = {Axis.X: 0, Axis.Y: 1, Axis.Z: 2}[self.axis]
-        base[index] = _dim_add(base[index], half(self.height))
-        return tuple(base)
 
     def _with_anchor(self, anchor):
         return ConePrimitive(

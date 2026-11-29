@@ -9,19 +9,13 @@ from __future__ import annotations
 from fnmatch import fnmatchcase
 from math import isfinite
 
+from ...bounds import _AxisAlignedBounds
 from ...compiler import ModelError
 from ...core import (
     Expression,
     Parameter,
-    _DirectionSelector,
     _dim_abs,
-    _dim_add,
     _dim_sub,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
-    _cylinder_base_from_anchor,
-    _primitive_center_from_anchor,
-    _sphere_center_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
@@ -145,13 +139,11 @@ def _parallel_box_edge_picks(
         )
 
     primitive = node.primitive
-    corner = _box_corner_from_anchor(
+    corner = _AxisAlignedBounds.box(
         primitive.length,
         primitive.width,
         primitive.height,
-        node.point,
-        _DirectionSelector(node.anchor),
-    )
+    ).minimum_corner_at(node.point, node.anchor)
     x, y, z = (pv(value) for value in corner)
     length = pv(primitive.length)
     width = pv(primitive.width)
@@ -175,19 +167,13 @@ def _typed_rectangular_base(node: BodyIR):
     """Return stable rectangular-base semantics from typed body history."""
     if isinstance(node, PlacementIR) and isinstance(node.primitive, BoxIR):
         primitive = node.primitive
-        selector = _DirectionSelector(node.anchor)
-        corner = _box_corner_from_anchor(
+        bounds = _AxisAlignedBounds.box(
             primitive.length,
             primitive.width,
             primitive.height,
-            node.point,
-            selector,
         )
-        center = _primitive_center_from_anchor(
-            (primitive.length, primitive.width, primitive.height),
-            node.point,
-            selector,
-        )
+        corner = bounds.minimum_corner_at(node.point, node.anchor)
+        center = bounds.center_at(node.point, node.anchor)
         return (
             primitive.length,
             primitive.width,
