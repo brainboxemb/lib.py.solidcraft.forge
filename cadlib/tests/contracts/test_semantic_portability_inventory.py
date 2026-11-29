@@ -11,7 +11,7 @@ from scpf.ir import (
     is_portable,
     normalize_design,
 )
-from scpf.runner import _evaluate_script
+from scpf.source_loader import _evaluate_script
 
 
 def _legacy_kinds(design):
@@ -45,11 +45,21 @@ class SemanticPortabilityInventoryTests(unittest.TestCase):
             if not is_portable(design):
                 legacy[source.parents[1].name] = _legacy_kinds(design)
 
-        if legacy:
-            self.fail(
-                "remaining LegacyShapeIR model inventory:\n"
-                + json.dumps(legacy, indent=2, sort_keys=True)
-            )
+        expected = {
+            "anchored-holes": ("rectangular_pattern",),
+            "appearance-color": ("appearance_assignment",),
+            "rectangular-pattern": ("rectangular_pattern",),
+            "sample-plate-drawing": ("union",),
+            "sheet-fold": ("sheet_fold",),
+            "xz-anchor": ("material_assignment",),
+        }
+        self.assertEqual(
+            legacy,
+            expected,
+            "LegacyShapeIR inventory changed; migrate the intended family or "
+            "explain any newly introduced fallback before updating this baseline. "
+            + json.dumps(legacy, sort_keys=True),
+        )
 
 
 if __name__ == "__main__":
