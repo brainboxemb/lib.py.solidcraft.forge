@@ -1,8 +1,15 @@
 """OO body-history authoring -> semantic IR contracts."""
 import unittest
 
-from scpf import Anchor, Box, Faces, Parameter
-from scpf.ir import PlacementIR, ShellIR, normalize_shape
+from scpf import Anchor, Box, Cylinder, Faces, Parameter, Rectangle2D, Sketch, Sphere
+from scpf.ir import (
+    BooleanIR,
+    LegacyShapeIR,
+    PlacementIR,
+    ShellIR,
+    TranslationIR,
+    normalize_shape,
+)
 
 
 class BodyAuthoringIRTests(unittest.TestCase):
