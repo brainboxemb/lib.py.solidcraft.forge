@@ -4,6 +4,7 @@ modules: []
 library: true
 library_tests:
   - backends/mitcad/test_operations.py
+  - ir/test_sketch.py
 models:
   - box-attached-circle-through-all
 api_probes: []
