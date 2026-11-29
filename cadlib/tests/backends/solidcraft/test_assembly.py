@@ -1,10 +1,11 @@
 """SolidCraft AssemblyIR lowering starts at persisted semantic design."""
+from dataclasses import replace
 import unittest
 
 from scpf.assembly_ir import AssemblyIR
 from scpf.backends import get_backend
 from scpf.backends.solidcraft.assembly import compile_configured_ir, compile_ir
-from scpf.ir import dumps_semantic_design
+from scpf.ir import ParameterDriveIR, dumps_semantic_design
 
 from .._support import persisted_design
 
@@ -84,6 +85,42 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
             {"param:spacing": "80"},
         )
         self.assertEqual(commands[-1]["command"], "config.table")
+
+
+    def test_configured_assembly_drive_lowers_from_semantic_ir(self):
+        design = persisted_design("configured_assembly")
+        configured = replace(
+            design,
+            configuration=replace(
+                design.configuration,
+                drives=(
+                    ParameterDriveIR(
+                        "Installed",
+                        "spacing",
+                        "72 mm",
+                    ),
+                ),
+            ),
+        )
+
+        document = compile_configured_ir(
+            configured,
+            "ConfiguredAssembly",
+        )
+        rule = next(
+            row["params"]["rule"]
+            for row in document["commands"]
+            if row["command"] == "config.rule"
+        )
+        self.assertEqual(rule["name"], "Installed")
+        self.assertEqual(
+            rule["effect"],
+            {
+                "type": "drive_parameter",
+                "parameter": "spacing",
+                "expression": "72 mm",
+            },
+        )
 
 
 if __name__ == "__main__":
