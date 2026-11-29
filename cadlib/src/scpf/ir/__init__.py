@@ -68,6 +68,7 @@ from .operations import (
     ParallelEdgeSetIR,
     ProfileEdgeSetIR,
     RevolveIR,
+    SolidTransformIR,
 )
 from .features import (
     BossFeatureIR,
@@ -172,6 +173,7 @@ __all__ = [
     "RegionIR",
     "RectangularPatternIR",
     "RevolveIR",
+    "SolidTransformIR",
     "ScalarBinaryIR",
     "ScalarExpressionIR",
     "ScalarFunctionIR",
