@@ -760,6 +760,27 @@ def _encode_design_value(value):
             "fields": payload,
         }
 
+    from ..assembly_ir import AssemblyIR
+    if isinstance(value, AssemblyIR):
+        omitted_defaults = {
+            "drawings": (),
+            "exploded_views": (),
+            "exploded_display": None,
+            "exploded_display_set": False,
+        }
+        payload = {
+            field.name: _encode_design_value(getattr(value, field.name))
+            for field in fields(value)
+            if (
+                field.name not in omitted_defaults
+                or getattr(value, field.name) != omitted_defaults[field.name]
+            )
+        }
+        return {
+            "$type": "AssemblyIR",
+            "fields": payload,
+        }
+
     _by_tag, tag_by_type = _design_type_maps()
     value_type = type(value)
     tag = tag_by_type.get(value_type)
