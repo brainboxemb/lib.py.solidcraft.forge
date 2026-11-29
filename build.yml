@@ -3,6 +3,7 @@ branch: issue/711-unified-semantic-pipeline
 modules: []
 library: true
 library_tests:
+  - frontend
   - ir
   - compiler
   - backends
