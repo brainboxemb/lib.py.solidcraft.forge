@@ -1,10 +1,9 @@
 """OO sheet-metal authoring -> semantic IR contracts."""
 import unittest
 
-from scpf import Parameter, Rectangle2D, Sketch
+from scpf import Hole, Parameter, Rectangle2D, Sketch
 from scpf.ir import (
     BoxIR,
-    FeaturePlacementIR,
     HoleIR,
     PlacementIR,
     PlaneIR,
@@ -204,21 +203,16 @@ class SheetMetalAuthoringIRTests(unittest.TestCase):
     def test_general_body_features_can_still_target_sheet_material(self):
         with Sketch(name="DrilledBlank", plane="XY") as blank:
             Rectangle2D(80, 40)
-        base = normalize_shape(
-            blank.sheet_metal(thickness=2, bend_radius=2)
-        ).root
-        hole = HoleIR(
-            target=base,
-            placement=FeaturePlacementIR(
-                mode="absolute",
-                point=(0, 0, 2),
-            ),
-            hole_type="simple",
-            diameter=5,
+        sheet = blank.sheet_metal(thickness=2, bend_radius=2)
+        model = normalize_shape(
+            sheet + Hole(
+                d=5,
+                direction=(0, 0, -1),
+            ).at(0, 0, 2)
         )
-        self.assertIs(hole.target, base)
-        self.assertIsInstance(hole.target, SheetBodyIR)
-        self.assertNotIsInstance(hole, SheetBodyIR)
+        self.assertIsInstance(model.root, HoleIR)
+        self.assertIsInstance(model.root.target, SheetBodyIR)
+        self.assertNotIsInstance(model.root, SheetBodyIR)
 
 if __name__ == "__main__":
     unittest.main()
