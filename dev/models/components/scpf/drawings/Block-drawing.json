@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "2wrf1by1qtq15",
+  "id": "dz47j4x8kgkyt",
   "language": "en",
   "line_group": "0.5",
   "name": "Block drawing",
@@ -22,14 +22,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "9qq530hax9jcf"
+        "source": "0k1z06a21q0a3"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "03zzjxpr0bb75",
+      "id": "esf5zkpd642q7",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -726,7 +726,7 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "2r5dgc0crdrs7",
+          "id": "bkgwy57n15jfr",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -734,27 +734,27 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "5wtaa31v4ee36",
-          "kind": "projected",
-          "label": "Right of Front",
-          "notes": [],
-          "parent": "2r5dgc0crdrs7",
-          "side": "right"
-        },
-        {
-          "balloons": [],
-          "dimensions": [],
-          "id": "d6hqgdq5daan3",
+          "id": "5yhbb5b95g86e",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "2r5dgc0crdrs7",
+          "parent": "bkgwy57n15jfr",
           "side": "above"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "4ya19mg9xjndk",
+          "id": "dfa76nwgfqz1j",
+          "kind": "projected",
+          "label": "Right of Front",
+          "notes": [],
+          "parent": "bkgwy57n15jfr",
+          "side": "right"
+        },
+        {
+          "balloons": [],
+          "dimensions": [],
+          "id": "ce1adcnm4mw7m",
           "kind": "base",
           "label": "Iso front right",
           "notes": []
@@ -764,7 +764,7 @@
   ],
   "sources": [
     {
-      "id": "9qq530hax9jcf"
+      "id": "0k1z06a21q0a3"
     }
   ],
   "symbols": [],
