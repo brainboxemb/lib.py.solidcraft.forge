@@ -6,6 +6,33 @@ from scpf.ir import PlacementIR, ShellIR, normalize_shape
 
 
 class BodyAuthoringIRTests(unittest.TestCase):
+    def test_translation_matrix_preserves_recursive_body_order(self):
+        primitive = normalize_shape(Box(20, 10, 6).move(x=10, y=-4, z=3))
+        self.assertIsInstance(primitive.root, PlacementIR)
+        self.assertEqual(primitive.root.point, (10, -4, 3))
+
+        cases = (
+            ("join", Box(20, 20, 10) + Sphere(6)),
+            ("cut", Box(20, 20, 10) - Cylinder(d=5, h=14)),
+            ("intersect", Box(20, 20, 10) & Sphere(8)),
+        )
+        for operation, body in cases:
+            with self.subTest(operation=operation):
+                model = normalize_shape(body.move(x=7, y=-3, z=2))
+                self.assertIsInstance(model.root, TranslationIR)
+                self.assertEqual(model.root.offset, (7, -3, 2))
+                self.assertIsInstance(model.root.body, BooleanIR)
+                self.assertEqual(model.root.body.operation, operation)
+
+        nested = normalize_shape(
+            (Box(20, 20, 10) - Cylinder(d=5, h=14))
+            .move(x=5, z=2)
+            .move(x=7, y=3, z=-1)
+        )
+        self.assertIsInstance(nested.root, TranslationIR)
+        self.assertEqual(nested.root.offset, (12, 3, 1))
+        self.assertNotIsInstance(nested.root.body, TranslationIR)
+
     def test_shell_is_typed_body_history_with_semantic_open_face(self):
         wall = Parameter("wall", 2)
         model = normalize_shape(
