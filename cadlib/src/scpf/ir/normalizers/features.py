@@ -331,7 +331,10 @@ def _portable_plastic_feature(
     if not isinstance(target, BodyIR):
         return None
 
-    while tool_shape.kind == "exported_feature":
+    while (
+        isinstance(tool_shape, ExportedFeatureShape)
+        or _legacy_shape_kind(tool_shape, "exported_feature")
+    ):
         if isinstance(tool_shape, ExportedFeatureShape):
             tool_shape = tool_shape.source
         else:
