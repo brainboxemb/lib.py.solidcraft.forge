@@ -89,6 +89,7 @@ class MergePolicyTests(unittest.TestCase):
         api.return_value = [
             {"filename": "AGENTS.md"},
             {"filename": "docs/plan.md"},
+            {"filename": "docs/log.md"},
             {"filename": "docs/handoff.md"},
         ]
         require_main_governance_paths("owner/repo", 25, "token")
