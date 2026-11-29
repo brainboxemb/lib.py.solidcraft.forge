@@ -1,10 +1,10 @@
 schema: 1
-branch: issue/782-mitcad-attached-through-all
+branch: issue/787-mitcad-box-attached-through-all
 modules: [ci]
 library: true
 library_tests:
   - backends/mitcad/test_operations.py
 models:
-  - attached-circle-through-all
+  - box-attached-circle-through-all
 api_probes: []
 tasks: [test]
