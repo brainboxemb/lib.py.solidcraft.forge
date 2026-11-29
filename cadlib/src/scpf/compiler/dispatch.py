@@ -10,8 +10,14 @@ def compile_model_with_dependencies(shape: Shape, name: str):
     from ..backends import get_backend
     from ..ir import normalize_design
 
+    try:
+        design = normalize_design(shape)
+    except ValueError as exc:
+        from .errors import ModelError
+        raise ModelError(str(exc)) from exc
+
     return get_backend("solidcraft").compile_design(
-        normalize_design(shape),
+        design,
         name,
     )
 
