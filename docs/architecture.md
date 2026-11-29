@@ -198,7 +198,8 @@ Semantic IR has explicit physical ownership below `cadlib/src/scpf/ir/`:
   `SheetPerforateIR` require an existing `SheetBodyIR` base. Generic body
   features keep normal `BodyIR` polymorphism and may target sheet material,
   but do not make an ordinary solid a sheet-history base.
-- `body.py`: generic body-history composition and legacy boundary;
+- `body.py`: generic body-history composition, including typed taper history,
+  and the bounded legacy boundary;
 - `configuration.py`: semantic feature identity, configurations and model IR;
 - `normalizers/`: matching values, placement, profiles, sketch, operations,
   features, sheet-metal, body-history and configuration normalization domains;
