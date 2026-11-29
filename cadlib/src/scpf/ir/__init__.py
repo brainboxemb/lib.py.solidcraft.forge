@@ -101,6 +101,7 @@ from .configuration import (
     NamedFeatureIR,
     ParameterCellIR,
     ParameterColumnIR,
+    ParameterDriveIR,
     SuppressionColumnIR,
 )
 from .normalizers.configuration import normalize_configured_design, resolve_feature_ref
@@ -150,6 +151,7 @@ __all__ = [
     "ConfigurationRowIR",
     "ParameterCellIR",
     "ParameterColumnIR",
+    "ParameterDriveIR",
     "SuppressionColumnIR",
     "IRNode",
     "LegacyShapeIR",
