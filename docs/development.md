@@ -12,6 +12,12 @@ repository branch/runtime/root configuration belongs in `ci.yml`.
 Integrate through the repository merge policy. The exact mandatory `/merge`
 and conflict-recovery rules live in `AGENTS.md`.
 
+## Python coding style
+
+Use `coding-style.md` for Forge Python conventions. It adopts the Google
+Python Style Guide as the general baseline and documents only Forge-specific
+ownership, module-header and public/domain-first ordering rules.
+
 ## Tests and evidence
 
 Before adding or moving Python code/tests, use `python-code-map.md` and

@@ -1,4 +1,9 @@
-"""SolidCraft assembly command/namespacing helpers shared by lowering paths."""
+"""Own SolidCraft assembly command and namespacing helpers.
+
+Inputs: semantic assembly lowering values and logical replay references.
+Outputs: backend-private command fragments and stable logical namespaces.
+Lifecycle: Active SolidCraft backend support owner; it owns no authoring semantics.
+"""
 import re
 
 from ...compiler.errors import ModelError

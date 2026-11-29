@@ -1,8 +1,8 @@
-"""Reusable-model decorators and reflection owned by the frontend layer.
+"""Own reusable-model decorators and frontend class reflection.
 
-This module owns the public component and assembly authoring factories and
-the reflection that turns user model classes into reusable Forge definitions.
-Script execution remains owned by scpf.runner.
+Inputs: user component/assembly classes and their authored build/configuration members.
+Outputs: reusable frontend definitions and Assembly authoring factories.
+Lifecycle: Active frontend owner; source execution remains owned by scpf.runner.
 """
 
 from dataclasses import dataclass, is_dataclass

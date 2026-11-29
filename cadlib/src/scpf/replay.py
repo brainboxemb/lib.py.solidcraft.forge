@@ -1,8 +1,8 @@
-"""Replay helpers for SCPF command documents.
+"""Own replay and late binding for backend command documents.
 
-A replay variable stands for a value returned by SolidCraft that a later
-SolidCraft command needs. The replay file keeps the variable symbolic; the
-per-run log records the concrete value returned by SolidCraft.
+Inputs: symbolic replay documents whose logical variables refer to backend-returned values.
+Outputs: phased execution commands and per-run bindings to concrete native identities/values.
+Lifecycle: Active replay owner; it never predicts backend-assigned identity.
 """
 import hashlib
 import json

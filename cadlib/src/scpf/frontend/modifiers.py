@@ -1,4 +1,9 @@
-"""Typed frontend body-modifier authoring objects."""
+"""Own typed body-modifier authoring objects.
+
+Inputs: typed shapes, topology selectors and modifier dimensions.
+Outputs: immutable Fillet, Chamfer and Shell frontend history objects.
+Lifecycle: Active frontend owner.
+"""
 
 from .scalars import _pv
 from .selectors import Edges, Faces, _feature_edge_selection

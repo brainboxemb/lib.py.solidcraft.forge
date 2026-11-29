@@ -1,4 +1,9 @@
-"""Legacy pattern and sheet parameter-unit bookkeeping."""
+"""Own legacy pattern and sheet parameter-unit bookkeeping.
+
+Inputs: retained compatibility parameter payloads in the legacy feature path.
+Outputs: unit/parameter bookkeeping needed by that compatibility compiler.
+Lifecycle: Legacy-retirement support owner; do not use for semantic IR.
+"""
 
 from math import isfinite
 from fnmatch import fnmatchcase

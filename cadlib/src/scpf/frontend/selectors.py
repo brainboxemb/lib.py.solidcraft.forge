@@ -1,4 +1,9 @@
-"""Anchors, directions, axes and topology-selection authoring."""
+"""Own anchors, directions, axes and topology-selection authoring intent.
+
+Inputs: direction/axis values and user-facing topology selector arguments.
+Outputs: typed backend-neutral selector values consumed by frontend domain objects.
+Lifecycle: Active frontend selector owner; it does not own primitive geometry math.
+"""
 
 from dataclasses import dataclass
 from enum import Enum

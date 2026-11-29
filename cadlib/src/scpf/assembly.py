@@ -1,7 +1,9 @@
-"""Assembly compilation facade over semantic AssemblyIR.
+"""Provide the Assembly compilation facade over semantic design IR.
 
-Core reusable geometry, configuration and final-design drawing/exploded
-presentation all cross the same semantic design boundary before backend lowering.
+Inputs: authored ModelInstance/Assembly values at the public compilation boundary.
+Outputs: backend compilation results after all geometry, configuration and
+drawing/exploded presentation cross the same semantic design boundary.
+Lifecycle: Active semantic compilation facade; backend lowering owns native details.
 """
 
 from .model_objects import Assembly, ModelInstance

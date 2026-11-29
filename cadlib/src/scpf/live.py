@@ -1,8 +1,8 @@
-"""Send compiled CAD commands to an already running SolidCraft desktop app.
+"""Send compiled CAD commands to an already-running SolidCraft desktop app.
 
-This is a small client for SolidCraft's *existing* authenticated control
-protocol, not an MCP server. It never starts a headless CAD session.
-
+Inputs: already-lowered command documents plus authenticated SolidCraft control settings.
+Outputs: responses from SolidCraft's existing control protocol; this module never starts headless CAD.
+Lifecycle: Active live-transport adapter, not an MCP server and not a lowering owner.
 Protocol: https://docs.solidcraft.io/dev/control-protocol.html
 """
 import json

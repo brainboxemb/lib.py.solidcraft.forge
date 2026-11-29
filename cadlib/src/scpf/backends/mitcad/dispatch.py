@@ -1,4 +1,9 @@
-"""Small Mitcad backend dispatcher over semantic IR domains."""
+"""Dispatch supported semantic IR domains to Mitcad lowering owners.
+
+Inputs: already-normalized semantic IR roots only.
+Outputs: Mitcad command documents plus declared backend dependencies.
+Lifecycle: Active Mitcad backend facade; it does not interpret frontend objects.
+"""
 from __future__ import annotations
 
 from math import isfinite

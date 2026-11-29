@@ -1,15 +1,14 @@
-"""Versioned JSON persistence for backend-neutral Forge semantic design.
+"""Own deterministic versioned persistence of Forge semantic designs.
 
-The historical ModelIR-v1 entrypoints remain strict compatibility wrappers.
-The semantic-design envelope also persists AssemblyIR and ConfiguredDesignIR
-without frontend object identity, backend/native ids or implementation module
-paths.
-
-Frontend Parameter/Expression instances still occur as scalar leaves in the
-current in-memory IR. Persisted documents encode only semantic parameter
-identity/value and typed scalar-expression trees; deserialization rehydrates
-the existing scalar compatibility values so current backends can consume the
-round-tripped semantic design unchanged.
+Inputs: ModelIR, AssemblyIR and ConfiguredDesignIR with backend-neutral values
+only. Frontend Parameter/Expression instances may still occur as scalar leaves
+in the current in-memory IR.
+Outputs: stable JSON envelopes and decoded semantic-design objects. Persisted
+documents encode semantic parameter identity/value and typed scalar-expression
+trees without frontend object identity, backend/native ids or implementation
+module paths; decoding rehydrates current scalar compatibility values.
+Lifecycle: Active persistence owner; historical ModelIR-v1 entrypoints remain
+strict compatibility wrappers.
 """
 from __future__ import annotations
 

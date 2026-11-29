@@ -1,4 +1,9 @@
-"""Shape authoring, feature scopes and feature-tree helpers."""
+"""Own the common Shape authoring facade and feature-scope mechanics.
+
+Inputs: typed frontend history objects and compatibility construction state.
+Outputs: fluent Shape/TypedShape behavior and feature-tree authoring helpers.
+Lifecycle: Active frontend base owner; kind/data is compatibility state, not new semantics.
+"""
 
 from contextvars import ContextVar
 from copy import copy

@@ -1,4 +1,9 @@
-"""SCPF: compile Python CAD models or replay command JSON in SolidCraft."""
+"""Provide the python -m scpf command-line entrypoint.
+
+Inputs: CLI arguments and trusted model source paths.
+Outputs: compiled backend documents through the normal scpf.runner execution path.
+Lifecycle: Active CLI facade; source loading, normalization and lowering remain in their owners.
+"""
 import argparse
 import json
 from pathlib import Path

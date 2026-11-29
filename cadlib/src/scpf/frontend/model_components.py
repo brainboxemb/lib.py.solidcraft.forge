@@ -1,8 +1,8 @@
-"""Reusable component-definition and occurrence authoring objects.
+"""Own reusable component definitions, occurrences and typed component bounds.
 
-This module owns reusable model definitions, occurrence placement/attachment,
-typed bounds and ModelInstance behavior. Public compatibility imports remain
-available through :mod:`scpf.model_objects`.
+Inputs: authored model classes, placements, anchors, parameters and attachment intent.
+Outputs: reusable definitions, ModelInstance values and occurrence relationships.
+Lifecycle: Active frontend owner; scpf.model_objects is only a compatibility facade.
 """
 from dataclasses import dataclass, field, replace
 import re

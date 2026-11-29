@@ -1,4 +1,9 @@
-"""Material/appearance normalization."""
+"""Normalize frontend presentation assignments into semantic IR.
+
+Inputs: material, appearance and display assignment frontend history.
+Outputs: backend-neutral presentation semantic nodes.
+Lifecycle: Active semantic normalizer.
+"""
 from __future__ import annotations
 
 from ...frontend.presentation import (

@@ -1,6 +1,8 @@
-"""Parameter and semantic value normalization.
+"""Normalize symbolic parameters and scalar values for semantic IR.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: frontend Parameters, Expressions and plain scalar values.
+Outputs: backend-neutral semantic scalar values with dependencies preserved.
+Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 

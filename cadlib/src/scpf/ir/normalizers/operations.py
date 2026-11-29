@@ -1,6 +1,8 @@
-"""Revolve, topology selector and modifier normalization.
+"""Normalize typed body operations, topology selectors and modifiers.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: frontend operation/history objects, selectors and normalized children.
+Outputs: backend-neutral operation and modifier semantic IR.
+Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 

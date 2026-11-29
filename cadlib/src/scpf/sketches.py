@@ -1,7 +1,8 @@
-"""Native SolidCraft sketch construction for primitive CAD profiles.
+"""Retain legacy SolidCraft sketch construction for primitive profile payloads.
 
-Each supported base shape returns its command list plus simple shape metadata.
-Feature operations (Hole, Fillet, join, cut) are handled separately.
+Inputs: compatibility sketch/profile data from retained compiler paths.
+Outputs: SolidCraft sketch command lists plus simple compatibility shape metadata.
+Lifecycle: Legacy-retirement support owner; active typed sketch lowering lives in backends.
 """
 from math import cos, isfinite, radians, sin
 from .core import (

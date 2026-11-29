@@ -1,4 +1,9 @@
-"""SolidCraft lowering for semantic material/display assignment."""
+"""Lower semantic material and display assignments to SolidCraft.
+
+Inputs: backend-neutral presentation IR and logical body/component references.
+Outputs: SolidCraft material, appearance and display commands.
+Lifecycle: Active SolidCraft backend owner.
+"""
 from __future__ import annotations
 
 from ...ir import AppearanceAssignmentIR, MaterialAssignmentIR, ModelIR

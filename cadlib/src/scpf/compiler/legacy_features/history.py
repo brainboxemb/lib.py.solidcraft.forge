@@ -1,4 +1,9 @@
-"""Legacy named-feature and native history identity lowering."""
+"""Own retained legacy named-feature and native-history identity lowering.
+
+Inputs: compatibility authored-history state from the legacy feature compiler.
+Outputs: legacy history bindings used only by retained compatibility lowering.
+Lifecycle: Legacy-retirement owner.
+"""
 
 from math import isfinite
 from fnmatch import fnmatchcase

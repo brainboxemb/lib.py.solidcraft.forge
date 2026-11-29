@@ -1,4 +1,9 @@
-"""Typed final-model configuration authoring metadata."""
+"""Own typed final-model configuration authoring metadata.
+
+Inputs: frontend configuration columns, rows, feature references and model state.
+Outputs: backend-neutral configuration authoring values for semantic normalization.
+Lifecycle: Active frontend owner.
+"""
 
 from dataclasses import dataclass
 from math import isfinite

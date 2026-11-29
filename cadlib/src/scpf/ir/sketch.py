@@ -1,6 +1,8 @@
-"""Sketch frame, relation and entity-graph semantic IR.
+"""Own sketch frame, relation and entity-graph semantic IR.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: normalized sketch planes, entities, constraints and sketch operations.
+Outputs: immutable backend-neutral sketch semantic nodes.
+Lifecycle: Active semantic-IR owner.
 """
 from __future__ import annotations
 

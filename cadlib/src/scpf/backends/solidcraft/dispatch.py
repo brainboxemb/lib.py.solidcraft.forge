@@ -1,4 +1,9 @@
-"""Small SolidCraft backend dispatcher over semantic IR domains."""
+"""Dispatch supported semantic IR domains to SolidCraft lowering owners.
+
+Inputs: already-normalized semantic IR roots only.
+Outputs: SolidCraft replay documents plus declared backend dependencies.
+Lifecycle: Active SolidCraft backend facade; it does not reinterpret frontend state.
+"""
 from __future__ import annotations
 
 from fnmatch import fnmatchcase

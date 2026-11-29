@@ -124,6 +124,14 @@ domains -> semantic IR normalizers. Convenience methods on `Shape` use local
 imports to construct the appropriate typed domain object without creating eager
 module cycles.
 
+Implementation modules document the same ownership boundary at file top.
+Active frontend, semantic-IR, backend and compiler-owner modules state their
+inputs, outputs/non-responsibilities and lifecycle in the module docstring.
+General Python conventions follow the Google Python Style Guide; Forge-specific
+module ordering and documentation rules live in `coding-style.md`. Source files
+prefer public/domain definitions before loose private implementation helpers
+unless Python definition-time semantics require otherwise.
+
 Implementation documentation follows the same ownership direction. Backend
 lowering functions may carry terse `@scpf.*` provenance directives in their
 docstrings that link reviewed public API intent to semantic IR and backend-native

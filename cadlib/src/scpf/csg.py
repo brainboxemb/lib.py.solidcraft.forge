@@ -1,6 +1,8 @@
-"""CSG primitive translation to native SolidCraft commands.
+"""Retain legacy CSG primitive translation to SolidCraft commands.
 
-This module is not a geometry engine. SolidCraft executes these operations.
+Inputs: compatibility primitive/CSG payloads from retained compiler paths.
+Outputs: SolidCraft command fragments; the native CAD engine owns resulting geometry.
+Lifecycle: Legacy-retirement support owner; new lowering belongs to semantic backends.
 """
 from .core import (
     Shape,

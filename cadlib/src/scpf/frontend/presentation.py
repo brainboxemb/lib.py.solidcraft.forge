@@ -1,4 +1,9 @@
-"""Typed frontend presentation/material authoring objects."""
+"""Own frontend material and appearance assignment objects.
+
+Inputs: typed shapes plus material, appearance, color and display intent.
+Outputs: immutable presentation-assignment history for semantic normalization.
+Lifecycle: Active frontend owner.
+"""
 
 from .shape import TypedShape
 

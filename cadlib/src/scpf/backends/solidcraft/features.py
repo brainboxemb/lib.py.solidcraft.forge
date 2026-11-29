@@ -1,4 +1,9 @@
-"""SolidCraft lowering for holes, plastic features and feature patterns."""
+"""Lower semantic holes, plastic features and feature patterns to SolidCraft.
+
+Inputs: typed semantic feature/pattern IR and logical body/history references.
+Outputs: native SolidCraft feature commands and backend-private bindings.
+Lifecycle: Active SolidCraft backend owner.
+"""
 from __future__ import annotations
 
 from fnmatch import fnmatchcase

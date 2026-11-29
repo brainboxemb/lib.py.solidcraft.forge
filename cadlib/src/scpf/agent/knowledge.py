@@ -1,4 +1,9 @@
-"""Release-matched, Forge-owned agent authoring knowledge."""
+"""Own release-matched Forge authoring knowledge for agent consumers.
+
+Inputs: packaged reviewed API metadata, topics and Forge modeling skill resources.
+Outputs: bounded discovery/read and exact API lookup tied to the installed Forge release.
+Lifecycle: Active agent-knowledge owner; transport/workspace policy belongs to the MCP host.
+"""
 from __future__ import annotations
 
 import hashlib

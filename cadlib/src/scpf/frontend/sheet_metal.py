@@ -1,4 +1,9 @@
-"""Typed frontend sheet-metal history objects."""
+"""Own typed sheet-metal authoring history.
+
+Inputs: typed shapes, sheet rules, edges/profiles and sheet-operation parameters.
+Outputs: immutable sheet-base, fold, flange, hem and related frontend history objects.
+Lifecycle: Active frontend owner.
+"""
 
 from math import isfinite
 

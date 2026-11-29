@@ -1,4 +1,9 @@
-"""SolidCraft lowering for semantic feature identity and configurations."""
+"""Lower semantic feature identity and configurations to SolidCraft.
+
+Inputs: ConfigurationIR, semantic feature references and lowered command history.
+Outputs: SolidCraft configuration commands and backend-private feature bindings.
+Lifecycle: Active SolidCraft backend owner; native identity stays backend-private.
+"""
 from __future__ import annotations
 
 import hashlib

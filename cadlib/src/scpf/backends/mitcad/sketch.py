@@ -1,4 +1,9 @@
-"""Mitcad lowering for sketches, reference geometry and sketch relations."""
+"""Lower semantic sketches and sketch relations to Mitcad.
+
+Inputs: SketchIR, reference geometry and qualified sketch relation nodes.
+Outputs: Mitcad sketch command arrays and backend-private references.
+Lifecycle: Active Mitcad backend owner.
+"""
 from __future__ import annotations
 
 from math import isfinite

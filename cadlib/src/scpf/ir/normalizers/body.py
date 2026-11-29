@@ -1,6 +1,8 @@
-"""Recursive body-history normalization and dispatch.
+"""Normalize recursive typed frontend body history into semantic IR.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: typed frontend body/history objects and already-normalized semantic children.
+Outputs: backend-neutral BodyIR trees for supported history.
+Lifecycle: Active semantic normalizer; unsupported intent fails closed.
 """
 from __future__ import annotations
 

@@ -1,4 +1,9 @@
-"""Legacy topology query, edge-selection and modifier lowering."""
+"""Lower retained legacy topology selection and modifier history.
+
+Inputs: compatibility topology/edge-selection state from the legacy feature path.
+Outputs: legacy SolidCraft topology queries and modifier command fragments.
+Lifecycle: Legacy-retirement owner; typed semantic selectors/modifiers are the active path.
+"""
 
 from math import isfinite
 from fnmatch import fnmatchcase

@@ -1,4 +1,9 @@
-"""Mitcad lowering for primitive semantic IR."""
+"""Lower primitive semantic IR to Mitcad native primitives.
+
+Inputs: typed primitive IR and semantic placement values.
+Outputs: Mitcad primitive command arrays and logical result references.
+Lifecycle: Active Mitcad backend owner.
+"""
 from __future__ import annotations
 
 from math import isfinite

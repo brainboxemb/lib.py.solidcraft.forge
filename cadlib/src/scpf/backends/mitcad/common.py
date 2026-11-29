@@ -1,4 +1,9 @@
-"""Shared Mitcad lowering helpers."""
+"""Own shared Mitcad semantic-lowering helpers.
+
+Inputs: semantic IR values and Mitcad command parameters.
+Outputs: Mitcad command fragments, logical references and backend errors.
+Lifecycle: Active Mitcad backend support owner.
+"""
 from __future__ import annotations
 
 from math import isfinite

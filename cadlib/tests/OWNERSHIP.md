@@ -11,6 +11,7 @@
 | backend document -> replay/binding | `tests/replay/` | geometry/topology claims |
 | trusted model source loading and runner orchestration | `tests/runner/` | frontend semantics and backend-owned lowering |
 | intentionally horizontal persisted contracts | `tests/contracts/` | real runtime unless the contract explicitly owns it |
+| package/static ownership and coding-style guards | `tests/package/` | runtime behavior |
 | sketch/configuration/named-feature composition crossing owners | focused domain tests + `integration/` | physical runtime proof |
 | assembly/model-object presentation | `integration/assembly/`, `integration/model_objects/` | physical runtime proof |
 | CLI/metadata/release/version | `tests/package/` | repository/release CI |

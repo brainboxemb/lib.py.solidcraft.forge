@@ -1,4 +1,9 @@
-"""Compatibility facade for compiler-owned legacy feature lowering."""
+"""Provide compatibility imports for compiler-owned legacy feature lowering.
+
+Inputs: retained legacy feature-lowering implementation names.
+Outputs: historical scpf.features names for compatibility consumers.
+Lifecycle: Compatibility facade; new feature semantics belong to frontend/IR/backends.
+"""
 
 from .compiler.legacy_features import (
     _is_pure_csg_tree,

@@ -1,6 +1,8 @@
-"""Primitive placement normalization.
+"""Normalize typed primitive placement into semantic placement IR.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: typed primitive objects, anchors and placement coordinates.
+Outputs: backend-neutral primitive/PlacementIR values preserving symbolic dimensions.
+Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 

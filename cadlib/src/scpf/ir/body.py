@@ -1,6 +1,8 @@
-"""Generic body-history semantic IR.
+"""Own generic body-history semantic IR composition.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: typed semantic body nodes and operation/history references.
+Outputs: immutable BodyIR history, including bounded compatibility nodes where required.
+Lifecycle: Active semantic-IR owner with an explicit legacy boundary.
 """
 from __future__ import annotations
 

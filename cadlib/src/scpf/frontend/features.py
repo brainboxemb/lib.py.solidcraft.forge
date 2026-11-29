@@ -1,4 +1,9 @@
-"""Public hole-family and plastic-feature authoring constructors."""
+"""Own public hole-family and plastic-feature authoring objects.
+
+Inputs: typed shapes, selectors, dimensions and feature parameters.
+Outputs: immutable frontend feature-history objects for semantic normalization.
+Lifecycle: Active frontend owner.
+"""
 
 from math import isfinite
 

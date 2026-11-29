@@ -1,6 +1,8 @@
-"""Sketch frame, relation, graph and extrude normalization.
+"""Normalize typed Sketch authoring into semantic sketch and operation IR.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: sketch frames, entities, relations, chains and sketch-derived frontend results.
+Outputs: backend-neutral SketchIR and related extrude/revolve semantic nodes.
+Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 

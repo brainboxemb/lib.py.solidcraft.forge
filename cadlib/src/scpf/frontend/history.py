@@ -1,4 +1,9 @@
-"""Typed frontend authored-history identity objects."""
+"""Own typed authored-history identity in the frontend layer.
+
+Inputs: typed shapes and authored feature names/references.
+Outputs: immutable exported/named feature wrappers for semantic normalization.
+Lifecycle: Active frontend owner.
+"""
 
 from .shape import TypedShape
 

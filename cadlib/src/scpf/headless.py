@@ -1,4 +1,9 @@
-"""Headless execution of SCPF replay documents through solidcraft-cli."""
+"""Execute SolidCraft replay documents through solidcraft-cli.
+
+Inputs: already-lowered SCPF replay documents and execution/output options.
+Outputs: headless SolidCraft execution results and persisted runtime artifacts.
+Lifecycle: Active execution adapter; it owns no authoring or semantic lowering.
+"""
 import json
 import os
 from pathlib import Path

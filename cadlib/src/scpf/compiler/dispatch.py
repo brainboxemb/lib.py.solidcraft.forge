@@ -1,4 +1,9 @@
-"""Compatibility compiler facade over the semantic design pipeline."""
+"""Provide the stable compiler compatibility facade over semantic design dispatch.
+
+Inputs: supported model/design values at the historical compiler entry boundary.
+Outputs: semantic backend dispatch results without owning backend lowering.
+Lifecycle: Compatibility facade; new semantics belong to frontend/IR/backend owners.
+"""
 from ..core import Shape
 
 
