@@ -253,15 +253,18 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 1. Continue bounded Mitcad backend parity against the already-complete semantic
    IR; do not start another general compiler/frontend architecture rewrite.
-2. #771, #775, #782, #787 and #791 are complete: centered
+2. #771, #775, #782, #787, #791 and #800 are complete: centered
    `RectangleProfileIR` finite extrusion, TOP-attached Circle join and
-   THROUGH_ALL cut, the `PlacementIR(BoxIR)` target generalization and fixed
-   attached `PolygonProfileIR` are qualified, with Mitcad end-to-end owner
-   evidence at 17 / 65. #800 is the current backend slice: remove the artificial
-   origin-only restriction for fixed `CircleProfileIR` centers while retaining
-   fail-closed parameter-driven centers, and strengthen the existing
-   `box-attached-circle-through-all` owner with a fixed X offset rather than
-   creating another physical owner.
+   THROUGH_ALL cut, the `PlacementIR(BoxIR)` target generalization, fixed
+   attached `PolygonProfileIR`, and fixed non-origin `CircleProfileIR`
+   centers with center-relative concentric region selection are qualified.
+   Mitcad end-to-end owner evidence remains 17 / 65 because #800 strengthened
+   an existing owner. #804 is the current backend slice: allow fixed non-origin
+   `RectangleProfileIR` centers in standalone finite Extrude, translate the
+   native solver seed geometry into that authored local frame, and use the same
+   center as the region selector. Reuse `rectangle-extrude`; keep
+   parameter-driven centers, attached Rectangle, RoundedRectangle/Slot and
+   PatternIR fail-closed until separately selected.
 3. For short-lived experimental product branches, use targeted host-side
    `build.yml.library_tests` plus only the physical owners needed for real
    runtime qualification. Product PRs do not edit `docs/ir-coverage.md`;
