@@ -67,6 +67,7 @@ from ...ir import (
     RectangularPatternIR,
     RevolveIR,
     SolidTransformIR,
+    TaperIR,
     RoundedRectangleProfileIR,
     SketchRelationsIR,
     SketchIR,
@@ -120,6 +121,7 @@ from .sketch import (
     _solidcraft_profile_commands,
     _solidcraft_sketch_graph_commands,
     _solidcraft_axis,
+    _solidcraft_dimension_sum,
 )
 
 _FACE_NORMALS = {
@@ -172,6 +174,95 @@ def _fillet_commands(model: ModelIR, node: FilletIR, name: str) -> list[dict]:
             body=name,
         ),
     ]
+
+
+def _taper_commands(
+    model: ModelIR,
+    node: TaperIR,
+    name: str,
+) -> list[dict]:
+    """Lower semantic Box taper to native Extrude + Loft history."""
+    base = node.base
+    if not isinstance(base, PlacementIR) or not isinstance(base.primitive, BoxIR):
+        raise ModelError("portable SolidCraft TaperIR requires one placed BoxIR")
+    box = base.primitive
+    _require_positive(box.length, "taper length")
+    _require_positive(box.width, "taper width")
+    _require_positive(box.height, "taper height")
+    if not 0 < pv(node.from_z) < pv(box.height):
+        raise ModelError("taper start lies outside the box")
+    if not 0 < 2 * pv(node.inset) < min(pv(box.length), pv(box.width)):
+        raise ModelError("taper inset is too large")
+
+    x0, y0, z0 = _box_corner_from_anchor(
+        box.length,
+        box.width,
+        box.height,
+        base.point,
+        base.anchor,
+    )
+    x1 = _solidcraft_dimension_sum(x0, box.length)
+    y1 = _solidcraft_dimension_sum(y0, box.width)
+    z_start = _solidcraft_dimension_sum(z0, node.from_z)
+    z_end = _solidcraft_dimension_sum(z0, box.height)
+
+    front = f"{name} footprint"
+    rear_start = f"{name} rear start"
+    rear_end = f"{name} rear perimeter"
+
+    def sketch_rectangle(sketch_name, offset, p0, p1):
+        plane = {"plane": "XY", "name": sketch_name}
+        if pv(offset) != 0 or parameters_in(offset):
+            plane["offset"] = command_value(offset)
+        return [
+            _command("sketch.create", **plane),
+            _command(
+                "sketch.rectangle.two_point",
+                p0=[command_value(value) for value in p0],
+                p1=[command_value(value) for value in p1],
+            ),
+            _command("sketch.finish"),
+        ]
+
+    commands = sketch_rectangle(front, z0, [x0, y0], [x1, y1])
+    commands.append(
+        _command(
+            "solid.extrude",
+            distance=_role_command_value(model, node.from_z, "length"),
+            body_name=name,
+        )
+    )
+    commands.extend(
+        sketch_rectangle(
+            rear_start,
+            z_start,
+            [x0, y0],
+            [x1, y1],
+        )
+    )
+    commands.extend(
+        sketch_rectangle(
+            rear_end,
+            z_end,
+            [
+                _solidcraft_dimension_sum(x0, node.inset),
+                _solidcraft_dimension_sum(y0, node.inset),
+            ],
+            [
+                _solidcraft_dimension_sum(x1, -node.inset),
+                _solidcraft_dimension_sum(y1, -node.inset),
+            ],
+        )
+    )
+    commands.append(
+        _command(
+            "solid.loft",
+            sections=[{"sketch": rear_start}, {"sketch": rear_end}],
+            operation="join",
+            targets=[name],
+        )
+    )
+    return commands
 
 
 def _solid_transform_commands(
