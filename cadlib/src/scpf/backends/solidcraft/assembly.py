@@ -13,13 +13,7 @@ from ...assembly_ir import (
     AnchorTopologyIR,
     AssemblyIR,
     ComponentDefinitionIR,
-    ComponentDrawingIR,
     ComponentFeatureRefIR,
-    DrawingDimensionIR,
-    DrawingNoteIR,
-    DrawingRevisionIR,
-    DrawingViewIR,
-    ExplodedViewIR,
     OccurrenceIR,
 )
 from ...compiler.errors import ModelError
