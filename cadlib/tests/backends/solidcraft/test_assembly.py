@@ -6,6 +6,10 @@ from scpf.assembly_ir import (
     AnchorFrameIR,
     AnchorReferenceIR,
     AssemblyIR,
+    ComponentDrawingIR,
+    DrawingViewIR,
+    ExplodedMoveIR,
+    ExplodedViewIR,
     OccurrencePlacementIR,
 )
 from scpf.backends import get_backend
@@ -39,6 +43,87 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
         self.assertEqual(joint["params"]["type"], "rigid")
         self.assertTrue(str(joint["params"]["a"]["occurrence"]).startswith("$"))
         self.assertTrue(str(joint["params"]["b"]["occurrence"]).startswith("$"))
+
+    def test_persisted_presentation_lowers_without_authoring_objects(self):
+        design = persisted_design("assembly_pair")
+        design = replace(
+            design,
+            drawings=(
+                ComponentDrawingIR(
+                    name="Persisted drawing",
+                    target="occurrence_2",
+                    template="iso-a4-part",
+                    sheet_name="Sheet 1",
+                    pdf_path="drawings/Persisted-drawing.pdf",
+                    views=(
+                        (
+                            "iso",
+                            DrawingViewIR(
+                                at=(210.0, 120.0),
+                                visual_style="shaded",
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+            exploded_views=(
+                ExplodedViewIR(
+                    name="Service",
+                    moves=(
+                        ExplodedMoveIR(
+                            occurrence="occurrence_2",
+                            translation=(0.0, 25.0, 5.0),
+                        ),
+                    ),
+                ),
+            ),
+            exploded_display="Service",
+            exploded_display_set=True,
+        )
+        before = dumps_semantic_design(design)
+
+        document = compile_ir(design, "AssemblyPresentation")
+
+        self.assertEqual(dumps_semantic_design(design), before)
+        commands = document["commands"]
+        explode = next(
+            row for row in commands
+            if row["command"] == "explode.create"
+        )
+        self.assertEqual(
+            explode["params"]["moves"],
+            [
+                {
+                    "occurrence": "$block_occurrence_2",
+                    "translate": [0.0, 25.0, 5.0],
+                }
+            ],
+        )
+        self.assertEqual(
+            next(
+                row for row in commands
+                if row["command"] == "explode.show"
+            )["params"],
+            {"view": "Service"},
+        )
+
+        drawing = next(
+            row for row in commands
+            if row["command"] == "drawing.create"
+        )
+        self.assertEqual(drawing["params"]["name"], "Persisted drawing")
+        sheet = next(
+            row for row in commands
+            if row["command"] == "drawing.sheet.set"
+        )
+        self.assertEqual(
+            sheet["params"]["documents"]["component"],
+            "$component_1",
+        )
+        self.assertEqual(
+            document["artifacts"]["drawings"][0]["pdf"],
+            "drawings/Persisted-drawing.pdf",
+        )
 
     def test_standard_anchor_lowering_uses_persisted_bounds(self):
         design = persisted_design("assembly_pair")
