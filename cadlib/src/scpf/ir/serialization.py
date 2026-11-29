@@ -475,7 +475,29 @@ def _decode_node(value, parameters):
     _require_exact_keys(value, {"$type", "fields"}, f"{tag} node")
     payload = value["fields"]
     expected = tuple(field.name for field in fields(node_type))
-    if node_type is ConfigurationIR:
+    if node_type.__name__ == "AssemblyIR":
+        optional_defaults = {
+            "drawings": (),
+            "exploded_views": (),
+            "exploded_display": None,
+            "exploded_display_set": False,
+        }
+        required = set(expected) - set(optional_defaults)
+        supplied = set(payload)
+        if not required <= supplied <= set(expected):
+            raise SemanticIRSerializationError(
+                "AssemblyIR fields must contain the core v1 assembly contract "
+                "plus optional presentation fields"
+            )
+        kwargs = {
+            field.name: (
+                optional_defaults[field.name]
+                if field.name not in payload
+                else _decode_design_value(payload[field.name])
+            )
+            for field in fields(node_type)
+        }
+    elif node_type is ConfigurationIR:
         allowed = (
             set(expected),
             set(expected) - {"drives"},
