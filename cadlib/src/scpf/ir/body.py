@@ -79,6 +79,24 @@ class BooleanIR(BodyIR):
 
 
 @dataclass(frozen=True)
+class TaperIR(BodyIR):
+    """Taper one semantic Box body from a bottom-relative Z section."""
+
+    base: BodyIR
+    from_z: Any
+    inset: Any
+    source_kind: str = "taper"
+
+    def __post_init__(self):
+        if not isinstance(self.base, BodyIR):
+            raise ValueError("TaperIR base must be typed BodyIR")
+        if isinstance(self.from_z, bool) or not isfinite(pv(self.from_z)):
+            raise ValueError("TaperIR from_z must be one finite CAD dimension")
+        if isinstance(self.inset, bool) or not isfinite(pv(self.inset)):
+            raise ValueError("TaperIR inset must be one finite CAD dimension")
+
+
+@dataclass(frozen=True)
 class LegacyShapeIR:
     """Transitional wrapper for stable SolidCraft surface not migrated yet."""
 
