@@ -10,6 +10,30 @@ from scpf.runner import run_script
 
 
 class UnifiedSemanticPipelineTests(unittest.TestCase):
+    def test_unknown_runner_backend_fails_before_source_execution(self):
+        with self.assertRaisesRegex(ValueError, "unknown SCPF backend"):
+            run_script(Path("source-must-not-be-read.py"), backend="unknown")
+
+    def test_default_runner_backend_matches_explicit_solidcraft(self):
+        root = Path(__file__).resolve().parents[3]
+        model = root / "models" / "simple-box" / "scpf" / "model.py"
+        self.assertEqual(
+            run_script(model),
+            run_script(model, backend="solidcraft"),
+        )
+
+    def test_backend_lookup_does_not_shadow_public_assembly_decorator(self):
+        from scpf import assembly
+        from scpf.backends import get_backend
+
+        get_backend("solidcraft")
+        self.assertTrue(callable(assembly))
+        root = Path(__file__).resolve().parents[3]
+        document = run_script(
+            root / "models" / "revolute-joint" / "scpf" / "model.py"
+        )
+        self.assertEqual(document["format"], "scpf-replay")
+
     def test_normalize_design_covers_plain_and_configured_shape(self):
         plain = Box(20, 10, 5)
         self.assertIsInstance(normalize_design(plain), ModelIR)

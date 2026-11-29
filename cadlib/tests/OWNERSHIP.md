@@ -10,7 +10,6 @@
 | backend registry/facade | `tests/backends/test_registry.py`, `test_ownership.py` | execution |
 | backend document -> replay/binding | `tests/replay/` | geometry/topology claims |
 | intentionally horizontal persisted contracts | `tests/contracts/` | real runtime unless the contract explicitly owns it |
-| retained pre-Block-A compatibility evidence | `tests/contracts/compatibility/` | new feature ownership; decompose during Block B |
 | sketch/configuration/named-feature composition crossing owners | focused domain tests + `integration/` | physical runtime proof |
 | assembly/model-object presentation | `integration/assembly/`, `integration/model_objects/` | physical runtime proof |
 | CLI/metadata/release/version | `tests/package/` | repository/release CI |
@@ -35,10 +34,11 @@ invariant.
 source ownership boundaries. Physical CAD/runtime verification remains with the
 model owner.
 
-`contracts/compatibility/` retains historical mixed authoring/IR/backend
-evidence so boundary cleanup does not weaken coverage. Block B moved the old
-whole-path backend suites here; they are migration evidence, not backend-unit
-ownership and not a pattern for new tests.
+The former `tests/contracts/compatibility/` migration shadow is retired.
+Historical whole-path comparisons must not be reintroduced. Retained
+compatibility behavior belongs to a named source owner, or to a small explicit
+horizontal contract in `tests/contracts/` when no single source layer can own
+the invariant yet.
 
 `tests/backends/` is a hard persisted/constructed-IR -> backend-document seam.
 Its ownership guard rejects public authoring imports, frontend normalizers,

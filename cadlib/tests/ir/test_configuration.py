@@ -1,7 +1,20 @@
 """OO configuration authoring -> semantic IR contracts."""
 import unittest
 
-from scpf import Box, Cylinder, Parameter, feature
+from copy import copy
+
+from scpf import (
+    Anchor,
+    Axis,
+    AxisLine,
+    Box,
+    Cylinder,
+    Parameter,
+    Polygon2D,
+    Sketch,
+    Sphere,
+    feature,
+)
 from scpf.ir import (
     BooleanIR,
     ConfigurationIR,
@@ -9,8 +22,13 @@ from scpf.ir import (
     NamedFeatureIR,
     ParameterColumnIR,
     ParameterDriveIR,
+    PlacementIR,
+    RevolveIR,
     SuppressionColumnIR,
+    TranslationIR,
     normalize_model,
+    normalize_shape,
+    resolve_feature_ref,
 )
 
 
@@ -67,6 +85,142 @@ class ConfigurationAuthoringIRTests(unittest.TestCase):
             (ParameterDriveIR("Installed", "width", "25 mm"),),
         )
 
+
+
+    def test_feature_references_follow_translation_and_boolean_history_roles(self):
+        base = Box(30, 20, 10)
+        bore = Cylinder(d=6, h=14)
+        translated = (base - bore).move(x=10).configure(
+            active="Cut",
+            columns=(bore,),
+            rows={"Cut": (False,), "Keep": (True,)},
+        )
+        model = normalize_model(translated)
+        self.assertIsInstance(model.root, TranslationIR)
+        reference = model.configuration.columns[0].feature
+        self.assertEqual(
+            reference,
+            FeatureRefIR(path=("root", "body", "tool")),
+        )
+        self.assertIsInstance(
+            resolve_feature_ref(model.root, reference),
+            PlacementIR,
+        )
+
+        sphere = Sphere(20)
+        extension = Box(30, 30, 20).move(x=18, z=10)
+        joined = sphere + extension
+        nested_bore = Cylinder(d=8, h=60, axis=Axis.X)
+        cut = joined - nested_bore
+        clip = Box(50, 50, 30).move(z=15)
+        design = cut & clip
+
+        configured_clip = design.configure(
+            active="Clipped",
+            columns=(clip,),
+            rows={"Clipped": (False,), "Unclipped": (True,)},
+        )
+        clip_model = normalize_model(configured_clip)
+        self.assertEqual(
+            clip_model.configuration.columns[0].feature,
+            FeatureRefIR(path=("root", "tool")),
+        )
+
+        bore_design = copy(design)
+        object.__setattr__(bore_design, "_configuration", None)
+        configured_bore = bore_design.configure(
+            active="Bored",
+            columns=(nested_bore,),
+            rows={"Bored": (False,), "Solid": (True,)},
+        )
+        bore_model = normalize_model(configured_bore)
+        self.assertEqual(
+            bore_model.configuration.columns[0].feature,
+            FeatureRefIR(path=("root", "target", "tool")),
+        )
+
+    def test_feature_reference_validation_rejects_non_members_and_invalid_roles(self):
+        sphere = Sphere(20)
+        extension = Box(30, 30, 20).move(x=18, z=10)
+        bore = Cylinder(d=8, h=60, axis=Axis.X)
+        clip = Box(50, 50, 30).move(z=15)
+        design = ((sphere + extension) - bore) & clip
+
+        unrelated = Box(2, 2, 2)
+        configured = design.configure(
+            active="Clipped",
+            columns=(unrelated,),
+            rows={"Clipped": (False,), "Unclipped": (True,)},
+        )
+        with self.assertRaisesRegex(
+            ValueError,
+            "not a member of the typed Boolean history",
+        ):
+            normalize_model(configured)
+
+        model = normalize_shape(
+            (sphere + extension) & clip
+        )
+        with self.assertRaisesRegex(ValueError, "not valid for"):
+            resolve_feature_ref(
+                model.root,
+                FeatureRefIR(path=("root", "tool", "target")),
+            )
+
+    def test_revolve_suppression_configuration_uses_root_semantic_feature(self):
+        axis_x = Parameter("axis_x", 8)
+        axis_z = Parameter("axis_z", 3)
+        panel = Box(40, 24, 20)
+        with Sketch(
+            name="Stepped pass through",
+            plane="XY",
+            offset=axis_z,
+        ) as profile:
+            Polygon2D(
+                [
+                    (axis_x, -12),
+                    (axis_x + 2.25, -12),
+                    (axis_x + 2.25, -9),
+                    (axis_x + 1.85, -9),
+                    (axis_x + 1.85, 9),
+                    (axis_x + 2.25, 9),
+                    (axis_x + 2.25, 12),
+                    (axis_x, 12),
+                ],
+                plane="XY",
+            )
+        pass_through = profile.revolve(
+            axis=AxisLine(
+                Axis.Y,
+                origin=(axis_x, 0, axis_z),
+            ),
+        )
+        configured = (panel - pass_through).configure(
+            active="Cut",
+            columns=(pass_through,),
+            rows={"Cut": (False,), "Suppressed": (True,)},
+        )
+
+        model = normalize_model(configured)
+        self.assertIsInstance(model.root, RevolveIR)
+        self.assertEqual(model.root.operation, "cut")
+        self.assertEqual(
+            model.configuration.columns[0].feature,
+            FeatureRefIR(path=("root",)),
+        )
+        self.assertFalse(hasattr(model.configuration, "rules"))
+
+        unrelated = Box(2, 2, 2)
+        bad = (panel - pass_through).configure(
+            active="Cut",
+            columns=(unrelated,),
+            rows={"Cut": (False,), "Suppressed": (True,)},
+        )
+        with self.assertRaisesRegex(
+            ValueError,
+            "not the authored root Revolve feature",
+        ):
+            normalize_model(bad)
 
 if __name__ == "__main__":
     unittest.main()

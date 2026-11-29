@@ -96,6 +96,35 @@ class TypedFeatureProfileSketchTests(unittest.TestCase):
         self.assertEqual(hole.diameter, 5)
         self.assertIs(hole.depth, Depth.THROUGH_ALL)
 
+    def test_hole_family_rejects_invalid_authored_dimensions(self):
+        cases = (
+            lambda: Hole(d=0),
+            lambda: CounterboreHole(
+                d=6,
+                counterbore_d=6,
+                counterbore_depth=3,
+            ),
+            lambda: CounterboreHole(
+                d=6,
+                counterbore_d=10,
+                counterbore_depth=0,
+            ),
+            lambda: CountersinkHole(d=6, countersink_d=6),
+            lambda: CountersinkHole(
+                d=6,
+                countersink_d=10,
+                countersink_angle=180,
+            ),
+            lambda: ThreadedHole(thread=""),
+            lambda: ThreadedHole(thread="M6", hand="clockwise"),
+            lambda: ThreadedHole(thread="M6", thread_depth=0),
+            lambda: ThreadedHole(thread="M6", ease_out="medium"),
+        )
+        for build in cases:
+            with self.subTest(build=build):
+                with self.assertRaises(ValueError):
+                    build()
+
     def test_profile_factories_return_named_objects(self):
         cases = (
             (Rectangle2D(40, 20), RectangleProfileShape),

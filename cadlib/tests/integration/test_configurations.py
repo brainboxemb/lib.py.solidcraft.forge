@@ -12,6 +12,79 @@ from scpf.ir import normalize_model
 
 
 class ConfigurationTests(unittest.TestCase):
+    def test_mitcad_shifted_axis_configuration_preserves_semantic_feature_identity(self):
+        root = Path(__file__).resolve().parents[3]
+        document = run_script(
+            root / "models" / "shifted-axis-revolve" / "scpf" / "model.py",
+            backend="mitcad",
+        )
+
+        self.assertEqual(document["format"], "scpf-mitcad")
+        self.assertEqual(len(document["replay"]), 1)
+        stage = document["replay"][0]
+        self.assertEqual(stage["bind_single_body"], "body")
+
+        commands = stage["commands"]
+        revolve = next(
+            row
+            for row in commands
+            if row.get("cmd") == "add_feature"
+            and row.get("def", {}).get("type") == "revolve"
+        )
+        self.assertEqual(revolve["as"], "configured_feature")
+        self.assertEqual(revolve["def"]["operation"], "cut")
+
+        sketch = next(
+            row
+            for row in commands
+            if row.get("cmd") == "add_feature"
+            and row.get("def", {}).get("type") == "sketch"
+        )["def"]
+        dimension_values = [
+            str(row.get("value"))
+            for row in sketch["dimensions"]
+        ]
+        for name in ("axis_x", "relief_d", "core_d"):
+            self.assertTrue(
+                any(name in value for value in dimension_values),
+                name,
+            )
+
+        private = next(
+            row["name"]
+            for row in commands
+            if row.get("cmd") == "add_parameter"
+            and row.get("name", "").startswith("__forge_suppress_root")
+        )
+        table = next(
+            row["configurations"]
+            for row in commands
+            if row.get("cmd") == "set_configurations"
+        )
+        self.assertEqual(table["default"], "Cut")
+        self.assertEqual(
+            [row["name"] for row in table["rows"]],
+            ["Cut", "Suppressed"],
+        )
+        self.assertEqual(table["parameters"], [private])
+
+        suppression = next(
+            row for row in commands
+            if row.get("cmd") == "suppress_feature"
+        )
+        self.assertEqual(
+            suppression["uid"],
+            {"ref": "configured_feature.uid"},
+        )
+        self.assertEqual(
+            suppression["expression"],
+            f"{private} > 0",
+        )
+        self.assertEqual(
+            commands[-1],
+            {"cmd": "apply_configuration", "name": "Cut"},
+        )
+
     def test_named_parameter_rows_and_active(self):
         width = Parameter("width", 80)
         shape = Box(width, 30, 5)

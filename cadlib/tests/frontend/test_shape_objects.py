@@ -10,7 +10,9 @@ from scpf import (
     Cylinder,
     Edges,
     Faces,
+    FRONT,
     Hole,
+    Parameter,
     Rectangle2D,
     Sketch,
 )
@@ -154,6 +156,33 @@ class TypedShapeObjectTests(unittest.TestCase):
         self.assertIsInstance(tapered, TaperedBoxShape)
         self.assertEqual((tapered.from_z, tapered.inset), (4, 2))
 
+    def test_modifier_selector_and_taper_authoring_validation(self):
+        body = Box(80, 50, 8)
+
+        for operation in ("fillet", "chamfer"):
+            method = getattr(body, operation)
+            for invalid in (FRONT, "vertical", [(0, 0)]):
+                with self.subTest(operation=operation, invalid=invalid):
+                    with self.assertRaises(ValueError):
+                        method(2, edges=invalid)
+
+        with self.assertRaisesRegex(TypeError, "flip must be True or False"):
+            body.chamfer(1, distance2=2, flip="yes")
+        with self.assertRaisesRegex(ValueError, "flip requires distance2"):
+            body.chamfer(1, flip=True)
+        with self.assertRaisesRegex(ValueError, "one or more Faces"):
+            Edges.from_faces()
+
+        for kwargs in (
+            {"from_z": 0, "inset": 1.25},
+            {"from_z": 20, "inset": 1.25},
+            {"from_z": 2, "inset": 100},
+            {"from_z": 2, "inset": 0},
+        ):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    Box(159.70, 319.71, 14.50).taper(**kwargs)
+
     def test_sheet_history_methods_return_named_objects(self):
         with Sketch(name="Blank", plane="XY") as blank:
             Rectangle2D(80, 40)
@@ -177,6 +206,139 @@ class TypedShapeObjectTests(unittest.TestCase):
         perforated = sheet.perforate(diameter=4, pitch=8)
         self.assertIsInstance(perforated, SheetPerforateShape)
         self.assertEqual((perforated.diameter, perforated.pitch), (4, 8))
+
+    def test_sheet_authoring_validation_is_frontend_owned(self):
+        with Sketch(name="BlankValidation", plane="XY") as blank:
+            Rectangle2D(80, 40)
+
+        for kwargs in (
+            {"thickness": 0, "bend_radius": 2},
+            {"thickness": 2, "bend_radius": 0},
+            {"thickness": 2, "bend_radius": 2, "k_factor": 1},
+            {"thickness": 2, "bend_radius": 2, "rule_name": ""},
+        ):
+            with self.subTest(sheet=kwargs):
+                with self.assertRaises(ValueError):
+                    blank.sheet_metal(**kwargs)
+
+        sheet = blank.sheet_metal(thickness=2, bend_radius=2)
+
+        invalid_edges = (
+            [],
+            [(0, 0)],
+            [(0, 0, 0, 0)],
+            [(True, 0, 0)],
+            [(float("nan"), 0, 0)],
+            [(Parameter("edge_x", 40), 0, 2)],
+        )
+        for edges in invalid_edges:
+            with self.subTest(flange_edges=edges):
+                with self.assertRaises(ValueError):
+                    sheet.flange(edges=edges, height=10)
+            with self.subTest(hem_edges=edges):
+                with self.assertRaises(ValueError):
+                    sheet.hem(edges=edges, length=10)
+
+        for height in (0, -1, float("nan")):
+            with self.subTest(height=height):
+                with self.assertRaisesRegex(ValueError, "height"):
+                    sheet.flange(edges=[(40, 0, 2)], height=height)
+        for angle in (0, 180, -180, float("nan")):
+            with self.subTest(angle=angle):
+                with self.assertRaisesRegex(ValueError, "angle"):
+                    sheet.flange(edges=[(40, 0, 2)], height=10, angle=angle)
+        with self.assertRaisesRegex(ValueError, "height_from"):
+            sheet.flange(edges=[(40, 0, 2)], height=10, height_from="middle")
+        with self.assertRaisesRegex(ValueError, "position"):
+            sheet.flange(edges=[(40, 0, 2)], height=10, position="center")
+        with self.assertRaisesRegex(TypeError, "flip"):
+            sheet.flange(edges=[(40, 0, 2)], height=10, flip="yes")
+
+        for length in (0, -1, float("nan")):
+            with self.subTest(length=length):
+                with self.assertRaisesRegex(ValueError, "length"):
+                    sheet.hem(edges=[(40, 0, 2)], length=length)
+        for gap in (0, -1, float("nan")):
+            with self.subTest(gap=gap):
+                with self.assertRaisesRegex(ValueError, "gap"):
+                    sheet.hem(edges=[(40, 0, 2)], length=10, gap=gap)
+        with self.assertRaisesRegex(TypeError, "flip"):
+            sheet.hem(edges=[(40, 0, 2)], length=10, flip="yes")
+
+        with Sketch(name="LinePath", plane="XZ") as sketch:
+            chain = sketch.chain(start=(40, 2))
+            chain.line_to((40, 14))
+            line_path = chain.finish()
+
+        for edge in (
+            (0, 0),
+            (0, 0, 0, 0),
+            (True, 0, 0),
+            (float("nan"), 0, 0),
+            (Parameter("edge_x", 40), 0, 2),
+        ):
+            with self.subTest(path_edge=edge):
+                with self.assertRaises(ValueError):
+                    sheet.path_flange(edge=edge, path=line_path)
+        with self.assertRaisesRegex(ValueError, "finished open connected"):
+            sheet.path_flange(edge=(40, 0, 2), path=Box(10, 10, 10))
+        for radius in (0, -1, float("nan")):
+            with self.subTest(radius=radius):
+                with self.assertRaisesRegex(ValueError, "radius"):
+                    sheet.path_flange(
+                        edge=(40, 0, 2),
+                        path=line_path,
+                        radius=radius,
+                    )
+
+        for value, label in (
+            (0, "diameter"),
+            (-1, "diameter"),
+            (0, "pitch"),
+            (-1, "pitch"),
+        ):
+            kwargs = {"diameter": 5, "pitch": 8}
+            kwargs[label] = value
+            with self.subTest(perforate=kwargs):
+                with self.assertRaises(ValueError):
+                    sheet.perforate(**kwargs)
+        with self.assertRaisesRegex(ValueError, "pattern"):
+            sheet.perforate(diameter=5, pitch=8, pattern="hex")
+
+        with Sketch(name="ContourValidation", plane="XZ") as sketch:
+            chain = sketch.chain(start=(0, 0))
+            chain.line_to((35, 0))
+            chain.line_to((35, 30))
+            contour = chain.finish()
+        for distance in (0, -1, float("nan")):
+            with self.subTest(contour_distance=distance):
+                with self.assertRaisesRegex(ValueError, "distance"):
+                    contour.contour_flange(
+                        distance=distance,
+                        thickness=2.5,
+                        bend_radius=2.5,
+                    )
+        with self.assertRaisesRegex(ValueError, "bend_radius"):
+            contour.contour_flange(
+                distance=50,
+                thickness=2.5,
+                bend_radius=0,
+            )
+        with self.assertRaisesRegex(ValueError, "k_factor"):
+            contour.contour_flange(
+                distance=50,
+                thickness=2.5,
+                bend_radius=2.5,
+                k_factor=1,
+            )
+
+        with Sketch(name="TooManyFoldLines", plane="XY") as sketch:
+            chain = sketch.chain(start=(20, -20))
+            chain.line_to((20, 0))
+            chain.line_to((20, 20))
+            fold_line = chain.finish()
+        with self.assertRaisesRegex(ValueError, "exactly one straight line"):
+            sheet.fold(line=fold_line)
 
     def test_kind_data_are_compatibility_snapshots_not_the_only_state(self):
         plate = Box(40, 30, 10)
