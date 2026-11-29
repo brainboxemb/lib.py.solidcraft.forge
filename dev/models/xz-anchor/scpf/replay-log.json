@@ -41,8 +41,8 @@
       "index": 3,
       "command": "sketch.create",
       "resolved_params": {
-        "plane": "XZ",
-        "name": "d1_Board__Profile"
+        "name": "d1_Board__Profile",
+        "plane": "XZ"
       }
     },
     {
@@ -85,9 +85,9 @@
       "index": 6,
       "command": "solid.extrude",
       "resolved_params": {
-        "distance": 12.0,
         "direction": "positive",
-        "body_name": "Board"
+        "body_name": "Board",
+        "distance": 12.0
       }
     },
     {

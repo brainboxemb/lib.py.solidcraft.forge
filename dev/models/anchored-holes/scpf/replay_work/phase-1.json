@@ -35,8 +35,8 @@
     {
       "command": "sketch.create",
       "params": {
-        "plane": "XY",
-        "name": "Base"
+        "name": "Base",
+        "plane": "XY"
       }
     },
     {
@@ -59,9 +59,9 @@
     {
       "command": "solid.extrude",
       "params": {
-        "distance": "thickness",
         "direction": "positive",
-        "body_name": "AnchoredHoles"
+        "body_name": "AnchoredHoles",
+        "distance": "thickness"
       }
     },
     {

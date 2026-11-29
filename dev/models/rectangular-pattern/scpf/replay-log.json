@@ -118,13 +118,13 @@
       "index": 9,
       "command": "solid.extrude",
       "resolved_params": {
+        "direction": "negative",
         "operation": "cut",
         "targets": [
           "RectangularPattern"
         ],
         "name": "Slot",
-        "distance": 4,
-        "direction": "negative"
+        "distance": 4
       }
     },
     {
