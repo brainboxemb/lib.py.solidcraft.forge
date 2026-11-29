@@ -218,6 +218,57 @@ def replay_document():
     return value
 
 
+def face_replay_document():
+    value = document()
+    value["replay"] = [
+        {
+            "bind_single_body": "body",
+            "bind_face": {
+                "name": "support_face",
+                "body": "body",
+                "face": {
+                    "surface": "plane",
+                    "normal": [0, 0, 1],
+                    "normal_tolerance": 1e-6,
+                },
+            },
+            "commands": [
+                {
+                    "cmd": "add_feature",
+                    "as": "sk",
+                    "name": "Attached",
+                    "def": {
+                        "type": "sketch",
+                        "plane": {
+                            "face": {"$mitcad_bind": "support_face"},
+                            "body": {"$mitcad_bind": "body"},
+                        },
+                        "entities": [],
+                        "constraints": [],
+                        "dimensions": [],
+                    },
+                }
+            ],
+        }
+    ]
+    return value
+
+
+class AmbiguousFaceSession(FakeSession):
+    def tool(self, name, arguments):
+        result = super().tool(name, arguments)
+        if (
+            name == "model_query"
+            and arguments["query"]["query"] == "faces"
+        ):
+            result = dict(result)
+            page = dict(result["result"])
+            page["total"] = 2
+            page["faces"] = [page["faces"][0], dict(page["faces"][0])]
+            result["result"] = page
+        return result
+
+
 def asymmetric_replay_document():
     value = document()
     value["replay"] = [
@@ -503,6 +554,57 @@ class MitcadHeadlessTests(unittest.TestCase):
                 commands[1][0]["def"]["edges"],
                 result["bindings"]["edges"],
             )
+
+    @patch("scpf.backends.mitcad_headless._Session", FakeSession)
+    def test_replay_binds_exact_native_face_for_attached_sketch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            result = run_document(
+                face_replay_document(),
+                save=root / "out.mitcad",
+                work_dir=root / "workspace",
+            )
+
+            self.assertEqual(result["bindings"]["body"], "F1.b0")
+            self.assertEqual(result["bindings"]["support_face"], "F1:top")
+            session = FakeSession.instances[-1]
+            commands = [
+                args["command"]
+                for name, args in session.calls
+                if name == "model_command"
+            ]
+            self.assertEqual(
+                commands[1][0]["def"]["plane"],
+                {"face": "F1:top", "body": "F1.b0"},
+            )
+
+    @patch("scpf.backends.mitcad_headless._Session", FakeSession)
+    def test_face_binding_unknown_body_fails_closed(self):
+        value = face_replay_document()
+        value["replay"][0]["bind_face"]["body"] = "missing_body"
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(
+                MitcadHeadlessError,
+                "face binding refers to unknown body binding",
+            ):
+                run_document(
+                    value,
+                    save=Path(tmp) / "out.mitcad",
+                    work_dir=Path(tmp) / "workspace",
+                )
+
+    @patch("scpf.backends.mitcad_headless._Session", AmbiguousFaceSession)
+    def test_face_binding_ambiguous_query_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(
+                MitcadHeadlessError,
+                "requires exactly one native face, got total=2",
+            ):
+                run_document(
+                    face_replay_document(),
+                    save=Path(tmp) / "out.mitcad",
+                    work_dir=Path(tmp) / "workspace",
+                )
 
     @patch("scpf.backends.mitcad_headless._Session", FakeSession)
     def test_replay_binds_selected_native_face_for_asymmetric_chamfer(self):
