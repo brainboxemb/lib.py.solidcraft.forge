@@ -253,22 +253,23 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 1. Continue bounded Mitcad backend parity against the already-complete semantic
    IR; do not start another general compiler/frontend architecture rewrite.
-2. #771, #775, #782, #787, #791, #800, #804, #815, #821 and #827
-   are complete: centered/fixed-offset `RectangleProfileIR` finite extrusion,
-   bounded TOP-attached join/cut semantics, the `PlacementIR(BoxIR)` target
-   generalization, fixed attached Polygon/Rectangle THROUGH_ALL cuts, and fixed
-   non-origin Circle/Rectangle centers are qualified. Negative finite TOP cut
-   preserves authored direction with positive stored distance and native inward
-   `flip: true`; positive finite distance still follows the TOP sketch normal
-   outward. Mitcad end-to-end owner evidence is 20 / 68 (29.4%). #832 is the
-   current backend slice: qualify equal-distance `ChamferIR` over
-   `PlacementIR(BoxIR)` with `ParallelEdgeSetIR("Z")` / public
-   `Edges.VERTICAL` by reusing the existing `bind_parallel_edges` replay
-   contract, with one focused `vertical-edge-chamfer` owner. Do not combine
-   this with attached Sketch after Chamfer history. Keep asymmetric
-   parallel-edge Chamfer, X/Y parallel selectors, other selector families,
-   modifier-history composition and PatternIR fail-closed until separately
-   selected.
+2. #771, #775, #782, #787, #791, #800, #804, #815, #821, #827
+   and #832 are complete: centered/fixed-offset `RectangleProfileIR` finite
+   extrusion, bounded TOP-attached join/cut semantics, the
+   `PlacementIR(BoxIR)` target generalization, fixed attached
+   Polygon/Rectangle THROUGH_ALL cuts, fixed non-origin Circle/Rectangle
+   centers, and equal-distance Z-parallel Box Chamfer are qualified. Negative
+   finite TOP cut preserves authored direction with positive stored distance
+   and native inward `flip: true`; positive finite distance still follows the
+   TOP sketch normal outward. Mitcad end-to-end owner evidence is 21 / 69
+   (30.4%). #846 is the current backend slice: qualify the existing
+   `top-sketch-after-chamfer` owner through two ordered replay stages: first
+   bind body/Z-parallel edges and execute the Chamfer, then rebind the resulting
+   body/TOP face and execute the attached Circle THROUGH_ALL cut. Do not carry
+   pre-Chamfer topology identity across that boundary. Keep other
+   modifier-history targets, finite operations after Chamfer, broader
+   profiles/support faces, configuration and PatternIR fail-closed until
+   separately selected.
 3. For short-lived experimental product branches, use targeted host-side
    `build.yml.library_tests` plus only the physical owners needed for real
    runtime qualification. Product PRs do not edit `docs/ir-coverage.md`;
