@@ -331,33 +331,9 @@ def _solidcraft_relation_polygon_points(sketch) -> tuple[tuple, ...] | None:
             )
         return tuple(point.position for point in relations.points)
 
-    if count != 4:
-        raise ModelError(
-            "portable SolidCraft #440 relations require one four-line rectangle"
-        )
-
-    expected_orientations = (
-        "vertical",
-        "horizontal",
-        "vertical",
-        "horizontal",
-    )
-    actual_orientations = [None] * count
-    for constraint in relations.constraints:
-        if actual_orientations[constraint.line] is not None:
-            raise ModelError(
-                "portable SolidCraft #440 relations require one orientation per line"
-            )
-        actual_orientations[constraint.line] = constraint.orientation
-    if tuple(actual_orientations) != expected_orientations:
-        raise ModelError(
-            "portable SolidCraft #440 relations require V/H/V/H rectangle constraints"
-        )
-    if tuple(dimension.line for dimension in relations.dimensions) != (0, 1):
-        raise ModelError(
-            "portable SolidCraft #440 relations require the two driving edge dimensions"
-        )
-
+    # Orientation and length relations are backend-neutral semantic intent.
+    # SolidCraft receives the authored line loop first, then native constraints
+    # and dimensions referencing backend-local ids assigned in this lowering.
     return tuple(point.position for point in relations.points)
 
 
@@ -449,7 +425,7 @@ def _solidcraft_profile_commands(
                 for index in range(len(points))
             ]
         )
-        return [
+        commands = [
             _command(
                 "sketch.line",
                 points=[
@@ -463,6 +439,33 @@ def _solidcraft_profile_commands(
                 ids=ids,
             )
         ]
+        relations = sketch.relations
+        if (
+            relations is not None
+            and not relations.coordinate_dimensions
+            and (relations.constraints or relations.dimensions)
+        ):
+            if len(relations.lines) != len(ids):
+                raise ModelError(
+                    "SolidCraft Sketch relations do not match polygon segments"
+                )
+            for constraint in relations.constraints:
+                commands.append(
+                    _command(
+                        "sketch.constraint.horizontal_vertical",
+                        line=ids[constraint.line],
+                        mode=constraint.orientation,
+                    )
+                )
+            for dimension in relations.dimensions:
+                commands.append(
+                    _command(
+                        "sketch.dimension",
+                        entities=[ids[dimension.line]],
+                        value=command_value(dimension.value),
+                    )
+                )
+        return commands
 
     if not isinstance(profile, SlotProfileIR):
         raise ModelError(
