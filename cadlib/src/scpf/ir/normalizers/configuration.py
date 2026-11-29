@@ -299,7 +299,7 @@ def _configuration_feature_ref(
             resolve_feature_ref(root, reference)
             return reference
         raise ValueError(
-            "suppression feature is not a member of the typed Boolean history"
+            "suppression source must be an already-applied feature of this design"
         )
 
     if isinstance(root, BodyIR):
@@ -313,7 +313,7 @@ def _configuration_feature_ref(
             return reference
 
     raise ValueError(
-        "portable suppression requires a qualified semantic feature history"
+        "suppression source must be an already-applied feature of this design"
     )
 
 
