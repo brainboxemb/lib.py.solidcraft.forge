@@ -1,0 +1,17 @@
+schema: 1
+purpose: verification
+section: features
+priority: 104
+title: Box attached rectangle pocket
+tagline: A TOP-attached fixed-offset Rectangle2D cuts a finite pocket into a Box
+description: >
+  An 80 × 50 × 12 mm bottom-anchored Box receives a 20 × 10 mm Rectangle2D
+  centered at local (12, -6) mm on its semantic TOP face. The Sketch cuts
+  inward by 5 mm as a native finite cut. SolidCraft and Mitcad consume the same
+  SCPF source.
+parameters: 80 × 50 × 12 mm plate; 20 × 10 × 5 mm pocket at local center (12, -6) mm
+stages:
+  - Create the bottom-anchored Box target
+  - Resolve the native TOP support face
+  - Attach the rectangular pocket Sketch at fixed local center (12, -6) mm
+  - Extrude 5 mm inward and cut the bound Box body
