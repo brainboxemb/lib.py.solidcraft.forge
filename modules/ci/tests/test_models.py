@@ -79,6 +79,7 @@ EXPECTED_IDS = {
     "top-sketch-after-chamfer",
     "topology-face-boundary-box",
     "topology-face-boundary-xz",
+    "vertical-edge-chamfer",
     "xz-anchor",
 }
 
@@ -103,6 +104,7 @@ SCPF_ONLY_IDS = {
     "sheet-perforate",
     "sample-plate-drawing",
     "topology-face-boundary-xz",
+    "vertical-edge-chamfer",
 }
 
 MITCAD_IDS = {
@@ -138,6 +140,7 @@ MITCAD_FOCUSED_IDS = {
     "extrude-boolean-cut",
     "extrude-boolean-stepped",
     "rectangle-extrude",
+    "vertical-edge-chamfer",
 }
 
 MITCAD_STATE_VISUAL_IDS = {
