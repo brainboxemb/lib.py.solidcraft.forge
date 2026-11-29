@@ -354,10 +354,23 @@ class Shape:
         return _export_feature_shape(self, name)
 
     def move(self, x=0, y=0, z=0):
-        """Translate a CSG shape by millimetres.
+        """Translate supported geometry without adding a Move history feature.
 
-        Translates all primitives in a composite CSG model together.
-        General feature-based box placement is not implemented yet.
+        Parameters:
+            x: Translation along world X in mm.
+            y: Translation along world Y in mm.
+            z: Translation along world Z in mm.
+
+        Use when:
+            Shift primitives, supported CSG trees, or a standalone Sketch
+            extrusion as geometric authoring intent. Parameter/Expression
+            offsets remain symbolic.
+
+        Limits:
+            move() is not the native history-feature transform API. Use
+            transform() when the translation/rotation itself must exist as one
+            suppressible SolidCraft Move/Copy feature. Feature-relative bodies
+            such as fillet, shell and pattern histories remain outside move().
         """
         from .placement import _move_shape
         return _move_shape(self, x, y, z)

@@ -157,6 +157,29 @@ centered = Cylinder(d=8, h=30, axis=Axis.X).at(body)
 `shape.at(target)` means CENTER-to-CENTER for supported direct shapes. It does
 not mean "put this on a face". Use `on()` or `Sketch(on=...)` for that intent.
 
+### `move()` versus `transform()`
+
+`move(x=..., y=..., z=...)` is geometric translation of supported authored
+shape intent. It does not create a separate native Move/Copy history feature.
+Primitive/CSG bodies retain their existing translation semantics; a standalone
+`Sketch.extrude(...)` is translated by moving its typed Sketch world frame
+before normal Sketch + Extrude lowering.
+
+```python
+with Sketch(name="Pad", plane="XY") as pad:
+    Rectangle2D(20, 10)
+
+moved = pad.extrude(5).move(x=10, z=4)
+```
+
+Parameter or Expression offsets remain symbolic. SolidCraft explicit Sketch
+frames accept parameter expressions in their origin, so the resulting Sketch
+follows later parameter edits instead of baking the current Python value.
+
+Use `transform(...)` instead when the Move/Copy operation itself is intended
+to exist as one suppressible native history feature. Forge deliberately keeps
+these two meanings separate.
+
 ### Shared face and edge topology selection
 
 `Faces` is one world-cardinal surface vocabulary across feature placement,
