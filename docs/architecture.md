@@ -124,16 +124,6 @@ domains -> semantic IR normalizers. Convenience methods on `Shape` use local
 imports to construct the appropriate typed domain object without creating eager
 module cycles.
 
-Implementation documentation follows the same ownership direction. Backend
-lowering functions may carry terse `@scpf.*` provenance directives in their
-docstrings that link reviewed public API intent to semantic IR and backend-native
-commands. These directives are static documentation metadata only: Pages parses
-them through Python AST without importing Forge, and they must not introduce
-runtime decorators, registries or frontend/backend coupling. SolidCraft command
-claims are validated against the canonical command snapshot selected by
-`TESTED_SOLIDCRAFT_VERSION`; backend source therefore names commands and
-required capabilities, not copied runtime versions or SHAs.
-
 Compiler ownership follows the semantic boundary physically:
 
 - `scpf.compiler` is a stable facade with small backend-neutral dispatch,
@@ -208,7 +198,8 @@ Semantic IR has explicit physical ownership below `cadlib/src/scpf/ir/`:
   `SheetPerforateIR` require an existing `SheetBodyIR` base. Generic body
   features keep normal `BodyIR` polymorphism and may target sheet material,
   but do not make an ordinary solid a sheet-history base.
-- `body.py`: generic body-history composition and legacy boundary;
+- `body.py`: generic body-history composition, including typed taper history,
+  and the bounded legacy boundary;
 - `configuration.py`: semantic feature identity, configurations and model IR;
 - `normalizers/`: matching values, placement, profiles, sketch, operations,
   features, sheet-metal, body-history and configuration normalization domains;

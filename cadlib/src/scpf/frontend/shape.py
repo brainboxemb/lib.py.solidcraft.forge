@@ -387,9 +387,18 @@ class Shape:
     def taper(self, *, from_z, inset):
         """Make a box with a flat front and continuously tapered rear walls.
 
-        from_z is measured from the Box bottom face, independent of the Box
-        anchor. The rear perimeter retreats by inset per side from that section
-        to the Box top face. This produces native editable sketches and loft.
+        Parameters:
+            from_z: Height above the Box bottom face where taper begins.
+            inset: Inward offset per side at the Box top face.
+
+        Use when:
+            Keep a straight lower Box section and taper all four side walls
+            inward toward the top while retaining editable native CAD intent.
+
+        Limits:
+            taper() currently requires a Box. from_z is measured from the Box
+            bottom face independent of its anchor, and inset must remain below
+            half of the shorter footprint dimension.
         """
         from .operations import _taper_box
         return _taper_box(self, from_z=from_z, inset=inset)

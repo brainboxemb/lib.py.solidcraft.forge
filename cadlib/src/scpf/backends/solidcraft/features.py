@@ -77,6 +77,7 @@ from ...ir import (
     SketchMirrorIR,
     SketchRectangularPatternIR,
     TextEntityIR,
+    TaperIR,
     TranslationIR,
     SheetBaseIR,
     SheetContourFlangeIR,
@@ -193,6 +194,12 @@ def _typed_rectangular_base(node: BodyIR):
             center,
             primitive.height,
         )
+
+    if isinstance(node, TaperIR):
+        # Taper retains the authored Box's nominal rectangular datum. Native
+        # SolidCraft owns the tapered BRep; attached feature placement keeps
+        # the same base/top reference contract as the retired legacy path.
+        return _typed_rectangular_base(node.base)
 
     if isinstance(node, ExtrudeIR):
         if (

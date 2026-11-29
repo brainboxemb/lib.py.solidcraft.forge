@@ -9,7 +9,7 @@ from math import isfinite
 from typing import Any
 
 from ..core import Shape, _pv as pv
-from .base import BodyIR
+from .base import BodyIR, BoxIR, PlacementIR
 from .operations import FaceSetIR
 
 @dataclass(frozen=True)
@@ -76,6 +76,36 @@ class BooleanIR(BodyIR):
             raise ValueError("BooleanIR target must be typed BodyIR")
         if not isinstance(self.tool, BodyIR):
             raise ValueError("BooleanIR tool must be typed BodyIR")
+
+
+@dataclass(frozen=True)
+class TaperIR(BodyIR):
+    """Taper one semantic Box body from a bottom-relative Z section."""
+
+    base: PlacementIR
+    from_z: Any
+    inset: Any
+    source_kind: str = "taper"
+
+    def __post_init__(self):
+        if (
+            not isinstance(self.base, PlacementIR)
+            or not isinstance(self.base.primitive, BoxIR)
+        ):
+            raise ValueError("TaperIR base must be one placed BoxIR")
+        box = self.base.primitive
+        if (
+            isinstance(self.from_z, bool)
+            or not isfinite(pv(self.from_z))
+            or not 0 < pv(self.from_z) < pv(box.height)
+        ):
+            raise ValueError("TaperIR from_z must lie within the Box height")
+        if (
+            isinstance(self.inset, bool)
+            or not isfinite(pv(self.inset))
+            or not 0 < 2 * pv(self.inset) < min(pv(box.length), pv(box.width))
+        ):
+            raise ValueError("TaperIR inset must be below half the Box footprint")
 
 
 @dataclass(frozen=True)
