@@ -62,7 +62,12 @@ def _normalize_node(shape: Shape) -> IRNode:
         _portable_plastic_feature,
         _portable_shell,
     )
-    from .operations import _portable_chamfer, _portable_fillet, _portable_revolve
+    from .operations import (
+        _portable_chamfer,
+        _portable_fillet,
+        _portable_revolve,
+        _portable_solid_transform,
+    )
     from .placement import _portable_placement
     from .sheet_metal import _portable_sheet
     from .sketch import _portable_attached_extrude, _portable_extrude
@@ -169,6 +174,10 @@ def _normalize_node(shape: Shape) -> IRNode:
     chamfer = _portable_chamfer(shape)
     if chamfer is not None:
         return chamfer
+
+    transform = _portable_solid_transform(shape)
+    if transform is not None:
+        return transform
 
     pattern = _portable_pattern(shape)
     if pattern is not None:
