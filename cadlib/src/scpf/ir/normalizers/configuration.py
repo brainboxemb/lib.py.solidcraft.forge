@@ -299,6 +299,7 @@ def _configuration_feature_ref(
             resolve_feature_ref(root, reference)
             return reference
         raise ValueError(
+            "suppression feature is not a member of the typed Boolean history; "
             "suppression source must be an already-applied feature of this design"
         )
 
