@@ -124,6 +124,16 @@ domains -> semantic IR normalizers. Convenience methods on `Shape` use local
 imports to construct the appropriate typed domain object without creating eager
 module cycles.
 
+Implementation documentation follows the same ownership direction. Backend
+lowering functions may carry terse `@scpf.*` provenance directives in their
+docstrings that link reviewed public API intent to semantic IR and backend-native
+commands. These directives are static documentation metadata only: Pages parses
+them through Python AST without importing Forge, and they must not introduce
+runtime decorators, registries or frontend/backend coupling. SolidCraft command
+claims are validated against the canonical command snapshot selected by
+`TESTED_SOLIDCRAFT_VERSION`; backend source therefore names commands and
+required capabilities, not copied runtime versions or SHAs.
+
 Compiler ownership follows the semantic boundary physically:
 
 - `scpf.compiler` is a stable facade with small backend-neutral dispatch,
