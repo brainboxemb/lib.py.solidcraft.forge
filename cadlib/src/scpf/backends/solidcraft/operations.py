@@ -116,6 +116,7 @@ from .sketch import (
     _solidcraft_sketch_support_commands,
     _next_sketch_index,
     _solidcraft_relation_polygon_points,
+    _solidcraft_relation_commands,
     _solidcraft_profile_commands,
     _solidcraft_sketch_graph_commands,
     _solidcraft_axis,
@@ -391,6 +392,7 @@ def _extrude_commands(
                     origin_offset=local_origin,
                 )
             )
+    commands.extend(_solidcraft_relation_commands(sketch))
     commands.append(_command("sketch.finish"))
 
     params = {"direction": node.direction}
@@ -557,6 +559,7 @@ def _revolve_commands(
                 model=model,
             )
         )
+    sketch_commands.extend(_solidcraft_relation_commands(sketch))
     sketch_commands.append(_command("sketch.finish"))
 
     return [
