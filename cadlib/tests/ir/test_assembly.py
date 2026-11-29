@@ -1,12 +1,17 @@
 """OO reusable-component/Assembly authoring -> semantic IR contracts."""
 import unittest
 
-from scpf import Anchor, AnchorFrame, Box, Parameter, Placement, component
+from scpf import Anchor, AnchorFrame, Box, Hole, Parameter, Placement, assembly, component
 from scpf.assembly_ir import (
     AnchorFrameIR,
+    AssemblyAnchorIR,
     AssemblyIR,
     ComponentDefinitionIR,
+    ComponentFeatureRefIR,
+    OccurrenceIR,
     OccurrencePlacementIR,
+    RelationshipIR,
+    component_feature_ref,
     normalize_assembly,
 )
 from scpf.ir import BoxIR, FeatureRefIR, PlacementIR
@@ -40,6 +45,30 @@ class IRBlock:
 class IRExportedFeatureBlock:
     def build(self):
         return Box(40, 30, 10).fillet(2).export_feature("rounded")
+
+
+@component
+class IRHoleFeatureBlock:
+    def build(self):
+        body = Box(40, 30, 10, anchor=Anchor.BOTTOM)
+        pin = Hole(
+            d=5,
+            direction=(0, 0, -1),
+        ).at(0, 0, 10).export_feature("panel_pin")
+        return body - pin
+
+
+@assembly
+class IRPair:
+    spacing = 60.0
+
+    def build(self):
+        left = IRBlock(name="left")
+        right = left.copy(
+            name="right",
+            placement=Placement(x=self.spacing),
+        )
+        return (left + right).group("Pair")
 
 
 class AssemblyAuthoringIRTests(unittest.TestCase):
@@ -90,6 +119,86 @@ class AssemblyAuthoringIRTests(unittest.TestCase):
             (("rounded", FeatureRefIR(path=("root",))),),
         )
 
+    def test_grouping_and_assembly_anchor_keep_semantic_occurrence_identity(self):
+        grouped = normalize_assembly(IRPair())
+        self.assertEqual(
+            [occurrence.group for occurrence in grouped.occurrences],
+            ["Pair", "Pair"],
+        )
+        self.assertEqual(
+            [occurrence.name for occurrence in grouped.occurrences],
+            ["left", "right"],
+        )
+        self.assertEqual(
+            [occurrence.id for occurrence in grouped.occurrences],
+            ["occurrence_1", "occurrence_2"],
+        )
+
+        base = IRBlock(name="base")
+        value = (
+            base
+            + base.copy(
+                name="copy",
+                placement=Placement(x=60),
+            )
+        ).with_anchor(
+            "front_mount",
+            base,
+            "mount",
+            offset=(2, 3),
+        )
+        anchored = normalize_assembly(value)
+        self.assertEqual(
+            anchored.anchors,
+            (
+                AssemblyAnchorIR(
+                    name="front_mount",
+                    target="occurrence_1",
+                    reference=anchored.anchors[0].reference,
+                    offset=(2, 3),
+                ),
+            ),
+        )
+        self.assertEqual(anchored.anchors[0].reference.kind, "named")
+        self.assertEqual(anchored.anchors[0].reference.value, "mount")
+
+    def test_exported_component_feature_reference_is_definition_level(self):
+        first = IRHoleFeatureBlock(name="first")
+        second = first.copy(
+            name="second",
+            placement=Placement(x=60),
+        )
+        model = normalize_assembly(first + second)
+
+        self.assertEqual(
+            model.definitions[0].exported_features,
+            ("panel_pin",),
+        )
+        first_ref = component_feature_ref(
+            model,
+            "occurrence_1",
+            "panel_pin",
+        )
+        second_ref = component_feature_ref(
+            model,
+            "occurrence_2",
+            "panel_pin",
+        )
+        self.assertEqual(
+            first_ref,
+            ComponentFeatureRefIR(
+                definition="definition_1",
+                name="panel_pin",
+            ),
+        )
+        self.assertEqual(second_ref, first_ref)
+        with self.assertRaises(ValueError):
+            component_feature_ref(
+                model,
+                "occurrence_1",
+                "missing",
+            )
+
     def test_attachment_relationships_are_backend_neutral(self):
         parent = IRBlock(name="parent")
         rigid = IRBlock(name="rigid").attach(
@@ -123,6 +232,50 @@ class AssemblyAuthoringIRTests(unittest.TestCase):
         self.assertEqual(revolute.parent_anchor.kind, "named")
         self.assertEqual(revolute.parent_anchor.value, "mount")
         self.assertNotIn("$", repr(revolute))
+
+        planar = IRBlock(name="planar").attach(
+            parent,
+            parent=Anchor.TOP,
+            child=Anchor.BOTTOM,
+            offset=(3, 5),
+        )
+        planar_ir = normalize_assembly(parent + planar).relationships[0]
+        self.assertEqual(planar_ir.kind, "planar")
+        self.assertEqual(planar_ir.offset, (3, 5))
+
+        as_built = IRBlock(
+            name="as_built",
+            placement=Placement(x=80),
+        ).attach(parent, as_built=True)
+        as_built_ir = normalize_assembly(parent + as_built).relationships[0]
+        self.assertTrue(as_built_ir.as_built)
+        self.assertEqual(as_built_ir.kind, "rigid")
+        self.assertIsNone(as_built_ir.parent_anchor)
+        self.assertIsNone(as_built_ir.child_anchor)
+
+    def test_assembly_ir_rejects_missing_relationship_target(self):
+        seed = normalize_assembly(IRBlock())
+        definition = seed.definitions[0]
+        occurrence = OccurrenceIR(
+            id="occurrence_1",
+            definition=definition.id,
+            placement=OccurrencePlacementIR((0, 0, 0)),
+        )
+        with self.assertRaises(ValueError):
+            AssemblyIR(
+                definitions=(definition,),
+                occurrences=(occurrence,),
+                relationships=(
+                    RelationshipIR(
+                        child="occurrence_1",
+                        parent="occurrence_2",
+                        kind="rigid",
+                        parent_anchor=None,
+                        child_anchor=None,
+                        as_built=True,
+                    ),
+                ),
+            )
 
 
 if __name__ == "__main__":
