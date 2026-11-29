@@ -69,5 +69,51 @@ class ModuleDocumentationTests(unittest.TestCase):
         self.assertEqual(violations, [])
 
 
+    def test_frontend_modules_keep_public_definitions_before_private_implementation(self):
+        """Keep active frontend owners readable from contract to implementation."""
+
+        package_root = Path(__file__).resolve().parents[2] / "src" / "scpf"
+        frontend_root = package_root / "frontend"
+        definition_time_exceptions = {
+            "model_components.py": {"_next_occurrence_id"},
+        }
+
+        violations = []
+        for path in sorted(frontend_root.glob("*.py")):
+            if path.name == "__init__.py":
+                continue
+
+            tree = ast.parse(
+                path.read_text(encoding="utf-8"),
+                filename=str(path),
+            )
+            exceptions = definition_time_exceptions.get(path.name, set())
+            private_seen = None
+
+            for node in tree.body:
+                if not isinstance(
+                    node,
+                    (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef),
+                ):
+                    continue
+
+                name = node.name
+                if name in exceptions:
+                    continue
+
+                is_private = name.startswith("_")
+                if is_private and private_seen is None:
+                    private_seen = name
+                    continue
+
+                if not is_private and private_seen is not None:
+                    violations.append(
+                        f"{path.name}: public {name} follows private "
+                        f"{private_seen}"
+                    )
+
+        self.assertEqual(violations, [])
+
+
 if __name__ == "__main__":
     unittest.main()
