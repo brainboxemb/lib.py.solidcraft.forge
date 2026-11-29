@@ -1219,6 +1219,26 @@ class MitcadOperationLoweringTests(unittest.TestCase):
                 "UnsupportedFilletHistory",
             )
 
+    def test_post_fillet_finite_cut_remains_fail_closed(self):
+        through_all = filleted_box_attached_circle_through_all_cut()
+        finite = ExtrudeIR(
+            sketch=through_all.sketch,
+            regions=through_all.regions,
+            distance=4,
+            direction="negative",
+            operation="cut",
+            target=through_all.target,
+            through_all=False,
+        )
+        with self.assertRaisesRegex(
+            ModelError,
+            "modifier history currently requires TOP through-all cut",
+        ):
+            compile_ir(
+                ModelIR(root=finite, parameters=()),
+                "UnsupportedFinitePostFillet",
+            )
+
     def test_attached_through_all_non_box_placement_target_fails_closed(self):
         with self.assertRaisesRegex(
             ModelError,
