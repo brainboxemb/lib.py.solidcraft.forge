@@ -15,6 +15,7 @@ EXPECTED_IDS = {
     "anchor-topology-mutation",
     "asymmetric-chamfer",
     "appearance-color",
+    "anchored-hole-source",
     "anchored-holes",
     "as-built-attach",
     "assembly-decorator",
@@ -108,6 +109,7 @@ SCPF_ONLY_IDS = {
 }
 
 MITCAD_IDS = {
+    "anchored-hole-source",
     "attached-through-all",
     "box-attached-circle-through-all",
     "box-attached-rectangle-pad",
@@ -134,6 +136,7 @@ MITCAD_IDS = {
 }
 
 MITCAD_FOCUSED_IDS = {
+    "anchored-hole-source",
     "box-attached-circle-through-all",
     "box-attached-rectangle-pad",
     "box-attached-rectangle-pocket",

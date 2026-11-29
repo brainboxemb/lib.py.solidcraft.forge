@@ -757,17 +757,37 @@ def _attached_top_extrude_document(
     history_replay = []
     initial_commands = None
     if isinstance(target, ExtrudeIR):
-        if (
-            target.operation != "new_body"
-            or target.target is not None
-            or target.sketch.support is not None
-            or target.through_all
-            or len(target.sketch.profiles) != 1
-            or not isinstance(target.sketch.profiles[0], CircleProfileIR)
-        ):
+        target_profile = (
+            target.sketch.profiles[0]
+            if len(target.sketch.profiles) == 1
+            else None
+        )
+        common_target = (
+            target.operation == "new_body"
+            and target.target is None
+            and target.sketch.support is None
+            and not target.through_all
+        )
+        qualified_circle_target = (
+            common_target
+            and isinstance(target_profile, CircleProfileIR)
+        )
+        qualified_rectangle_target = (
+            common_target
+            and isinstance(target_profile, RectangleProfileIR)
+            and target.regions == (RegionIR(outer=0),)
+            and target.direction == "positive"
+            and target.sketch.plane == PlaneIR("XY")
+            and (
+                target.sketch.rotation is None
+                or not any(target.sketch.rotation)
+            )
+        )
+        if not (qualified_circle_target or qualified_rectangle_target):
             raise ModelError(
-                "Mitcad attached ExtrudeIR currently requires one standalone "
-                "CircleProfileIR Extrude target"
+                "Mitcad attached ExtrudeIR target currently requires one "
+                "qualified standalone CircleProfileIR Extrude or one positive "
+                "finite XY RectangleProfileIR Extrude"
             )
         base_commands = _extrude_commands(
             target,
@@ -792,9 +812,9 @@ def _attached_top_extrude_document(
         base_commands = []
     else:
         raise ModelError(
-            "Mitcad attached ExtrudeIR currently requires a standalone "
-            "CircleProfileIR Extrude target, a Box target for qualified "
-            "finite join/cut or through-all cut, or qualified modifier history"
+            "Mitcad attached ExtrudeIR currently requires a qualified standalone "
+            "Circle/Rectangle Extrude target, a Box target for qualified finite "
+            "join/cut or through-all cut, or qualified modifier history"
         )
 
     if len(sketch.profiles) != 1 or node.regions != (RegionIR(outer=0),):
