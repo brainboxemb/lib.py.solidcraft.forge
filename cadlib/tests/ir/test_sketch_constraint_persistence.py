@@ -106,6 +106,7 @@ class SketchConstraintPersistenceTests(unittest.TestCase):
                 distance=5,
                 direction="positive",
             ),
+            parameters=(),
         )
         rendered = dumps_model_ir(model)
         self.assertNotIn('"authored"', rendered)
