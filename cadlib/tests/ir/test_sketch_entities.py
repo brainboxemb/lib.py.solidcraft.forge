@@ -14,7 +14,7 @@ from scpf.ir import (
     TextEntityIR,
     normalize_shape,
 )
-from scpf.ir.normalizers.sketch_entities import normalize_sketch_entities
+from scpf.ir.normalizers.sketch import normalize_sketch_entities
 
 
 class SketchEntityAuthoringIRTests(unittest.TestCase):
