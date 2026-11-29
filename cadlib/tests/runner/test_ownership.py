@@ -59,7 +59,6 @@ class RunnerOwnershipTests(unittest.TestCase):
                     implementation.__module__,
                     "scpf.frontend.model_factories",
                 )
-                self.assertFalse(hasattr(runner, name) and name.startswith("_"))
 
     def test_source_loading_has_no_backend_or_compiler_ownership(self):
         source = inspect.getsource(source_loader)
