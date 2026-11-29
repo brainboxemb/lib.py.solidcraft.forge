@@ -2,6 +2,7 @@
 import unittest
 
 from scpf.backends.solidcraft import compile_ir
+from scpf.compiler import ModelError
 from scpf.ir import (
     BoxIR,
     FeaturePlacementIR,
@@ -101,7 +102,7 @@ class SolidCraftHoleLoweringTests(unittest.TestCase):
             diameter=4,
         )
         with self.assertRaisesRegex(
-            Exception,
+            ModelError,
             "TOP or BOTTOM",
         ):
             compile_ir(ModelIR(root=root, parameters=()), "Plate")
