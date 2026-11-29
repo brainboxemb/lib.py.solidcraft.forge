@@ -3,20 +3,9 @@
 from contextvars import ContextVar
 from copy import copy
 from dataclasses import FrozenInstanceError, dataclass, field
-from math import isfinite
 from typing import Any
 
-from .scalars import (
-    Parameter, Expression, _pv, _dim_add, _dim_sub, _dim_abs,
-    half, midpoint, up, down, left, right, front, back,
-    command_value, parameters_in,
-)
-from .selectors import (
-    _DirectionSelector, Anchor, _direction_selector, _selector_rank,
-    _selector_anchor, AnchorFrame, AnchorTopology, Depth, Axis, Edges,
-    _ProfileEdgeSelection, _feature_edge_selection, Faces,
-    _FaceBoundarySelection, _BoundOffset, _AxisRef, _pattern_direction, AxisLine,
-)
+from .selectors import Anchor, Axis, Edges, Faces
 
 _ACTIVE_FEATURE_SCOPE = ContextVar("scpf_active_feature_scope", default=None)
 _FEATURE_TRANSPARENT_KINDS = frozenset({
@@ -217,8 +206,8 @@ class _FeatureScope(_FeatureHandle):
             )
 
         # Preserve the typed authored operation as the named feature source.
-        # The outer terminal keeps the historical tagged wrapper so legacy
-        # compiler paths remain compatible until Block D removes that bypass.
+        # The outer terminal keeps the historical tagged snapshot for bounded
+        # compatibility consumers; semantic normalization uses typed state.
         source = copy(terminal)
         object.__setattr__(terminal, "_feature_name", self.name)
         object.__setattr__(terminal, "_feature_suppressed", self.suppressed)
