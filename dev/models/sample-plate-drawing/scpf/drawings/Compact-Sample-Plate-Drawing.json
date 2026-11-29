@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "9aahrxqanksa4",
+  "id": "6q894bx8cyjmp",
   "language": "en",
   "line_group": "0.5",
   "name": "Compact Sample Plate Drawing",
@@ -25,14 +25,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "2rz6frg20kj1f"
+        "source": "dffszke7kzqng"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "c97dzv2xs055m",
+      "id": "6mzgq5srhv983",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -524,7 +524,7 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "83cj24vrzv9ty",
+          "id": "56f1d5yzs841e",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -532,27 +532,27 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "1y2pc2z2f424w",
+          "id": "4yjpartjk3nqa",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "83cj24vrzv9ty",
+          "parent": "56f1d5yzs841e",
           "side": "above"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "7teny8r4z0t4j",
+          "id": "f8mhxta1tw4xe",
           "kind": "projected",
           "label": "Right of Front",
           "notes": [],
-          "parent": "83cj24vrzv9ty",
+          "parent": "56f1d5yzs841e",
           "side": "right"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "ba9rysstvz3n1",
+          "id": "cthzgkgzcyrpf",
           "kind": "base",
           "label": "Iso front right",
           "notes": []
@@ -562,7 +562,7 @@
   ],
   "sources": [
     {
-      "id": "2rz6frg20kj1f"
+      "id": "dffszke7kzqng"
     }
   ],
   "symbols": [],
