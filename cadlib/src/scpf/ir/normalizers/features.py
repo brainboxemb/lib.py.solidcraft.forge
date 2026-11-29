@@ -16,10 +16,11 @@ from ...frontend.features import (
 )
 from ...frontend.history import ExportedFeatureShape
 from ...frontend.modifiers import ShellShape
+from ...frontend.primitives import CylinderPrimitive
 from ...frontend.placement import AnchoredFeatureShape, PlacedShape
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
 from ...frontend.shape import Shape, _legacy_shape_kind
-from ..base import BodyIR, BoundOffsetIR, FeaturePlacementIR
+from ..base import BodyIR, BoundOffsetIR, CylinderIR, FeaturePlacementIR
 from ..body import IRNode, LegacyShapeIR, ShellIR
 from ..features import (
     BossFeatureIR,
@@ -32,7 +33,7 @@ from ..features import (
     RestFeatureIR,
     SnapFitFeatureIR,
 )
-from ..operations import AxisLineIR, FaceSetIR
+from ..operations import AnchoredCylinderIR, AxisLineIR, FaceSetIR
 from .body import _normalize_node
 from .configuration import _pattern_authored_feature_ref, resolve_feature_ref
 
@@ -165,6 +166,47 @@ def _hole_ir_from_feature(
             thread_depth=spec["thread_depth"],
             modeled=spec["modeled"],
             ease_out=spec["ease_out"],
+        )
+    except ValueError:
+        return None
+
+
+def _portable_anchored_cylinder(
+    target: IRNode,
+    target_shape: Shape,
+    tool_shape: Shape,
+    operation: str,
+) -> AnchoredCylinderIR | None:
+    """Normalize the qualified Cylinder.attach(...)+/- target CSG slice."""
+    if not isinstance(target, BodyIR) or operation not in {"join", "cut"}:
+        return None
+    anchored = _anchored_feature_placement(tool_shape, target_shape)
+    if anchored is None:
+        return None
+    child, placement = anchored
+    if isinstance(child, CylinderPrimitive):
+        cylinder = CylinderIR(
+            height=child.height,
+            diameter=child.diameter,
+            axis=child.axis.value,
+        )
+    elif _legacy_shape_kind(child, "cylinder"):
+        height, diameter, axis, _anchor = child.data
+        cylinder = CylinderIR(
+            height=height,
+            diameter=diameter,
+            axis=axis,
+        )
+    else:
+        return None
+    if cylinder.axis != "Z":
+        return None
+    try:
+        return AnchoredCylinderIR(
+            target=target,
+            cylinder=cylinder,
+            placement=placement,
+            operation=operation,
         )
     except ValueError:
         return None
