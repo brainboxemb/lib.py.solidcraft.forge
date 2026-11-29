@@ -13,8 +13,8 @@ from scpf.ir import (
     SketchRectangularPatternIR,
     TextEntityIR,
     normalize_shape,
+    normalize_sketch_entities,
 )
-from scpf.ir.normalizers.sketch import normalize_sketch_entities
 
 
 class SketchEntityAuthoringIRTests(unittest.TestCase):
