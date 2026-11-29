@@ -269,6 +269,37 @@ def box_attached_rectangle_through_all_cut(
     )
 
 
+def chamfered_box_attached_circle_through_all_cut(
+    *,
+    chamfer_edges=None,
+):
+    base = placement(BoxIR(100, 70, 10))
+    chamfered = ChamferIR(
+        base=base,
+        distance=8,
+        edges=(
+            ParallelEdgeSetIR("Z")
+            if chamfer_edges is None
+            else chamfer_edges
+        ),
+    )
+    sketch = SketchIR(
+        name="Top hole",
+        plane=PlaneIR("XY"),
+        profiles=(CircleProfileIR(12),),
+        support=SketchSupportIR(target=chamfered, parent="top"),
+    )
+    return ExtrudeIR(
+        sketch=sketch,
+        regions=(RegionIR(outer=0),),
+        distance=None,
+        direction="negative",
+        operation="cut",
+        target=chamfered,
+        through_all=True,
+    )
+
+
 def cylinder_attached_circle_through_all_cut():
     base = placement(CylinderIR(12, 60, "Z"))
     sketch = SketchIR(
@@ -1039,6 +1070,64 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             extrude["def"]["participants"],
             [{"$mitcad_bind": "body"}],
         )
+
+    def test_post_chamfer_attached_cut_uses_two_ordered_replay_stages(self):
+        document = compile_ir(
+            ModelIR(
+                root=chamfered_box_attached_circle_through_all_cut(),
+                parameters=(),
+            ),
+            "TopSketchAfterChamfer",
+        )
+        self.assertEqual(len(document["replay"]), 2)
+
+        chamfer_stage, attached_stage = document["replay"]
+        self.assertEqual(chamfer_stage["bind_single_body"], "body")
+        self.assertEqual(
+            chamfer_stage["bind_parallel_edges"],
+            {
+                "name": "parallel_edges",
+                "body": "body",
+                "axis": "Z",
+                "expected": 4,
+            },
+        )
+        self.assertNotIn("bind_face", chamfer_stage)
+        self.assertEqual(
+            chamfer_stage["commands"][0]["def"]["type"],
+            "chamfer",
+        )
+
+        self.assertEqual(attached_stage["bind_single_body"], "body")
+        self.assertEqual(
+            attached_stage["bind_face"]["face"]["normal"],
+            [0, 0, 1],
+        )
+        sketch, extrude = attached_stage["commands"]
+        self.assertEqual(sketch["def"]["type"], "sketch")
+        self.assertEqual(extrude["def"]["type"], "extrude")
+        self.assertEqual(extrude["def"]["extent"], {"type": "through_all"})
+        self.assertTrue(extrude["def"]["flip"])
+        self.assertEqual(extrude["def"]["operation"], "cut")
+        self.assertEqual(
+            extrude["def"]["participants"],
+            [{"$mitcad_bind": "body"}],
+        )
+
+    def test_post_chamfer_attached_cut_keeps_other_chamfer_history_fail_closed(self):
+        with self.assertRaisesRegex(
+            ModelError,
+            "equal-distance Z-parallel Box chamfer",
+        ):
+            compile_ir(
+                ModelIR(
+                    root=chamfered_box_attached_circle_through_all_cut(
+                        chamfer_edges=FaceBoundaryIR(("top",)),
+                    ),
+                    parameters=(),
+                ),
+                "UnsupportedChamferHistory",
+            )
 
     def test_attached_through_all_non_box_placement_target_fails_closed(self):
         with self.assertRaisesRegex(
