@@ -36,13 +36,13 @@ class ImplementationReferenceTests(unittest.TestCase):
         )
         emitted = command if emitted_command is None else emitted_command
         emit_line = (
-            f"    return _command(\\"{emitted}\\", taper=-1)\n"
+            f'    return _command("{emitted}", taper=-1)\n'
             if emit_required_parameter
-            else f"    return _command(\\"{emitted}\\")\n"
+            else f'    return _command("{emitted}")\n'
         )
         (backend / "operations.py").write_text(
             "def _command(name, **params):\n"
-            "    return {\\"command\\": name, \\"params\\": params}\n\n"
+            "    return {'command': name, 'params': params}\n\n"
             f"def lower(node: {ir}):\n"
             '    """Lower taper.\n\n'
             f"    @scpf.api {api}\n"
