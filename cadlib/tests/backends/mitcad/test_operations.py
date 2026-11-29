@@ -123,6 +123,44 @@ def attached_circle_finite_cut():
     )
 
 
+def box_attached_circle_through_all_cut():
+    base = placement(BoxIR(80, 50, 12))
+    sketch = SketchIR(
+        name="Bore",
+        plane=PlaneIR("XY"),
+        profiles=(CircleProfileIR(8),),
+        support=SketchSupportIR(target=base, parent="top"),
+    )
+    return ExtrudeIR(
+        sketch=sketch,
+        regions=(RegionIR(outer=0),),
+        distance=None,
+        direction="negative",
+        operation="cut",
+        target=base,
+        through_all=True,
+    )
+
+
+def cylinder_attached_circle_through_all_cut():
+    base = placement(CylinderIR(12, 60, "Z"))
+    sketch = SketchIR(
+        name="Unsupported bore",
+        plane=PlaneIR("XY"),
+        profiles=(CircleProfileIR(8),),
+        support=SketchSupportIR(target=base, parent="top"),
+    )
+    return ExtrudeIR(
+        sketch=sketch,
+        regions=(RegionIR(outer=0),),
+        distance=None,
+        direction="negative",
+        operation="cut",
+        target=base,
+        through_all=True,
+    )
+
+
 class MitcadOperationLoweringTests(unittest.TestCase):
     def test_face_boundary_chamfer_uses_runtime_topology_binding(self):
         model = ModelIR(
@@ -530,6 +568,49 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             extrude["def"]["participants"],
             [{"$mitcad_bind": "body"}],
         )
+
+    def test_box_target_top_attached_through_all_reuses_bound_face_cut(self):
+        document = compile_ir(
+            ModelIR(root=box_attached_circle_through_all_cut(), parameters=()),
+            "BoxAttachedThroughAll",
+        )
+        self.assertEqual(
+            [row["def"]["type"] for row in document["commands"]],
+            ["box"],
+        )
+        self.assertEqual(document["commands"][0]["def"]["operation"], "new_body")
+        stage = document["replay"][0]
+        self.assertEqual(stage["bind_single_body"], "body")
+        self.assertEqual(stage["bind_face"]["name"], "support_face")
+        sketch, extrude = stage["commands"]
+        self.assertEqual(
+            sketch["def"]["plane"],
+            {
+                "face": {"$mitcad_bind": "support_face"},
+                "body": {"$mitcad_bind": "body"},
+            },
+        )
+        self.assertEqual(sketch["def"]["dimensions"][0]["value"], 8)
+        self.assertEqual(extrude["def"]["extent"], {"type": "through_all"})
+        self.assertTrue(extrude["def"]["flip"])
+        self.assertEqual(extrude["def"]["operation"], "cut")
+        self.assertEqual(
+            extrude["def"]["participants"],
+            [{"$mitcad_bind": "body"}],
+        )
+
+    def test_attached_through_all_non_box_placement_target_fails_closed(self):
+        with self.assertRaisesRegex(
+            ModelError,
+            "CircleProfileIR Extrude target, or a Box target",
+        ):
+            compile_ir(
+                ModelIR(
+                    root=cylinder_attached_circle_through_all_cut(),
+                    parameters=(),
+                ),
+                "UnsupportedAttachedTarget",
+            )
 
     def test_top_attached_finite_cut_remains_fail_closed(self):
         with self.assertRaisesRegex(
