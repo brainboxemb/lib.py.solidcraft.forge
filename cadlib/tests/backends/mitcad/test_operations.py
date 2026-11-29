@@ -27,6 +27,7 @@ from scpf.ir import (
     RectangleProfileIR,
     RegionIR,
     SketchIR,
+    SketchSupportIR,
     SuppressionColumnIR,
 )
 
@@ -63,6 +64,25 @@ def rectangle_extrude(width, depth, distance, *, direction="positive", center=(0
         regions=(RegionIR(outer=0),),
         distance=distance,
         direction=direction,
+    )
+
+
+
+def attached_circle_join(*, parent="top", direction="positive"):
+    base = circle_extrude(100, 10)
+    sketch = SketchIR(
+        name="Hub",
+        plane=PlaneIR("XY"),
+        profiles=(CircleProfileIR(44),),
+        support=SketchSupportIR(target=base, parent=parent),
+    )
+    return ExtrudeIR(
+        sketch=sketch,
+        regions=(RegionIR(outer=0),),
+        distance=16,
+        direction=direction,
+        operation="join",
+        target=base,
     )
 
 
@@ -405,6 +425,69 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         ):
             compile_ir(model, "UnsupportedExtrudeTool")
 
+
+    def test_top_attached_circle_join_binds_native_face_and_body(self):
+        document = compile_ir(
+            ModelIR(root=attached_circle_join(), parameters=()),
+            "RoundTopSketch",
+        )
+        self.assertEqual(
+            [row["def"]["type"] for row in document["commands"]],
+            ["sketch", "extrude"],
+        )
+        self.assertEqual(len(document["replay"]), 1)
+        stage = document["replay"][0]
+        self.assertEqual(stage["bind_single_body"], "body")
+        self.assertEqual(
+            stage["bind_face"],
+            {
+                "name": "support_face",
+                "body": "body",
+                "face": {
+                    "surface": "plane",
+                    "normal": [0, 0, 1],
+                    "normal_tolerance": 1e-6,
+                },
+            },
+        )
+        sketch, extrude = stage["commands"]
+        self.assertEqual(
+            sketch["def"]["plane"],
+            {
+                "face": {"$mitcad_bind": "support_face"},
+                "body": {"$mitcad_bind": "body"},
+            },
+        )
+        self.assertEqual(sketch["def"]["dimensions"][0]["value"], 44)
+        self.assertEqual(extrude["def"]["operation"], "join")
+        self.assertEqual(
+            extrude["def"]["participants"],
+            [{"$mitcad_bind": "body"}],
+        )
+        self.assertEqual(
+            extrude["def"]["extent"],
+            {"type": "distance", "distance": 16},
+        )
+
+    def test_attached_circle_non_top_support_fails_closed(self):
+        with self.assertRaisesRegex(
+            ModelError,
+            "requires finite positive TOP-supported join semantics",
+        ):
+            compile_ir(
+                ModelIR(root=attached_circle_join(parent="bottom"), parameters=()),
+                "BottomAttached",
+            )
+
+    def test_attached_circle_negative_direction_fails_closed(self):
+        with self.assertRaisesRegex(
+            ModelError,
+            "requires finite positive TOP-supported join semantics",
+        ):
+            compile_ir(
+                ModelIR(root=attached_circle_join(direction="negative"), parameters=()),
+                "NegativeAttached",
+            )
 
     def test_parallel_edge_fillet_uses_runtime_edge_binding(self):
         radius = Parameter("radius", 2)
