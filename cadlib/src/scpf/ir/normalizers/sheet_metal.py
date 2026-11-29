@@ -15,7 +15,6 @@ from ...frontend.sheet_metal import (
     SheetPathFlangeShape,
     SheetPerforateShape,
 )
-from ..base import BodyIR
 from ..sheet_metal import (
     SheetBaseIR,
     SheetBodyIR,
@@ -125,11 +124,6 @@ def _portable_sheet_base(shape: Shape) -> SheetBaseIR | None:
         return None
 
 
-def _is_sheet_history(node: BodyIR) -> bool:
-    """Return whether a typed node is itself semantic sheet history."""
-    return isinstance(node, SheetBodyIR)
-
-
 def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
     base = _portable_sheet_base(shape)
     if base is not None:
@@ -195,7 +189,7 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
     typed_base = _portable_sheet(original)
     if typed_base is None:
         normalized = _normalize_node(original)
-        if not isinstance(normalized, BodyIR) or not _is_sheet_history(normalized):
+        if not isinstance(normalized, SheetBodyIR):
             return None
         typed_base = normalized
 
