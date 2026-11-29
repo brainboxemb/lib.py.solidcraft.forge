@@ -19,7 +19,7 @@ import sys
 import warnings
 
 from . import core, cadmath
-from .compiler import ModelError, _compile_model_with_dependencies
+from .compiler import ModelError
 from .core import Expression, Parameter, Shape, command_value, parameters_in, _pv as pv
 from .model_objects import (
     Assembly,
@@ -33,8 +33,7 @@ from .model_objects import (
 )
 from .frontend.sketch import Sketch
 from .backends import get_backend
-from .ir import normalize_model, normalize_shape
-from .assembly_ir import normalize_assembly
+from .ir import normalize_design
 
 
 class ModelParameterWarning(UserWarning):
@@ -873,17 +872,10 @@ def _model_import_context(path: Path):
 
 
 def _compile_assembly_result(value, name, backend_adapter):
-    """Normalize core assembly semantics before backend selection/lowering."""
+    """Compile one assembly through semantic IR, except presentation-only state."""
     assembly = Assembly((value,)) if isinstance(value, ModelInstance) else value
     if not isinstance(assembly, Assembly):
         raise TypeError("assembly result must contain reusable model instances")
-
-    model = normalize_assembly(assembly)
-    if backend_adapter.compile_assembly is None:
-        raise ModelError(
-            f"{backend_adapter.display_name} backend does not support "
-            "Forge AssemblyIR in its qualified capability set"
-        )
 
     has_presentation = bool(
         assembly.drawings
@@ -896,13 +888,16 @@ def _compile_assembly_result(value, name, backend_adapter):
                 f"{backend_adapter.display_name} backend does not support "
                 "Forge assembly presentation state"
             )
-        # Drawings/exploded views are output presentation, explicitly outside
-        # the core CAD-IR denominator. The SolidCraft compatibility layer
-        # appends that presentation after validating the same AssemblyIR core.
+        # Presentation is the one intentional compatibility exception because
+        # drawings/exploded state is not represented in AssemblyIR yet. The
+        # compatibility facade normalizes/validates the core AssemblyIR first.
         from .assembly import _compile_assembly_with_dependencies
         return _compile_assembly_with_dependencies(assembly, name)
 
-    return backend_adapter.compile_assembly(model, name)
+    return backend_adapter.compile_design(
+        normalize_design(assembly),
+        name,
+    )
 
 
 def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
@@ -1145,41 +1140,16 @@ def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
             )
 
     if isinstance(result, Shape):
-        configuration = getattr(result, "_configuration", None)
-        if configuration is not None and backend_adapter.id == "solidcraft":
-            document, dependencies = _compile_model_with_dependencies(
-                result, name
-            )
-        else:
-            model_ir = normalize_model(result)
-            document, dependencies = backend_adapter.compile_ir(
-                model_ir,
-                name,
-            )
+        document, dependencies = backend_adapter.compile_design(
+            normalize_design(result),
+            name,
+        )
     elif isinstance(result, (ModelInstance, Assembly)):
-        configuration = getattr(result, "_configuration", None)
-        if configuration is not None and backend_adapter.id == "solidcraft":
-            from .assembly import _compile_assembly_with_dependencies
-            document, dependencies = _compile_assembly_with_dependencies(
-                result, name
-            )
-        elif configuration is not None:
-            model_ir = normalize_model(result)
-            if not hasattr(model_ir, "design"):
-                raise ModelError(
-                    f"{backend_adapter.display_name} backend could not normalize "
-                    "configured assembly semantics"
-                )
-            raise ModelError(
-                f"{backend_adapter.display_name} backend does not support "
-                "configured AssemblyIR in its qualified capability set"
-            )
-        else:
-            document, dependencies = _compile_assembly_result(
-                result,
-                name,
-                backend_adapter,
-            )
+        document, dependencies = _compile_assembly_result(
+            result,
+            name,
+            backend_adapter,
+        )
     else:
         raise TypeError(f"{name}() must produce CAD geometry or an assembly")
 
