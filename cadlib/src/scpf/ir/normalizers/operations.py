@@ -83,10 +83,8 @@ def _axis_line_ir(axis) -> AxisLineIR | None:
                 for actual, wanted in zip(vector, expected)
             )
         ),
-        None,
+        vector,
     )
-    if semantic_direction is None:
-        return None
 
     try:
         return AxisLineIR(
@@ -98,13 +96,15 @@ def _axis_line_ir(axis) -> AxisLineIR | None:
 
 
 def _axis_line_in_sketch_plane(axis: AxisLineIR, plane: PlaneIR) -> bool:
-    """Check semantic coplanarity for the bounded principal-plane slice."""
-    if (
-        not isinstance(plane, PlaneIR)
-        or axis.direction not in _PLANE_AXES[plane.orientation]
-    ):
+    """Check that one fixed semantic axis lies in the Sketch plane."""
+    if not isinstance(plane, PlaneIR):
         return False
     normal_index = _PLANE_NORMAL_INDEX[plane.orientation]
+    if isinstance(axis.direction, str):
+        if axis.direction not in _PLANE_AXES[plane.orientation]:
+            return False
+    elif abs(axis.direction[normal_index]) > 1e-12:
+        return False
     return _same_semantic_dimension(
         axis.origin[normal_index],
         plane.origin[normal_index],
