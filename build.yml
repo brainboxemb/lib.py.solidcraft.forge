@@ -1,9 +1,13 @@
 schema: 1
-branch: issue/708-replay-bindings
+branch: issue/711-unified-semantic-pipeline
 modules: []
 library: true
 library_tests:
-  - replay
+  - frontend
+  - ir
+  - compiler
+  - backends
+  - integration
   - contracts
 models: []
 api_probes: []

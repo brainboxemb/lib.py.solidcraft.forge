@@ -32,7 +32,8 @@ Python OO authoring
 - `contracts/compatibility/`: retained whole-path migration evidence from
   before the explicit pipeline boundaries, including former backend tests that
   begin at authoring/run_script. It remains coverage, not backend ownership;
-  do not add new product contracts here.
+  do not add new product contracts here. Block D keeps this evidence only as a
+  regression net while the normal product path is semantic-only.
 - `integration/`: assertions that genuinely require multiple source owners but
   are not runtime geometry qualification.
 - `package/`: CLI, metadata, release and version contracts.

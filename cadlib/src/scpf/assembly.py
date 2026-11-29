@@ -979,26 +979,30 @@ def _compile_assembly_legacy_with_dependencies(value, name):
 
 
 def _compile_assembly_with_dependencies(value, name):
-    """Normalize core assembly semantics before SolidCraft lowering.
+    """Compile Assembly authoring through semantic IR.
 
-    Drawings, exploded views and the broad v0.26 final-model configuration
-    table still use the stable compatibility lowering. Core assembly semantics
-    are normalized first so those compatibility paths cannot bypass AssemblyIR.
+    Drawings and exploded views are the one remaining presentation-only
+    compatibility exception because that state is not represented in AssemblyIR.
+    Core geometry, relationships and configuration always use semantic design IR.
     """
     assembly = _as_assembly(value)
-    model = normalize_assembly(assembly)
-    configuration = getattr(value, "_configuration", None)
-
-    if (
-        configuration is not None
-        or assembly.drawings
+    has_presentation = bool(
+        assembly.drawings
         or assembly.exploded_views
         or assembly.exploded_display_set
-    ):
+    )
+    if has_presentation:
+        model = normalize_assembly(assembly)
         _validate_semantic_relationships(model)
         return _compile_assembly_legacy_with_dependencies(value, name)
 
-    return _compile_assembly_ir_core_with_dependencies(model, name)
+    from .backends import get_backend
+    from .ir import normalize_design
+
+    return get_backend("solidcraft").compile_design(
+        normalize_design(value),
+        name,
+    )
 
 
 def compile_assembly_ir_with_dependencies(model: AssemblyIR, name: str):

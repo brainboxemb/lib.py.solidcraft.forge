@@ -29,6 +29,7 @@ from ...ir import (
     ConfiguredDesignIR,
     ParameterCellIR,
     ParameterColumnIR,
+    ParameterDriveIR,
     SuppressionColumnIR,
 )
 from ...replay import replay_document
@@ -401,6 +402,29 @@ def _semantic_configuration_commands(
             row_refs[row.name] = variable
         commands.append(update)
 
+    for drive in configuration.drives:
+        if not isinstance(drive, ParameterDriveIR):
+            raise ModelError("invalid semantic assembly configuration drive")
+        drive_id = hashlib.sha256(
+            drive.name.encode("utf-8")
+        ).hexdigest()[:16]
+        commands.append(
+            _command(
+                "config.rule",
+                rule={
+                    "id": f"drive_{drive_id}",
+                    "name": drive.name,
+                    "enabled": False,
+                    "condition": {"type": "always"},
+                    "effect": {
+                        "type": "drive_parameter",
+                        "parameter": drive.parameter,
+                        "expression": drive.expression,
+                    },
+                },
+            )
+        )
+
     commands.append(
         _command("config.activate", row=row_refs[configuration.active])
     )
@@ -479,6 +503,7 @@ def _compile_assembly_ir_core_with_dependencies(
             for parameter_name, _ in definition.external_parameters
         }
 
+        configured_feature_indexes = {}
         if configured_feature_columns:
             exported_refs = dict(definition.exported_feature_refs)
             for feature_name in definition.exported_features:
@@ -493,21 +518,13 @@ def _compile_assembly_ir_core_with_dependencies(
                         f"component {definition.class_name!r} exported feature "
                         f"{feature_name!r} has no persisted semantic reference"
                     ) from exc
-                command_index = _semantic_feature_command_index(
-                    definition.model,
-                    reference,
-                    compiled,
-                    _component_slug(component_name),
-                )
-                target = dict(compiled[command_index])
-                bindings = dict(target.get("bind", {}))
-                raw_variable = f"$config_feature_{column_number}"
-                bindings[raw_variable] = "name"
-                target["bind"] = bindings
-                compiled[command_index] = target
-                prefix = f"d{definition_number}_{_component_slug(component_name)}"
-                configured_feature_variables[column_number] = (
-                    f"$" + prefix + "_" + raw_variable[1:]
+                configured_feature_indexes[column_number] = (
+                    _semantic_feature_command_index(
+                        definition.model,
+                        reference,
+                        compiled,
+                        _component_slug(component_name),
+                    )
                 )
 
         compiled = _namespace_commands(
@@ -516,6 +533,15 @@ def _compile_assembly_ir_core_with_dependencies(
             definition_number=definition_number,
             external_names=external_names,
         )
+
+        for column_number, command_index in configured_feature_indexes.items():
+            variable = f"$config_name_{column_number}"
+            target = dict(compiled[command_index])
+            bindings = dict(target.get("bind", {}))
+            bindings[variable] = "name"
+            target["bind"] = bindings
+            compiled[command_index] = target
+            configured_feature_variables[column_number] = variable
         parameter_commands = [
             command for command in compiled
             if command["command"] == "parameters.add"

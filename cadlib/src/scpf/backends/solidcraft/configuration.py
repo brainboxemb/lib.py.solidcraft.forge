@@ -1,111 +1,24 @@
-"""SolidCraft lowering for feature identity and configurations."""
+"""SolidCraft lowering for semantic feature identity and configurations."""
 from __future__ import annotations
 
-from fnmatch import fnmatchcase
-from math import isfinite
+import hashlib
 
-from ...compiler import (
-    ModelError,
-    _compile_shape_legacy_with_dependencies,
-)
-from ...core import (
-    Expression,
-    Parameter,
-    _DirectionSelector,
-    _dim_abs,
-    _dim_add,
-    _dim_sub,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
-    _cylinder_base_from_anchor,
-    _primitive_center_from_anchor,
-    _sphere_center_from_anchor,
-    _native_dependencies,
-    _native_expression,
-    _plain_command_value,
-    _pv as pv,
-    command_value,
-    half,
-    midpoint,
-    number_text,
-    parameters_in,
-)
+from ...compiler.errors import ModelError
 from ...ir import (
-    AxisLineIR,
     BodyIR,
-    BossFeatureIR,
-    BoundOffsetIR,
     BooleanIR,
-    BoxIR,
-    ChamferIR,
-    CircleProfileIR,
-    CircularPatternIR,
     ConfigurationIR,
-    ConeIR,
-    CylinderIR,
-    DirectionPairEdgeSetIR,
-    ExplicitEdgePicksIR,
-    ExtrudeIR,
-    FaceBoundaryIR,
-    FaceSetIR,
-    FeaturePlacementIR,
     FeatureRefIR,
     FilletIR,
-    HoleIR,
-    LipFeatureIR,
-    LegacyShapeIR,
     ModelIR,
     NamedFeatureIR,
+    ParameterCellIR,
+    ParameterColumnIR,
+    ParameterDriveIR,
     PlacementIR,
-    PlaneIR,
-    ParallelEdgeSetIR,
-    PlasticFeatureIR,
-    PolygonProfileIR,
-    ProfileEdgeSetIR,
-    RegionIR,
-    RectangleProfileIR,
-    RectangularPatternIR,
-    RevolveIR,
-    RoundedRectangleProfileIR,
-    SketchRelationsIR,
-    SketchIR,
-    SketchSupportIR,
-    SketchChainIR,
-    SketchEntityGraphIR,
-    SketchEntityRefIR,
-    SketchMirrorIR,
-    SketchRectangularPatternIR,
-    TextEntityIR,
-    TranslationIR,
-    SheetBaseIR,
-    SheetContourFlangeIR,
-    SheetEdgeFlangeIR,
-    SheetFoldIR,
-    SheetHemIR,
-    SheetPathFlangeIR,
-    SheetPerforateIR,
-    SheetRuleIR,
-    ShellIR,
-    SlotProfileIR,
-    SnapFitFeatureIR,
-    SphereIR,
-    RestFeatureIR,
     SuppressionColumnIR,
-    _region_interior_point,
     resolve_feature_ref,
 )
-from ...placement import _combine
-from ...replay import replay_document
-from ...scalar_ir import (
-    ScalarBinaryIR,
-    ScalarLiteralIR,
-    ScalarParameterRefIR,
-    ScalarUnaryIR,
-    is_affine_scalar_expression,
-    scalar_parameter_names,
-)
-
-
 from .common import _command
 
 
@@ -217,28 +130,6 @@ def _semantic_feature_command_index(
     return full_history[len(prefix_history) - 1]
 
 
-def _configured_feature_command_index(
-    model: ModelIR,
-    configuration: ConfigurationIR,
-    commands: list[dict],
-    name: str,
-) -> int:
-    """Resolve one qualified configuration feature through semantic identity."""
-    if (
-        len(configuration.columns) != 1
-        or not isinstance(configuration.columns[0], SuppressionColumnIR)
-    ):
-        raise ModelError(
-            "portable SolidCraft configuration requires one suppression feature"
-        )
-    return _semantic_feature_command_index(
-        model,
-        configuration.columns[0].feature,
-        commands,
-        name,
-    )
-
-
 def _portable_named_feature_commands(
     model: ModelIR,
     commands: list[dict],
@@ -281,27 +172,59 @@ def _portable_configuration_commands(
     commands: list[dict],
     name: str,
 ) -> list[dict]:
-    """Lower semantic suppression rows without source-object/native-id lookup."""
+    """Lower the complete semantic configuration table without authoring lookup."""
     from ...configurations import _row_variable
 
     commands = [dict(command) for command in commands]
-    index = _configured_feature_command_index(
-        model, configuration, commands, name
-    )
+    parameter_names = {
+        command["params"]["name"]
+        for command in commands
+        if command["command"] == "parameters.add"
+    }
 
-    feature_name = "$config_name_1"
-    target = dict(commands[index])
-    bindings = dict(target.get("bind", {}))
-    bindings[feature_name] = "name"
-    target["bind"] = bindings
-    commands[index] = target
+    params = []
+    features = []
+    keys = []
+    bound_indexes = set()
 
-    commands.append(
-        _command(
-            "config.configure",
-            features=[feature_name],
+    for number, column in enumerate(configuration.columns, start=1):
+        if isinstance(column, ParameterColumnIR):
+            if column.name not in parameter_names:
+                raise ModelError(
+                    f"unknown native configuration parameter: {column.name}"
+                )
+            params.append(column.name)
+            keys.append(f"param:{column.name}")
+            continue
+
+        if not isinstance(column, SuppressionColumnIR):
+            raise ModelError("unsupported semantic configuration column")
+
+        index = _semantic_feature_command_index(
+            model,
+            column.feature,
+            commands,
+            name,
         )
-    )
+        if index in bound_indexes:
+            raise ModelError("duplicate native suppression feature")
+        bound_indexes.add(index)
+
+        feature_name = f"$config_name_{number}"
+        target = dict(commands[index])
+        bindings = dict(target.get("bind", {}))
+        bindings[feature_name] = "name"
+        target["bind"] = bindings
+        commands[index] = target
+        features.append(feature_name)
+        keys.append(f"suppress:{feature_name}")
+
+    options = {}
+    if params:
+        options["params"] = params
+    if features:
+        options["features"] = features
+    commands.append(_command("config.configure", **options))
 
     def row_binding(variable, row_name):
         return {
@@ -315,25 +238,25 @@ def _portable_configuration_commands(
     row_refs = {}
     first = configuration.rows[0].name
     if first != "Default":
-        rename = _command(
-            "config.row",
-            name="Default",
-            rename=first,
-        )
+        rename = _command("config.row", name="Default", rename=first)
         variable = _row_variable(first)
         rename["bind"] = row_binding(variable, first)
         row_refs[first] = variable
         commands.append(rename)
 
     for row in configuration.rows:
+        values = {}
+        for key, cell in zip(keys, row.cells):
+            if isinstance(cell, ParameterCellIR):
+                values[key] = cell.expression
+            elif isinstance(cell, bool):
+                values[key] = "true" if cell else "false"
+            else:
+                raise ModelError("invalid semantic configuration cell")
         update = _command(
             "config.row",
             name=row.name,
-            values={
-                f"suppress:{feature_name}": (
-                    "true" if row.cells[0] else "false"
-                ),
-            },
+            values=values,
         )
         if row.name not in row_refs:
             variable = _row_variable(row.name)
@@ -341,11 +264,31 @@ def _portable_configuration_commands(
             row_refs[row.name] = variable
         commands.append(update)
 
-    commands.append(
-        _command(
-            "config.activate",
-            row=row_refs[configuration.active],
+    for drive in configuration.drives:
+        if not isinstance(drive, ParameterDriveIR):
+            raise ModelError("invalid semantic configuration drive")
+        drive_id = hashlib.sha256(
+            drive.name.encode("utf-8")
+        ).hexdigest()[:16]
+        commands.append(
+            _command(
+                "config.rule",
+                rule={
+                    "id": f"drive_{drive_id}",
+                    "name": drive.name,
+                    "enabled": False,
+                    "condition": {"type": "always"},
+                    "effect": {
+                        "type": "drive_parameter",
+                        "parameter": drive.parameter,
+                        "expression": drive.expression,
+                    },
+                },
+            )
         )
+
+    commands.append(
+        _command("config.activate", row=row_refs[configuration.active])
     )
     commands.append(_command("config.table"))
     return commands

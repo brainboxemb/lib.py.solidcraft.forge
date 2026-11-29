@@ -37,6 +37,23 @@ def normalize_model(value) -> ModelIR | ConfiguredDesignIR:
         "Forge IR normalization requires Shape or configured ModelInstance/Assembly"
     )
 
+def normalize_design(value):
+    """Normalize one authored Forge result into one semantic design root."""
+    if isinstance(value, Shape):
+        return normalize_model(value)
+
+    from ..model_objects import Assembly, ModelInstance
+    if isinstance(value, (ModelInstance, Assembly)):
+        if getattr(value, "_configuration", None) is not None:
+            return normalize_configured_design(value)
+        from ..assembly_ir import normalize_assembly
+        return normalize_assembly(value)
+
+    raise TypeError(
+        "Forge semantic normalization requires Shape, ModelInstance or Assembly"
+    )
+
+
 def normalize_shape(shape: Shape) -> ModelIR:
     """Normalize one Forge Shape into backend-independent semantic IR."""
     if not isinstance(shape, Shape):

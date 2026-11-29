@@ -1,16 +1,25 @@
-"""Backend-neutral compiler orchestration over Forge semantic IR."""
+"""Compatibility compiler facade over the semantic design pipeline."""
 from ..core import Shape
-from .legacy import compile_shape_legacy_with_dependencies
 
 
 def compile_model_with_dependencies(shape: Shape, name: str):
-    """Compile current public Shape intent through the SolidCraft boundary."""
-    if getattr(shape, "_configuration", None) is not None:
-        return compile_shape_legacy_with_dependencies(shape, name)
+    """Compile one public Shape through semantic IR and SolidCraft backend."""
+    if not isinstance(shape, Shape):
+        raise TypeError("compile_model requires a Shape")
 
-    from ..backends.solidcraft import compile_ir_with_dependencies
-    from ..ir import normalize_shape
-    return compile_ir_with_dependencies(normalize_shape(shape), name)
+    from ..backends import get_backend
+    from ..ir import normalize_design
+
+    try:
+        design = normalize_design(shape)
+    except ValueError as exc:
+        from .errors import ModelError
+        raise ModelError(str(exc)) from exc
+
+    return get_backend("solidcraft").compile_design(
+        design,
+        name,
+    )
 
 
 _compile_model_with_dependencies = compile_model_with_dependencies

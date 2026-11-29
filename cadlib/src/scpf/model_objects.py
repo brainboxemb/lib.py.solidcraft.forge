@@ -25,6 +25,13 @@ from .core import (
     _pv as pv,
 )
 
+from .frontend.modifiers import ChamferShape, FilletShape, ShellShape
+from .frontend.operations import BooleanShape
+from .frontend.presentation import AppearanceAssignmentShape, MaterialAssignmentShape
+from .frontend.profiles import PolygonProfileShape
+from .frontend.shape import _legacy_shape_kind
+from .frontend.sketch import StandaloneSketchExtrusionShape
+
 
 _OCCURRENCE_IDS = count(1)
 
@@ -128,51 +135,93 @@ def _anchor_local_point(instance, anchor):
 
 
 def _unwrap_rectangular_shape(shape):
-    """Follow modifiers that retain the base component's nominal bounds."""
-    while shape.kind in (
-        "material_assignment",
-        "appearance_assignment",
-        "fillet",
-        "chamfer",
-        "shell",
-        "union",
-        "difference",
-    ):
-        shape = shape.data[0]
-    return shape
+    """Follow typed wrappers that retain the base component's nominal bounds."""
+    while True:
+        if isinstance(
+            shape,
+            (
+                MaterialAssignmentShape,
+                AppearanceAssignmentShape,
+                FilletShape,
+                ChamferShape,
+                ShellShape,
+            ),
+        ):
+            shape = shape.source
+            continue
+        if isinstance(shape, BooleanShape):
+            shape = shape.target
+            continue
+        if _legacy_shape_kind(
+            shape,
+            "material_assignment",
+            "appearance_assignment",
+            "fillet",
+            "chamfer",
+            "shell",
+            "union",
+            "difference",
+        ):
+            shape = shape.data[0]
+            continue
+        return shape
 
 
 def _xz_polygon_rectangle_bounds(shape):
     """Bounds for one rectangular XZ polygon extrusion.
 
-    Polygon2D stores XZ sketch-local coordinates as (x, -z). The explicit
-    Sketch may shift its XZ plane along world Y through Sketch(offset=...).
-    This helper validates the four corners instead of treating an arbitrary
-    polygon bbox as a rectangular attachment target.
+    Typed Sketch/Profile objects are authoritative. Raw Shape(kind, data)
+    remains a bounded compatibility fallback only.
     """
     shape = _unwrap_rectangular_shape(shape)
-    if shape.kind != "sketch_base_extrusion":
+    if isinstance(shape, StandaloneSketchExtrusionShape):
+        plane = shape.plane
+        origin = shape.origin
+        plane_offset = shape.offset
+        profiles = shape.profiles
+        distance = shape.distance
+        direction = shape.direction
+        rotation = shape.rotation
+    elif _legacy_shape_kind(shape, "sketch_base_extrusion"):
+        (
+            _name,
+            plane,
+            origin,
+            plane_offset,
+            profiles,
+            distance,
+            direction,
+            _operations,
+            _profile_picks,
+            _exact_regions,
+            rotation,
+        ) = shape.data
+    else:
         raise ValueError("not an XZ Sketch extrusion")
 
-    (
-        _, plane, origin, plane_offset, profiles, distance, direction,
-        _operations, _profile_picks, _exact_regions, rotation,
-    ) = shape.data
     if plane != "XZ" or origin is not None or rotation is not None:
         raise ValueError("not a supported XZ Sketch extrusion")
     if len(profiles) != 1:
         raise ValueError("XZ attachment rectangle requires one profile")
 
     profile, profile_anchor, profile_offset = profiles[0]
-    if profile.kind != "polygon" or profile.data[1] != "XZ":
+    if isinstance(profile, PolygonProfileShape):
+        if profile.plane != "XZ":
+            raise ValueError("not an XZ polygon")
+        points = profile.points
+    elif _legacy_shape_kind(profile, "polygon"):
+        if profile.data[1] != "XZ":
+            raise ValueError("not an XZ polygon")
+        points = profile.data[0]
+    else:
         raise ValueError("not an XZ polygon")
+
     if profile_anchor is not None:
         raise ValueError("XZ attachment polygon uses authored coordinates")
     if any(pv(value) != 0 for value in profile_offset):
         raise ValueError("XZ attachment polygon must use the Sketch origin")
     plane_y = 0.0 if plane_offset is None else pv(plane_offset)
 
-    points = profile.data[0]
     if len(points) != 4:
         raise ValueError("XZ attachment rectangle requires four vertices")
     world_points = [(pv(u), -pv(v)) for u, v in points]

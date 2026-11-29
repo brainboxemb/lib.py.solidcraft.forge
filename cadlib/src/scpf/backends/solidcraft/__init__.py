@@ -79,7 +79,6 @@ from .configuration import (
     _boolean_feature_command_index,
     _history_command_indexes,
     _semantic_feature_command_index,
-    _configured_feature_command_index,
     _portable_named_feature_commands,
     _portable_configuration_commands,
 )

@@ -47,6 +47,7 @@ from .configuration import (
     NamedFeatureIR,
     ParameterCellIR,
     ParameterColumnIR,
+    ParameterDriveIR,
     SuppressionColumnIR,
 )
 from .features import (
@@ -71,6 +72,7 @@ from .operations import (
     ParallelEdgeSetIR,
     ProfileEdgeSetIR,
     RevolveIR,
+    SolidTransformIR,
 )
 from .profiles import (
     CircleProfileIR,
@@ -166,6 +168,7 @@ _NODE_TYPES = (
     FaceBoundaryIR,
     ExtrudeIR,
     RevolveIR,
+    SolidTransformIR,
     FilletIR,
     ChamferIR,
     HoleIR,
@@ -190,6 +193,7 @@ _NODE_TYPES = (
     FeatureRefIR,
     NamedFeatureIR,
     ParameterColumnIR,
+    ParameterDriveIR,
     SuppressionColumnIR,
     ParameterCellIR,
     ConfigurationRowIR,
@@ -266,6 +270,17 @@ def _encode(value, declared):
     scalar = _encode_scalar(value, declared)
     if scalar is not None:
         return scalar
+
+    if isinstance(value, ConfigurationIR):
+        payload = {
+            field.name: _encode(getattr(value, field.name), declared)
+            for field in fields(value)
+            if field.name != "drives" or value.drives
+        }
+        return {
+            "$type": "ConfigurationIR",
+            "fields": payload,
+        }
 
     value_type = type(value)
     tag = _TAG_BY_TYPE.get(value_type)
@@ -439,11 +454,29 @@ def _decode_node(value, parameters):
     _require_exact_keys(value, {"$type", "fields"}, f"{tag} node")
     payload = value["fields"]
     expected = tuple(field.name for field in fields(node_type))
-    _require_exact_keys(payload, expected, f"{tag} fields")
-    kwargs = {
-        field.name: _decode(payload[field.name], parameters)
-        for field in fields(node_type)
-    }
+    if node_type is ConfigurationIR:
+        allowed = (
+            set(expected),
+            set(expected) - {"drives"},
+        )
+        if not any(set(payload) == fields_set for fields_set in allowed):
+            raise SemanticIRSerializationError(
+                "ConfigurationIR fields must match the v1 table contract"
+            )
+        kwargs = {
+            field.name: (
+                ()
+                if field.name == "drives" and field.name not in payload
+                else _decode(payload[field.name], parameters)
+            )
+            for field in fields(node_type)
+        }
+    else:
+        _require_exact_keys(payload, expected, f"{tag} fields")
+        kwargs = {
+            field.name: _decode(payload[field.name], parameters)
+            for field in fields(node_type)
+        }
     try:
         return node_type(**kwargs)
     except (TypeError, ValueError) as exc:
@@ -653,6 +686,17 @@ def _encode_design_value(value):
     if scalar is not None:
         return scalar
 
+    if isinstance(value, ConfigurationIR):
+        payload = {
+            field.name: _encode_design_value(getattr(value, field.name))
+            for field in fields(value)
+            if field.name != "drives" or value.drives
+        }
+        return {
+            "$type": "ConfigurationIR",
+            "fields": payload,
+        }
+
     _by_tag, tag_by_type = _design_type_maps()
     value_type = type(value)
     tag = tag_by_type.get(value_type)
@@ -838,11 +882,29 @@ def _decode_design_node(value):
     _require_exact_keys(value, {"$type", "fields"}, f"{tag} node")
     payload = value["fields"]
     expected = tuple(field.name for field in fields(node_type))
-    _require_exact_keys(payload, expected, f"{tag} fields")
-    kwargs = {
-        field.name: _decode_design_value(payload[field.name])
-        for field in fields(node_type)
-    }
+    if node_type is ConfigurationIR:
+        allowed = (
+            set(expected),
+            set(expected) - {"drives"},
+        )
+        if not any(set(payload) == fields_set for fields_set in allowed):
+            raise SemanticIRSerializationError(
+                "ConfigurationIR fields must match the v1 table contract"
+            )
+        kwargs = {
+            field.name: (
+                ()
+                if field.name == "drives" and field.name not in payload
+                else _decode_design_value(payload[field.name])
+            )
+            for field in fields(node_type)
+        }
+    else:
+        _require_exact_keys(payload, expected, f"{tag} fields")
+        kwargs = {
+            field.name: _decode_design_value(payload[field.name])
+            for field in fields(node_type)
+        }
     try:
         return node_type(**kwargs)
     except (TypeError, ValueError) as exc:

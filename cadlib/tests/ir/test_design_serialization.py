@@ -20,6 +20,7 @@ from scpf.ir import (
     ModelIR,
     ParameterCellIR,
     ParameterColumnIR,
+    ParameterDriveIR,
     ParameterIR,
     PlacementIR,
     SEMANTIC_DESIGN_FORMAT,
@@ -167,6 +168,27 @@ class SemanticDesignSerializationTests(unittest.TestCase):
         self.assertIsInstance(restored, ConfiguredDesignIR)
         self.assertIsInstance(restored.design, AssemblyIR)
         self.assertEqual(restored.configuration.active, "Normal")
+
+    def test_configuration_drives_round_trip_without_changing_empty_v1_tables(self):
+        configured = ConfiguredDesignIR(
+            design=assembly_design(),
+            configuration=ConfigurationIR(
+                active="Normal",
+                columns=(ParameterColumnIR("spacing"),),
+                rows=(
+                    ConfigurationRowIR("Normal", (ParameterCellIR("50"),)),
+                    ConfigurationRowIR("Wide", (ParameterCellIR("70"),)),
+                ),
+                drives=(
+                    ParameterDriveIR("Installed", "spacing", "65 mm"),
+                ),
+            ),
+        )
+        restored = self.assert_round_trip(configured)
+        self.assertEqual(
+            restored.configuration.drives,
+            (ParameterDriveIR("Installed", "spacing", "65 mm"),),
+        )
 
     def test_legacy_model_api_remains_model_only(self):
         model = component_model(18)

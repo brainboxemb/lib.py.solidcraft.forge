@@ -112,6 +112,29 @@ ConfigurationCellIR = ParameterCellIR | bool
 
 
 @dataclass(frozen=True)
+class ParameterDriveIR:
+    """One named configuration rule that drives one semantic parameter."""
+
+    name: str
+    parameter: str
+    expression: str
+
+    def __post_init__(self):
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("ParameterDriveIR name must be non-empty text")
+        if (
+            not isinstance(self.parameter, str)
+            or not self.parameter.isidentifier()
+        ):
+            raise ValueError("ParameterDriveIR parameter must be an identifier")
+        if (
+            not isinstance(self.expression, str)
+            or not self.expression.strip()
+        ):
+            raise ValueError("ParameterDriveIR expression must be non-empty text")
+
+
+@dataclass(frozen=True)
 class ConfigurationRowIR:
     """One named row of heterogeneous typed configuration cells."""
 
@@ -139,6 +162,7 @@ class ConfigurationIR:
     active: str
     columns: tuple[ConfigurationColumnIR, ...]
     rows: tuple[ConfigurationRowIR, ...]
+    drives: tuple[ParameterDriveIR, ...] = ()
 
     def __post_init__(self):
         if (
@@ -170,6 +194,26 @@ class ConfigurationIR:
         if any(len(row.cells) != len(self.columns) for row in self.rows):
             raise ValueError(
                 "ConfigurationIR row cell count must match column count"
+            )
+        if (
+            not isinstance(self.drives, tuple)
+            or any(not isinstance(drive, ParameterDriveIR) for drive in self.drives)
+        ):
+            raise ValueError("ConfigurationIR drives must be ParameterDriveIR")
+        drive_names = [drive.name for drive in self.drives]
+        if len(set(drive_names)) != len(drive_names):
+            raise ValueError("ConfigurationIR drive names must be unique")
+        driven = [drive.parameter for drive in self.drives]
+        if len(set(driven)) != len(driven):
+            raise ValueError("ConfigurationIR parameter may be driven only once")
+        parameter_columns = {
+            column.name
+            for column in self.columns
+            if isinstance(column, ParameterColumnIR)
+        }
+        if any(drive.parameter not in parameter_columns for drive in self.drives):
+            raise ValueError(
+                "ConfigurationIR drive target must be a parameter column"
             )
         for row in self.rows:
             for column, cell in zip(self.columns, row.cells):

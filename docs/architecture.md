@@ -88,6 +88,15 @@ Compiler ownership follows the semantic boundary physically:
   legacy compatibility path and delegates semantic assembly compilation;
 - backend dispatch modules select a domain lowering but do not reinterpret
   frontend-private `Shape.data` in place of semantic IR.
+- normal product orchestration uses one path:
+  `normalize_design() -> BackendAdapter.compile_design()`; compiler/runner
+  facades must not dispatch configured Shape or core Assembly directly to
+  legacy lowering;
+- assembly drawings and exploded-view presentation are the one deliberate
+  SolidCraft authoring compatibility exception because that presentation state
+  is not represented in `AssemblyIR`. The compatibility path must first
+  normalize/validate the same AssemblyIR core and may not acquire new core CAD
+  semantics.
 
 Testing is layered deliberately:
 

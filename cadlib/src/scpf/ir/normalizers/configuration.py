@@ -21,6 +21,7 @@ from ..configuration import (
     NamedFeatureIR,
     ParameterCellIR,
     ParameterColumnIR,
+    ParameterDriveIR,
     SuppressionColumnIR,
 )
 from ..features import CircularPatternIR, HoleIR, PlasticFeatureIR, RectangularPatternIR
@@ -298,7 +299,8 @@ def _configuration_feature_ref(
             resolve_feature_ref(root, reference)
             return reference
         raise ValueError(
-            "suppression feature is not a member of the typed Boolean history"
+            "suppression feature is not a member of the typed Boolean history; "
+            "suppression source must be an already-applied feature of this design"
         )
 
     if isinstance(root, BodyIR):
@@ -312,7 +314,7 @@ def _configuration_feature_ref(
             return reference
 
     raise ValueError(
-        "portable suppression requires a qualified semantic feature history"
+        "suppression source must be an already-applied feature of this design"
     )
 
 
@@ -326,12 +328,6 @@ def _normalize_configuration(configured, feature_resolver) -> ConfigurationIR:
 
     if not isinstance(configured, _Configuration):
         raise TypeError("configuration normalization requires _Configuration")
-    if configured.drives:
-        raise ValueError(
-            "configuration parameter drives are currently qualified only "
-            "through the SolidCraft backend"
-        )
-
     columns = []
     for column in configured.columns:
         if isinstance(column, _ParameterColumn):
@@ -373,6 +369,14 @@ def _normalize_configuration(configured, feature_resolver) -> ConfigurationIR:
         active=configured.active,
         columns=tuple(columns),
         rows=tuple(rows),
+        drives=tuple(
+            ParameterDriveIR(
+                name=drive.name,
+                parameter=drive.parameter,
+                expression=drive.expression,
+            )
+            for drive in configured.drives
+        ),
     )
 
 
