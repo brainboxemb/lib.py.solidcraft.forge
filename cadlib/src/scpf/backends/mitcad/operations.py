@@ -40,6 +40,7 @@ from ...ir import (
     PlaneIR,
     ParallelEdgeSetIR,
     PolygonProfileIR,
+    RectangleProfileIR,
     RegionIR,
     RevolveIR,
     SketchRelationsIR,
@@ -178,6 +179,67 @@ def _boolean_feature_command_index(
 _PLANE_NORMAL_INDEX = {"XY": 2, "XZ": 1, "YZ": 0}
 
 
+def _rectangle_profile_transport(profile: RectangleProfileIR):
+    """Lower one centered RectangleProfileIR to native solver geometry."""
+    _require_positive(profile.width, "rectangle width")
+    _require_positive(profile.depth, "rectangle depth")
+    if any(parameters_in(value) or abs(pv(value)) > 1e-12 for value in profile.center):
+        raise ModelError(
+            "Mitcad RectangleProfileIR currently requires origin center"
+        )
+
+    half_width = pv(profile.width) / 2.0
+    half_depth = pv(profile.depth) / 2.0
+    entities = [
+        {"id": "p1", "type": "point", "at": [0.0, 0.0], "fixed": True},
+        {"id": "p2", "type": "point", "at": [-half_width, -half_depth]},
+        {"id": "p3", "type": "point", "at": [half_width, -half_depth]},
+        {"id": "p4", "type": "point", "at": [half_width, half_depth]},
+        {"id": "p5", "type": "point", "at": [-half_width, half_depth]},
+        {"id": "c6", "type": "line", "start": "p2", "end": "p3"},
+        {"id": "c7", "type": "line", "start": "p3", "end": "p4"},
+        {"id": "c8", "type": "line", "start": "p4", "end": "p5"},
+        {"id": "c9", "type": "line", "start": "p5", "end": "p2"},
+    ]
+    constraints = [
+        {"id": "k10", "type": "horizontal", "line": "c6"},
+        {"id": "k11", "type": "vertical", "line": "c7"},
+        {"id": "k12", "type": "horizontal", "line": "c8"},
+        {"id": "k13", "type": "vertical", "line": "c9"},
+    ]
+    dimensions = [
+        {
+            "id": "k14",
+            "type": "length",
+            "line": "c6",
+            "value": command_value(profile.width),
+        },
+        {
+            "id": "k15",
+            "type": "length",
+            "line": "c7",
+            "value": command_value(profile.depth),
+        },
+        {
+            "id": "k16",
+            "type": "horizontal_distance",
+            "a": "p1",
+            "b": "p2",
+            "signed": True,
+            "value": command_value(-profile.width / 2),
+        },
+        {
+            "id": "k17",
+            "type": "vertical_distance",
+            "a": "p1",
+            "b": "p2",
+            "signed": True,
+            "value": command_value(-profile.depth / 2),
+        },
+    ]
+    return entities, constraints, dimensions
+
+
 def _extrude_commands(
     node: ExtrudeIR,
     name: str,
@@ -215,7 +277,39 @@ def _extrude_commands(
         len(sketch.profiles) == 1
         and isinstance(sketch.profiles[0], PolygonProfileIR)
     )
-    if polygon:
+    rectangle = (
+        len(sketch.profiles) == 1
+        and isinstance(sketch.profiles[0], RectangleProfileIR)
+    )
+    if rectangle:
+        if region != RegionIR(outer=0):
+            raise ModelError(
+                "Mitcad RectangleProfileIR currently requires its single region"
+            )
+        entities, constraints, dimensions = _rectangle_profile_transport(
+            sketch.profiles[0]
+        )
+        selector = [0.0, 0.0]
+        if node.direction == "symmetric":
+            extent = {
+                "type": "symmetric",
+                "distance": command_value(node.distance),
+                "full_length": True,
+            }
+        elif node.direction in ("positive", "negative"):
+            extent = {
+                "type": "distance",
+                "distance": command_value(
+                    -node.distance
+                    if node.direction == "negative"
+                    else node.distance
+                ),
+            }
+        else:
+            raise ModelError(
+                "Mitcad RectangleProfileIR has unsupported Extrude direction"
+            )
+    elif polygon:
         if node.direction != "symmetric":
             raise ModelError(
                 "Mitcad PolygonProfileIR currently requires symmetric extrusion"
@@ -338,7 +432,7 @@ def _extrude_commands(
         "type": "sketch",
         "plane": native_plane,
         "entities": entities,
-        "constraints": constraints if polygon else [],
+        "constraints": constraints if (polygon or rectangle) else [],
         "dimensions": dimensions,
     }
     extrude_definition = {

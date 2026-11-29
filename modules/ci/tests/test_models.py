@@ -50,6 +50,7 @@ EXPECTED_IDS = {
     "parametric-placement-pair",
     "parent-derived-child-size",
     "primitive-csg",
+    "rectangle-extrude",
     "rectangular-pattern",
     "sample-plate-drawing",
     "repeated-parent-attachments",
@@ -109,6 +110,7 @@ MITCAD_IDS = {
     "multi-profile-extrude",
     "native-revolve",
     "primitive-csg",
+    "rectangle-extrude",
     "simple-box",
     "shifted-axis-revolve",
     "topology-face-boundary-box",
@@ -119,6 +121,7 @@ MITCAD_FOCUSED_IDS = {
     "cylinder-subtract",
     "extrude-boolean-cut",
     "extrude-boolean-stepped",
+    "rectangle-extrude",
 }
 
 MITCAD_STATE_VISUAL_IDS = {

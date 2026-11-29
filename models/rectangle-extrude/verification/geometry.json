@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "bounds_min": [
+    -24,
+    -14,
+    0
+  ],
+  "bounds_max": [
+    24,
+    14,
+    8
+  ],
+  "bounds_tolerance_mm": 0.2,
+  "volume_mm3": 10752,
+  "volume_tolerance_mm3": 5,
+  "watertight": true,
+  "bounds_sufficient": false,
+  "surface_distance_probes": [
+    {
+      "label": "solid centre",
+      "point": [
+        0,
+        0,
+        4
+      ],
+      "distance_mm": 4,
+      "tolerance_mm": 0.2
+    },
+    {
+      "label": "long side",
+      "point": [
+        23,
+        0,
+        4
+      ],
+      "distance_mm": 1,
+      "tolerance_mm": 0.2
+    }
+  ]
+}
