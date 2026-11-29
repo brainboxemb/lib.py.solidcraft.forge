@@ -11,6 +11,7 @@ from ...frontend.scalars import _dim_add
 from ...frontend.shape import Shape, _legacy_shape_kind
 from ..base import BodyIR, BoxIR, ConeIR, CylinderIR, PlacementIR, SphereIR
 from ..body import BooleanIR, IRNode, LegacyShapeIR, TranslationIR
+from ..operations import ExtrudeIR
 
 def _translation_compatible_body(node: IRNode) -> bool:
     """Return whether current stable body translation supports this typed tree."""
@@ -21,6 +22,12 @@ def _translation_compatible_body(node: IRNode) -> bool:
         )
     if isinstance(node, TranslationIR):
         return _translation_compatible_body(node.body)
+    if isinstance(node, ExtrudeIR):
+        return (
+            node.operation == "new_body"
+            and node.target is None
+            and node.sketch.support is None
+        )
     if isinstance(node, BooleanIR):
         return (
             _translation_compatible_body(node.target)
@@ -30,7 +37,7 @@ def _translation_compatible_body(node: IRNode) -> bool:
 
 
 def _translation_ir(shape: Shape) -> TranslationIR | None:
-    """Normalize current working translated primitive/CSG body semantics."""
+    """Normalize qualified geometric body translation into TranslationIR."""
     if isinstance(shape, TranslationShape):
         child, offset = shape.source, shape.offset
     elif _legacy_shape_kind(shape, "translated"):
