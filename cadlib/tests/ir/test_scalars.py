@@ -1,6 +1,6 @@
 import unittest
 
-from scpf import cadmath
+from scpf import Axis, Polygon2D, Sketch, cadmath
 from scpf.core import Expression, Parameter
 from scpf.ir import (
     ScalarBinaryIR,
@@ -9,6 +9,9 @@ from scpf.ir import (
     ScalarParameterRefIR,
     ScalarPowerIR,
     ScalarUnaryIR,
+    LegacyShapeIR,
+    RevolveIR,
+    normalize_shape,
 )
 from scpf.scalar_ir import (
     is_affine_scalar_expression,
@@ -150,6 +153,59 @@ class ScalarExpressionIRTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ScalarFunctionIR("sin", (ScalarLiteralIR(1),))
 
+
+
+    def test_mixed_role_affine_expression_keeps_one_parameter_with_two_roles(self):
+        shared = Parameter("shared_expression", 4)
+        height = shared + 1
+        with Sketch(name="MixedRoleExpression", plane="XZ") as sketch:
+            Polygon2D(
+                [(0, 0), (0, height), (10, height), (10, 0)],
+                plane="XZ",
+            )
+        model = normalize_shape(
+            sketch.revolve(axis=Axis.X, angle=shared)
+        )
+        self.assertIsInstance(model.root, RevolveIR)
+        self.assertEqual(
+            [(parameter.name, parameter.roles) for parameter in model.parameters],
+            [("shared_expression", ("length", "angle"))],
+        )
+
+    def test_text_only_mixed_role_expression_remains_explicit_legacy_boundary(self):
+        shared = Parameter("text_only_shared", 4)
+        height = Expression(
+            5,
+            "text_only_shared + 1 mm",
+            (shared,),
+        )
+        with Sketch(name="TextOnlyMixedRole", plane="XZ") as sketch:
+            Polygon2D(
+                [(0, 0), (0, height), (10, height), (10, 0)],
+                plane="XZ",
+            )
+        model = normalize_shape(
+            sketch.revolve(axis=Axis.X, angle=shared)
+        )
+        self.assertIsInstance(model.root, LegacyShapeIR)
+
+    def test_non_affine_mixed_role_expression_stays_semantic(self):
+        shared = Parameter("derived_shared", 4)
+        factor = Parameter("derived_factor", 2)
+        height = shared * factor
+        with Sketch(name="DerivedMixedRole", plane="XZ") as sketch:
+            Polygon2D(
+                [(0, 0), (0, height), (10, height), (10, 0)],
+                plane="XZ",
+            )
+        model = normalize_shape(
+            sketch.revolve(axis=Axis.X, angle=shared)
+        )
+        self.assertIsInstance(model.root, RevolveIR)
+        self.assertIsNotNone(height.scalar_ir)
+        roles = {parameter.name: parameter.roles for parameter in model.parameters}
+        self.assertEqual(roles["derived_shared"], ("length", "angle"))
+        self.assertEqual(roles["derived_factor"], ("length",))
 
 if __name__ == "__main__":
     unittest.main()
