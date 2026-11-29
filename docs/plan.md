@@ -235,17 +235,22 @@ modules for size-only refactors.
 
 ## Next
 
-Work the selected architecture cleanup in this order:
+#719 / PR #724 is complete on permanent `dev`. `Shape` remains the public
+fluent facade while operations, placement, patterns, modifiers, sheet-metal
+continuation, presentation and feature-export implementation live with their
+frontend domain owners. Typed Shape methods no longer use `self.kind/data` as
+semantic state; exact-head PR CI 46248624909 and permanent dev qualification
+46249051743 are green.
 
-1. #719 — make `Shape` a thin fluent facade over the existing frontend domain
-   owners and remove normal typed-authoring dependence on `kind/data`;
-2. #720 — finish decomposition/retirement of the
+Continue the selected architecture cleanup in this order:
+
+1. #720 — finish decomposition/retirement of the
    `tests/contracts/compatibility/` shadow suites once modern owners cover the
    retained behavior;
-3. #721 — split component/occurrence, drawing/presentation and Assembly
+2. #721 — split component/occurrence, drawing/presentation and Assembly
    implementation ownership out of `model_objects.py` while preserving public
    identities;
-4. #722 — move the presentation-only legacy Assembly lowering under explicit
+3. #722 — move the presentation-only legacy Assembly lowering under explicit
    compiler compatibility ownership and leave the active Assembly facade thin.
 
 After #721/#722, re-audit `runner.py`; split its reusable-model reflection,
