@@ -12,7 +12,7 @@ from ...frontend.placement import TranslationShape
 from ...frontend.scalars import _dim_add
 from ...frontend.shape import Shape, _legacy_shape_kind
 from ..base import BodyIR, BoxIR, ConeIR, CylinderIR, PlacementIR, SphereIR
-from ..body import BooleanIR, IRNode, LegacyShapeIR, TranslationIR
+from ..body import BooleanIR, IRNode, TranslationIR
 from ..operations import ExtrudeIR
 
 def _translation_compatible_body(node: IRNode) -> bool:
@@ -183,12 +183,11 @@ def _normalize_node(shape: Shape) -> IRNode:
                 target=target,
                 tool=tool,
             )
-        source_kind = {
-            "join": "union",
-            "cut": "difference",
-            "intersect": "intersection",
-        }[boolean_operation]
-        return LegacyShapeIR(shape=shape, source_kind=source_kind)
+        raise ValueError(
+            "Boolean "
+            f"{boolean_operation} requires typed solid body operands; "
+            f"got {type(target).__name__} and {type(tool).__name__}"
+        )
 
     standalone_sketch = _portable_standalone_sketch(shape)
     if standalone_sketch is not None:
@@ -226,4 +225,8 @@ def _normalize_node(shape: Shape) -> IRNode:
     if shell is not None:
         return shell
 
-    return LegacyShapeIR(shape=shape, source_kind=shape.kind)
+    raise ValueError(
+        "unsupported Forge semantic shape "
+        f"{shape.kind!r} ({type(shape).__name__}); "
+        "no typed semantic IR normalizer owns this authored intent"
+    )
