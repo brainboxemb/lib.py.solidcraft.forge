@@ -127,6 +127,7 @@ from .operations import (
     _solid_transform_commands,
     _taper_commands,
 )
+from .sketch import _standalone_sketch_commands
 from .sheet_metal import (
     _sheet_base_commands, _sheet_contour_commands, _sheet_fold_commands,
     _sheet_edge_flange_commands, _sheet_hem_commands,
@@ -234,6 +235,11 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
 
 def _portable_commands(model: ModelIR, name: str) -> list[dict]:
     node = model.root
+    if isinstance(node, SketchIR):
+        return [
+            *_parameter_commands(model),
+            *_standalone_sketch_commands(model, node),
+        ]
     if not isinstance(node, BodyIR):
         raise TypeError(f"not a portable Forge IR node: {type(node).__name__}")
     return [
