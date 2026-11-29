@@ -230,21 +230,6 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
     raise TypeError(f"not a portable Forge BodyIR node: {type(node).__name__}")
 
 
-def _portable_commands(model: ModelIR, name: str) -> list[dict]:
-    node = model.root
-    if isinstance(node, SketchIR):
-        return [
-            *_parameter_commands(model),
-            *_standalone_sketch_commands(model, node),
-        ]
-    if not isinstance(node, BodyIR):
-        raise TypeError(f"not a portable Forge IR node: {type(node).__name__}")
-    return [
-        *_parameter_commands(model),
-        *_body_commands(model, node, name),
-    ]
-
-
 def compile_ir_commands_with_dependencies(model: ModelIR, name: str):
     """Lower one ModelIR to a flat native command sequence.
 
@@ -298,6 +283,21 @@ def compile_ir_with_dependencies(model: ModelIR, name: str):
 
 def compile_ir(model: ModelIR, name: str) -> dict:
     return compile_ir_with_dependencies(model, name)[0]
+
+
+def _portable_commands(model: ModelIR, name: str) -> list[dict]:
+    node = model.root
+    if isinstance(node, SketchIR):
+        return [
+            *_parameter_commands(model),
+            *_standalone_sketch_commands(model, node),
+        ]
+    if not isinstance(node, BodyIR):
+        raise TypeError(f"not a portable Forge IR node: {type(node).__name__}")
+    return [
+        *_parameter_commands(model),
+        *_body_commands(model, node, name),
+    ]
 
 
 __all__ = [
