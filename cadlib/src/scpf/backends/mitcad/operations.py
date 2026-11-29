@@ -187,6 +187,10 @@ def _extrude_commands(
 ) -> list[dict]:
     """Lower semantic Sketch/Profile + Extrude IR to native Mitcad features."""
     sketch = node.sketch
+    if node.operation != "new_body" or node.target is not None or sketch.support is not None or node.through_all:
+        raise ModelError("Mitcad ExtrudeIR requires standalone finite extrusion")
+    if sketch.rotation is not None and any(sketch.rotation):
+        raise ModelError("Mitcad ExtrudeIR does not support rotated sketches")
     sketch_binding = "sk" if path is None else "csg_sk_" + "_".join(path)
     plane_binding = "plane" if path is None else "csg_extrude_plane_" + "_".join(path)
     plane_commands, native_plane = _mitcad_sketch_plane(
