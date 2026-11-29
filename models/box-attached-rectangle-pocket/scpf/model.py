@@ -21,7 +21,7 @@ class BoxAttachedRectanglePocket:
             rectangle = Rectangle2D(self.pocket_width, self.pocket_length)
             pocket.add(rectangle, offset=(12.0, -6.0))
 
-        return plate - pocket.extrude(self.pocket_depth)
+        return plate - pocket.extrude(-self.pocket_depth)
 
 
 BoxAttachedRectanglePocket()
