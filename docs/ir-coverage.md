@@ -62,14 +62,15 @@ not effort or backend parity.
 | Shell | complete | yes | unsupported | no | #532 covers the current public shell operation through ShellIR + cardinal FaceSetIR over typed body history; a legacy base is a dependency boundary, not missing Shell semantics. |
 | Plastic features: Lip, SnapFit, Boss, Rest | complete | yes | unsupported | no | #544 types all current public Lip/SnapFit/Boss/Rest feature meaning plus absolute/anchored placement; unsupported backend/anchor forms remain backend limitations, not missing feature semantics. |
 | Sheet metal | complete | yes | unsupported | no | #554 types the current public sheet rule, base/contour creation, fold, edge flange, hem, path flange and manufacturing perforation history; Mitcad remains a backend gap only. |
-| Assemblies, occurrences, relationships | complete | yes | unsupported | no | #555 types reusable definitions, occurrences/pose/grouping, assembly anchors, definition-level exported feature identity and rigid/planar/revolute/as-built relationships; drawings/exploded presentation and configuration tables remain separate families/layers. |
+| Assemblies, occurrences, relationships | complete | yes | unsupported | no | #555 types reusable definitions, occurrences/pose/grouping, assembly anchors, definition-level exported feature identity and rigid/planar/revolute/as-built relationships; #864 adds typed final-design drawing/exploded presentation on AssemblyIR while configuration remains a separate semantic layer. |
 
 ## Outside the core CAD-IR denominator
 
 | Family | Status | Reason |
 | --- | --- | --- |
-| Drawings and annotations | out-of-scope | Paper/layout/annotation presentation. |
-| Appearance and exploded presentation | out-of-scope | Display/presentation state. |
+| Drawings and annotations | typed presentation layer | Paper/layout/annotation state is persisted in semantic AssemblyIR presentation nodes rather than the core solid-geometry denominator. |
+| Appearance | out-of-scope | Display-only body appearance remains separate from the core CAD-IR denominator. |
+| Exploded presentation | typed presentation layer | Named views, semantic occurrence moves and selected presentation are persisted in AssemblyIR and lowered natively by each supporting backend. |
 | Execution API and diagnostics | out-of-scope | Compiler/runtime interface concerns. |
 
 ## Migration rule
