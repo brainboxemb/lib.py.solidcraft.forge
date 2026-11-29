@@ -4,10 +4,7 @@ from __future__ import annotations
 from fnmatch import fnmatchcase
 from math import isfinite
 
-from ...compiler import (
-    ModelError,
-    _compile_shape_legacy_with_dependencies,
-)
+from ...compiler import ModelError
 from ...core import (
     Expression,
     Parameter,
@@ -53,7 +50,6 @@ from ...ir import (
     FilletIR,
     HoleIR,
     LipFeatureIR,
-    LegacyShapeIR,
     ModelIR,
     NamedFeatureIR,
     PlacementIR,

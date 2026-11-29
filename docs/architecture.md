@@ -150,7 +150,9 @@ Compiler ownership follows the semantic boundary physically:
   compatibility lowering for drawings/exploded views and is imported lazily
   only when that final-design presentation state exists;
 - backend dispatch modules select a domain lowering but do not reinterpret
-  frontend-private `Shape.data` in place of semantic IR.
+  frontend-private `Shape.data` in place of semantic IR; normal SolidCraft
+  backend lowering rejects `LegacyShapeIR` and never re-enters legacy Shape
+  compilation.
 - normal product orchestration uses one path:
   `normalize_design() -> BackendAdapter.compile_design()`; compiler/runner
   facades must not dispatch configured Shape or core Assembly directly to

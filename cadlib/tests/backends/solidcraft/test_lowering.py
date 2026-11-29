@@ -2,6 +2,8 @@
 import unittest
 
 from scpf.backends.solidcraft import compile_ir
+from scpf.compiler import ModelError
+from scpf.ir import LegacyShapeIR, ModelIR
 
 from .._support import fixture_json, persisted_model
 
@@ -36,6 +38,21 @@ class SolidCraftIRLoweringTests(unittest.TestCase):
             row["command"] == "config.row"
             for row in commands
         ))
+
+    def test_legacy_shape_ir_is_rejected_before_backend_lowering(self):
+        model = ModelIR(
+            root=LegacyShapeIR(
+                shape=None,
+                source_kind="unsupported",
+            ),
+            parameters=(),
+        )
+        with self.assertRaisesRegex(
+            ModelError,
+            "LegacyShapeIR cannot enter normal backend lowering",
+        ):
+            compile_ir(model, "LegacyBoundary")
+
 
 
 if __name__ == "__main__":
