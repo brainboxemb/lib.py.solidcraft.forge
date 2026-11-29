@@ -6,6 +6,7 @@ class BoxAttachedCircleThroughAll:
     depth = 50.0
     height = 12.0
     bore_diameter = 8.0
+    bore_x = 15.0
 
     def build(self):
         plate = Box(
@@ -16,7 +17,10 @@ class BoxAttachedCircleThroughAll:
         )
 
         with Sketch(name="Bore", on=plate, parent=Anchor.TOP) as bore:
-            Circle2D(d=self.bore_diameter)
+            bore.add(
+                Circle2D(d=self.bore_diameter),
+                offset=(self.bore_x, 0),
+            )
 
         return plate - bore.extrude(Depth.THROUGH_ALL)
 
