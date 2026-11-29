@@ -32,6 +32,19 @@ can preserve an editable associative relationship, Forge should preserve that
 relationship rather than baking coordinates or geometry for compiler
 convenience.
 
+Reusable-model authoring is frontend-owned. The public `component` and
+`assembly` decorators plus their model-class reflection live in
+`frontend/model_factories.py`, next to the reusable definition/occurrence and
+Assembly authoring objects they construct. `scpf.runner` is an execution
+facade, not a second frontend owner.
+
+Trusted Python source mechanics are separate from authoring and lowering.
+`source_loader.py` owns root-call selection, implicit build/function returns
+and temporary model-local import isolation. `runner.py` owns only execution
+orchestration: choose a backend, execute the prepared trusted source, normalize
+the resulting design and dispatch it through the semantic backend path. The
+bounded Assembly drawing/exploded compatibility exception remains explicit.
+
 The public `Shape` type is a fluent authoring facade, not the implementation
 owner for every CAD domain. Body operations, placement, patterns, modifiers,
 sheet-metal continuation, presentation and authored-history helpers live in
