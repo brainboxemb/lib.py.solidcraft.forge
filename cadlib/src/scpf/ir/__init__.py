@@ -106,7 +106,7 @@ from .configuration import (
 from .normalizers.configuration import normalize_configured_design, resolve_feature_ref
 from .normalizers.profiles import _polygon_region_interior_point, _region_interior_point
 from .normalizers.sketch import normalize_sketch_entities
-from .normalize import is_portable, normalize_model, normalize_shape
+from .normalize import is_portable, normalize_design, normalize_model, normalize_shape
 from .serialization import (
     SEMANTIC_IR_FORMAT,
     SEMANTIC_IR_VERSION,
@@ -212,6 +212,7 @@ __all__ = [
     "_region_interior_point",
     "is_portable",
     "normalize_configured_design",
+    "normalize_design",
     "normalize_model",
     "normalize_shape",
     "normalize_sketch_entities",
