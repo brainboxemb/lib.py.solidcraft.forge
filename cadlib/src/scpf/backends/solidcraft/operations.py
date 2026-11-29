@@ -1,6 +1,7 @@
 """SolidCraft lowering for body operations and modifiers."""
 from __future__ import annotations
 
+from dataclasses import replace
 from fnmatch import fnmatchcase
 from math import isfinite
 
@@ -220,6 +221,29 @@ def _translated_body_ir(
             anchor=node.anchor,
             explicit=True,
         )
+    if isinstance(node, ExtrudeIR):
+        if (
+            node.operation != "new_body"
+            or node.target is not None
+            or node.sketch.support is not None
+        ):
+            raise ModelError(
+                "portable SolidCraft TranslationIR supports only standalone ExtrudeIR"
+            )
+        translated_origin = tuple(
+            _dim_add(node.sketch.plane.origin[index], offset[index])
+            for index in range(3)
+        )
+        return replace(
+            node,
+            sketch=replace(
+                node.sketch,
+                plane=replace(
+                    node.sketch.plane,
+                    origin=translated_origin,
+                ),
+            ),
+        )
     if isinstance(node, BooleanIR):
         return BooleanIR(
             operation=node.operation,
@@ -227,7 +251,7 @@ def _translated_body_ir(
             tool=_translated_body_ir(node.tool, offset),
         )
     raise ModelError(
-        "portable SolidCraft TranslationIR supports primitive/Boolean CSG bodies"
+        "portable SolidCraft TranslationIR supports primitive/Boolean CSG and standalone ExtrudeIR bodies"
     )
 
 
