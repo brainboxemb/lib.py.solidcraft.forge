@@ -49,6 +49,27 @@ def _validate_replay(value: Any) -> list[dict[str, Any]]:
             raise MitcadHeadlessError(
                 f"Mitcad replay stage {index} has no bind_single_body"
             )
+        face_binding = stage.get("bind_face")
+        if face_binding is not None:
+            if not isinstance(face_binding, dict):
+                raise MitcadHeadlessError(
+                    f"Mitcad replay stage {index} face binding must be an object"
+                )
+            if (
+                not isinstance(face_binding.get("name"), str)
+                or not face_binding["name"]
+                or not isinstance(face_binding.get("body"), str)
+                or not face_binding["body"]
+            ):
+                raise MitcadHeadlessError(
+                    f"Mitcad replay stage {index} face binding requires name and body"
+                )
+            face_query = face_binding.get("face")
+            if not isinstance(face_query, dict) or not face_query:
+                raise MitcadHeadlessError(
+                    f"Mitcad replay stage {index} face binding has invalid face query"
+                )
+
         boundary = stage.get("bind_face_boundary_edges")
         if boundary is not None:
             if not isinstance(boundary, dict):
@@ -380,6 +401,44 @@ def _edge_faces(name: str) -> tuple[str, str] | None:
 def _same_face_name(left: str, right: str) -> bool:
     """Treat Mitcad split-face #k names as the same native face family."""
     return left.split("#", 1)[0] == right.split("#", 1)[0]
+
+
+def _resolve_face_name(
+    session: _Session,
+    handle: str,
+    *,
+    body_uid: str,
+    face_query: dict[str, Any],
+) -> str:
+    """Resolve exactly one semantic face query to one native topology name."""
+    faces_result = _query(
+        session,
+        handle,
+        {
+            "query": "faces",
+            "body": body_uid,
+            **face_query,
+        },
+    )
+    if not isinstance(faces_result, dict):
+        raise MitcadHeadlessError(
+            "Mitcad filtered faces query returned no page object"
+        )
+    faces = faces_result.get("faces")
+    total = faces_result.get("total")
+    if total != 1 or not isinstance(faces, list) or len(faces) != 1:
+        raise MitcadHeadlessError(
+            "Mitcad face binding requires exactly one native "
+            f"face, got total={total!r}"
+        )
+    names = faces[0].get("names") if isinstance(faces[0], dict) else None
+    if not isinstance(names, list) or not names or not all(
+        isinstance(name, str) and name for name in names
+    ):
+        raise MitcadHeadlessError(
+            "Mitcad selected face has no native topology names"
+        )
+    return min(names, key=lambda name: (len(name), name))
 
 
 def _resolve_face_boundary(
@@ -792,6 +851,22 @@ def run_document(
                         f"Mitcad replay stage {index} body has no uid"
                     )
                 bindings[stage["bind_single_body"]] = body_uid
+
+                face_binding = stage.get("bind_face")
+                if face_binding is not None:
+                    source_binding = face_binding["body"]
+                    source_body = bindings.get(source_binding)
+                    if not isinstance(source_body, str) or not source_body:
+                        raise MitcadHeadlessError(
+                            "Mitcad face binding refers to unknown "
+                            f"body binding: {source_binding!r}"
+                        )
+                    bindings[face_binding["name"]] = _resolve_face_name(
+                        session,
+                        handle,
+                        body_uid=source_body,
+                        face_query=face_binding["face"],
+                    )
 
                 boundary = stage.get("bind_face_boundary_edges")
                 if boundary is not None:
