@@ -223,38 +223,37 @@ Python OO authoring
 ```
 
 Blocks A-D (#697, #704, #708, #711) guard that vertical path. The follow-up
-ownership sequence is also complete:
+ownership cleanup (#719, #720, #721, #722 and #735) is also complete.
 
-- #719 / PR #724: the public Shape API is a facade over frontend domain owners;
-- #720 / PR #727: the mixed-layer compatibility-test shadow is retired;
-- #721 / PR #731: reusable component, occurrence, drawing and Assembly objects
-  have explicit frontend owners;
-- #722 / PR #734: drawing/exploded Assembly compatibility lowering is isolated
-  under compiler ownership;
-- #735 / PR #736: reusable-model factories and trusted source loading are split
-  from the thin `runner.py` execution facade.
+#728 / PR #739 completed the correctness follow-up exposed during the test
+ownership migration: fold, edge-flange, hem, path-flange and perforation now
+continue only from semantic `SheetBodyIR`, while general body features may
+still consume sheet material through ordinary `BodyIR` polymorphism. The
+temporary cross-boundary compatibility contract is retired. Qualified permanent
+`dev` head `951496e9abc5bf3a80a5bb207afbdc887e544136` has permanent
+qualification/build run 46262190208 green.
 
-The current qualified permanent `dev` head for that sequence is
-`394c5994f24836fd57eda593628d6a0b45ba4e1e`; permanent qualification/build
-run 46260799017 is green.
-
-Do not split modules merely by size. The audit explicitly did not select
-`frontend/sketch.py`, IR serialization, replay, or backend domain modules for
-size-only refactors.
+Do not split modules merely by size. The architecture audit explicitly did not
+select `frontend/sketch.py`, IR serialization, replay, or backend domain
+modules for size-only refactors.
 
 ## Next
 
-1. #728 — require sheet-history continuation to target semantic sheet material
-   (`SheetBodyIR`) rather than generic `BodyIR`. Preserve valid persisted
-   sheet designs and keep general solid features able to consume sheet bodies.
+1. #62 — qualify rotated Placement in normal component attachments before
+   choosing an implementation. Current public documentation and the SolidCraft
+   Assembly backend still reject a rotated parent or child because Forge does
+   not yet transform semantic anchor references through occurrence rotation.
+   First establish the native/semantic contract with a minimal regression; do
+   not assume an inline-frame solution or build a general transform engine
+   without that evidence.
 2. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
    invent a Forge-local plan/log contract before the template contract is
    accepted.
 
 ## Later
 
-1. Continue the migrated generic Forge CAD/API backlog (#59-#72), including the
-   remaining #61 Sketch/constraint questions, after #728 unless a correctness
-   blocker requires different ordering.
+1. Continue the migrated generic Forge CAD/API backlog (#59-#72) after the
+   selected #62 qualification. #61 must not grow another speculative
+   constraint slice without concrete consumer or native saved-design evidence.
 2. Retire duplicated historical orchestration only after all real public or
    compatibility consumers have equivalent coverage.
