@@ -12,7 +12,7 @@ from ...frontend.placement import (
     TranslationShape,
 )
 from ...frontend.scalars import _dim_add
-from ...frontend.shape import Shape
+from ...frontend.shape import Shape, _legacy_shape_kind
 from ...frontend.primitives import (
     Primitive,
     BoxPrimitive,
@@ -88,6 +88,8 @@ def _typed_placement(primitive, point, anchor, *, explicit=False, source_kind="p
 
 def _legacy_direct_placement(shape):
     """Compatibility for callers that still construct raw Shape(kind, data)."""
+    if type(shape) is not Shape:
+        return None
     if shape.kind == "box":
         length, width, height, anchor = shape.data
         primitive = BoxIR(length=length, width=width, height=height)
@@ -123,13 +125,16 @@ def _portable_placement(shape: Shape) -> PlacementIR | None:
             shape.anchor,
         )
 
-    if shape.kind == "placed_box":
-        if isinstance(shape, PlacedBoxShape):
-            box = shape.source
-            x, y, z = shape.point
-            anchor = shape.anchor
-        else:
-            box, x, y, z, anchor = shape.data
+    if isinstance(shape, PlacedBoxShape):
+        box = shape.source
+        x, y, z = shape.point
+        anchor = shape.anchor
+    elif _legacy_shape_kind(shape, "placed_box"):
+        box, x, y, z, anchor = shape.data
+    else:
+        box = None
+
+    if box is not None:
         if isinstance(box, BoxPrimitive):
             return _typed_placement(
                 box,
@@ -147,12 +152,15 @@ def _portable_placement(shape: Shape) -> PlacementIR | None:
             explicit=True,
         )
 
-    if shape.kind == "placed3d":
-        if isinstance(shape, PlacedShape):
-            child = shape.source
-            x, y, z = shape.point
-        else:
-            child, x, y, z = shape.data
+    if isinstance(shape, PlacedShape):
+        child = shape.source
+        x, y, z = shape.point
+    elif _legacy_shape_kind(shape, "placed3d"):
+        child, x, y, z = shape.data
+    else:
+        child = None
+
+    if child is not None:
         if isinstance(child, (CylinderPrimitive, ConePrimitive)):
             return _typed_placement(
                 child,
@@ -185,11 +193,14 @@ def _portable_placement(shape: Shape) -> PlacementIR | None:
             explicit=True,
         )
 
-    if shape.kind == "translated":
-        if isinstance(shape, TranslationShape):
-            child, delta = shape.source, shape.offset
-        else:
-            child, delta = shape.data
+    if isinstance(shape, TranslationShape):
+        child, delta = shape.source, shape.offset
+    elif _legacy_shape_kind(shape, "translated"):
+        child, delta = shape.data
+    else:
+        child = None
+
+    if child is not None:
         placement = _portable_placement(child)
         if placement is None:
             return None
