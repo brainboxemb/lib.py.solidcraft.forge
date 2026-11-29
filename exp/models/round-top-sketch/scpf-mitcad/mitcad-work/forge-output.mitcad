@@ -1,0 +1,169 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "100 mm",
+      "unit": "mm",
+      "value": 100.0,
+      "comment": "Disc diameter",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "10 mm",
+      "unit": "mm",
+      "value": 10.0,
+      "comment": "RoundTopSketchBase distance",
+      "owner": "F2"
+    },
+    {
+      "name": "d3",
+      "expression": "44 mm",
+      "unit": "mm",
+      "value": 44.0,
+      "comment": "Hub diameter",
+      "owner": "F3"
+    },
+    {
+      "name": "d4",
+      "expression": "16 mm",
+      "unit": "mm",
+      "value": 16.0,
+      "comment": "RoundTopSketch distance",
+      "owner": "F4"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Disc",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "c2",
+          "type": "circle",
+          "center": "p1",
+          "radius": 50.0
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "k1",
+          "type": "diameter",
+          "curve": "c2",
+          "value": "d1"
+        }
+      ]
+    },
+    {
+      "uid": "F2",
+      "name": "RoundTopSketchBase",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F1",
+          "region": "r{c2}"
+        }
+      ],
+      "extent": {
+        "type": "distance",
+        "distance": "d2"
+      },
+      "operation": "new_body"
+    },
+    {
+      "uid": "F3",
+      "name": "Hub",
+      "component": "C1",
+      "type": "sketch",
+      "plane": {
+        "face": "F2:end(r{c2})",
+        "body": "F2.b0"
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "c2",
+          "type": "circle",
+          "center": "p1",
+          "radius": 22.0
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "k1",
+          "type": "diameter",
+          "curve": "c2",
+          "value": "d3"
+        }
+      ]
+    },
+    {
+      "uid": "F4",
+      "name": "RoundTopSketch",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F3",
+          "region": "r{c2}"
+        }
+      ],
+      "extent": {
+        "type": "distance",
+        "distance": "d4"
+      },
+      "operation": "join",
+      "participants": [
+        "F2.b0"
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F2.b0",
+      "name": "Body1"
+    }
+  ]
+}
