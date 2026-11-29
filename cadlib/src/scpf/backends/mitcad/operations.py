@@ -594,6 +594,7 @@ def _attached_top_extrude_document(
     profile = sketch.profiles[0]
     if isinstance(profile, CircleProfileIR):
         selector, entities, dimensions = _fixed_circle_transport((profile,))
+        constraints = []
         if finite_join:
             _require_positive(node.distance, "attached sketch extrusion distance")
     elif (
@@ -607,16 +608,31 @@ def _attached_top_extrude_document(
                 "Mitcad attached PolygonProfileIR currently requires fixed points"
             )
         entities = _fixed_polygon_transport(profile)
+        constraints = []
         dimensions = []
         try:
             pick = _region_interior_point(sketch, node.regions[0])
         except ValueError as exc:
             raise ModelError(str(exc)) from exc
         selector = [pick[0], pick[1]]
+    elif (
+        through_all_cut
+        and isinstance(target, PlacementIR)
+        and isinstance(target.primitive, BoxIR)
+        and isinstance(profile, RectangleProfileIR)
+    ):
+        if sketch.relations is not None:
+            raise ModelError(
+                "Mitcad attached RectangleProfileIR currently requires "
+                "the qualified dimension-defined profile"
+            )
+        selector, entities, constraints, dimensions = _rectangle_profile_transport(
+            profile
+        )
     else:
         raise ModelError(
             "Mitcad attached ExtrudeIR currently supports CircleProfileIR, "
-            "or fixed PolygonProfileIR for Box through-all cut"
+            "or fixed PolygonProfileIR/RectangleProfileIR for Box through-all cut"
         )
 
     attached_sketch_binding = "attached_sk"
@@ -632,7 +648,7 @@ def _attached_top_extrude_document(
                     "body": {"$mitcad_bind": "body"},
                 },
                 "entities": entities,
-                "constraints": [],
+                "constraints": constraints,
                 "dimensions": dimensions,
             },
         },

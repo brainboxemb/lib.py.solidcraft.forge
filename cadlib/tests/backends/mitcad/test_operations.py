@@ -151,6 +151,30 @@ def box_attached_circle_through_all_cut(center=(0, 0)):
     )
 
 
+def box_attached_rectangle_through_all_cut(
+    *,
+    center=(12, -6),
+    width=20,
+    depth=10,
+):
+    base = placement(BoxIR(80, 50, 12))
+    sketch = SketchIR(
+        name="Window",
+        plane=PlaneIR("XY"),
+        profiles=(RectangleProfileIR(width, depth, center=center),),
+        support=SketchSupportIR(target=base, parent="top"),
+    )
+    return ExtrudeIR(
+        sketch=sketch,
+        regions=(RegionIR(outer=0),),
+        distance=None,
+        direction="negative",
+        operation="cut",
+        target=base,
+        through_all=True,
+    )
+
+
 def cylinder_attached_circle_through_all_cut():
     base = placement(CylinderIR(12, 60, "Z"))
     sketch = SketchIR(
@@ -440,6 +464,64 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             extrude["profiles"][0]["point"],
             [12.0, -7.0],
         )
+
+    def test_box_attached_rectangle_through_all_reuses_native_rectangle_transport(self):
+        cut_width = Parameter("cut_width", 20)
+        cut_depth = Parameter("cut_depth", 10)
+        document = compile_ir(
+            ModelIR(
+                root=box_attached_rectangle_through_all_cut(
+                    width=cut_width,
+                    depth=cut_depth,
+                ),
+                parameters=(
+                    ParameterIR("cut_width", 20),
+                    ParameterIR("cut_depth", 10),
+                ),
+            ),
+            "BoxAttachedRectangle",
+        )
+        self.assertEqual(len(document["replay"]), 1)
+        stage = document["replay"][0]
+        self.assertEqual(stage["bind_single_body"], "body")
+        self.assertEqual(stage["bind_face"]["name"], "support_face")
+        sketch, extrude = stage["commands"]
+        self.assertEqual(sketch["def"]["entities"][0]["at"], [12.0, -6.0])
+        self.assertEqual(
+            [row["type"] for row in sketch["def"]["constraints"]],
+            ["horizontal", "vertical", "horizontal", "vertical"],
+        )
+        self.assertEqual(
+            [row["value"] for row in sketch["def"]["dimensions"][:2]],
+            ["cut_width", "cut_depth"],
+        )
+        self.assertEqual(
+            extrude["def"]["profiles"][0]["point"],
+            [12.0, -6.0],
+        )
+        self.assertEqual(extrude["def"]["extent"], {"type": "through_all"})
+        self.assertTrue(extrude["def"]["flip"])
+        self.assertEqual(extrude["def"]["operation"], "cut")
+        self.assertEqual(
+            extrude["def"]["participants"],
+            [{"$mitcad_bind": "body"}],
+        )
+
+    def test_attached_parameterized_rectangle_center_remains_fail_closed(self):
+        rectangle_x = Parameter("rectangle_x", 12)
+        with self.assertRaisesRegex(
+            ModelError,
+            "fixed Mitcad Rectangle center does not accept parameterized coordinates",
+        ):
+            compile_ir(
+                ModelIR(
+                    root=box_attached_rectangle_through_all_cut(
+                        center=(rectangle_x, -6),
+                    ),
+                    parameters=(ParameterIR("rectangle_x", 12),),
+                ),
+                "ParameterizedAttachedRectangle",
+            )
 
     def test_attached_circle_through_all_preserves_fixed_non_origin_center(self):
         document = compile_ir(
