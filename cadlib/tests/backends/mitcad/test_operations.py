@@ -9,11 +9,14 @@ from scpf.ir import (
     BoxIR,
     ChamferIR,
     CircleProfileIR,
+    ConfigurationIR,
+    ConfigurationRowIR,
     ConeIR,
     CylinderIR,
     DirectionPairEdgeSetIR,
     ExtrudeIR,
     FaceBoundaryIR,
+    FeatureRefIR,
     FilletIR,
     ModelIR,
     ParallelEdgeSetIR,
@@ -24,6 +27,7 @@ from scpf.ir import (
     RectangleProfileIR,
     RegionIR,
     SketchIR,
+    SuppressionColumnIR,
 )
 
 
@@ -33,6 +37,19 @@ def placement(primitive, point=(0, 0, 0), anchor=(0, 0, -1)):
         point=point,
         anchor=anchor,
         explicit=point != (0, 0, 0),
+    )
+
+def circle_extrude(diameter, distance, *, offset=0, rotation=None):
+    return ExtrudeIR(
+        sketch=SketchIR(
+            name="Circle",
+            plane=PlaneIR("XY", (0, 0, offset)),
+            profiles=(CircleProfileIR(diameter),),
+            rotation=rotation,
+        ),
+        regions=(RegionIR(outer=0),),
+        distance=distance,
+        direction="positive",
     )
 
 
@@ -199,6 +216,75 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         )
         self.assertEqual(features[-1]["operation"], "cut")
         self.assertEqual(features[-1]["participants"], [])
+
+    def test_extrude_target_with_primitive_tool(self):
+        root = BooleanIR(
+            "cut", circle_extrude(40, 10),
+            placement(CylinderIR(20, 8, "Z")),
+        )
+        commands = compile_ir(ModelIR(root=root, parameters=()), "ExtrudeTarget")["commands"]
+        self.assertEqual(
+            [row["def"]["type"] for row in commands],
+            ["sketch", "extrude", "cylinder"],
+        )
+        self.assertEqual(commands[1]["def"]["operation"], "new_body")
+        self.assertEqual(commands[2]["def"]["operation"], "cut")
+        self.assertEqual(
+            commands[1]["def"]["profiles"][0]["sketch"],
+            {"ref": commands[0]["as"] + ".uid"},
+        )
+
+    def test_nested_extrudes_use_distinct_logical_bindings(self):
+        root = BooleanIR(
+            "cut",
+            BooleanIR(
+                "join",
+                circle_extrude(40, 10, offset=2),
+                circle_extrude(20, 12, offset=10),
+            ),
+            circle_extrude(8, 24),
+        )
+        commands = compile_ir(ModelIR(root=root, parameters=()), "ExtrudeHistory")["commands"]
+        bindings = [row["as"] for row in commands if "as" in row]
+        self.assertEqual(len(bindings), len(set(bindings)))
+        self.assertEqual(len(bindings), 5)
+        sketches = [row for row in commands if row["def"]["type"] == "sketch"]
+        planes = [row for row in commands if row["def"]["type"] == "construction_plane"]
+        extrudes = [row for row in commands if row["def"]["type"] == "extrude"]
+        self.assertEqual([row["def"]["operation"] for row in extrudes],
+                         ["new_body", "join", "cut"])
+        for sketch, extrude in zip(sketches, extrudes):
+            self.assertEqual(extrude["def"]["profiles"][0]["sketch"],
+                             {"ref": sketch["as"] + ".uid"})
+        for sketch, plane in zip(sketches, planes):
+            self.assertEqual(sketch["def"]["plane"], {"ref": plane["as"] + ".uid"})
+        self.assertEqual(sketches[-1]["def"]["plane"], "xy")
+
+    def test_nested_extrude_configuration_binds_feature_not_sketch(self):
+        root = BooleanIR(
+            "cut",
+            BooleanIR("join", circle_extrude(40, 10),
+                      circle_extrude(20, 12, offset=8)),
+            circle_extrude(8, 22),
+        )
+        configuration = ConfigurationIR(
+            active="Active",
+            columns=(SuppressionColumnIR(FeatureRefIR(("root", "target", "tool"))),),
+            rows=(ConfigurationRowIR("Active", (False,)),
+                  ConfigurationRowIR("Suppressed", (True,))),
+        )
+        model = ModelIR(root=root, parameters=(), configuration=configuration)
+        commands = compile_ir(model, "ConfiguredExtrude")["commands"]
+        bound = [row for row in commands if row.get("as") == "configured_feature"]
+        self.assertEqual(len(bound), 1)
+        self.assertEqual(bound[0]["def"]["type"], "extrude")
+        self.assertEqual(bound[0]["def"]["operation"], "join")
+
+    def test_rotated_extrude_target_fails_closed(self):
+        root = BooleanIR("cut", circle_extrude(40, 10, rotation=(90, 0, 0)),
+                         placement(CylinderIR(20, 8, "Z")))
+        with self.assertRaisesRegex(ModelError, "rotated sketches"):
+            compile_ir(ModelIR(root=root, parameters=()), "RotatedExtrude")
 
     def test_boolean_extrude_tool_keeps_unqualified_profile_fail_closed(self):
         tool = ExtrudeIR(

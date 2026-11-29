@@ -1,7 +1,10 @@
 schema: 1
-branch: issue/571-log-governance
-modules: [merge-policy]
-library: false
-models: []
+branch: issue/767-mitcad-extrude-boolean
+modules: [ci]
+library: true
+library_tests:
+  - backends/mitcad/test_operations.py
+  - backends/mitcad/test_configuration.py
+models: [extrude-boolean-cut, extrude-boolean-stepped]
 api_probes: []
 tasks: [test]

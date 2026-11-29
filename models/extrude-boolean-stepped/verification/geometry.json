@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "bounds_min": [
+    -20,
+    -20,
+    0
+  ],
+  "bounds_max": [
+    20,
+    20,
+    20
+  ],
+  "bounds_tolerance_mm": 0.25,
+  "volume_mm3": 14702.653618800232,
+  "volume_tolerance_mm3": 40,
+  "watertight": true,
+  "bounds_sufficient": false,
+  "surface_distance_probes": [
+    {
+      "label": "through bore in base",
+      "point": [
+        0,
+        0,
+        5
+      ],
+      "distance_mm": 4,
+      "tolerance_mm": 0.3
+    },
+    {
+      "label": "through bore in boss",
+      "point": [
+        0,
+        0,
+        15
+      ],
+      "distance_mm": 4,
+      "tolerance_mm": 0.3
+    },
+    {
+      "label": "stepped shoulder",
+      "point": [
+        15,
+        0,
+        15
+      ],
+      "distance_mm": 5,
+      "tolerance_mm": 0.3
+    }
+  ]
+}

@@ -33,8 +33,8 @@ Current conservative family-level inventory:
 - partial: **0 / 20 (0%)**
 - legacy: **0 / 20 (0%)**
 - families with at least some typed IR: **20 / 20 (100%)**
-- physical SCPF owners on the integration candidate: **61**
-- owners with current end-to-end `scpf-mitcad` evidence: **11 / 61 (18.0%)**
+- physical SCPF owners on the integration candidate: **62**
+- owners with current end-to-end `scpf-mitcad` evidence: **12 / 62 (19.4%)**
 
 The family percentages are intentionally unweighted. They show migration shape,
 not effort or backend parity.
@@ -52,7 +52,7 @@ not effort or backend parity.
 | Regions/profile membership | complete | yes | partial | qualified slices | #561 covers current public all-profile, exact-region and explicit Sketch-local selector intent; Mitcad support remains backend catch-up. |
 | Extrude | complete | yes | partial | qualified slices | #561 covers current public standalone/attached finite positive/negative/symmetric and through-all cut semantics over typed Sketch graphs/regions; Mitcad support remains partial. |
 | Revolve | complete | yes | partial | qualified slices | #586 reuses the complete Sketch graph for the current working standalone Revolve surface: Circle/Rectangle/RoundedRectangle/Polygon/closed connected profile, symmetric sweep and symbolic AxisLine/angle intent; Slot/Text/pattern remain outside the current Revolve compiler surface and Mitcad remains a qualified subset. |
-| Boolean body operations | complete | partial | partial | qualified slices | #581 represents join/cut/intersect as recursive BodyIR × BodyIR composition in authored order. SolidCraft retains qualified primitive/Extrude/Revolve tool lowering; #758 adds a qualified Mitcad slice where an already-supported standalone ExtrudeIR is the native Boolean tool. Other BodyIR tool families remain backend catch-up. |
+| Boolean body operations | complete | partial | partial | qualified slices | #581 represents join/cut/intersect as recursive BodyIR × BodyIR composition in authored order. SolidCraft retains qualified primitive/Extrude/Revolve tool lowering; #758 adds a qualified Mitcad slice where an already-supported standalone ExtrudeIR is the native Boolean tool. #767 qualifies standalone ExtrudeIR target/tool composition with path-local helper bindings through the shared `extrude-boolean-stepped` SolidCraft/Mitcad owner. Other BodyIR tool families remain backend catch-up. |
 | Topology/reference selectors | complete | yes | partial | qualified slices | #562 types the current public face-boundary, principal-parallel, cardinal direction-pair, named Polygon segment/vertex and explicit fixed-pick selector vocabulary; Mitcad support remains a backend subset. |
 | Chamfer | complete | yes | partial | qualified slices | #562 types the complete public distance/distance2/flip contract over shared EdgeSelectionIR and typed BodyIR; backend support remains a separate dimension. |
 | Fillet | complete | yes | partial | qualified slices | #562 types the complete public radius + EdgeSelectionIR contract over typed BodyIR; backend support remains a separate dimension. |
@@ -120,4 +120,7 @@ is retained as `NamedFeatureIR` over `FeatureRefIR`. All 20/20 tracked
 CAD-semantic families therefore remain complete against the current public
 frontend; backend catch-up remains independent and may still fail closed. #758
 then extends Mitcad Boolean lowering with the already-qualified standalone
-ExtrudeIR slice while retaining explicit failure for unsupported Extrude forms.
+ExtrudeIR tool slice while retaining explicit failure for unsupported Extrude
+forms. #767 extends that bounded backend slice to standalone ExtrudeIR targets
+and nested target/tool history, with path-local helper bindings and native
+SolidCraft/Mitcad geometry parity on `extrude-boolean-stepped`.
