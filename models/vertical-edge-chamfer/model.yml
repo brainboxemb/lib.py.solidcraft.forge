@@ -1,0 +1,16 @@
+schema: 1
+purpose: verification
+section: features
+priority: 105
+title: Vertical edge chamfer
+tagline: Equal-distance chamfer over the four Z-parallel Box edges
+description: >
+  A 60 × 40 × 12 mm bottom-anchored Box receives a 2 mm equal-distance
+  chamfer on Edges.VERTICAL. The same SCPF source proves that semantic
+  ParallelEdgeSetIR("Z") resolves to the exact four native vertical edges in
+  SolidCraft and Mitcad.
+parameters: 60 × 40 × 12 mm Box; 2 mm vertical-edge chamfer
+stages:
+  - Create the bottom-anchored Box
+  - Resolve the four Z-parallel line edges
+  - Apply one native equal-distance 2 mm chamfer
