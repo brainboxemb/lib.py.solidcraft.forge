@@ -18,7 +18,7 @@ class TestOwnershipLayoutTests(unittest.TestCase):
     def test_major_test_areas_are_discoverable_packages(self):
         for relative in (
             "contracts", "frontend", "ir", "compiler", "backends",
-            "replay", "integration", "package",
+            "replay", "runner", "integration", "package",
         ):
             with self.subTest(relative=relative):
                 self.assertTrue((TEST_ROOT / relative / "__init__.py").is_file())
