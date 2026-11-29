@@ -1,4 +1,9 @@
-"""Public 2D profile authoring constructors."""
+"""Own public 2D profile authoring objects.
+
+Inputs: symbolic dimensions, points, radii and profile construction intent.
+Outputs: immutable typed profile values consumed by sketches and semantic normalization.
+Lifecycle: Active frontend owner.
+"""
 
 from math import isfinite
 

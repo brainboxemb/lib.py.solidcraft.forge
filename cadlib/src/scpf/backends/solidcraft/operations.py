@@ -1,4 +1,9 @@
-"""SolidCraft lowering for body operations and modifiers."""
+"""Lower semantic body operations and modifiers to SolidCraft.
+
+Inputs: typed operation/modifier IR and logical body/topology references.
+Outputs: native SolidCraft Boolean, transform, fillet, chamfer, shell and taper commands.
+Lifecycle: Active SolidCraft backend owner.
+"""
 from __future__ import annotations
 
 from dataclasses import replace

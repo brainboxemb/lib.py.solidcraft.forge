@@ -1,4 +1,9 @@
-"""Compatibility facade for Forge frontend authoring implementation domains."""
+"""Provide the stable compatibility facade for frontend authoring domains.
+
+Inputs: canonical objects/functions imported from their frontend owner modules.
+Outputs: historical scpf.core import names pointing at those same implementations.
+Lifecycle: Compatibility facade; it must not regain independent domain behavior.
+"""
 
 from .frontend.scalars import (
     number_text, _NativeExpression, _native_expression, _native_dependencies,

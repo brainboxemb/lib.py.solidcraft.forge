@@ -1,4 +1,9 @@
-"""Boundary-only dispatch for already-normalized semantic designs."""
+"""Dispatch already-normalized semantic designs across the compiler boundary.
+
+Inputs: ModelIR, AssemblyIR and ConfiguredDesignIR roots.
+Outputs: backend-adapter compilation results without frontend reconstruction.
+Lifecycle: Active semantic compiler-boundary owner.
+"""
 
 
 def compile_semantic_design_with_dependencies(

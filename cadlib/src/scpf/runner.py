@@ -1,12 +1,14 @@
-"""Execute a trusted SCPF model and compile it through Forge semantic IR.
+"""Orchestrate trusted SCPF source execution through semantic backend compilation.
 
-A script may end with an explicit model call such as Plate(). If the file
-instead defines exactly one public class with build(), that class is used as
-the root model automatically. This lets reusable component source files run
-standalone without a launcher or duplicate model definition.
+Inputs: a trusted model source path plus the selected backend name.
+Outputs: one backend command document after source evaluation and normalize_design().
+Lifecycle: Active orchestration facade; source parsing belongs to source_loader and
+frontend/IR/backend domains retain their own semantics.
 
-Within build() or a final model function, a last geometry expression acts as
-an implicit return. No show() or main() is required.
+A script may end with an explicit model call such as Plate(). If it instead
+defines exactly one public class with build(), that class is the root model.
+Within build() or a final model function, a last geometry expression acts as an
+implicit return; no show() or main() is required.
 """
 from pathlib import Path
 import warnings

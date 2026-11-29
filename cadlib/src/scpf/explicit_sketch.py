@@ -1,8 +1,8 @@
-"""Compatibility facade for the frontend Sketch owner.
+"""Provide the historical import facade for the typed frontend Sketch owner.
 
-The implementation lives in :mod:`scpf.frontend.sketch`. This module keeps
-the historical import path stable while Block A moves authoring ownership under
-`scpf.frontend`.
+Inputs: canonical Sketch implementation objects from scpf.frontend.sketch.
+Outputs: stable compatibility names for existing scpf.explicit_sketch imports.
+Lifecycle: Compatibility facade; it owns no independent Sketch behavior.
 """
 
 from .frontend.sketch import Sketch, register_profile

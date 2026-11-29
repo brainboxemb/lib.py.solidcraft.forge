@@ -1,6 +1,8 @@
-"""Hole, plastic-feature and pattern semantic IR.
+"""Own hole, plastic-feature and feature-pattern semantic IR.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: normalized body references, selectors and feature parameters.
+Outputs: immutable backend-neutral feature and pattern semantic nodes.
+Lifecycle: Active semantic-IR owner.
 """
 from __future__ import annotations
 

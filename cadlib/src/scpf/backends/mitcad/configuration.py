@@ -1,4 +1,9 @@
-"""Mitcad lowering for saved configuration semantics."""
+"""Lower saved semantic configuration intent to Mitcad.
+
+Inputs: ConfigurationIR and semantic feature/parameter references supported by Mitcad.
+Outputs: Mitcad configuration command data and backend-private bindings.
+Lifecycle: Active Mitcad backend owner; unsupported semantics fail closed.
+"""
 from __future__ import annotations
 
 from math import isfinite

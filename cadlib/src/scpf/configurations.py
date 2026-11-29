@@ -1,8 +1,8 @@
-"""SolidCraft configuration lowering and compatibility facade.
+"""Retain the historical SolidCraft configuration compatibility/lowering facade.
 
-Typed configuration authoring metadata lives in
-:mod:`scpf.frontend.configuration`. This module retains the historical
-private imports and owns the remaining command/lowering compatibility path.
+Inputs: compatibility configuration values and legacy compiler command history.
+Outputs: retained SolidCraft configuration commands for still-supported old paths.
+Lifecycle: Compatibility/legacy-retirement owner; typed authoring lives in frontend.configuration.
 """
 
 import hashlib

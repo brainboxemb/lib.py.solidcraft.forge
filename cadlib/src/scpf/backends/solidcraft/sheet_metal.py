@@ -1,4 +1,9 @@
-"""SolidCraft lowering for sheet-metal semantic IR."""
+"""Lower semantic sheet-metal IR to SolidCraft native history.
+
+Inputs: typed sheet-metal semantic nodes and logical sheet-body references.
+Outputs: native SolidCraft sheet-base, fold, flange, hem and related commands.
+Lifecycle: Active SolidCraft backend owner.
+"""
 from __future__ import annotations
 
 from fnmatch import fnmatchcase

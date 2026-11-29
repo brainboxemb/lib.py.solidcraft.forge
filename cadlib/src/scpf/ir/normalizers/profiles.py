@@ -1,6 +1,8 @@
-"""Profile and region normalization.
+"""Normalize typed frontend profiles and regions into semantic IR.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: frontend 2D profile objects and region membership intent.
+Outputs: backend-neutral profile and region semantic nodes.
+Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 

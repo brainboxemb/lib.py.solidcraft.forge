@@ -1,4 +1,9 @@
-"""Typed frontend body-composition authoring objects."""
+"""Own typed body-composition and rigid-operation authoring objects.
+
+Inputs: typed shapes, Boolean operands, transforms and taper intent.
+Outputs: immutable frontend body-operation history for semantic normalization.
+Lifecycle: Active frontend owner.
+"""
 
 from math import isfinite
 

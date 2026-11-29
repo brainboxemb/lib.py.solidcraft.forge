@@ -1,4 +1,9 @@
-"""Public primitive authoring constructors and typed primitive objects."""
+"""Own public primitive constructors and typed primitive domain objects.
+
+Inputs: dimensions, axes, anchors and symbolic scalar authoring values.
+Outputs: immutable Box, Sphere, Cylinder and Cone frontend objects.
+Lifecycle: Active frontend owner; primitive placement math must stay typed and backend-neutral.
+"""
 
 from dataclasses import FrozenInstanceError
 

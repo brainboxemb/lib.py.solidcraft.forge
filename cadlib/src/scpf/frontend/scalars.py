@@ -1,4 +1,9 @@
-"""Symbolic scalar authoring values and dimension helpers."""
+"""Own symbolic scalar authoring values and dimension arithmetic.
+
+Inputs: numeric values, Parameters and backend-neutral scalar expressions.
+Outputs: symbolic dimensions, expressions and dependency-preserving helpers.
+Lifecycle: Active frontend foundation owner.
+"""
 
 from contextlib import contextmanager
 from contextvars import ContextVar

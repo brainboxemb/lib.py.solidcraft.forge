@@ -1,4 +1,9 @@
-"""Legacy feature-tree routing detection."""
+"""Detect whether retained legacy ordered-feature routing is required.
+
+Inputs: compatibility Shape/history state that may still use legacy feature lowering.
+Outputs: bounded routing decisions for the legacy feature compiler.
+Lifecycle: Legacy-retirement owner; do not extend for new semantics.
+"""
 
 from math import isfinite
 from fnmatch import fnmatchcase

@@ -1,8 +1,11 @@
-"""Engine-neutral reusable-component and assembly semantic IR.
+"""Own engine-neutral reusable-component, Assembly and presentation semantic IR.
 
-The authoring object layer in model_objects.py remains user-facing. This module
-snapshots that layer into compiler semantics before any native backend chooses
-component ids, occurrence ids, replay variables or joint transport.
+Inputs: authored reusable definitions/occurrences/relationships plus normalized
+component ModelIR and final-design drawing/exploded presentation intent.
+Outputs: immutable semantic definitions, occurrences, relationships, anchors,
+drawings and exploded views using semantic identity only.
+Lifecycle: Active semantic design owner; native component, occurrence, replay and
+drawing ids are introduced only during backend lowering.
 """
 from __future__ import annotations
 

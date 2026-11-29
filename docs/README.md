@@ -28,6 +28,8 @@ state and the current main plan.
 - `design/api/` — API proposals under active design review. A proposal is not
   automatically released API.
 - `development.md` — normal development, testing and API-probe workflow.
+- `coding-style.md` — Google Python baseline plus Forge-specific ownership,
+  module-header and public/domain-first source-order rules.
 - `release.md` — current release preparation/publication boundary.
 - `../cadlib/tests/OWNERSHIP.md` — exhaustive Python test ownership/status map.
 - `reference/` — versioned retained SolidCraft reference evidence.

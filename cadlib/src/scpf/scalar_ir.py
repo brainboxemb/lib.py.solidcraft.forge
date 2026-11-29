@@ -1,9 +1,8 @@
-"""Engine-neutral scalar arithmetic used by Forge semantic CAD values.
+"""Own engine-neutral scalar arithmetic for Forge semantic CAD values.
 
-The public authoring layer keeps its existing human/native-oriented expression
-text for compatibility. These immutable nodes preserve the arithmetic meaning
-separately so typed CAD use sites can apply length/angle semantics without
-parsing that text.
+Inputs: authored numeric/parameter/expression arithmetic independent of backend syntax.
+Outputs: immutable typed scalar-expression nodes preserving arithmetic meaning.
+Lifecycle: Active semantic scalar owner; public authoring expression text remains compatibility presentation only.
 """
 from __future__ import annotations
 

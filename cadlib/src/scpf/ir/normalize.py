@@ -1,7 +1,8 @@
-"""Top-level semantic normalization dispatch.
+"""Own top-level dispatch into semantic normalization domains.
 
-Domain normalization lives in :mod:`scpf.ir.normalizers`; this module keeps
-only the stable model/shape entry points and portability query.
+Inputs: supported typed frontend Shape/model/design authoring values.
+Outputs: ModelIR or semantic-design roots and portability diagnostics.
+Lifecycle: Active semantic boundary facade; domain normalization lives in scpf.ir.normalizers.
 """
 from __future__ import annotations
 

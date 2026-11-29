@@ -1,6 +1,8 @@
-"""Sheet-metal normalization.
+"""Normalize typed sheet-metal authoring history into semantic IR.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: sheet-base/continuation frontend objects and normalized body history.
+Outputs: backend-neutral sheet-metal semantic nodes with sheet type preserved.
+Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 

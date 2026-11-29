@@ -1,7 +1,8 @@
-"""Relative CAD placement and native edge references.
+"""Retain shared compatibility placement and native edge-reference helpers.
 
-Anchor resolution is shared by Box and extruded Rectangle2D models.
-It is not a geometry engine: SolidCraft owns actual face identity.
+Inputs: historical Shape/anchor placement values used by compatibility and transition paths.
+Outputs: relative placement calculations and native-reference compatibility values.
+Lifecycle: Compatibility support owner; new typed authoring placement lives in frontend.placement.
 """
 from .core import (
     Shape,

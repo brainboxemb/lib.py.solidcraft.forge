@@ -1,6 +1,8 @@
-"""Profile and region semantic IR.
+"""Own profile and region semantic IR.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: normalized 2D profile geometry and region membership intent.
+Outputs: immutable backend-neutral profile/region semantic nodes.
+Lifecycle: Active semantic-IR owner.
 """
 from __future__ import annotations
 

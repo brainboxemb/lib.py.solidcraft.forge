@@ -1,4 +1,9 @@
-"""Mitcad lowering for body operations, modifiers and translations."""
+"""Lower supported semantic body operations, modifiers and translations to Mitcad.
+
+Inputs: typed semantic operation/modifier IR and logical body references.
+Outputs: Mitcad-native command arrays for qualified operations.
+Lifecycle: Active Mitcad backend owner; unsupported operations fail closed.
+"""
 from __future__ import annotations
 
 from math import isfinite

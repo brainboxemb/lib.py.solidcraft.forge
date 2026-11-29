@@ -1,4 +1,9 @@
-"""Legacy explicit and attached Sketch feature lowering."""
+"""Lower retained legacy explicit and attached Sketch feature history.
+
+Inputs: compatibility sketch payloads selected by legacy feature routing.
+Outputs: legacy SolidCraft sketch command fragments.
+Lifecycle: Legacy-retirement owner; typed SketchIR is the active path.
+"""
 
 from math import isfinite
 from fnmatch import fnmatchcase

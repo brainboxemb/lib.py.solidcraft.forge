@@ -1,0 +1,72 @@
+"""Static contracts for Python module ownership documentation."""
+
+import ast
+from pathlib import Path
+import unittest
+
+
+class ModuleDocumentationTests(unittest.TestCase):
+    """Keep implementation-owner headers useful without prescribing prose."""
+
+    def test_owner_modules_document_boundaries_and_lifecycle(self):
+        package_root = Path(__file__).resolve().parents[2] / "src" / "scpf"
+        owner_roots = ("frontend", "ir", "backends", "compiler")
+        top_level_owners = (
+            "__main__.py",
+            "assembly.py",
+            "assembly_ir.py",
+            "cadmath.py",
+            "configurations.py",
+            "core.py",
+            "csg.py",
+            "explicit_sketch.py",
+            "features.py",
+            "headless.py",
+            "live.py",
+            "model_metadata.py",
+            "model_objects.py",
+            "placement.py",
+            "replay.py",
+            "runner.py",
+            "scalar_ir.py",
+            "sketches.py",
+            "source_loader.py",
+            "version.py",
+            "agent/knowledge.py",
+        )
+
+        paths = []
+        for owner_root in owner_roots:
+            paths.extend((package_root / owner_root).rglob("*.py"))
+        paths.extend(package_root / path for path in top_level_owners)
+
+        violations = []
+        for path in sorted(set(paths)):
+            relative = path.relative_to(package_root)
+            if path.name == "__init__.py":
+                continue
+
+            tree = ast.parse(
+                path.read_text(encoding="utf-8"),
+                filename=str(path),
+            )
+            docstring = ast.get_docstring(tree, clean=False)
+            if not docstring:
+                violations.append(f"{relative}: missing module docstring")
+                continue
+
+            missing = [
+                marker
+                for marker in ("Inputs:", "Outputs:", "Lifecycle:")
+                if marker not in docstring
+            ]
+            if missing:
+                violations.append(
+                    f"{relative}: missing {', '.join(missing)}"
+                )
+
+        self.assertEqual(violations, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

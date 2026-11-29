@@ -1,4 +1,9 @@
-"""Private compatibility lowering for not-yet-typed SolidCraft surface."""
+"""Own private compatibility lowering for remaining legacy SolidCraft surface.
+
+Inputs: explicitly retained legacy Shape/history compatibility values only.
+Outputs: legacy SolidCraft command lowering for consumers not yet retired.
+Lifecycle: Legacy-retirement owner; normal SolidCraft semantic lowering must not import it.
+"""
 from ..core import (
     Shape,
     Parameter,

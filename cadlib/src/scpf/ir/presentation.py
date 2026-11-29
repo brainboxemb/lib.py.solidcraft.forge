@@ -1,4 +1,9 @@
-"""Display/material semantic body-history IR."""
+"""Own semantic display and material body-history IR.
+
+Inputs: normalized presentation assignments and semantic body history.
+Outputs: immutable backend-neutral material/display semantic nodes.
+Lifecycle: Active semantic-IR owner.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass

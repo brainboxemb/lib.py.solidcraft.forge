@@ -1,4 +1,9 @@
-"""SolidCraft lowering for sketches, profiles and reference geometry."""
+"""Lower semantic sketches, profiles and reference geometry to SolidCraft.
+
+Inputs: SketchIR, profile/region IR and semantic sketch-operation nodes.
+Outputs: native SolidCraft sketch/reference commands and backend-private bindings.
+Lifecycle: Active SolidCraft backend owner.
+"""
 from __future__ import annotations
 
 from fnmatch import fnmatchcase

@@ -1,8 +1,8 @@
-"""Trusted model-source parsing and local import isolation.
+"""Own trusted model-source parsing, root selection and local import isolation.
 
-This module owns source-root selection, implicit-return rewriting and the
-temporary import sandbox used while executing one trusted SCPF model file.
-Backend selection and compilation remain owned by scpf.runner.
+Inputs: one trusted SCPF Python source file and its model-local import context.
+Outputs: evaluated root authoring result plus execution metadata for scpf.runner.
+Lifecycle: Active source-loading owner; backend selection and compilation remain runner-owned.
 """
 
 import ast

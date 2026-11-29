@@ -1,4 +1,9 @@
-"""Execute experimental Forge Mitcad command documents through mitcad-cli MCP."""
+"""Execute Forge Mitcad command documents through mitcad-cli MCP.
+
+Inputs: already-lowered Mitcad backend command documents.
+Outputs: replay/execution results returned by the Mitcad transport boundary.
+Lifecycle: Active Mitcad execution adapter; it owns no frontend or semantic lowering.
+"""
 
 from __future__ import annotations
 

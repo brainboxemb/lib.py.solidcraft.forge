@@ -1,8 +1,8 @@
-"""Guard against untested SolidCraft native command interpretations.
+"""Own installed Forge and tested SolidCraft version metadata.
 
-TESTED_SOLIDCRAFT_VERSION is the single source of truth for the SolidCraft
-version qualified by this Forge revision. Workflows and downstream CAD
-projects must read this value rather than duplicating a version literal.
+Inputs: package release constants maintained by Forge release governance.
+Outputs: stable version values used by package/runtime validation and documentation.
+Lifecycle: Active release-metadata owner; it contains no CAD authoring semantics.
 """
 from importlib import metadata
 from pathlib import Path

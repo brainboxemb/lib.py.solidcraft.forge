@@ -1,4 +1,9 @@
-"""Typed frontend feature-pattern authoring objects."""
+"""Own typed feature-pattern authoring objects.
+
+Inputs: authored feature references, axes/directions, counts and spacing/angles.
+Outputs: immutable rectangular and circular pattern frontend history.
+Lifecycle: Active frontend owner.
+"""
 
 from math import isfinite
 

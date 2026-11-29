@@ -1,4 +1,9 @@
-"""Symbolic CAD math that preserves native SolidCraft parameter dependencies."""
+"""Own symbolic CAD math that preserves native parameter dependencies.
+
+Inputs: numeric values plus frontend Parameters/Expressions.
+Outputs: backend-neutral symbolic scalar expressions suitable for semantic CAD use.
+Lifecycle: Active shared math owner; it must not bake editable parameters to floats.
+"""
 
 import builtins
 import math

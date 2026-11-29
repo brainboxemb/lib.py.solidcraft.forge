@@ -1,4 +1,9 @@
-"""SolidCraft lowering for primitive semantic IR."""
+"""Lower primitive semantic IR to SolidCraft native primitives.
+
+Inputs: BoxIR, SphereIR, CylinderIR and ConeIR with semantic placement values.
+Outputs: native SolidCraft primitive command fragments and logical result bindings.
+Lifecycle: Active SolidCraft backend owner.
+"""
 from __future__ import annotations
 
 from fnmatch import fnmatchcase

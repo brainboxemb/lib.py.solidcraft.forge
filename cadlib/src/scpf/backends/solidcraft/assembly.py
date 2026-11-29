@@ -1,7 +1,10 @@
-"""Lower semantic AssemblyIR to SolidCraft replay documents.
+"""Lower semantic AssemblyIR into SolidCraft replay documents.
 
-This backend owner starts at persisted semantic assembly input. It deliberately
-does not import authoring Assembly/ModelInstance/Anchor objects.
+Inputs: persisted AssemblyIR or ConfiguredDesignIR whose design is AssemblyIR;
+drawing and exploded presentation are already semantic AssemblyIR state.
+Outputs: SolidCraft replay commands, logical bindings and drawing artifact metadata.
+Lifecycle: Active SolidCraft backend owner; frontend Assembly/ModelInstance/Anchor
+objects are out of scope.
 """
 from __future__ import annotations
 

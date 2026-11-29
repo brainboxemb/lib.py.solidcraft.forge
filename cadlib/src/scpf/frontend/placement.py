@@ -1,4 +1,9 @@
-"""Typed frontend placement and attachment authoring objects."""
+"""Own typed placement and attachment authoring objects.
+
+Inputs: typed shapes, coordinates, anchors and placement intent.
+Outputs: immutable translation, absolute-placement and anchored-feature frontend values.
+Lifecycle: Active frontend owner.
+"""
 
 from math import isfinite
 

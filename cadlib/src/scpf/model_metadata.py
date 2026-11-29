@@ -1,4 +1,9 @@
-"""Canonical human-facing model metadata shared by Forge and CAD consumers."""
+"""Own canonical human-facing model metadata shared by Forge and CAD consumers.
+
+Inputs: model metadata documents and validated catalog-facing values.
+Outputs: normalized/validated model metadata for Forge tooling.
+Lifecycle: Active package metadata owner; CAD geometry semantics are out of scope.
+"""
 
 from __future__ import annotations
 

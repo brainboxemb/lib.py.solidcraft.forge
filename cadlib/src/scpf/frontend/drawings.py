@@ -1,4 +1,9 @@
-"""Drawing authoring value objects owned by the frontend layer."""
+"""Own drawing authoring value objects in the frontend layer.
+
+Inputs: drawing views, notes, dimensions, revisions and semantic model targets.
+Outputs: immutable drawing presentation values consumed by final-design normalization.
+Lifecycle: Active frontend owner.
+"""
 
 from dataclasses import dataclass
 from math import isfinite

@@ -1,6 +1,8 @@
-"""Feature-reference, configuration and configured-design normalization.
+"""Normalize feature references, configurations and configured designs.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: typed frontend configuration metadata and semantic design roots.
+Outputs: ConfigurationIR and ConfiguredDesignIR with semantic feature identity.
+Lifecycle: Active semantic normalizer; backend-native feature ids are out of scope.
 """
 from __future__ import annotations
 

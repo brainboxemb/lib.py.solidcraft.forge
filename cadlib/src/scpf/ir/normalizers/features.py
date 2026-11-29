@@ -1,6 +1,8 @@
-"""Hole, plastic feature, pattern and shell normalization.
+"""Normalize typed frontend feature history into semantic feature IR.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: Hole/plastic/pattern/shell frontend objects and normalized body history.
+Outputs: backend-neutral feature, pattern and modifier semantic nodes.
+Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 

@@ -1,4 +1,9 @@
-"""Legacy ordered-feature recursive dispatch and compilation."""
+"""Own recursive dispatch for retained legacy ordered-feature compilation.
+
+Inputs: compatibility feature-history nodes selected by legacy routing.
+Outputs: legacy SolidCraft command fragments and history state.
+Lifecycle: Legacy-retirement owner; new features must use typed semantic IR.
+"""
 
 from math import isfinite
 from fnmatch import fnmatchcase

@@ -1,4 +1,9 @@
-"""Shared SolidCraft lowering helpers."""
+"""Own shared SolidCraft semantic-lowering helpers.
+
+Inputs: semantic IR values and backend-qualified command parameters.
+Outputs: SolidCraft command fragments, logical references and backend errors.
+Lifecycle: Active SolidCraft backend support owner.
+"""
 from __future__ import annotations
 
 from fnmatch import fnmatchcase

@@ -1,6 +1,8 @@
-"""Sheet-metal semantic IR.
+"""Own sheet-metal semantic IR and type-preserving sheet history.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: normalized sheet rules, sheet bodies and sheet-operation parameters.
+Outputs: immutable backend-neutral sheet-base and continuation semantic nodes.
+Lifecycle: Active semantic-IR owner.
 """
 from __future__ import annotations
 

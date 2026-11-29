@@ -1,4 +1,9 @@
-"""Legacy Hole and plastic-feature lowering."""
+"""Lower retained legacy Hole and plastic-feature history.
+
+Inputs: compatibility feature payloads from the legacy ordered-feature path.
+Outputs: legacy SolidCraft feature commands.
+Lifecycle: Legacy-retirement owner; no new feature semantics belong here.
+"""
 
 from math import isfinite
 from fnmatch import fnmatchcase

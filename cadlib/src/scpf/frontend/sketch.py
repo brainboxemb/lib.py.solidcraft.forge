@@ -1,7 +1,8 @@
-"""Typed frontend Sketch authoring scope.
+"""Own the typed Sketch authoring scope and sketch-derived frontend results.
 
-The scope owns editable 2D profiles. 3D operations are applied afterwards,
-so authoring a sketch remains distinct from extruding/cutting it.
+Inputs: sketch planes, profiles, entities, constraints and sketch operations.
+Outputs: editable 2D sketch state plus typed extrude/revolve/sheet-base authoring results.
+Lifecycle: Active frontend owner; 2D sketch intent remains distinct from later 3D operations.
 """
 from contextvars import ContextVar
 from math import isclose, isfinite

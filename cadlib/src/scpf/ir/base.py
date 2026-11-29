@@ -1,6 +1,8 @@
-"""Core semantic IR values, primitive geometry and placement.
+"""Own core semantic IR values, primitive geometry and placement nodes.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: backend-neutral normalized scalar and primitive authoring intent.
+Outputs: immutable semantic IR values behind the stable scpf.ir facade.
+Lifecycle: Active semantic-IR owner; backend/native identity is out of scope.
 """
 from __future__ import annotations
 

@@ -1,4 +1,9 @@
-"""Compiler validation errors and shared numeric guards."""
+"""Own compiler validation errors and shared numeric guards.
+
+Inputs: invalid or boundary-sensitive compiler/normalization values.
+Outputs: stable ModelError failures and small validation helpers.
+Lifecycle: Active shared compiler-boundary support owner.
+"""
 from math import isfinite
 
 from ..core import _pv as pv

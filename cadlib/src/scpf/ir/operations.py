@@ -1,6 +1,8 @@
-"""Body-operation, topology and modifier semantic IR.
+"""Own body-operation, topology and modifier semantic IR.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: normalized body history, selectors, transforms and operation parameters.
+Outputs: immutable backend-neutral operation/modifier semantic nodes.
+Lifecycle: Active semantic-IR owner.
 """
 from __future__ import annotations
 
