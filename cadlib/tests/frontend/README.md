@@ -19,6 +19,9 @@ frontend/
   profiles.py       typed 2D profile authoring
   features.py       typed Hole and plastic-feature families
   sketch.py         Sketch scope, chains, sketch operations and 3D consumers
+  model_components.py reusable definitions, occurrence placement/attachment and ModelInstance
+  drawings.py       drawing views / notes / revisions / dimensions / drawing state
+  model_assembly.py Assembly anchors, exploded presentation and Assembly authoring
   selectors.py      anchors / faces / edges / axes
   scalars.py        parameters / expressions
 ```
@@ -40,3 +43,8 @@ focused tests. Backend command assertions do not belong here.
 The historical `scpf.explicit_sketch` module is a compatibility facade only.
 The canonical Sketch implementation is `scpf.frontend.sketch.Sketch`; public
 `scpf.Sketch` and the old module path resolve to that exact class.
+
+
+The historical `scpf.model_objects` module is now a compatibility facade only.
+Reusable-model implementation ownership stays in the three frontend modules
+above; new classes/helpers must not be added back to the facade.
