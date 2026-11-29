@@ -1455,6 +1455,16 @@ class TypedShape(Shape):
         raise FrozenInstanceError(f"cannot assign to field {name!r}")
 
 
+def _legacy_shape_kind(value, *kinds):
+    """Match only the bounded raw Shape compatibility representation.
+
+    Typed frontend subclasses own semantic identity through their class and
+    named attributes. Their kind/data fields are snapshots for legacy
+    consumers and must not drive new OO -> IR normalization.
+    """
+    return type(value) is Shape and value.kind in kinds
+
+
 def _shape(value):
     if not isinstance(value, Shape):
         raise TypeError("boolean operations require a Shape")
