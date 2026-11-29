@@ -58,6 +58,10 @@ class SketchConstraintIRTests(unittest.TestCase):
         self.assertIs(relations.dimensions[0].value, height)
         self.assertIs(relations.dimensions[1].value, width)
         self.assertEqual(relations.coordinate_dimensions, ())
+        self.assertEqual(
+            [(parameter.name, parameter.roles) for parameter in model.parameters],
+            [("height", ("length",)), ("width", ("length",))],
+        )
 
         rendered = repr(relations).lower()
         for backend_identity in ("replay", "command", "uid", "$sketch"):
