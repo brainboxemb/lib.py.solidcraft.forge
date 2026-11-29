@@ -6,7 +6,7 @@ import unittest
 
 import scpf
 import scpf.model_objects as facade
-from scpf.frontend import drawings, model_assembly, model_components
+from scpf.frontend import drawings, model_assembly, model_components, model_factories
 
 
 class ModelObjectOwnershipTests(unittest.TestCase):
@@ -60,6 +60,18 @@ class ModelObjectOwnershipTests(unittest.TestCase):
                     exposed.__module__,
                     "scpf.frontend.model_assembly",
                 )
+
+    def test_reusable_model_decorators_have_frontend_owner(self):
+        self.assertIs(scpf.component, model_factories.component)
+        self.assertIs(scpf.assembly, model_factories.assembly)
+        self.assertEqual(
+            scpf.component.__module__,
+            "scpf.frontend.model_factories",
+        )
+        self.assertEqual(
+            scpf.assembly.__module__,
+            "scpf.frontend.model_factories",
+        )
 
     def test_public_scpf_imports_keep_existing_class_identity(self):
         self.assertIs(scpf.Placement, facade.Placement)
