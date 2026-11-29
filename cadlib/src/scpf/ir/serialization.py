@@ -37,7 +37,7 @@ from .base import (
     PlacementIR,
     SphereIR,
 )
-from .body import BooleanIR, LegacyShapeIR, ShellIR, TranslationIR
+from .body import BooleanIR, LegacyShapeIR, ShellIR, TaperIR, TranslationIR
 from .presentation import AppearanceAssignmentIR, MaterialAssignmentIR
 from .configuration import (
     ConfigurationIR,
@@ -193,6 +193,7 @@ _NODE_TYPES = (
     SheetPathFlangeIR,
     SheetPerforateIR,
     TranslationIR,
+    TaperIR,
     BooleanIR,
     ShellIR,
     AppearanceAssignmentIR,
