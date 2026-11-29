@@ -266,23 +266,24 @@ Normal `dev` and experimental `exp` work proceed independently.
 1. Continue bounded Mitcad backend parity against the already-complete semantic
    IR; do not start another general compiler/frontend architecture rewrite.
 2. #771, #775, #782, #787, #791, #800, #804, #815, #821, #827,
-   #832, #846, #874 and #880 are complete: centered/fixed-offset
+   #832, #846, #874, #880 and #888 are complete: centered/fixed-offset
    `RectangleProfileIR` finite extrusion, bounded TOP-attached join/cut
    semantics, the `PlacementIR(BoxIR)` target generalization, fixed attached
-   Polygon/Rectangle THROUGH_ALL cuts, fixed non-origin Circle/Rectangle
-   centers, one-profile parameter-driven Circle centers, equal-distance
-   Z-parallel Box Chamfer, and ordered late topology rebinding after both
-   Chamfer and Fillet before an attached Circle THROUGH_ALL cut are qualified.
-   Negative finite TOP cut preserves authored direction with positive stored
-   distance and native inward `flip: true`; positive finite distance still
-   follows the TOP sketch normal outward. Mitcad end-to-end owner evidence
-   remains 23 / 70 (32.9%). #888 is the current backend slice: preserve
-   parameter-driven `RectangleProfileIR.center` through a fixed native origin,
-   movable semantic center and signed center-coordinate dimensions while
-   retaining native width/depth and half-size constraints. Strengthen the
-   existing `rectangle-extrude` owner rather than creating another owner.
-   This is the second explicit prerequisite toward `anchored-holes`; feature
-   PatternIR remains the next independent gap. Keep PatternIR, broader
+   Polygon/Rectangle THROUGH_ALL cuts, fixed and parameter-driven
+   Circle/Rectangle centers, equal-distance Z-parallel Box Chamfer, and ordered
+   late topology rebinding after both Chamfer and Fillet before an attached
+   Circle THROUGH_ALL cut are qualified. Negative finite TOP cut preserves
+   authored direction with positive stored distance and native inward
+   `flip: true`; positive finite distance still follows the TOP sketch normal
+   outward. Mitcad end-to-end owner evidence remains 23 / 70 (32.9%). #894 is
+   the current backend slice: qualify the existing `anchored-holes` consumer
+   through Mitcad's native one-direction principal-axis
+   `RectangularPatternIR` feature pattern. Preserve semantic
+   `FeatureRefIR` identity by assigning the replay-bound source cut one
+   logical handle and using the backend-assigned feature uid through that
+   handle; do not predict native IDs or emulate copies. Support one source,
+   right alignment, non-reversed X/Y/Z direction and no second direction.
+   Keep circular/2D/multi-source/reversed pattern forms, broader
    profiles/support faces and configuration fail-closed until separately
    selected.
 3. For short-lived experimental product branches, use targeted host-side
