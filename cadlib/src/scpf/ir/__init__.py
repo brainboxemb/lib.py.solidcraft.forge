@@ -56,6 +56,7 @@ from .sketch import (
     TextEntityIR,
 )
 from .operations import (
+    AnchoredCylinderIR,
     AxisLineIR,
     ChamferIR,
     DirectionPairEdgeSetIR,
@@ -129,6 +130,7 @@ from .serialization import (
 
 __all__ = [
     "AppearanceAssignmentIR",
+    "AnchoredCylinderIR",
     "AxisLineIR",
     "BodyIR",
     "BossFeatureIR",
