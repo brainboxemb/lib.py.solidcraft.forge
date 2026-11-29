@@ -3,11 +3,9 @@
 import unittest
 
 from scpf.backends.solidcraft import compile_ir
-from scpf.frontend.scalars import Parameter
 from scpf.ir import (
     ExtrudeIR,
     ModelIR,
-    ParameterIR,
     PlaneIR,
     PolygonProfileIR,
     RegionIR,
@@ -22,7 +20,6 @@ from scpf.ir import (
 
 
 def constrained_model(*, authored=True):
-    width = Parameter("width", 40)
     polygon = PolygonProfileIR(
         points=((0, 0), (0, 20), (40, 20), (40, 0)),
         segment_ids=("left", "top", "right", "bottom"),
@@ -39,7 +36,7 @@ def constrained_model(*, authored=True):
             SketchOrientationConstraintIR(0, "vertical"),
             SketchOrientationConstraintIR(1, "horizontal"),
         ),
-        dimensions=(SketchLengthDimensionIR(1, width),),
+        dimensions=(SketchLengthDimensionIR(1, 40),),
         authored=authored,
     )
     return ModelIR(
@@ -55,7 +52,7 @@ def constrained_model(*, authored=True):
             distance=5,
             direction="positive",
         ),
-        parameters=(ParameterIR("width", 40),),
+        parameters=(),
     )
 
 
@@ -90,7 +87,7 @@ class SolidCraftSketchConstraintLoweringTests(unittest.TestCase):
         ]
         self.assertEqual(
             dimensions,
-            [{"entities": ["top"], "value": "width"}],
+            [{"entities": ["top"], "value": 40}],
         )
 
     def test_inferred_relation_graph_does_not_duplicate_native_constraints(self):
