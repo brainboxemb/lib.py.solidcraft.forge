@@ -253,12 +253,13 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 1. Continue bounded Mitcad backend parity against the already-complete semantic
    IR; do not start another general compiler/frontend architecture rewrite.
-2. #771 is complete: centered `RectangleProfileIR -> ExtrudeIR` finite
-   extrusion is qualified and Mitcad end-to-end owner evidence is 13 / 63.
-   #775 is the current backend slice: qualify TOP-attached
-   `CircleProfileIR -> ExtrudeIR(join)` through replay-bound native body and
-   face identity on the existing `round-top-sketch` owner. Keep broader
-   supports, attached cut/through-all, rotation and other profile families
+2. #771 and #775 are complete: centered `RectangleProfileIR` finite
+   extrusion and TOP-attached `CircleProfileIR -> ExtrudeIR(join)` are
+   qualified, with Mitcad end-to-end owner evidence at 14 / 63. #782 is the
+   current backend slice: reuse the replay-bound native TOP body/face identity
+   for `CircleProfileIR -> ExtrudeIR(cut, through_all=True)`, preserving
+   Mitcad's inward TOP-face orientation. Keep finite attached cut, other support
+   anchors, rotation, broader profile families and arbitrary targets
    fail-closed until separately selected.
 3. For short-lived experimental branches, use targeted host-side
    `build.yml.library_tests` plus only the physical owners needed for real
