@@ -24,64 +24,6 @@ from .version import (
 _PACKAGE_ROOT = Path(__file__).resolve().parent
 
 
-def _source_location(exc, fallback):
-    """Return the best user-source location represented by one exception."""
-
-    if isinstance(exc, SyntaxError):
-        filename = getattr(exc, "filename", None)
-        lineno = getattr(exc, "lineno", None)
-        if filename:
-            return Path(filename), lineno
-
-    fallback = Path(fallback).resolve()
-    source_root = fallback.parent
-    for parent in fallback.parents:
-        if parent.name == "models":
-            source_root = parent.parent
-            break
-
-    location = None
-    traceback = exc.__traceback__
-    while traceback is not None:
-        filename = Path(traceback.tb_frame.f_code.co_filename).resolve()
-        if filename == fallback or source_root in filename.parents:
-            location = (filename, traceback.tb_lineno)
-        traceback = traceback.tb_next
-
-    if location is not None:
-        return location
-    return fallback, None
-
-
-def _debug_identity():
-    """Write diagnostic package identity without changing the exception."""
-
-    print(f"SCPF {package_version()}", file=sys.stderr)
-    revision = forge_revision()
-    if revision is not None:
-        print(f"Forge revision: {revision}", file=sys.stderr)
-    print(
-        f"Tested SolidCraft: {TESTED_SOLIDCRAFT_VERSION}",
-        file=sys.stderr,
-    )
-
-
-def _exit_model_error(parser, exc, script):
-    """Exit with a compact model/build/compiler error."""
-
-    path, line = _source_location(exc, script)
-    location = f"{path}:{line}" if line is not None else str(path)
-    parser.exit(
-        1,
-        (
-            f"SCPF {package_version()} error\n"
-            f"{location}\n\n"
-            f"{type(exc).__name__}: {exc}\n\n"
-            "Run again with --debug for the full Python traceback.\n"
-        ),
-    )
-
-
 def read_command_file(path):
     """Load an existing SolidCraft command document without translating it."""
     try:
@@ -89,45 +31,6 @@ def read_command_file(path):
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"Cannot read SolidCraft JSON {path}: {exc}") from exc
     return validate_replay_document(document)
-
-
-def _check_model(argv):
-    """Build and compile one model without starting SolidCraft."""
-    parser = argparse.ArgumentParser(
-        prog="scpf check",
-        description="Build and compile an SCPF model without native SolidCraft.",
-    )
-    parser.add_argument("script", type=Path)
-    parser.add_argument(
-        "--debug",
-        action="store_true",
-        help="Show the full Python traceback for model/build failures",
-    )
-    args = parser.parse_args(argv)
-
-    failure = None
-    document = None
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        try:
-            document = run_script(args.script)
-        except Exception as exc:  # CLI boundary: report model/build/compile failures cleanly.
-            failure = exc
-
-    for item in caught:
-        print(f"SCPF check warning: {item.message}", file=sys.stderr)
-
-    if failure is not None:
-        if args.debug:
-            _debug_identity()
-            raise failure
-        _exit_model_error(parser, failure, args.script)
-
-    print(
-        f"SCPF check PASS: {args.script}: "
-        f"{len(document['commands'])} SolidCraft commands"
-    )
-    return 0
 
 
 def main(argv=None):
@@ -225,6 +128,103 @@ def main(argv=None):
         )
         print(f"Replay log: {args.replay_log}")
     print(f"Live SolidCraft: {result['completed']} commands applied to the open design")
+    return 0
+
+
+def _source_location(exc, fallback):
+    """Return the best user-source location represented by one exception."""
+
+    if isinstance(exc, SyntaxError):
+        filename = getattr(exc, "filename", None)
+        lineno = getattr(exc, "lineno", None)
+        if filename:
+            return Path(filename), lineno
+
+    fallback = Path(fallback).resolve()
+    source_root = fallback.parent
+    for parent in fallback.parents:
+        if parent.name == "models":
+            source_root = parent.parent
+            break
+
+    location = None
+    traceback = exc.__traceback__
+    while traceback is not None:
+        filename = Path(traceback.tb_frame.f_code.co_filename).resolve()
+        if filename == fallback or source_root in filename.parents:
+            location = (filename, traceback.tb_lineno)
+        traceback = traceback.tb_next
+
+    if location is not None:
+        return location
+    return fallback, None
+
+
+def _debug_identity():
+    """Write diagnostic package identity without changing the exception."""
+
+    print(f"SCPF {package_version()}", file=sys.stderr)
+    revision = forge_revision()
+    if revision is not None:
+        print(f"Forge revision: {revision}", file=sys.stderr)
+    print(
+        f"Tested SolidCraft: {TESTED_SOLIDCRAFT_VERSION}",
+        file=sys.stderr,
+    )
+
+
+def _exit_model_error(parser, exc, script):
+    """Exit with a compact model/build/compiler error."""
+
+    path, line = _source_location(exc, script)
+    location = f"{path}:{line}" if line is not None else str(path)
+    parser.exit(
+        1,
+        (
+            f"SCPF {package_version()} error\n"
+            f"{location}\n\n"
+            f"{type(exc).__name__}: {exc}\n\n"
+            "Run again with --debug for the full Python traceback.\n"
+        ),
+    )
+
+
+def _check_model(argv):
+    """Build and compile one model without starting SolidCraft."""
+    parser = argparse.ArgumentParser(
+        prog="scpf check",
+        description="Build and compile an SCPF model without native SolidCraft.",
+    )
+    parser.add_argument("script", type=Path)
+    parser.add_argument(
+        "--debug",
+        action="store_true",
+        help="Show the full Python traceback for model/build failures",
+    )
+    args = parser.parse_args(argv)
+
+    failure = None
+    document = None
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        try:
+            document = run_script(args.script)
+        except Exception as exc:  # CLI boundary: report model/build/compile failures cleanly.
+            failure = exc
+
+    for item in caught:
+        print(f"SCPF check warning: {item.message}", file=sys.stderr)
+
+    if failure is not None:
+        if args.debug:
+            _debug_identity()
+            raise failure
+        _exit_model_error(parser, failure, args.script)
+
+    print(
+        f"SCPF check PASS: {args.script}: "
+        f"{len(document['commands'])} SolidCraft commands"
+    )
     return 0
 
 
