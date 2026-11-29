@@ -7,6 +7,7 @@ from scpf.ir import (
     FeaturePlacementIR,
     HoleIR,
     PlacementIR,
+    PlaneIR,
     SheetBaseIR,
     SheetBodyIR,
     SheetContourFlangeIR,
@@ -17,6 +18,7 @@ from scpf.ir import (
     SheetPerforateIR,
     SheetRuleIR,
     SketchChainIR,
+    SketchChainSegmentIR,
     normalize_shape,
 )
 
@@ -108,12 +110,9 @@ class SheetMetalAuthoringIRTests(unittest.TestCase):
         )
         path = SketchChainIR(
             name="PathValidation",
-            plane=__import__("scpf.ir", fromlist=["PlaneIR"]).PlaneIR("XZ"),
+            plane=PlaneIR("XZ"),
             segments=(
-                __import__(
-                    "scpf.ir",
-                    fromlist=["SketchChainSegmentIR"],
-                ).SketchChainSegmentIR(
+                SketchChainSegmentIR(
                     "line",
                     (40, 2),
                     (40, 14),
@@ -178,12 +177,9 @@ class SheetMetalAuthoringIRTests(unittest.TestCase):
         )
         path = SketchChainIR(
             name="ChainedPath",
-            plane=__import__("scpf.ir", fromlist=["PlaneIR"]).PlaneIR("XZ"),
+            plane=PlaneIR("XZ"),
             segments=(
-                __import__(
-                    "scpf.ir",
-                    fromlist=["SketchChainSegmentIR"],
-                ).SketchChainSegmentIR(
+                SketchChainSegmentIR(
                     "line",
                     (40, 2),
                     (40, 14),
