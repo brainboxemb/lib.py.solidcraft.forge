@@ -58,6 +58,11 @@ docstrings and executable tests.
    backend result evidence, cannot be used before binding or rebound at runtime,
    and later command resolution must consume the returned identity rather than
    the logical name or a predicted native id.
+9. Sheet-metal continuation IR preserves material history explicitly:
+   fold, edge-flange, hem, path-flange and perforation continue only from
+   `SheetBodyIR`. General `BodyIR` features may consume a sheet body where
+   their own semantics allow it, but an ordinary solid is never reinterpreted
+   as existing sheet material.
 
 ## Verification
 
