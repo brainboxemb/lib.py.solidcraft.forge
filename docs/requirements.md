@@ -70,6 +70,12 @@ docstrings and executable tests.
    their own semantics allow it, but an ordinary solid is never reinterpreted
    as existing sheet material.
 
+10. Code-owned implementation provenance must remain machine-verifiable:
+    public API -> semantic IR -> backend links are extracted statically from
+    implementation metadata, and backend-native command claims are validated
+    against the canonical reference selected by the repository's tested backend
+    version. Do not copy backend version/SHA provenance into every lowering.
+
 ## Verification
 
 1. Evidence must be capable of catching the failure the owner claims to guard
