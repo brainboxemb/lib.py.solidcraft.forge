@@ -69,6 +69,7 @@ def _normalize_node(shape: Shape) -> IRNode:
         _portable_solid_transform,
     )
     from .placement import _portable_placement
+    from .presentation import _portable_presentation
     from .sheet_metal import _portable_sheet
     from .sketch import _portable_attached_extrude, _portable_extrude
 
@@ -80,6 +81,10 @@ def _normalize_node(shape: Shape) -> IRNode:
     if _legacy_shape_kind(shape, "named_feature"):
         source, _name, _suppressed = shape.data
         return _normalize_node(source)
+
+    presentation = _portable_presentation(shape, _normalize_node)
+    if presentation is not None:
+        return presentation
 
     sheet = _portable_sheet(shape)
     if sheet is not None:
