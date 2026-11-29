@@ -20,44 +20,6 @@ from .core import (
 from .scalar_ir import ScalarFunctionIR
 
 
-def _validated(value):
-    if isinstance(value, (Parameter, Expression)):
-        return value
-    if (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(value)
-    ):
-        return value
-    raise TypeError("cadmath values must be finite numbers, Parameter or Expression")
-
-
-def _text(value):
-    value = _validated(value)
-    if isinstance(value, (Parameter, Expression)):
-        return str(command_value(value))
-    return number_text(value)
-
-
-def _result(name, values, current):
-    values = tuple(_validated(value) for value in values)
-    parameters = parameters_in(*values)
-    if not parameters:
-        return current
-    scalar_arguments = tuple(_scalar_ir_value(value) for value in values)
-    scalar_ir = (
-        ScalarFunctionIR(name, scalar_arguments)
-        if all(value is not None for value in scalar_arguments)
-        else None
-    )
-    return Expression(
-        float(current),
-        f"{name}(" + ",".join(_text(value) for value in values) + ")",
-        parameters,
-        scalar_ir,
-    )
-
-
 def min(*values):
     """Return the smallest CAD value while preserving symbolic dependencies."""
     if len(values) < 2:
@@ -105,6 +67,44 @@ def atan(value):
         "atan",
         (value,),
         math.degrees(math.atan(_pv(value))),
+    )
+
+
+def _validated(value):
+    if isinstance(value, (Parameter, Expression)):
+        return value
+    if (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+    ):
+        return value
+    raise TypeError("cadmath values must be finite numbers, Parameter or Expression")
+
+
+def _text(value):
+    value = _validated(value)
+    if isinstance(value, (Parameter, Expression)):
+        return str(command_value(value))
+    return number_text(value)
+
+
+def _result(name, values, current):
+    values = tuple(_validated(value) for value in values)
+    parameters = parameters_in(*values)
+    if not parameters:
+        return current
+    scalar_arguments = tuple(_scalar_ir_value(value) for value in values)
+    scalar_ir = (
+        ScalarFunctionIR(name, scalar_arguments)
+        if all(value is not None for value in scalar_arguments)
+        else None
+    )
+    return Expression(
+        float(current),
+        f"{name}(" + ",".join(_text(value) for value in values) + ")",
+        parameters,
+        scalar_ir,
     )
 
 
