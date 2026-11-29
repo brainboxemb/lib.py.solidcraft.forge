@@ -31,10 +31,22 @@ from ..profiles import (
 )
 from ..sketch import SketchIR, TextEntityIR
 
-def _circle_profile_radii(sketch: SketchIR) -> tuple[float, ...]:
-    """Validate the bounded concentric Circle profile family and return radii."""
+def _circle_profile_geometry(
+    sketch: SketchIR,
+) -> tuple[tuple[float, float], tuple[float, ...]]:
+    """Validate concentric Circle profiles and return evaluated center/radii."""
     if not sketch.profiles:
         raise ValueError("qualified circle region requires CircleProfileIR profiles")
+
+    first = sketch.profiles[0]
+    if not isinstance(first, CircleProfileIR):
+        raise ValueError(
+            "qualified circle region requires CircleProfileIR profiles"
+        )
+    authored_center = tuple(first.center)
+    center = tuple(float(pv(value)) for value in authored_center)
+    if any(not isfinite(value) for value in center):
+        raise ValueError("qualified circle region center must be finite")
 
     radii = []
     for profile in sketch.profiles:
@@ -42,9 +54,9 @@ def _circle_profile_radii(sketch: SketchIR) -> tuple[float, ...]:
             raise ValueError(
                 "qualified circle region requires CircleProfileIR profiles"
             )
-        if tuple(profile.center) != (0, 0):
+        if tuple(profile.center) != authored_center:
             raise ValueError(
-                "qualified circle region currently requires origin centers"
+                "qualified concentric circle region requires one shared center"
             )
         diameter = pv(profile.diameter)
         if not isfinite(diameter) or diameter <= 0:
@@ -62,7 +74,7 @@ def _circle_profile_radii(sketch: SketchIR) -> tuple[float, ...]:
         raise ValueError(
             "qualified concentric circle region requires distinct diameters"
         )
-    return tuple(radii)
+    return center, tuple(radii)
 
 
 def _concentric_circle_region_from_pick(
@@ -82,8 +94,11 @@ def _concentric_circle_region_from_pick(
     if any(not isfinite(value) for value in coordinates):
         raise ValueError("circle exact-region pick must be finite")
 
-    radii = _circle_profile_radii(sketch)
-    pick_radius = hypot(*coordinates)
+    center, radii = _circle_profile_geometry(sketch)
+    pick_radius = hypot(
+        coordinates[0] - center[0],
+        coordinates[1] - center[1],
+    )
     epsilon = 1e-12
     if any(abs(radius - pick_radius) <= epsilon for radius in radii):
         raise ValueError("circle exact-region pick lies on a profile boundary")
@@ -145,7 +160,7 @@ def _circle_region_interior_point(
             "qualified concentric circle region supports at most one hole"
         )
 
-    radii = _circle_profile_radii(sketch)
+    center, radii = _circle_profile_geometry(sketch)
     outer_radius = radii[region.outer]
     epsilon = 1e-12
 
@@ -157,7 +172,7 @@ def _circle_region_interior_point(
             raise ValueError(
                 "qualified no-hole circle region must use the innermost profile"
             )
-        return (0.0, 0.0)
+        return center
 
     inner_index = region.holes[0]
     inner_radius = radii[inner_index]
@@ -175,7 +190,10 @@ def _circle_region_interior_point(
         )
 
     # Midway between the two radii is strictly inside the selected annulus.
-    return ((outer_radius + inner_radius) / 2.0, 0.0)
+    return (
+        center[0] + (outer_radius + inner_radius) / 2.0,
+        center[1],
+    )
 
 
 def _polygon_region_interior_point(
