@@ -629,7 +629,7 @@ def _extrude_regions(
         )
         if concentric:
             try:
-                _circle_profile_radii(sketch)
+                _circle_profile_geometry(sketch)
             except ValueError:
                 concentric = False
 
