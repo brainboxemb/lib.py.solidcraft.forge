@@ -77,6 +77,7 @@ EXPECTED_IDS = {
     "sketch-pattern-mirror",
     "slot-family",
     "top-sketch-after-chamfer",
+    "top-sketch-after-fillet",
     "topology-face-boundary-box",
     "topology-face-boundary-xz",
     "vertical-edge-chamfer",
@@ -126,6 +127,7 @@ MITCAD_IDS = {
     "simple-box",
     "shifted-axis-revolve",
     "top-sketch-after-chamfer",
+    "top-sketch-after-fillet",
     "topology-face-boundary-box",
     "topology-face-boundary-xz",
     "vertical-edge-chamfer",
@@ -141,6 +143,7 @@ MITCAD_FOCUSED_IDS = {
     "extrude-boolean-cut",
     "extrude-boolean-stepped",
     "rectangle-extrude",
+    "top-sketch-after-fillet",
     "vertical-edge-chamfer",
 }
 

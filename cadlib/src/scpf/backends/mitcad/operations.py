@@ -519,6 +519,60 @@ def _extrude_commands(
     ]
 
 
+def _attached_modifier_history_document(
+    model: ModelIR,
+    target,
+    name: str,
+    *,
+    through_all_cut: bool,
+):
+    """Reuse one qualified modifier stage before fresh attached-Sketch binding."""
+    if not through_all_cut:
+        raise ModelError(
+            "Mitcad attached modifier history currently requires TOP through-all cut"
+        )
+
+    if isinstance(target, ChamferIR):
+        if (
+            not isinstance(target.base, PlacementIR)
+            or not isinstance(target.base.primitive, BoxIR)
+            or not isinstance(target.edges, ParallelEdgeSetIR)
+            or target.edges.axis != "Z"
+            or target.distance2 is not None
+            or target.flip
+        ):
+            raise ModelError(
+                "Mitcad attached ChamferIR history currently requires one "
+                "equal-distance Z-parallel Box chamfer followed by TOP through-all cut"
+            )
+        document, _dependencies = _chamfer_document(
+            model,
+            target,
+            f"{name}Chamfer",
+        )
+        return document
+
+    if isinstance(target, FilletIR):
+        if (
+            not isinstance(target.base, PlacementIR)
+            or not isinstance(target.base.primitive, BoxIR)
+            or not isinstance(target.edges, ParallelEdgeSetIR)
+            or target.edges.axis != "Z"
+        ):
+            raise ModelError(
+                "Mitcad attached FilletIR history currently requires one "
+                "Z-parallel Box fillet followed by TOP through-all cut"
+            )
+        document, _dependencies = _fillet_document(
+            model,
+            target,
+            f"{name}Fillet",
+        )
+        return document
+
+    raise ModelError("Mitcad attached modifier history has unsupported target")
+
+
 def _attached_top_extrude_document(
     model: ModelIR,
     node: ExtrudeIR,
@@ -588,33 +642,21 @@ def _attached_top_extrude_document(
         and isinstance(target.primitive, BoxIR)
     ):
         base_commands = [_box_command(target, f"{name}Base")]
-    elif isinstance(target, ChamferIR):
-        if (
-            not through_all_cut
-            or not isinstance(target.base, PlacementIR)
-            or not isinstance(target.base.primitive, BoxIR)
-            or not isinstance(target.edges, ParallelEdgeSetIR)
-            or target.edges.axis != "Z"
-            or target.distance2 is not None
-            or target.flip
-        ):
-            raise ModelError(
-                "Mitcad attached ChamferIR history currently requires one "
-                "equal-distance Z-parallel Box chamfer followed by TOP through-all cut"
-            )
-        chamfer_document, _chamfer_dependencies = _chamfer_document(
+    elif isinstance(target, (ChamferIR, FilletIR)):
+        history_document = _attached_modifier_history_document(
             model,
             target,
-            f"{name}Chamfer",
+            name,
+            through_all_cut=through_all_cut,
         )
-        initial_commands = chamfer_document["commands"]
-        history_replay = chamfer_document["replay"]
+        initial_commands = history_document["commands"]
+        history_replay = history_document["replay"]
         base_commands = []
     else:
         raise ModelError(
             "Mitcad attached ExtrudeIR currently requires a standalone "
             "CircleProfileIR Extrude target, a Box target for qualified "
-            "finite join/cut or through-all cut, or qualified ChamferIR history"
+            "finite join/cut or through-all cut, or qualified modifier history"
         )
 
     if len(sketch.profiles) != 1 or node.regions != (RegionIR(outer=0),):
