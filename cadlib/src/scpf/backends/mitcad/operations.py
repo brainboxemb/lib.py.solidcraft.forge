@@ -181,18 +181,102 @@ _PLANE_NORMAL_INDEX = {"XY": 2, "XZ": 1, "YZ": 0}
 
 
 def _rectangle_profile_transport(profile: RectangleProfileIR):
-    """Lower one fixed-centre RectangleProfileIR to native solver geometry."""
+    """Lower one Rectangle profile with native size and center constraints."""
     _require_positive(profile.width, "rectangle width")
     _require_positive(profile.depth, "rectangle depth")
-    if any(parameters_in(value) for value in profile.center):
-        raise ModelError(
-            "fixed Mitcad Rectangle center does not accept parameterized coordinates"
-        )
 
     center = tuple(float(pv(value)) for value in profile.center)
     center_values = [center[0], center[1]]
     half_width = pv(profile.width) / 2.0
     half_depth = pv(profile.depth) / 2.0
+    parameterized_center = any(
+        parameters_in(value)
+        for value in profile.center
+    )
+
+    if parameterized_center:
+        entities = [
+            {"id": "p1", "type": "point", "at": [0.0, 0.0], "fixed": True},
+            {"id": "p2", "type": "point", "at": center_values},
+            {
+                "id": "p3",
+                "type": "point",
+                "at": [center[0] - half_width, center[1] - half_depth],
+            },
+            {
+                "id": "p4",
+                "type": "point",
+                "at": [center[0] + half_width, center[1] - half_depth],
+            },
+            {
+                "id": "p5",
+                "type": "point",
+                "at": [center[0] + half_width, center[1] + half_depth],
+            },
+            {
+                "id": "p6",
+                "type": "point",
+                "at": [center[0] - half_width, center[1] + half_depth],
+            },
+            {"id": "c7", "type": "line", "start": "p3", "end": "p4"},
+            {"id": "c8", "type": "line", "start": "p4", "end": "p5"},
+            {"id": "c9", "type": "line", "start": "p5", "end": "p6"},
+            {"id": "c10", "type": "line", "start": "p6", "end": "p3"},
+        ]
+        constraints = [
+            {"id": "k11", "type": "horizontal", "line": "c7"},
+            {"id": "k12", "type": "vertical", "line": "c8"},
+            {"id": "k13", "type": "horizontal", "line": "c9"},
+            {"id": "k14", "type": "vertical", "line": "c10"},
+        ]
+        dimensions = [
+            {
+                "id": "k15",
+                "type": "length",
+                "line": "c7",
+                "value": command_value(profile.width),
+            },
+            {
+                "id": "k16",
+                "type": "length",
+                "line": "c8",
+                "value": command_value(profile.depth),
+            },
+            {
+                "id": "k17",
+                "type": "horizontal_distance",
+                "a": "p1",
+                "b": "p2",
+                "signed": True,
+                "value": command_value(profile.center[0]),
+            },
+            {
+                "id": "k18",
+                "type": "vertical_distance",
+                "a": "p1",
+                "b": "p2",
+                "signed": True,
+                "value": command_value(profile.center[1]),
+            },
+            {
+                "id": "k19",
+                "type": "horizontal_distance",
+                "a": "p2",
+                "b": "p3",
+                "signed": True,
+                "value": command_value(-profile.width / 2),
+            },
+            {
+                "id": "k20",
+                "type": "vertical_distance",
+                "a": "p2",
+                "b": "p3",
+                "signed": True,
+                "value": command_value(-profile.depth / 2),
+            },
+        ]
+        return center_values, entities, constraints, dimensions
+
     entities = [
         {"id": "p1", "type": "point", "at": center_values, "fixed": True},
         {
@@ -257,7 +341,6 @@ def _rectangle_profile_transport(profile: RectangleProfileIR):
         },
     ]
     return center_values, entities, constraints, dimensions
-
 
 def _circle_transport(
     profiles: tuple[CircleProfileIR, ...] | list[CircleProfileIR],
