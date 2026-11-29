@@ -4,7 +4,7 @@ import unittest
 
 from scpf import Anchor, Box, Depth, Hole, Parameter
 from scpf.compiler import compile_model
-from scpf.ir import TaperIR, dumps_model_ir, loads_model_ir, normalize_shape
+from scpf.ir import HoleIR, TaperIR, dumps_model_ir, loads_model_ir, normalize_shape
 
 
 class TaperIRContractTests(unittest.TestCase):
@@ -61,10 +61,14 @@ class TaperIRContractTests(unittest.TestCase):
             parent=Anchor.TOP,
             child=Anchor.BOTTOM,
         )
+        model = normalize_shape(taper + hole)
+        self.assertIsInstance(model.root, HoleIR)
+        self.assertIsInstance(model.root.target, TaperIR)
+
         document = compile_model(taper + hole, "TaperWithHole")
         commands = [row["command"] for row in document["commands"]]
-        self.assertIn("solid.hole", commands)
-        self.assertIn("solid.extrude", commands)
+        self.assertIn("sketch.circle.center", commands)
+        self.assertEqual(commands.count("solid.extrude"), 3)
         self.assertNotIn("solid.loft", commands)
 
     def test_parameterized_taper_preserves_native_dependencies(self):
