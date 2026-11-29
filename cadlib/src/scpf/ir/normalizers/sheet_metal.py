@@ -16,9 +16,6 @@ from ...frontend.sheet_metal import (
     SheetPerforateShape,
 )
 from ..base import BodyIR
-from ..body import BooleanIR, ShellIR
-from ..features import CircularPatternIR, HoleIR, PlasticFeatureIR, RectangularPatternIR
-from ..operations import ChamferIR, FilletIR
 from ..sheet_metal import (
     SheetBaseIR,
     SheetBodyIR,
@@ -129,18 +126,8 @@ def _portable_sheet_base(shape: Shape) -> SheetBaseIR | None:
 
 
 def _is_sheet_history(node: BodyIR) -> bool:
-    """Return whether a typed body history originates from sheet material."""
-    if isinstance(node, SheetBodyIR):
-        return True
-    if isinstance(node, (HoleIR, PlasticFeatureIR)):
-        return _is_sheet_history(node.target)
-    if isinstance(node, (ChamferIR, FilletIR, ShellIR)):
-        return _is_sheet_history(node.base)
-    if isinstance(node, (RectangularPatternIR, CircularPatternIR)):
-        return _is_sheet_history(node.base)
-    if isinstance(node, BooleanIR) and isinstance(node.target, BodyIR):
-        return _is_sheet_history(node.target)
-    return False
+    """Return whether a typed node is itself semantic sheet history."""
+    return isinstance(node, SheetBodyIR)
 
 
 def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
