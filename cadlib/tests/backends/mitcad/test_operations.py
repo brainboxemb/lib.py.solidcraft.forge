@@ -1186,6 +1186,60 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         )
         self.assertEqual(definition["radius"], "radius")
 
+    def test_parallel_edge_chamfer_reuses_runtime_edge_binding(self):
+        distance = Parameter("distance", 2)
+        model = ModelIR(
+            root=ChamferIR(
+                base=placement(BoxIR(60, 40, 12)),
+                distance=distance,
+                edges=ParallelEdgeSetIR("Z"),
+            ),
+            parameters=(ParameterIR("distance", 2),),
+        )
+        document = compile_ir(model, "VerticalEdgeChamfer")
+        stage = document["replay"][0]
+        self.assertEqual(
+            stage["bind_parallel_edges"],
+            {
+                "name": "parallel_edges",
+                "body": "body",
+                "axis": "Z",
+                "expected": 4,
+            },
+        )
+        definition = stage["commands"][0]["def"]
+        self.assertEqual(definition["type"], "chamfer")
+        self.assertEqual(
+            definition["edges"],
+            {"$mitcad_bind": "parallel_edges"},
+        )
+        self.assertEqual(
+            definition["size"],
+            {"type": "equal_distance", "distance": "distance"},
+        )
+
+    def test_parallel_edge_chamfer_keeps_unqualified_variants_fail_closed(self):
+        cases = (
+            ChamferIR(
+                base=placement(BoxIR(60, 40, 12)),
+                distance=2,
+                edges=ParallelEdgeSetIR("X"),
+            ),
+            ChamferIR(
+                base=placement(BoxIR(60, 40, 12)),
+                distance=1,
+                distance2=2,
+                edges=ParallelEdgeSetIR("Z"),
+            ),
+        )
+        for node in cases:
+            with self.subTest(axis=node.edges.axis, distance2=node.distance2):
+                with self.assertRaises(ModelError):
+                    compile_ir(
+                        ModelIR(root=node, parameters=()),
+                        "UnsupportedParallelChamfer",
+                    )
+
     def test_asymmetric_face_chamfer_keeps_reference_face_and_flip(self):
         model = ModelIR(
             root=ChamferIR(

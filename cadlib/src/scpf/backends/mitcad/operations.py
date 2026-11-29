@@ -1027,34 +1027,69 @@ def _chamfer_document(
         _require_positive(node.distance2, "chamfer distance2")
     if node.flip and node.distance2 is None:
         raise ModelError("Mitcad ChamferIR flip requires distance2")
-    if not isinstance(node.edges, FaceBoundaryIR):
-        raise ModelError(
-            "Mitcad ChamferIR currently supports FaceBoundaryIR selectors only"
-        )
-    if not node.edges.faces:
-        raise ModelError("Mitcad face-boundary chamfer has no Faces values")
 
     asymmetric = node.distance2 is not None
-    if asymmetric and node.edges.faces != ("top",):
-        raise ModelError(
-            "Mitcad asymmetric ChamferIR currently requires one TOP face boundary"
-        )
-
-    face_queries = []
-    for face in node.edges.faces:
-        try:
-            normal = _FACE_NORMALS[face]
-        except KeyError as exc:
+    if isinstance(node.edges, ParallelEdgeSetIR):
+        if node.edges.axis != "Z":
             raise ModelError(
-                f"Mitcad backend does not support Forge face {face!r}"
-            ) from exc
-        face_queries.append(
-            {
-                "surface": "plane",
-                "normal": normal,
-                "normal_tolerance": 1e-6,
-            }
-        )
+                "Mitcad ChamferIR parallel edges currently require Z"
+            )
+        if asymmetric or node.flip:
+            raise ModelError(
+                "Mitcad parallel-edge ChamferIR currently requires equal distance"
+            )
+        if (
+            not isinstance(node.base, PlacementIR)
+            or not isinstance(node.base.primitive, BoxIR)
+        ):
+            raise ModelError(
+                "Mitcad parallel-edge ChamferIR currently requires a Box base"
+            )
+        edge_binding_name = "parallel_edges"
+        replay_binding_key = "bind_parallel_edges"
+        replay_binding = {
+            "name": edge_binding_name,
+            "body": "body",
+            "axis": node.edges.axis,
+            "expected": 4,
+        }
+    elif isinstance(node.edges, FaceBoundaryIR):
+        if not node.edges.faces:
+            raise ModelError("Mitcad face-boundary chamfer has no Faces values")
+        if asymmetric and node.edges.faces != ("top",):
+            raise ModelError(
+                "Mitcad asymmetric ChamferIR currently requires one TOP face boundary"
+            )
+
+        face_queries = []
+        for face in node.edges.faces:
+            try:
+                normal = _FACE_NORMALS[face]
+            except KeyError as exc:
+                raise ModelError(
+                    f"Mitcad backend does not support Forge face {face!r}"
+                ) from exc
+            face_queries.append(
+                {
+                    "surface": "plane",
+                    "normal": normal,
+                    "normal_tolerance": 1e-6,
+                }
+            )
+
+        edge_binding_name = "edges"
+        replay_binding_key = "bind_face_boundary_edges"
+        replay_binding = {
+            "name": edge_binding_name,
+            "body": "body",
+        }
+        if len(face_queries) == 1:
+            # Keep the already-qualified v1 transport spelling stable.
+            replay_binding["face"] = face_queries[0]
+        else:
+            replay_binding["faces"] = face_queries
+    else:
+        raise ModelError("Mitcad ChamferIR has unsupported edge semantics")
 
     if isinstance(node.base, PlacementIR):
         if not isinstance(node.base.primitive, BoxIR):
@@ -1063,6 +1098,10 @@ def _chamfer_document(
             )
         base_commands = [_box_command(node.base, f"{name}Base")]
     elif isinstance(node.base, ExtrudeIR):
+        if isinstance(node.edges, ParallelEdgeSetIR):
+            raise ModelError(
+                "Mitcad parallel-edge ChamferIR currently requires a Box base"
+            )
         if asymmetric or node.flip:
             raise ModelError(
                 "Mitcad asymmetric ChamferIR currently requires a BoxIR base"
@@ -1071,28 +1110,18 @@ def _chamfer_document(
     else:
         raise ModelError("Mitcad ChamferIR has unsupported typed base")
 
-    boundary = {
-        "name": "edges",
-        "body": "body",
-    }
-    if len(face_queries) == 1:
-        # Keep the already-qualified v1 transport spelling stable.
-        boundary["face"] = face_queries[0]
-    else:
-        boundary["faces"] = face_queries
-
     if asymmetric:
         # Native v0.70.0 needs the actual selected face name to orient
         # two-distance chamfer deterministically. This binding is replay-only
         # backend transport; the semantic IR still contains Faces.TOP.
-        boundary["face_name"] = "reference_face"
+        replay_binding["face_name"] = "reference_face"
         size = {
             "type": "two_distances",
             "distance1": command_value(node.distance),
             "distance2": command_value(node.distance2),
         }
         chamfer_set = {
-            "edges": {"$mitcad_bind": "edges"},
+            "edges": {"$mitcad_bind": edge_binding_name},
             "size": size,
             "reference_face": {"$mitcad_bind": "reference_face"},
         }
@@ -1107,7 +1136,7 @@ def _chamfer_document(
         chamfer_def = {
             "type": "chamfer",
             "body": {"$mitcad_bind": "body"},
-            "edges": {"$mitcad_bind": "edges"},
+            "edges": {"$mitcad_bind": edge_binding_name},
             "size": {
                 "type": "equal_distance",
                 "distance": command_value(node.distance),
@@ -1121,7 +1150,7 @@ def _chamfer_document(
     replay = [
         {
             "bind_single_body": "body",
-            "bind_face_boundary_edges": boundary,
+            replay_binding_key: replay_binding,
             "commands": [
                 {
                     "cmd": "add_feature",

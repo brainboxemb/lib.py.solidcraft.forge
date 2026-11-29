@@ -1,10 +1,10 @@
 schema: 1
-branch: issue/827-mitcad-finite-attached-cut
+branch: issue/832-mitcad-parallel-chamfer
 modules: [ci]
 library: true
 library_tests:
   - backends/mitcad/test_operations.py
 models:
-  - box-attached-rectangle-pocket
+  - vertical-edge-chamfer
 api_probes: []
 tasks: [test]
