@@ -109,6 +109,7 @@ SCPF_ONLY_IDS = {
 }
 
 MITCAD_IDS = {
+    "anchored-holes",
     "anchored-hole-source",
     "attached-through-all",
     "box-attached-circle-through-all",
