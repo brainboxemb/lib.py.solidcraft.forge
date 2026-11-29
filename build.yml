@@ -1,7 +1,14 @@
 schema: 1
-branch: resolve/636-dev-exp
-modules: all
-models: all
+branch: issue/711-unified-semantic-pipeline
+modules: []
 library: true
+library_tests:
+  - frontend
+  - ir
+  - compiler
+  - backends
+  - integration
+  - contracts
+models: []
 api_probes: []
 tasks: [test]

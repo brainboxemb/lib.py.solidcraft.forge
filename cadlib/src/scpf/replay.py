@@ -17,6 +17,45 @@ _VARIABLE = re.compile(r"^\$[A-Za-z_][A-Za-z0-9_]*$")
 _SUPPRESSION_KEY = re.compile(r"^suppress:(\$[A-Za-z_][A-Za-z0-9_]*)$")
 
 
+class ReplayBindings:
+    """Own logical replay handles and backend-assigned runtime values.
+
+    Backend documents declare logical names such as $occurrence_2. Only
+    execution may bind those names, using values returned by the backend.
+    Later command resolution reads through this table; lowering never needs to
+    predict the native identity.
+    """
+
+    def __init__(self, initial=None):
+        self._values = {}
+        if initial is not None:
+            for variable, value in dict(initial).items():
+                self.bind(variable, value)
+
+    def __contains__(self, variable):
+        return variable in self._values
+
+    def __getitem__(self, variable):
+        return self._values[variable]
+
+    def __len__(self):
+        return len(self._values)
+
+    def bind(self, variable, value):
+        if not isinstance(variable, str) or not _VARIABLE.fullmatch(variable):
+            raise ValueError(f"invalid replay variable {variable!r}")
+        if variable in self._values:
+            raise ValueError(f"replay variable {variable} is already bound")
+        self._values[variable] = value
+        return value
+
+    def resolve(self, value):
+        return resolve_value(value, self)
+
+    def snapshot(self):
+        return dict(self._values)
+
+
 def replay_document(commands):
     """Return a versioned SCPF replay document."""
     return {
@@ -539,7 +578,14 @@ def apply_bindings(items, results, variables):
                 command=item["command"],
                 variable=variable,
             )
-            variables[variable] = value
+            if variable in variables:
+                raise ValueError(
+                    f"replay variable {variable} is already bound"
+                )
+            if isinstance(variables, ReplayBindings):
+                variables.bind(variable, value)
+            else:
+                variables[variable] = value
             bindings[variable] = value
         bound_per_command.append(bindings)
     return bound_per_command
@@ -551,7 +597,11 @@ def replay_log(document, variables, entries):
         "format": "scpf-replay-log",
         "version": 1,
         "replay_sha256": replay_hash(document),
-        "variables": dict(variables),
+        "variables": (
+            variables.snapshot()
+            if isinstance(variables, ReplayBindings)
+            else dict(variables)
+        ),
         "commands": entries,
         "completed": len(entries),
     }

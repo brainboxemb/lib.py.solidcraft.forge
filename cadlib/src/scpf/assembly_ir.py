@@ -11,7 +11,8 @@ from math import isfinite
 from typing import Any
 
 from .core import Anchor, AnchorFrame, AnchorTopology, parameters_in, _pv as pv
-from .ir import ModelIR, normalize_shape
+from .frontend.history import ExportedFeatureShape
+from .ir import FeatureRefIR, ModelIR, normalize_shape
 from .model_objects import (
     Assembly,
     AssemblyAnchor,
@@ -115,6 +116,7 @@ class ComponentDefinitionIR:
     input_bindings: tuple[tuple[str, str], ...]
     anchors: tuple[tuple[str, AnchorFrameIR | AnchorTopologyIR], ...]
     exported_features: tuple[str, ...]
+    exported_feature_refs: tuple[tuple[str, FeatureRefIR], ...] = ()
     bounds: tuple[
         tuple[Any, Any],
         tuple[Any, Any],
@@ -128,6 +130,24 @@ class ComponentDefinitionIR:
             raise ValueError("ComponentDefinitionIR model must be ModelIR")
         if len(set(self.exported_features)) != len(self.exported_features):
             raise ValueError("component exported feature names must be unique")
+        ref_names = tuple(name for name, _reference in self.exported_feature_refs)
+        if len(set(ref_names)) != len(ref_names):
+            raise ValueError("component exported feature references must be unique")
+        if any(name not in self.exported_features for name in ref_names):
+            raise ValueError(
+                "component exported feature reference requires exported feature name"
+            )
+        if any(
+            not isinstance(reference, FeatureRefIR)
+            for _name, reference in self.exported_feature_refs
+        ):
+            raise ValueError(
+                "component exported feature references must use FeatureRefIR"
+            )
+        if self.exported_feature_refs:
+            from .ir import resolve_feature_ref
+            for _name, reference in self.exported_feature_refs:
+                resolve_feature_ref(self.model.root, reference)
 
 
 @dataclass(frozen=True)
@@ -356,11 +376,28 @@ def normalize_assembly(value: ModelInstance | Assembly) -> AssemblyIR:
         definition_id = f"definition_{len(definition_ids) + 1}"
         definition_ids[key] = definition_id
         definition = instance.definition
+        model = normalize_shape(definition.shape)
+        from .ir.normalizers.configuration import _configuration_feature_ref
+        exported_feature_refs = tuple(
+            (
+                name,
+                _configuration_feature_ref(
+                    definition.shape,
+                    (
+                        feature.source
+                        if isinstance(feature, ExportedFeatureShape)
+                        else feature
+                    ),
+                    model.root,
+                ),
+            )
+            for name, feature in definition.features
+        )
         definitions.append(
             ComponentDefinitionIR(
                 id=definition_id,
                 class_name=definition.class_name,
-                model=normalize_shape(definition.shape),
+                model=model,
                 parameters=definition.parameters,
                 fixed_inputs=definition.fixed_inputs,
                 external_parameters=definition.external_parameters,
@@ -375,6 +412,7 @@ def normalize_assembly(value: ModelInstance | Assembly) -> AssemblyIR:
                     for name, anchor in definition.anchors
                 ),
                 exported_features=tuple(name for name, _ in definition.features),
+                exported_feature_refs=exported_feature_refs,
                 bounds=_definition_bounds(instance),
             )
         )

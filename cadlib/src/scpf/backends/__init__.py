@@ -12,8 +12,15 @@ from typing import Callable, Any
 # These imports intentionally happen while scpf.runner itself is being imported.
 # Importing scpf.assembly lazily after package initialization would overwrite the
 # public scpf.assembly decorator with Python's submodule attribute.
-from ..assembly import (
-    compile_assembly_ir_with_dependencies as _solidcraft_compile_assembly,
+# Import the compatibility assembly module during package initialization.
+# scpf.__init__ later re-exports runner.assembly over this submodule attribute.
+# Keeping the submodule loaded here prevents a later lazy import from replacing
+# the public callable decorator.
+from ..assembly import compile_assembly_ir_with_dependencies as _assembly_init_compat
+
+from .solidcraft.assembly import (
+    compile_ir_with_dependencies as _solidcraft_compile_assembly,
+    compile_configured_ir_with_dependencies as _solidcraft_compile_configured_assembly,
 )
 from .solidcraft import compile_ir_with_dependencies as _solidcraft_compile_ir
 
@@ -29,6 +36,7 @@ class BackendAdapter:
     display_name: str
     compile_ir: Compile
     compile_assembly: Compile | None
+    compile_configured_assembly: Compile | None
     document_family: str
     executor: str
     capabilities: frozenset[str]
@@ -37,6 +45,44 @@ class BackendAdapter:
     @property
     def supports_assemblies(self) -> bool:
         return self.compile_assembly is not None
+
+    def compile_design(self, design, name: str):
+        """Compile one persisted semantic design through this backend only."""
+        from dataclasses import replace
+
+        from ..assembly_ir import AssemblyIR
+        from ..compiler.errors import ModelError
+        from ..ir import ConfiguredDesignIR, ModelIR
+
+        if isinstance(design, ModelIR):
+            return self.compile_ir(design, name)
+        if isinstance(design, AssemblyIR):
+            if self.compile_assembly is None:
+                raise ModelError(
+                    f"{self.display_name} backend does not support AssemblyIR"
+                )
+            return self.compile_assembly(design, name)
+        if isinstance(design, ConfiguredDesignIR):
+            if isinstance(design.design, ModelIR):
+                if design.design.configuration is not None:
+                    raise ModelError(
+                        "ConfiguredDesignIR cannot wrap an already-configured ModelIR"
+                    )
+                configured = replace(
+                    design.design,
+                    configuration=design.configuration,
+                )
+                return self.compile_ir(configured, name)
+            if isinstance(design.design, AssemblyIR):
+                if self.compile_configured_assembly is None:
+                    raise ModelError(
+                        f"{self.display_name} backend does not support "
+                        "configured AssemblyIR"
+                    )
+                return self.compile_configured_assembly(design, name)
+        raise TypeError(
+            f"unsupported persisted semantic design: {type(design).__name__}"
+        )
 
     @property
     def compile_shape(self) -> Compile:
@@ -50,6 +96,7 @@ def _solidcraft_adapter() -> BackendAdapter:
         display_name="SolidCraft",
         compile_ir=_solidcraft_compile_ir,
         compile_assembly=_solidcraft_compile_assembly,
+        compile_configured_assembly=_solidcraft_compile_configured_assembly,
         document_family="solidcraft-command-or-scpf-replay",
         executor="solidcraft-cli",
         capabilities=frozenset(
@@ -71,6 +118,7 @@ def _mitcad_adapter() -> BackendAdapter:
         display_name="Mitcad",
         compile_ir=compile_ir_with_dependencies,
         compile_assembly=None,
+        compile_configured_assembly=None,
         document_family="scpf-mitcad",
         executor="mitcad-mcp",
         capabilities=frozenset(

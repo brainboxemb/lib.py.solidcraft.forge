@@ -59,6 +59,50 @@ class ApiReferenceProjectionTests(unittest.TestCase):
             )
             self.assertNotIn('NEW validates', landing)
 
+    def test_nested_frontend_owner_satisfies_public_method_target(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = root / 'cadlib/src/scpf'
+            frontend = package / 'frontend'
+            frontend.mkdir(parents=True)
+            (package / '__init__.py').write_text(
+                '__all__ = ["Occurrence"]\n',
+                encoding='utf-8',
+            )
+            (frontend / 'model_components.py').write_text(
+                'class ModelInstance:\n'
+                '    def copy(self):\n'
+                '        pass\n',
+                encoding='utf-8',
+            )
+            source = root / 'site/source'
+            source.mkdir(parents=True)
+            manifest = {
+                'schema': 2,
+                'references': [
+                    {
+                        'kind': 'callable',
+                        'name': 'Occurrence',
+                        'summary': 'Occurrence.',
+                    },
+                    {
+                        'kind': 'callable',
+                        'name': 'Occurrence.copy',
+                        'summary': 'Copy.',
+                    },
+                ],
+            }
+            (source / 'api-reference.json').write_text(
+                json.dumps(manifest),
+                encoding='utf-8',
+            )
+
+            prepare_api_reference(root, root / 'site')
+
+            self.assertTrue(
+                (root / 'site/content/reference/Occurrence.copy/index.md').is_file()
+            )
+
     def test_all_public_callables_have_use_when_and_limits(self):
         root = Path(__file__).resolve().parents[3]
         manifest = json.loads(
