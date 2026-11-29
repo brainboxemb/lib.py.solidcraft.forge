@@ -9,7 +9,7 @@ from scpf.assembly_ir import (
     OccurrencePlacementIR,
     normalize_assembly,
 )
-from scpf.ir import BoxIR, PlacementIR
+from scpf.ir import BoxIR, FeatureRefIR, PlacementIR
 
 
 @component(include=("width",))
@@ -34,6 +34,12 @@ class IRBlock:
                 x=(0, 0, 1),
             )
         }
+
+
+@component
+class IRExportedFeatureBlock:
+    def build(self):
+        return Box(40, 30, 10).fillet(2).export_feature("rounded")
 
 
 class AssemblyAuthoringIRTests(unittest.TestCase):
@@ -73,6 +79,16 @@ class AssemblyAuthoringIRTests(unittest.TestCase):
             ),
         )
         self.assertNotIn("$", repr(model))
+
+    def test_exported_feature_keeps_semantic_definition_path(self):
+        model = normalize_assembly(IRExportedFeatureBlock(name="block"))
+        definition = model.definitions[0]
+
+        self.assertEqual(definition.exported_features, ("rounded",))
+        self.assertEqual(
+            definition.exported_feature_refs,
+            (("rounded", FeatureRefIR(path=("root",))),),
+        )
 
     def test_attachment_relationships_are_backend_neutral(self):
         parent = IRBlock(name="parent")

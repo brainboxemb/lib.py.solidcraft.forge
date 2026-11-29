@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import runpy
 
-from scpf.ir import loads_model_ir, normalize_model
+from scpf.ir import loads_model_ir, loads_semantic_design, normalize_model
 
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -42,8 +42,13 @@ def authoring_model(name: str):
 
 
 def persisted_model(name: str):
-    """Load semantic IR without executing the authoring fixture."""
+    """Load legacy ModelIR fixture without executing authoring Python."""
     return loads_model_ir(fixture_text(name, "model.ir.json"))
+
+
+def persisted_design(name: str):
+    """Load generic semantic design without executing authoring Python."""
+    return loads_semantic_design(fixture_text(name, "design.ir.json"))
 
 
 class ScriptedDocumentTransport:

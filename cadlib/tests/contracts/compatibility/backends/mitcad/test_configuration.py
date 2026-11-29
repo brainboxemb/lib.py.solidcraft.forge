@@ -10,7 +10,7 @@ from scpf.compiler import ModelError
 from scpf.ir import normalize_model
 from scpf.runner import run_script
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[6]
 CONFIGURATION_TABLE = ROOT / "models/configuration-table/scpf/model.py"
 SHIFTED_AXIS_REVOLVE = ROOT / "models/shifted-axis-revolve/scpf/model.py"
 

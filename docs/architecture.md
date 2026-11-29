@@ -83,6 +83,9 @@ Compiler ownership follows the semantic boundary physically:
 - `scpf.backends.solidcraft` and `scpf.backends.mitcad` are stable backend
   facades whose implementation modules own primitives, sketches, operations,
   features/configuration and other backend-specific semantic domains;
+- `scpf.backends.solidcraft.assembly` owns semantic `AssemblyIR` and
+  configured-`AssemblyIR` lowering; `scpf.assembly` retains only the public/
+  legacy compatibility path and delegates semantic assembly compilation;
 - backend dispatch modules select a domain lowering but do not reinterpret
   frontend-private `Shape.data` in place of semantic IR.
 
@@ -93,8 +96,9 @@ Testing is layered deliberately:
 2. IR tests start from normal Python OO authoring and stop at typed semantic IR;
 3. semantic-IR serialization tests prove deterministic, versioned JSON round
    trips independently from any backend;
-4. backend contract tests start from semantic/deserialized IR and prove
-   IR -> backend document/logical handles without launching a CAD runtime;
+4. backend unit tests start from constructed/deserialized semantic IR only and
+   prove IR -> backend document/logical handles without executing authoring or
+   launching a CAD runtime;
 5. replay/transport tests start from backend documents and scripted backend
    responses and prove late binding to backend-assigned identity;
 6. native, geometry, topology and visual qualification use the real CAD engine.
@@ -127,7 +131,9 @@ Semantic IR has explicit physical ownership below `cadlib/src/scpf/ir/`:
 - `normalizers/`: matching values, placement, profiles, sketch, operations,
   features, sheet-metal, body-history and configuration normalization domains;
 - `normalize.py`: top-level model/shape dispatch only;
-- `serialization.py`: deterministic versioned persistence of typed `ModelIR`; legacy Shape payloads do not cross this boundary;
+- `serialization.py`: deterministic versioned semantic-design persistence of
+  `ModelIR`, `AssemblyIR` and `ConfiguredDesignIR`; legacy Shape payloads,
+  Python implementation paths and backend/native ids do not cross this boundary;
 - `__init__.py`: stable `scpf.ir` compatibility exports.
 
 These modules are ownership boundaries, not additional public APIs. External

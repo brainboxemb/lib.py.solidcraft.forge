@@ -110,11 +110,17 @@ from .normalize import is_portable, normalize_model, normalize_shape
 from .serialization import (
     SEMANTIC_IR_FORMAT,
     SEMANTIC_IR_VERSION,
+    SEMANTIC_DESIGN_FORMAT,
+    SEMANTIC_DESIGN_VERSION,
     SemanticIRSerializationError,
     deserialize_model_ir,
     dumps_model_ir,
     loads_model_ir,
     serialize_model_ir,
+    deserialize_semantic_design,
+    dumps_semantic_design,
+    loads_semantic_design,
+    serialize_semantic_design,
 )
 
 __all__ = [
@@ -212,9 +218,15 @@ __all__ = [
     "resolve_feature_ref",
     "SEMANTIC_IR_FORMAT",
     "SEMANTIC_IR_VERSION",
+    "SEMANTIC_DESIGN_FORMAT",
+    "SEMANTIC_DESIGN_VERSION",
     "SemanticIRSerializationError",
     "deserialize_model_ir",
     "dumps_model_ir",
     "loads_model_ir",
     "serialize_model_ir",
+    "deserialize_semantic_design",
+    "dumps_semantic_design",
+    "loads_semantic_design",
+    "serialize_semantic_design",
 ]

@@ -23,3 +23,21 @@ The initial set is intentionally representative rather than exhaustive:
 
 JSON files contain only machine-comparable data. Explanations belong here or in
 the corresponding Python test module, not inside golden payloads.
+
+
+## Semantic compiler-input fixtures
+
+Two persisted IR forms intentionally coexist during the migration:
+
+- `<fixture>/model.ir.json` is the established strict ModelIR-v1 contract used
+  by the original horizontal compiler fixtures;
+- `<fixture>/design.ir.json` is the generic semantic-design envelope for
+  `ModelIR`, `AssemblyIR` and `ConfiguredDesignIR`.
+
+Backend-boundary tests load these files directly. They must not execute the
+corresponding public authoring code to reconstruct compiler input.
+
+`assembly_pair/design.ir.json` proves reusable-definition/occurrence/
+relationship persistence. `configured_assembly/design.ir.json` proves a
+configured Assembly root. Their JSON is canonical: loading and dumping the
+semantic design must reproduce the file byte-for-byte.

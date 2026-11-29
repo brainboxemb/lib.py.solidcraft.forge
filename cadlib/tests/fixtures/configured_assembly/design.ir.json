@@ -1,0 +1,208 @@
+{
+  "design": {
+    "$type": "ConfiguredDesignIR",
+    "fields": {
+      "configuration": {
+        "$type": "ConfigurationIR",
+        "fields": {
+          "active": "Normal",
+          "columns": [
+            {
+              "$type": "ParameterColumnIR",
+              "fields": {
+                "name": "spacing"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "$type": "ConfigurationRowIR",
+              "fields": {
+                "cells": [
+                  {
+                    "$type": "ParameterCellIR",
+                    "fields": {
+                      "expression": "60"
+                    }
+                  }
+                ],
+                "name": "Normal"
+              }
+            },
+            {
+              "$type": "ConfigurationRowIR",
+              "fields": {
+                "cells": [
+                  {
+                    "$type": "ParameterCellIR",
+                    "fields": {
+                      "expression": "80"
+                    }
+                  }
+                ],
+                "name": "Wide"
+              }
+            }
+          ]
+        }
+      },
+      "design": {
+        "$type": "AssemblyIR",
+        "fields": {
+          "anchors": [],
+          "definitions": [
+            {
+              "$type": "ComponentDefinitionIR",
+              "fields": {
+                "anchors": [],
+                "bounds": [
+                  [
+                    -20,
+                    20
+                  ],
+                  [
+                    -15,
+                    15
+                  ],
+                  [
+                    0,
+                    10
+                  ]
+                ],
+                "class_name": "Block",
+                "exported_feature_refs": [],
+                "exported_features": [],
+                "external_parameters": [],
+                "fixed_inputs": [],
+                "id": "definition_1",
+                "input_bindings": [],
+                "model": {
+                  "$type": "ModelIR",
+                  "fields": {
+                    "configuration": null,
+                    "named_features": [],
+                    "parameters": [],
+                    "root": {
+                      "$type": "PlacementIR",
+                      "fields": {
+                        "anchor": [
+                          0,
+                          0,
+                          -1
+                        ],
+                        "explicit": false,
+                        "point": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "primitive": {
+                          "$type": "BoxIR",
+                          "fields": {
+                            "height": 10,
+                            "length": 40,
+                            "source_kind": "box",
+                            "width": 30
+                          }
+                        },
+                        "source_kind": "placement"
+                      }
+                    }
+                  }
+                },
+                "parameters": []
+              }
+            }
+          ],
+          "occurrences": [
+            {
+              "$type": "OccurrenceIR",
+              "fields": {
+                "definition": "definition_1",
+                "flattened_parameters": [],
+                "group": null,
+                "id": "occurrence_1",
+                "name": "left",
+                "placement": {
+                  "$type": "OccurrencePlacementIR",
+                  "fields": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "rotation_angle": null,
+                    "rotation_axis": null
+                  }
+                }
+              }
+            },
+            {
+              "$type": "OccurrenceIR",
+              "fields": {
+                "definition": "definition_1",
+                "flattened_parameters": [],
+                "group": null,
+                "id": "occurrence_2",
+                "name": "right",
+                "placement": {
+                  "$type": "OccurrencePlacementIR",
+                  "fields": {
+                    "position": [
+                      {
+                        "$design_scalar": "parameter",
+                        "name": "spacing",
+                        "value": 60
+                      },
+                      0,
+                      0
+                    ],
+                    "rotation_angle": null,
+                    "rotation_axis": null
+                  }
+                }
+              }
+            }
+          ],
+          "relationships": [
+            {
+              "$type": "RelationshipIR",
+              "fields": {
+                "angle": null,
+                "as_built": false,
+                "child": "occurrence_2",
+                "child_anchor": {
+                  "$type": "AnchorReferenceIR",
+                  "fields": {
+                    "kind": "standard",
+                    "value": "left"
+                  }
+                },
+                "flip": false,
+                "gap": 0,
+                "kind": "rigid",
+                "limits": null,
+                "name": null,
+                "offset": [
+                  0,
+                  0
+                ],
+                "parent": "occurrence_1",
+                "parent_anchor": {
+                  "$type": "AnchorReferenceIR",
+                  "fields": {
+                    "kind": "standard",
+                    "value": "right"
+                  }
+                },
+                "value": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "format": "scpf-semantic-design",
+  "version": 1
+}

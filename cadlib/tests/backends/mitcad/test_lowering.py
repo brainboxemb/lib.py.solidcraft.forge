@@ -1,0 +1,50 @@
+"""Mitcad backend tests consume semantic IR, never authoring objects."""
+import unittest
+
+from scpf.backends import get_backend
+from scpf.backends.mitcad import compile_ir
+from scpf.compiler import ModelError
+
+from .._support import fixture_json, persisted_design, persisted_model
+
+
+class MitcadIRLoweringTests(unittest.TestCase):
+    def test_persisted_supported_models_lower_deterministically(self):
+        for fixture, name in (
+            ("simple_box", "SimpleBox"),
+            ("circle_negative_extrude", "NegativeCircleExtrude"),
+        ):
+            with self.subTest(fixture=fixture):
+                model = persisted_model(fixture)
+                first = compile_ir(model, name)
+                second = compile_ir(model, name)
+                self.assertEqual(
+                    first,
+                    fixture_json(fixture, "model.mitcad.json"),
+                )
+                self.assertEqual(second, first)
+
+    def test_persisted_unsupported_configuration_fails_closed(self):
+        with self.assertRaisesRegex(
+            ModelError,
+            "initially suppressed named features",
+        ):
+            compile_ir(
+                persisted_model("configured_boolean"),
+                "ConfiguredBoolean",
+            )
+
+
+    def test_persisted_configured_assembly_fails_closed_at_backend_boundary(self):
+        with self.assertRaisesRegex(
+            ModelError,
+            "does not support configured AssemblyIR",
+        ):
+            get_backend("mitcad").compile_design(
+                persisted_design("configured_assembly"),
+                "ConfiguredAssembly",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
