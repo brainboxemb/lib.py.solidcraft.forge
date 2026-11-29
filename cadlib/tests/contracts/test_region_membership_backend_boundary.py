@@ -69,5 +69,35 @@ class RegionMembershipBackendContracts(unittest.TestCase):
                         compiler(semantic, semantic.root.sketch.name)
 
 
+
+    def test_valid_nested_profile_memberships_lower_on_both_backends(self):
+        semantic = model(
+            "ThreeCircles",
+            (
+                CircleProfileIR(diameter=10),
+                CircleProfileIR(diameter=8),
+                CircleProfileIR(diameter=6),
+            ),
+            RegionIR(outer=0, holes=(1,)),
+        )
+        solidcraft = compile_solidcraft_ir(semantic, "ThreeCircles")
+        mitcad = compile_mitcad_ir(semantic, "ThreeCircles")
+
+        solid_extrude = next(
+            row for row in solidcraft["commands"]
+            if row["command"] == "solid.extrude"
+        )
+        self.assertEqual(
+            solid_extrude["params"]["profiles"],
+            [{"point": [4.5, 0.0]}],
+        )
+        self.assertTrue(solid_extrude["params"]["exact_regions"])
+
+        mitcad_extrude = mitcad["commands"][-1]["def"]
+        self.assertEqual(
+            mitcad_extrude["profiles"],
+            [{"sketch": {"ref": "sk.uid"}, "point": [4.5, 0.0]}],
+        )
+
 if __name__ == "__main__":
     unittest.main()
