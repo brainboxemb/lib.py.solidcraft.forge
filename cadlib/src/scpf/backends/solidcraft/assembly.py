@@ -29,6 +29,7 @@ from ...ir import (
     ConfiguredDesignIR,
     ParameterCellIR,
     ParameterColumnIR,
+    ParameterDriveIR,
     SuppressionColumnIR,
 )
 from ...replay import replay_document
@@ -400,6 +401,29 @@ def _semantic_configuration_commands(
             update["bind"] = row_binding(variable, row.name)
             row_refs[row.name] = variable
         commands.append(update)
+
+    for drive in configuration.drives:
+        if not isinstance(drive, ParameterDriveIR):
+            raise ModelError("invalid semantic assembly configuration drive")
+        drive_id = hashlib.sha256(
+            drive.name.encode("utf-8")
+        ).hexdigest()[:16]
+        commands.append(
+            _command(
+                "config.rule",
+                rule={
+                    "id": f"drive_{drive_id}",
+                    "name": drive.name,
+                    "enabled": False,
+                    "condition": {"type": "always"},
+                    "effect": {
+                        "type": "drive_parameter",
+                        "parameter": drive.parameter,
+                        "expression": drive.expression,
+                    },
+                },
+            )
+        )
 
     commands.append(
         _command("config.activate", row=row_refs[configuration.active])
