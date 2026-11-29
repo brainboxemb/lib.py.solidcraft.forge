@@ -24,6 +24,7 @@
     "eight-flightcase-corners",
     "exploded-views",
     "extrude-boolean-cut",
+    "extrude-boolean-stepped",
     "four-corner-l",
     "group-hierarchy",
     "hole-family",
@@ -378,6 +379,17 @@
     },
     {
       "id": "extrude-boolean-cut",
+      "implementations": [
+        "scpf",
+        "scpf-mitcad"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
+      "id": "extrude-boolean-stepped",
       "implementations": [
         "scpf",
         "scpf-mitcad"
@@ -860,11 +872,6 @@
       ]
     }
   ],
-  "qualification_pr": 759,
-  "qualification_reused": true,
-  "qualification_run_id": 46270754790,
-  "qualified_head_sha": "be5fc6960827f004b3c97151d03cb98c9770bb06",
-  "qualified_source_sha": "3c28f89d7d52bd919d125202675e2fe660767fb3",
   "release_only": false,
   "schema": 2,
   "selected": [
@@ -892,6 +899,7 @@
     "eight-flightcase-corners",
     "exploded-views",
     "extrude-boolean-cut",
+    "extrude-boolean-stepped",
     "four-corner-l",
     "group-hierarchy",
     "hole-family",
@@ -930,5 +938,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "45c6869a3c4455cafa602d71e54d7fba9653e0b9"
+  "source_sha": "bcd57758cdcd7115065df448b787b2453e4e4b95"
 }

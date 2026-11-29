@@ -50,7 +50,7 @@
       "name": "ExtrudeBooleanCutBase"
     },
     {
-      "as": "sk",
+      "as": "csg_sk_root_tool",
       "cmd": "add_feature",
       "def": {
         "constraints": [],
@@ -101,7 +101,7 @@
               0
             ],
             "sketch": {
-              "ref": "sk.uid"
+              "ref": "csg_sk_root_tool.uid"
             }
           }
         ],

@@ -1,0 +1,237 @@
+{
+  "backend": "mitcad",
+  "commands": [
+    {
+      "cmd": "add_parameter",
+      "name": "base_diameter",
+      "unit": "mm",
+      "value": 40.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "base_height",
+      "unit": "mm",
+      "value": 10.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "boss_offset",
+      "unit": "mm",
+      "value": 8.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "boss_diameter",
+      "unit": "mm",
+      "value": 20.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "boss_height",
+      "unit": "mm",
+      "value": 12.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "bore_diameter",
+      "unit": "mm",
+      "value": 8.0
+    },
+    {
+      "as": "csg_sk_root_target_target",
+      "cmd": "add_feature",
+      "def": {
+        "constraints": [],
+        "dimensions": [
+          {
+            "curve": "c2",
+            "id": "k1",
+            "type": "diameter",
+            "value": "base_diameter"
+          }
+        ],
+        "entities": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "fixed": true,
+            "id": "p1",
+            "type": "point"
+          },
+          {
+            "center": "p1",
+            "id": "c2",
+            "radius": 20.0,
+            "type": "circle"
+          }
+        ],
+        "plane": "xy",
+        "type": "sketch"
+      },
+      "name": "Base profile"
+    },
+    {
+      "cmd": "add_feature",
+      "def": {
+        "extent": {
+          "distance": "base_height",
+          "type": "distance"
+        },
+        "flip": false,
+        "operation": "new_body",
+        "participants": [],
+        "profiles": [
+          {
+            "point": [
+              0,
+              0
+            ],
+            "sketch": {
+              "ref": "csg_sk_root_target_target.uid"
+            }
+          }
+        ],
+        "type": "extrude"
+      },
+      "name": "ExtrudeBooleanSteppedBase"
+    },
+    {
+      "as": "csg_extrude_plane_root_target_tool",
+      "cmd": "add_feature",
+      "def": {
+        "definition": {
+          "distance": "boss_offset",
+          "plane": "xy",
+          "type": "offset"
+        },
+        "type": "construction_plane"
+      }
+    },
+    {
+      "as": "csg_sk_root_target_tool",
+      "cmd": "add_feature",
+      "def": {
+        "constraints": [],
+        "dimensions": [
+          {
+            "curve": "c2",
+            "id": "k1",
+            "type": "diameter",
+            "value": "boss_diameter"
+          }
+        ],
+        "entities": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "fixed": true,
+            "id": "p1",
+            "type": "point"
+          },
+          {
+            "center": "p1",
+            "id": "c2",
+            "radius": 10.0,
+            "type": "circle"
+          }
+        ],
+        "plane": {
+          "ref": "csg_extrude_plane_root_target_tool.uid"
+        },
+        "type": "sketch"
+      },
+      "name": "Boss profile"
+    },
+    {
+      "cmd": "add_feature",
+      "def": {
+        "extent": {
+          "distance": "boss_height",
+          "type": "distance"
+        },
+        "flip": false,
+        "operation": "join",
+        "participants": [],
+        "profiles": [
+          {
+            "point": [
+              0,
+              0
+            ],
+            "sketch": {
+              "ref": "csg_sk_root_target_tool.uid"
+            }
+          }
+        ],
+        "type": "extrude"
+      },
+      "name": "ExtrudeBooleanSteppedJoin2"
+    },
+    {
+      "as": "csg_sk_root_tool",
+      "cmd": "add_feature",
+      "def": {
+        "constraints": [],
+        "dimensions": [
+          {
+            "curve": "c2",
+            "id": "k1",
+            "type": "diameter",
+            "value": "bore_diameter"
+          }
+        ],
+        "entities": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "fixed": true,
+            "id": "p1",
+            "type": "point"
+          },
+          {
+            "center": "p1",
+            "id": "c2",
+            "radius": 4.0,
+            "type": "circle"
+          }
+        ],
+        "plane": "xy",
+        "type": "sketch"
+      },
+      "name": "Bore profile"
+    },
+    {
+      "cmd": "add_feature",
+      "def": {
+        "extent": {
+          "distance": "boss_offset + (boss_height) + 2 mm",
+          "type": "distance"
+        },
+        "flip": false,
+        "operation": "cut",
+        "participants": [],
+        "profiles": [
+          {
+            "point": [
+              0,
+              0
+            ],
+            "sketch": {
+              "ref": "csg_sk_root_tool.uid"
+            }
+          }
+        ],
+        "type": "extrude"
+      },
+      "name": "ExtrudeBooleanSteppedCut5"
+    }
+  ],
+  "format": "scpf-mitcad",
+  "version": 1
+}

@@ -1,0 +1,232 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 4800.353574685205,
+      "bbox": {
+        "max": [
+          20.0,
+          20.0,
+          20.0
+        ],
+        "min": [
+          -20.0,
+          -20.0,
+          0.0
+        ]
+      },
+      "center_of_mass": [
+        5.476975950636587e-16,
+        8.118973744556835e-16,
+        6.794871794871796
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 9,
+      "face_types": {
+        "cylinder": 3,
+        "plane": 3
+      },
+      "faces": 6,
+      "kernel": {
+        "edges": 9,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 6
+      },
+      "mass_g": 18.966423168252298,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "ExtrudeBooleanStepped",
+      "notes": [],
+      "vertices": 6,
+      "volume_mm3": 14702.653618800232
+    }
+  ],
+  "body_count": 1,
+  "params": [
+    {
+      "comment": "",
+      "error": null,
+      "expression": "40",
+      "model": false,
+      "name": "base_diameter",
+      "unit": "mm",
+      "value": 40.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "10",
+      "model": false,
+      "name": "base_height",
+      "unit": "mm",
+      "value": 10.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "8",
+      "model": false,
+      "name": "boss_offset",
+      "unit": "mm",
+      "value": 8.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "20",
+      "model": false,
+      "name": "boss_diameter",
+      "unit": "mm",
+      "value": 20.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "12",
+      "model": false,
+      "name": "boss_height",
+      "unit": "mm",
+      "value": 12.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "8",
+      "model": false,
+      "name": "bore_diameter",
+      "unit": "mm",
+      "value": 8.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "base_diameter",
+      "model": true,
+      "name": "d1",
+      "unit": "mm",
+      "value": 40.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "boss_diameter",
+      "model": true,
+      "name": "d4",
+      "unit": "mm",
+      "value": 20.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "bore_diameter",
+      "model": true,
+      "name": "d6",
+      "unit": "mm",
+      "value": 8.0
+    }
+  ],
+  "sketches": [
+    {
+      "curves": 1,
+      "dof": 0,
+      "id": 1,
+      "name": "Base profile",
+      "profiles": 1,
+      "status": "solved",
+      "visible": false,
+      "wires_ok": true
+    },
+    {
+      "curves": 1,
+      "dof": 0,
+      "id": 3,
+      "name": "Boss profile",
+      "profiles": 1,
+      "status": "solved",
+      "visible": false,
+      "wires_ok": true
+    },
+    {
+      "curves": 1,
+      "dof": 0,
+      "id": 5,
+      "name": "Bore profile",
+      "profiles": 1,
+      "status": "solved",
+      "visible": false,
+      "wires_ok": true
+    }
+  ],
+  "timeline": [
+    {
+      "error": null,
+      "id": 1,
+      "ms": 0.087863,
+      "name": "Base profile",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "Sketch",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 2,
+      "ms": 30.150201000000003,
+      "name": "Extrude1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "ExtrudeFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 3,
+      "ms": 0.043216000000000004,
+      "name": "Boss profile",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "Sketch",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 4,
+      "ms": 33.694983,
+      "name": "Extrude2",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "ExtrudeFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 5,
+      "ms": 0.032359,
+      "name": "Bore profile",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "Sketch",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 6,
+      "ms": 41.275297,
+      "name": "Extrude3",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "ExtrudeFeature",
+      "warning": null
+    }
+  ],
+  "total": {
+    "area_mm2": 4800.353574685205,
+    "edges": 9,
+    "faces": 6,
+    "mass_g": 18.966423168252298,
+    "open_bodies_skipped": 0,
+    "vertices": 6,
+    "volume_mm3": 14702.653618800232
+  }
+}

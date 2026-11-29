@@ -1,0 +1,97 @@
+{
+  "checks": [
+    {
+      "artifacts": [],
+      "error": null,
+      "evidence": {
+        "bounds": {
+          "actual_max": [
+            20.0,
+            19.985322952270508,
+            20.0
+          ],
+          "actual_min": [
+            -20.0,
+            -19.985322952270508,
+            0.0
+          ],
+          "expected_max": [
+            20.0,
+            20.0,
+            20.0
+          ],
+          "expected_min": [
+            -20.0,
+            -20.0,
+            0.0
+          ],
+          "max_delta_mm": 0.014677047729492188,
+          "pass": true,
+          "tolerance_mm": 0.25
+        },
+        "surface_distance_probes": [
+          {
+            "actual_mm": 3.99143560870496,
+            "delta_mm": 0.008564391295040163,
+            "expected_mm": 4.0,
+            "label": "through bore in base",
+            "pass": true,
+            "point": [
+              0.0,
+              0.0,
+              5.0
+            ],
+            "tolerance_mm": 0.3
+          },
+          {
+            "actual_mm": 3.99143560870496,
+            "delta_mm": 0.008564391295040163,
+            "expected_mm": 4.0,
+            "label": "through bore in boss",
+            "pass": true,
+            "point": [
+              0.0,
+              0.0,
+              15.0
+            ],
+            "tolerance_mm": 0.3
+          },
+          {
+            "actual_mm": 5.0,
+            "delta_mm": 0.0,
+            "expected_mm": 5.0,
+            "label": "stepped shoulder",
+            "pass": true,
+            "point": [
+              15.0,
+              0.0,
+              15.0
+            ],
+            "tolerance_mm": 0.3
+          }
+        ],
+        "volume": {
+          "actual_mm3": 14687.088057061803,
+          "delta_mm3": 15.565561738429096,
+          "expected_mm3": 14702.653618800232,
+          "pass": true,
+          "tolerance_mm3": 40.0
+        },
+        "watertight": {
+          "actual": true,
+          "expected": true,
+          "pass": true
+        }
+      },
+      "id": "geometry",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/extrude-boolean-stepped/scpf-mitcad/model.stl",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "extrude-boolean-stepped-scpf-mitcad-geometry"
+}
