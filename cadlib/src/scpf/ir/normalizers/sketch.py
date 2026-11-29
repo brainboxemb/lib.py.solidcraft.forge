@@ -489,6 +489,32 @@ def _sketch_ir_from_payload(
     except (TypeError, ValueError):
         return None
 
+def _portable_standalone_sketch(shape: Shape) -> SketchIR | None:
+    """Normalize one standalone open Sketch chain as semantic SketchIR."""
+    if not (
+        isinstance(shape, OpenSketchChainShape)
+        or _legacy_shape_kind(shape, "sketch_open_chain")
+    ):
+        return None
+
+    chain = _sketch_chain_ir(shape, closed=False)
+    if chain is None or chain.plane is None:
+        return None
+    try:
+        return SketchIR(
+            name=chain.name,
+            plane=chain.plane,
+            profiles=(),
+            graph=SketchEntityGraphIR(
+                entities=(),
+                open_chains=(chain,),
+            ),
+        )
+    except ValueError:
+        return None
+
+
+
 def _portable_extrude(shape: Shape) -> ExtrudeIR | None:
     """Normalize standalone Sketch + Extrude semantics."""
     if isinstance(shape, StandaloneSketchExtrusionShape):

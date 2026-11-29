@@ -116,4 +116,6 @@ class LegacyShapeIR:
     source_kind: str
 
 
-IRNode = BodyIR | LegacyShapeIR
+from .sketch import SketchIR
+
+IRNode = BodyIR | SketchIR | LegacyShapeIR
