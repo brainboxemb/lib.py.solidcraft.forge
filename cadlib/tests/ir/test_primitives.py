@@ -35,5 +35,28 @@ class PrimitiveAuthoringIRTests(unittest.TestCase):
         self.assertIs(model.root.primitive.height, height)
 
 
+    def test_typed_primitive_parameter_order_is_semantic_not_attribute_order(self):
+        cylinder_height = Parameter("cylinder_height", 30)
+        cylinder_diameter = Parameter("cylinder_diameter", 10)
+        cylinder = normalize_shape(
+            Cylinder(d=cylinder_diameter, h=cylinder_height)
+        )
+        self.assertEqual(
+            [parameter.name for parameter in cylinder.parameters],
+            ["cylinder_height", "cylinder_diameter"],
+        )
+
+        cone_height = Parameter("cone_height", 8)
+        cone_diameter = Parameter("cone_diameter", 18)
+        cone_top = Parameter("cone_top", 10)
+        cone = normalize_shape(
+            Cone(d=cone_diameter, top_d=cone_top, h=cone_height)
+        )
+        self.assertEqual(
+            [parameter.name for parameter in cone.parameters],
+            ["cone_height", "cone_diameter", "cone_top"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
