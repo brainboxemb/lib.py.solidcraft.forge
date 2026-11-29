@@ -242,7 +242,7 @@ class SolidCraftSketchGraphLoweringTests(unittest.TestCase):
             profile_index=1,
         )
         self.assertIn(
-            "sketch.rectangle.rounded_center",
+            "sketch.rectangle.rounded",
             [row["command"] for row in rows],
         )
         rounded_row = next(
