@@ -165,6 +165,56 @@ class RevolveIR(BodyIR):
 
 
 @dataclass(frozen=True)
+class SolidTransformIR(BodyIR):
+    """One rigid-body history transform over an existing semantic body."""
+
+    base: BodyIR
+    translation: tuple[Any, Any, Any]
+    axis: tuple[float, float, float]
+    angle: Any
+    origin: tuple[Any, Any, Any]
+    source_kind: str = "solid_transform"
+
+    def __post_init__(self):
+        if not isinstance(self.base, BodyIR):
+            raise ValueError("SolidTransformIR base must be BodyIR")
+        for label, point in (
+            ("translation", self.translation),
+            ("origin", self.origin),
+        ):
+            if (
+                not isinstance(point, tuple)
+                or len(point) != 3
+                or any(
+                    isinstance(value, bool) or not isfinite(pv(value))
+                    for value in point
+                )
+            ):
+                raise ValueError(
+                    f"SolidTransformIR {label} must contain three finite CAD values"
+                )
+        if (
+            not isinstance(self.axis, tuple)
+            or len(self.axis) != 3
+            or any(
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not isfinite(value)
+                for value in self.axis
+            )
+            or all(value == 0 for value in self.axis)
+        ):
+            raise ValueError("SolidTransformIR axis must be finite non-zero XYZ")
+        if isinstance(self.angle, bool) or not isfinite(pv(self.angle)):
+            raise ValueError("SolidTransformIR angle must be finite")
+        if (
+            all(pv(value) == 0 for value in self.translation)
+            and pv(self.angle) == 0
+        ):
+            raise ValueError("SolidTransformIR requires non-zero rigid motion")
+
+
+@dataclass(frozen=True)
 class FaceSetIR:
     """Semantic set of cardinal planar faces themselves."""
 
