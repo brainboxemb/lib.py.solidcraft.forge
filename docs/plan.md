@@ -236,6 +236,10 @@ current nested `scpf` source ownership.
 
 ## Next
 
+Normal `dev` and experimental `exp` work proceed independently.
+
+### Normal `dev`
+
 1. #59 — re-audit the migrated generic anchors/parametric-constraints backlog
    against the current v0.28.0 API and native SolidCraft behavior. Current Forge
    already has substantial anchor, frame, symbolic-placement and face-relative
@@ -244,6 +248,19 @@ current nested `scpf` source ownership.
 2. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
    invent a Forge-local plan/log contract before the shared template contract is
    accepted.
+
+### Experimental `exp`
+
+1. Continue bounded Mitcad backend parity against the already-complete semantic
+   IR; do not start another general compiler/frontend architecture rewrite.
+2. #771 — qualify centered `RectangleProfileIR -> ExtrudeIR` lowering as the
+   current backend slice. Keep broader profile, attached/through-all and rotated
+   Sketch support fail-closed until separately selected.
+3. For short-lived experimental branches, use targeted host-side
+   `build.yml.library_tests` plus only the physical owners needed for real
+   runtime qualification. Permanent `exp` remains the full integration gate.
+4. Do not select `exp -> dev` integration until a separately scoped
+   stabilization checkpoint is justified.
 
 ## Later
 
