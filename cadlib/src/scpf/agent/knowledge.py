@@ -23,6 +23,131 @@ class KnowledgeError(ValueError):
     """Requested agent knowledge is unknown or inconsistent with this release."""
 
 
+def index() -> dict:
+    """Return compact discovery information for the installed Forge release."""
+    data = _index_data()
+    return {
+        "schema": SCHEMA_VERSION,
+        "forge_version": package_version(),
+        "skill": data["skill"],
+        "topics": data["topics"],
+        "api": {
+            "index": "api_index",
+            "lookup": "api_lookup",
+        },
+    }
+
+
+def read(path: str) -> dict:
+    """Read one Forge-owned skill or focused authoring topic."""
+    if path not in _allowed_documents():
+        raise KnowledgeError("unknown agent knowledge document; call index()")
+    content = _resource(path).read_text(encoding="utf-8")
+    return {
+        "schema": SCHEMA_VERSION,
+        "forge_version": package_version(),
+        "path": path,
+        "content": content,
+    }
+
+
+def api_index() -> dict:
+    """Return bounded discovery for the reviewed public authoring surface."""
+    api = _api_module()
+    data = _api_data()
+    entries = []
+    fingerprint_rows = []
+
+    for row in data["references"]:
+        name, signature = _validate_record(row)
+        entry = {
+            "name": name,
+            "kind": row["kind"],
+            "topic": row["topic"],
+        }
+        if row["kind"] == "group":
+            entry["members"] = [item["name"] for item in row.get("members", ())]
+            for member in row.get("members", ()):
+                obj = _resolve(member["name"])
+                member_signature = _signature(obj)
+                entries.append({
+                    "name": member["name"],
+                    "kind": "group-member",
+                    "topic": row["topic"],
+                    "group": row["name"],
+                })
+                fingerprint_rows.append((member["name"], member_signature))
+        else:
+            members = _members_for(name)
+            if members:
+                entry["members"] = members
+            fingerprint_rows.append((name, signature))
+        entries.append(entry)
+
+    for name, row in sorted(data["concepts"].items()):
+        _resolve_root(name)
+        entries.append({
+            "name": name,
+            "kind": "concept",
+            "topic": row["topic"],
+            "members": _members_for(name),
+        })
+        fingerprint_rows.append((name, None))
+
+    for row in data["references"]:
+        for alias in row.get("aliases", ()):
+            _resolve(alias)
+            fingerprint_rows.append((alias, _signature(_resolve(alias))))
+
+    fingerprint = hashlib.sha256(
+        json.dumps(
+            sorted(fingerprint_rows),
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()
+
+    return {
+        "schema": SCHEMA_VERSION,
+        "forge_version": package_version(),
+        "fingerprint": fingerprint,
+        "exports": list(api.__all__),
+        "concepts": sorted(data["concepts"]),
+        "entries": sorted(entries, key=lambda row: row["name"]),
+    }
+
+
+def api_lookup(name: str) -> dict:
+    """Return one reviewed public API contract with an exact live signature."""
+    row = _record(name)
+    result = {
+        "schema": SCHEMA_VERSION,
+        "forge_version": package_version(),
+        "name": name,
+        "kind": row["kind"],
+        "topic": row.get("topic"),
+        "summary": row.get("summary", ""),
+    }
+    for key in ("use_when", "limits", "parameters", "members", "aliases",
+                "group", "alias_of", "value"):
+        if key in row:
+            result[key] = row[key]
+
+    if row["kind"] == "group":
+        result["signature"] = None
+        return result
+    if row["kind"] == "concept":
+        _resolve_root(name)
+        result["signature"] = None
+        result["members"] = _members_for(name)
+        return result
+
+    obj = _resolve(name)
+    result["signature"] = _signature(obj)
+    members = _members_for(name)
+    if members and "members" not in result:
+        result["members"] = members
+    return result
+
 def _resource(path: str):
     if (
         not isinstance(path, str)
@@ -55,34 +180,6 @@ def _allowed_documents() -> set[str]:
     return {
         data["skill"]["path"],
         *(row["path"] for row in data["topics"]),
-    }
-
-
-def index() -> dict:
-    """Return compact discovery information for the installed Forge release."""
-    data = _index_data()
-    return {
-        "schema": SCHEMA_VERSION,
-        "forge_version": package_version(),
-        "skill": data["skill"],
-        "topics": data["topics"],
-        "api": {
-            "index": "api_index",
-            "lookup": "api_lookup",
-        },
-    }
-
-
-def read(path: str) -> dict:
-    """Read one Forge-owned skill or focused authoring topic."""
-    if path not in _allowed_documents():
-        raise KnowledgeError("unknown agent knowledge document; call index()")
-    content = _resource(path).read_text(encoding="utf-8")
-    return {
-        "schema": SCHEMA_VERSION,
-        "forge_version": package_version(),
-        "path": path,
-        "content": content,
     }
 
 
@@ -230,100 +327,3 @@ def _validate_record(row: dict) -> tuple[str, str | None]:
                 )
     return name, _signature(obj)
 
-
-def api_index() -> dict:
-    """Return bounded discovery for the reviewed public authoring surface."""
-    api = _api_module()
-    data = _api_data()
-    entries = []
-    fingerprint_rows = []
-
-    for row in data["references"]:
-        name, signature = _validate_record(row)
-        entry = {
-            "name": name,
-            "kind": row["kind"],
-            "topic": row["topic"],
-        }
-        if row["kind"] == "group":
-            entry["members"] = [item["name"] for item in row.get("members", ())]
-            for member in row.get("members", ()):
-                obj = _resolve(member["name"])
-                member_signature = _signature(obj)
-                entries.append({
-                    "name": member["name"],
-                    "kind": "group-member",
-                    "topic": row["topic"],
-                    "group": row["name"],
-                })
-                fingerprint_rows.append((member["name"], member_signature))
-        else:
-            members = _members_for(name)
-            if members:
-                entry["members"] = members
-            fingerprint_rows.append((name, signature))
-        entries.append(entry)
-
-    for name, row in sorted(data["concepts"].items()):
-        _resolve_root(name)
-        entries.append({
-            "name": name,
-            "kind": "concept",
-            "topic": row["topic"],
-            "members": _members_for(name),
-        })
-        fingerprint_rows.append((name, None))
-
-    for row in data["references"]:
-        for alias in row.get("aliases", ()):
-            _resolve(alias)
-            fingerprint_rows.append((alias, _signature(_resolve(alias))))
-
-    fingerprint = hashlib.sha256(
-        json.dumps(
-            sorted(fingerprint_rows),
-            separators=(",", ":"),
-        ).encode("utf-8")
-    ).hexdigest()
-
-    return {
-        "schema": SCHEMA_VERSION,
-        "forge_version": package_version(),
-        "fingerprint": fingerprint,
-        "exports": list(api.__all__),
-        "concepts": sorted(data["concepts"]),
-        "entries": sorted(entries, key=lambda row: row["name"]),
-    }
-
-
-def api_lookup(name: str) -> dict:
-    """Return one reviewed public API contract with an exact live signature."""
-    row = _record(name)
-    result = {
-        "schema": SCHEMA_VERSION,
-        "forge_version": package_version(),
-        "name": name,
-        "kind": row["kind"],
-        "topic": row.get("topic"),
-        "summary": row.get("summary", ""),
-    }
-    for key in ("use_when", "limits", "parameters", "members", "aliases",
-                "group", "alias_of", "value"):
-        if key in row:
-            result[key] = row[key]
-
-    if row["kind"] == "group":
-        result["signature"] = None
-        return result
-    if row["kind"] == "concept":
-        _resolve_root(name)
-        result["signature"] = None
-        result["members"] = _members_for(name)
-        return result
-
-    obj = _resolve(name)
-    result["signature"] = _signature(obj)
-    members = _members_for(name)
-    if members and "members" not in result:
-        result["members"] = members
-    return result

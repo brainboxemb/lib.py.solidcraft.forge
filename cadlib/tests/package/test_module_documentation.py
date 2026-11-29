@@ -69,26 +69,42 @@ class ModuleDocumentationTests(unittest.TestCase):
         self.assertEqual(violations, [])
 
 
-    def test_frontend_modules_keep_public_definitions_before_private_implementation(self):
-        """Keep active frontend owners readable from contract to implementation."""
+    def test_active_modules_keep_public_definitions_before_private_implementation(self):
+        """Keep active owners readable from contract to implementation."""
 
         package_root = Path(__file__).resolve().parents[2] / "src" / "scpf"
-        frontend_root = package_root / "frontend"
+        paths = [
+            path
+            for path in (package_root / "frontend").glob("*.py")
+            if path.name != "__init__.py"
+        ]
+        paths.extend(
+            package_root / relative
+            for relative in (
+                "__main__.py",
+                "agent/knowledge.py",
+                "model_metadata.py",
+                "runner.py",
+                "replay.py",
+                "headless.py",
+                "live.py",
+                "cadmath.py",
+                "scalar_ir.py",
+            )
+        )
         definition_time_exceptions = {
-            "model_components.py": {"_next_occurrence_id"},
-            "selectors.py": {"_BoundOffset", "_AxisRef"},
+            "frontend/model_components.py": {"_next_occurrence_id"},
+            "frontend/selectors.py": {"_BoundOffset", "_AxisRef"},
         }
 
         violations = []
-        for path in sorted(frontend_root.glob("*.py")):
-            if path.name == "__init__.py":
-                continue
-
+        for path in sorted(paths):
+            relative = path.relative_to(package_root).as_posix()
             tree = ast.parse(
                 path.read_text(encoding="utf-8"),
                 filename=str(path),
             )
-            exceptions = definition_time_exceptions.get(path.name, set())
+            exceptions = definition_time_exceptions.get(relative, set())
             private_seen = None
 
             for node in tree.body:
@@ -109,7 +125,7 @@ class ModuleDocumentationTests(unittest.TestCase):
 
                 if not is_private and private_seen is not None:
                     violations.append(
-                        f"{path.name}: public {name} follows private "
+                        f"{relative}: public {name} follows private "
                         f"{private_seen}"
                     )
 

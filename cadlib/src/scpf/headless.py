@@ -25,201 +25,6 @@ class HeadlessReplayError(RuntimeError):
     """A replay could not be completed by solidcraft-cli."""
 
 
-class _SolidCraftCliReplayTransport:
-    """Production replay transport backed by fresh solidcraft-cli processes."""
-
-    def __init__(self, *, executable="solidcraft-cli", env=None):
-        self.executable = executable
-        self.env = env
-
-    def run_phase(
-        self,
-        commands,
-        *,
-        phase_index,
-        previous,
-        save,
-        export,
-        work,
-    ):
-        """Execute one native command batch and return its result rows."""
-        script = work / f"phase-{phase_index}.json"
-        result_path = work / f"phase-{phase_index}-results.json"
-        script.write_text(
-            json.dumps({"commands": commands}, indent=2) + "\n",
-            encoding="utf-8",
-        )
-
-        command = [
-            self.executable,
-            "run",
-            str(script),
-            "--param-check",
-            "strict",
-            "--results",
-            "--json-out",
-            str(result_path),
-            "--save",
-            str(save),
-        ]
-        if previous is not None:
-            command.extend(["--in", str(previous)])
-        if export is not None:
-            command.extend(["--out", str(export)])
-
-        try:
-            subprocess.run(
-                command,
-                check=True,
-                text=True,
-                capture_output=True,
-                env=self.env if self.env is not None else os.environ.copy(),
-            )
-        except (OSError, subprocess.CalledProcessError) as exc:
-            stderr = getattr(exc, "stderr", "") or ""
-            raise HeadlessReplayError(
-                f"solidcraft-cli replay phase {phase_index} failed: "
-                f"{stderr.strip() or exc}"
-            ) from exc
-
-        try:
-            return json.loads(result_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            raise HeadlessReplayError(
-                f"cannot read replay results for phase {phase_index}"
-            ) from exc
-
-
-def _phase_commands(
-    chunk,
-    variables,
-    active_sketch,
-    active_component=None,
-    active_drawing=None,
-):
-    """Resolve one replay phase and restore transient SolidCraft edit context.
-
-    A saved .sc file preserves native features and drawings but not the fresh
-    CLI process' active component, active-Sketch or open-drawing session state.
-    Restore component/Sketch context first, then reopen the drawing when one is
-    active. Transport restore commands are excluded from authored replay
-    results/logs.
-    """
-    native = [resolved_command(item, variables) for item in chunk]
-    transport = []
-    if active_component is not None:
-        transport.append({
-            "command": "component.activate",
-            "params": {"component": active_component},
-        })
-    if active_sketch is not None:
-        transport.append({
-            "command": "sketch.edit",
-            "params": {"sketch": active_sketch},
-        })
-    if active_drawing is not None:
-        transport.append({
-            "command": "drawing.open",
-            "params": {"drawing": active_drawing},
-        })
-    return [*transport, *native], len(transport)
-
-
-def _active_component_after(items, results, active_component):
-    """Track the transient active component represented by replay commands."""
-    if len(items) != len(results):
-        raise HeadlessReplayError(
-            "SolidCraft did not return one result per replay command"
-        )
-
-    active = active_component
-    for item, result in zip(items, results):
-        command = item["command"]
-        params = item.get("params", {})
-        if command == "component.create":
-            target = params.get("name")
-            if target is None and isinstance(result, dict):
-                target = result.get("component")
-            if not isinstance(target, (int, str)) or target == "":
-                raise HeadlessReplayError(
-                    f"component.create has no usable component target: {result!r}"
-                )
-            active = target
-        elif command == "component.activate":
-            target = params.get("component")
-            if not isinstance(target, (int, str)) or target == "":
-                raise HeadlessReplayError(
-                    "component.activate has no usable component target"
-                )
-            active = None if target == "root" else target
-        elif command == "file.new":
-            active = None
-    return active
-
-
-def _active_sketch_after(items, results, active_sketch):
-    """Track the transient Sketch edit state represented by replay commands."""
-    if len(items) != len(results):
-        raise HeadlessReplayError(
-            "SolidCraft did not return one result per replay command"
-        )
-
-    active = active_sketch
-    for item, result in zip(items, results):
-        command = item["command"]
-        if command == "sketch.create":
-            sketch = result.get("sketch") if isinstance(result, dict) else None
-            if not isinstance(sketch, int):
-                raise HeadlessReplayError(
-                    f"sketch.create did not return a sketch id: {result!r}"
-                )
-            active = sketch
-        elif command == "sketch.edit":
-            target = item.get("params", {}).get("sketch")
-            if not isinstance(target, (int, str)):
-                raise HeadlessReplayError(
-                    f"sketch.edit has no usable sketch target: {target!r}"
-                )
-            active = target
-        elif command == "sketch.finish":
-            active = None
-        elif command == "file.new":
-            active = None
-    return active
-
-
-def _active_drawing_after(items, results, active_drawing):
-    """Track the transient open drawing represented by replay commands."""
-    if len(items) != len(results):
-        raise HeadlessReplayError(
-            "SolidCraft did not return one result per replay command"
-        )
-
-    active = active_drawing
-    for item, result in zip(items, results):
-        command = item["command"]
-        params = item.get("params", {})
-        if command == "drawing.create":
-            target = result.get("id") if isinstance(result, dict) else None
-            if not isinstance(target, (int, str)) or target == "":
-                raise HeadlessReplayError(
-                    f"drawing.create did not return a drawing id: {result!r}"
-                )
-            active = target
-        elif command == "drawing.open":
-            target = params.get("drawing")
-            if not isinstance(target, (int, str)) or target == "":
-                raise HeadlessReplayError(
-                    "drawing.open has no usable drawing target"
-                )
-            active = target
-        elif command == "drawing.close":
-            active = None
-        elif command == "file.new":
-            active = None
-    return active
-
-
 def run_document(
     document,
     *,
@@ -422,6 +227,201 @@ def main(argv=None):
         f"{len(result['variables'])} replay variable(s) bound"
     )
     return 0
+
+
+class _SolidCraftCliReplayTransport:
+    """Production replay transport backed by fresh solidcraft-cli processes."""
+
+    def __init__(self, *, executable="solidcraft-cli", env=None):
+        self.executable = executable
+        self.env = env
+
+    def run_phase(
+        self,
+        commands,
+        *,
+        phase_index,
+        previous,
+        save,
+        export,
+        work,
+    ):
+        """Execute one native command batch and return its result rows."""
+        script = work / f"phase-{phase_index}.json"
+        result_path = work / f"phase-{phase_index}-results.json"
+        script.write_text(
+            json.dumps({"commands": commands}, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+        command = [
+            self.executable,
+            "run",
+            str(script),
+            "--param-check",
+            "strict",
+            "--results",
+            "--json-out",
+            str(result_path),
+            "--save",
+            str(save),
+        ]
+        if previous is not None:
+            command.extend(["--in", str(previous)])
+        if export is not None:
+            command.extend(["--out", str(export)])
+
+        try:
+            subprocess.run(
+                command,
+                check=True,
+                text=True,
+                capture_output=True,
+                env=self.env if self.env is not None else os.environ.copy(),
+            )
+        except (OSError, subprocess.CalledProcessError) as exc:
+            stderr = getattr(exc, "stderr", "") or ""
+            raise HeadlessReplayError(
+                f"solidcraft-cli replay phase {phase_index} failed: "
+                f"{stderr.strip() or exc}"
+            ) from exc
+
+        try:
+            return json.loads(result_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise HeadlessReplayError(
+                f"cannot read replay results for phase {phase_index}"
+            ) from exc
+
+
+def _phase_commands(
+    chunk,
+    variables,
+    active_sketch,
+    active_component=None,
+    active_drawing=None,
+):
+    """Resolve one replay phase and restore transient SolidCraft edit context.
+
+    A saved .sc file preserves native features and drawings but not the fresh
+    CLI process' active component, active-Sketch or open-drawing session state.
+    Restore component/Sketch context first, then reopen the drawing when one is
+    active. Transport restore commands are excluded from authored replay
+    results/logs.
+    """
+    native = [resolved_command(item, variables) for item in chunk]
+    transport = []
+    if active_component is not None:
+        transport.append({
+            "command": "component.activate",
+            "params": {"component": active_component},
+        })
+    if active_sketch is not None:
+        transport.append({
+            "command": "sketch.edit",
+            "params": {"sketch": active_sketch},
+        })
+    if active_drawing is not None:
+        transport.append({
+            "command": "drawing.open",
+            "params": {"drawing": active_drawing},
+        })
+    return [*transport, *native], len(transport)
+
+
+def _active_component_after(items, results, active_component):
+    """Track the transient active component represented by replay commands."""
+    if len(items) != len(results):
+        raise HeadlessReplayError(
+            "SolidCraft did not return one result per replay command"
+        )
+
+    active = active_component
+    for item, result in zip(items, results):
+        command = item["command"]
+        params = item.get("params", {})
+        if command == "component.create":
+            target = params.get("name")
+            if target is None and isinstance(result, dict):
+                target = result.get("component")
+            if not isinstance(target, (int, str)) or target == "":
+                raise HeadlessReplayError(
+                    f"component.create has no usable component target: {result!r}"
+                )
+            active = target
+        elif command == "component.activate":
+            target = params.get("component")
+            if not isinstance(target, (int, str)) or target == "":
+                raise HeadlessReplayError(
+                    "component.activate has no usable component target"
+                )
+            active = None if target == "root" else target
+        elif command == "file.new":
+            active = None
+    return active
+
+
+def _active_sketch_after(items, results, active_sketch):
+    """Track the transient Sketch edit state represented by replay commands."""
+    if len(items) != len(results):
+        raise HeadlessReplayError(
+            "SolidCraft did not return one result per replay command"
+        )
+
+    active = active_sketch
+    for item, result in zip(items, results):
+        command = item["command"]
+        if command == "sketch.create":
+            sketch = result.get("sketch") if isinstance(result, dict) else None
+            if not isinstance(sketch, int):
+                raise HeadlessReplayError(
+                    f"sketch.create did not return a sketch id: {result!r}"
+                )
+            active = sketch
+        elif command == "sketch.edit":
+            target = item.get("params", {}).get("sketch")
+            if not isinstance(target, (int, str)):
+                raise HeadlessReplayError(
+                    f"sketch.edit has no usable sketch target: {target!r}"
+                )
+            active = target
+        elif command == "sketch.finish":
+            active = None
+        elif command == "file.new":
+            active = None
+    return active
+
+
+def _active_drawing_after(items, results, active_drawing):
+    """Track the transient open drawing represented by replay commands."""
+    if len(items) != len(results):
+        raise HeadlessReplayError(
+            "SolidCraft did not return one result per replay command"
+        )
+
+    active = active_drawing
+    for item, result in zip(items, results):
+        command = item["command"]
+        params = item.get("params", {})
+        if command == "drawing.create":
+            target = result.get("id") if isinstance(result, dict) else None
+            if not isinstance(target, (int, str)) or target == "":
+                raise HeadlessReplayError(
+                    f"drawing.create did not return a drawing id: {result!r}"
+                )
+            active = target
+        elif command == "drawing.open":
+            target = params.get("drawing")
+            if not isinstance(target, (int, str)) or target == "":
+                raise HeadlessReplayError(
+                    "drawing.open has no usable drawing target"
+                )
+            active = target
+        elif command == "drawing.close":
+            active = None
+        elif command == "file.new":
+            active = None
+    return active
 
 
 if __name__ == "__main__":
