@@ -306,3 +306,8 @@ When adding or moving Python code:
 5. update the test ownership map when a source ownership boundary changes.
 
 See `../cadlib/tests/OWNERSHIP.md` for the matching test-code map.
+
+
+## Shared primitive geometry
+
+- `scpf.bounds` — backend-neutral axis-aligned bounds and anchor resolution shared by typed primitives and semantic backends; contains only thin legacy helper adapters.

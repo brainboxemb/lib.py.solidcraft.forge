@@ -6,6 +6,7 @@ import textwrap
 import unittest
 
 import scpf
+import scpf.bounds as bounds
 import scpf.core as core
 from scpf.frontend import (
     configuration,
@@ -52,6 +53,7 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
             profiles.RectangleProfileShape: "scpf.frontend.profiles",
             primitives.Box: "scpf.frontend.primitives",
             primitives.Primitive: "scpf.frontend.primitives",
+            bounds._AxisAlignedBounds: "scpf.bounds",
             primitives.BoxPrimitive: "scpf.frontend.primitives",
             features.Hole: "scpf.frontend.features",
             features.HoleFeatureShape: "scpf.frontend.features",
@@ -130,12 +132,44 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
             "_direction_selector": selectors._direction_selector,
             "_feature_edge_selection": selectors._feature_edge_selection,
             "_shape": shape._shape,
-            "_box_corner_from_anchor": primitives._box_corner_from_anchor,
+            "_box_corner_from_anchor": bounds._box_corner_from_anchor,
             "_hole_spec": features._hole_spec,
         }
         for name, implementation in expected.items():
             with self.subTest(name=name):
                 self.assertIs(getattr(core, name), implementation)
+
+    def test_bounds_owner_has_no_frontend_or_backend_dependency(self):
+        tree = ast.parse(inspect.getsource(bounds))
+        violations = []
+        forbidden = {"frontend", "backends", "compiler", "replay"}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    parts = alias.name.split(".")
+                    if parts[0] == "scpf" and len(parts) > 1 and parts[1] in forbidden:
+                        violations.append(alias.name)
+            elif isinstance(node, ast.ImportFrom):
+                module = node.module or ""
+                root = module.split(".", 1)[0]
+                if (
+                    (node.level and root in forbidden)
+                    or module.startswith("scpf.") and module.split(".")[1] in forbidden
+                ):
+                    violations.append(module)
+        self.assertEqual(violations, [])
+
+    def test_primitive_owner_has_no_procedural_anchor_helpers(self):
+        source = inspect.getsource(primitives)
+        for name in (
+            "_box_corner_from_anchor",
+            "_primitive_center_from_anchor",
+            "_cylinder_base_from_anchor",
+            "_cone_base_from_anchor",
+            "_sphere_center_from_anchor",
+        ):
+            with self.subTest(name=name):
+                self.assertNotIn(f"def {name}(", source)
 
     def test_core_defines_no_frontend_implementation_objects(self):
         owned = {

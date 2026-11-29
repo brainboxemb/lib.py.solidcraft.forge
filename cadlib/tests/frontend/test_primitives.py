@@ -3,7 +3,8 @@
 import unittest
 from dataclasses import FrozenInstanceError
 
-from scpf import Anchor, Axis, Box, Cone, Cylinder, Shape, Sphere
+from scpf import Anchor, Axis, Box, Cone, Cylinder, Parameter, Shape, Sphere
+from scpf.bounds import _AxisAlignedBounds
 from scpf.core import _direction_selector, _shape_center
 from scpf.frontend.primitives import (
     Primitive,
@@ -73,6 +74,22 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
         box = Box(10, 20, 30)
         with self.assertRaises(FrozenInstanceError):
             box.length = 99
+
+    def test_bounds_owner_preserves_symbolic_anchor_arithmetic(self):
+        length = Parameter("length", 40)
+        bounds = _AxisAlignedBounds.box(length, 20, 10)
+
+        center = bounds.center_at((0, 0, 0), (-1, 0, 0))
+        corner = bounds.minimum_corner_at((5, 0, 0), (1, 0, 0))
+
+        self.assertEqual(center[0].value, 20)
+        self.assertEqual([item.name for item in center[0].parameters], ["length"])
+        self.assertEqual(corner[0].value, -35)
+        self.assertEqual([item.name for item in corner[0].parameters], ["length"])
+
+    def test_cone_rejects_transverse_anchor_for_selected_axis(self):
+        with self.assertRaisesRegex(ValueError, "axial end"):
+            Cone(d=12, top_d=8, h=20, axis=Axis.Z, anchor=Anchor.LEFT)
 
     def test_alignment_center_dispatches_to_primitive_objects(self):
         self.assertEqual(

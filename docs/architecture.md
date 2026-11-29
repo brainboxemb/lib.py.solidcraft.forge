@@ -76,6 +76,14 @@ Unsupported intent fails explicitly. Do not silently substitute Python variants,
 numeric flags, duplicated bodies or approximate geometry when that changes the
 public semantics.
 
+Primitive anchor geometry has one backend-neutral value owner in
+`scpf.bounds`. It owns symbolic-safe axis-aligned spans/half-extents and
+resolves semantic anchor vectors to centres, minimum corners and principal-axis
+base points. Frontend selectors express direction intent only; they do not
+calculate geometry. Typed frontend primitives and semantic backends may both
+consume this neutral value owner, while backend/native identity remains outside
+it.
+
 Frontend ownership follows the public authoring boundary physically:
 
 - `scpf.frontend.scalars` owns symbolic dimensions, parameters and scalar

@@ -12,19 +12,14 @@ from math import isfinite
 
 from ... import cadmath
 
+from ...bounds import _AxisAlignedBounds
 from ...compiler import ModelError
 from ...core import (
     Expression,
     Parameter,
-    _DirectionSelector,
     _dim_abs,
     _dim_add,
     _dim_sub,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
-    _cylinder_base_from_anchor,
-    _primitive_center_from_anchor,
-    _sphere_center_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
@@ -203,14 +198,11 @@ def _taper_commands(
         raise ModelError("SolidCraft TaperIR requires one placed BoxIR")
 
     box = base.primitive
-    selector = _DirectionSelector(base.anchor)
-    x0, y0, z0 = _box_corner_from_anchor(
+    x0, y0, z0 = _AxisAlignedBounds.box(
         box.length,
         box.width,
         box.height,
-        base.point,
-        selector,
-    )
+    ).minimum_corner_at(base.point, base.anchor)
     x1 = _dim_add(x0, box.length)
     y1 = _dim_add(y0, box.width)
     z_start = _dim_add(z0, node.from_z)

@@ -9,19 +9,13 @@ from __future__ import annotations
 from fnmatch import fnmatchcase
 from math import isfinite
 
+from ...bounds import _AxisAlignedBounds
 from ...compiler import ModelError
 from ...core import (
     Expression,
     Parameter,
-    _DirectionSelector,
     _dim_abs,
-    _dim_add,
     _dim_sub,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
-    _cylinder_base_from_anchor,
-    _primitive_center_from_anchor,
-    _sphere_center_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
@@ -281,13 +275,11 @@ def _solidcraft_sketch_support_commands(
 
     placement, wall = _typed_rectangular_support(support.target)
     primitive = placement.primitive
-    corner = _box_corner_from_anchor(
+    corner = _AxisAlignedBounds.box(
         primitive.length,
         primitive.width,
         primitive.height,
-        placement.point,
-        _DirectionSelector(placement.anchor),
-    )
+    ).minimum_corner_at(placement.point, placement.anchor)
     center_x = _combine(corner[0], half(primitive.length))
     center_y = _combine(corner[1], half(primitive.width))
     if support.parent == "bottom":
