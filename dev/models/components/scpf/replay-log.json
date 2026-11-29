@@ -6,14 +6,14 @@
     "$block_occurrence_1": 2,
     "$component_1": 1,
     "$block_occurrence_2": 4,
-    "$drawing_1": "854gn0jjvw7g5",
-    "$drawing_1_source": "8jwf5fychmfxf",
-    "$drawing_1_sheet": "azggsamxafncs",
+    "$drawing_1": "bks0hr3ba1000",
+    "$drawing_1_source": "1tmm59534yrv8",
+    "$drawing_1_sheet": "5sazfhzst05et",
     "$drawing_1_orientation": "landscape",
-    "$drawing_1_front": "6z066xpzccmh6",
-    "$drawing_1_top": "7b0f5wff6c0zh",
-    "$drawing_1_right": "6pfajp83gjhbe",
-    "$drawing_1_iso": "1x6vxvth52s5w"
+    "$drawing_1_front": "8mtyj8xykmdrc",
+    "$drawing_1_top": "dzjwqrz8whe53",
+    "$drawing_1_right": "0har1tmak7arn",
+    "$drawing_1_iso": "d3gm2qtwd6v7g"
   },
   "commands": [
     {
@@ -74,19 +74,19 @@
         "first_sheet_name": "Sheet 1"
       },
       "bindings": {
-        "$drawing_1": "854gn0jjvw7g5",
-        "$drawing_1_source": "8jwf5fychmfxf",
-        "$drawing_1_sheet": "azggsamxafncs"
+        "$drawing_1": "bks0hr3ba1000",
+        "$drawing_1_source": "1tmm59534yrv8",
+        "$drawing_1_sheet": "5sazfhzst05et"
       }
     },
     {
       "index": 5,
       "command": "drawing.sheet.set",
       "resolved_params": {
-        "sheet": "azggsamxafncs",
+        "sheet": "5sazfhzst05et",
         "orientation": "landscape",
         "documents": {
-          "source": "8jwf5fychmfxf",
+          "source": "1tmm59534yrv8",
           "component": 1
         }
       }
@@ -103,22 +103,22 @@
       "index": 7,
       "command": "drawing.view.standard",
       "resolved_params": {
-        "sheet": "azggsamxafncs",
+        "sheet": "5sazfhzst05et",
         "iso": true,
         "gap_mm": 20.0
       },
       "bindings": {
-        "$drawing_1_front": "6z066xpzccmh6",
-        "$drawing_1_top": "7b0f5wff6c0zh",
-        "$drawing_1_right": "6pfajp83gjhbe",
-        "$drawing_1_iso": "1x6vxvth52s5w"
+        "$drawing_1_front": "8mtyj8xykmdrc",
+        "$drawing_1_top": "dzjwqrz8whe53",
+        "$drawing_1_right": "0har1tmak7arn",
+        "$drawing_1_iso": "d3gm2qtwd6v7g"
       }
     },
     {
       "index": 8,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "6z066xpzccmh6",
+        "view": "8mtyj8xykmdrc",
         "set": {
           "source": {
             "occurrences": [
@@ -134,7 +134,7 @@
       "index": 9,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "1x6vxvth52s5w",
+        "view": "d3gm2qtwd6v7g",
         "set": {
           "source": {
             "occurrences": [
