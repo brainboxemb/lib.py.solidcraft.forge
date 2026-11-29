@@ -10,8 +10,8 @@
     {
       "command": "sketch.create",
       "params": {
-        "plane": "XY",
-        "name": "d1_SamplePlate__Base"
+        "name": "d1_SamplePlate__Base",
+        "plane": "XY"
       }
     },
     {
@@ -34,9 +34,9 @@
     {
       "command": "solid.extrude",
       "params": {
-        "distance": 8.0,
         "direction": "positive",
-        "body_name": "SamplePlate"
+        "body_name": "SamplePlate",
+        "distance": 8.0
       }
     },
     {
