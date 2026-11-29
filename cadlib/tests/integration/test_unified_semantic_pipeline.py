@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scpf import Box, Parameter, compile_model
-from scpf.ir import ConfiguredDesignIR, ModelIR, normalize_design
+from scpf.ir import ModelIR, normalize_design
 from scpf.runner import run_script
 
 
@@ -21,7 +21,9 @@ class UnifiedSemanticPipelineTests(unittest.TestCase):
             columns=(width,),
             rows={"A": ("20 mm",), "B": ("25 mm",)},
         )
-        self.assertIsInstance(normalize_design(configured), ConfiguredDesignIR)
+        configured_ir = normalize_design(configured)
+        self.assertIsInstance(configured_ir, ModelIR)
+        self.assertIsNotNone(configured_ir.configuration)
 
     def test_configured_shape_compile_does_not_use_legacy_lowering(self):
         width = Parameter("width", 20)
