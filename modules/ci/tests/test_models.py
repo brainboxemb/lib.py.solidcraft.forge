@@ -111,6 +111,7 @@ MITCAD_IDS = {
     "native-revolve",
     "primitive-csg",
     "rectangle-extrude",
+    "round-top-sketch",
     "simple-box",
     "shifted-axis-revolve",
     "topology-face-boundary-box",

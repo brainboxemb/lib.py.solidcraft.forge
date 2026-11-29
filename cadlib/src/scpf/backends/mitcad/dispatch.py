@@ -65,7 +65,8 @@ from .primitives import (
     _box_command, _cylinder_command, _cone_commands, _sphere_commands,
 )
 from .operations import (
-    _boolean_command_plan, _extrude_commands, _revolve_commands,
+    _boolean_command_plan, _extrude_commands, _attached_top_circle_extrude_document,
+    _revolve_commands,
     _revolve_cut_document, _fillet_document, _chamfer_document,
     _materialize_translations, _contains_translation,
 )
@@ -141,6 +142,8 @@ def compile_ir_with_dependencies(model: ModelIR, name: str):
     if isinstance(node, RevolveIR) and node.operation == "cut":
         return _revolve_cut_document(model, node, name)
 
+    if isinstance(node, ExtrudeIR) and node.sketch.support is not None:
+        return _attached_top_circle_extrude_document(model, node, name)
     if isinstance(node, PlacementIR):
         if isinstance(node.primitive, BoxIR):
             geometry_commands = [_box_command(node, name)]
