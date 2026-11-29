@@ -1,0 +1,160 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "100 mm",
+      "unit": "mm",
+      "value": 100.0,
+      "comment": "TopSketchAfterChamferChamferBase length",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "70 mm",
+      "unit": "mm",
+      "value": 70.0,
+      "comment": "TopSketchAfterChamferChamferBase width",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "10 mm",
+      "unit": "mm",
+      "value": 10.0,
+      "comment": "TopSketchAfterChamferChamferBase height",
+      "owner": "F1"
+    },
+    {
+      "name": "d4",
+      "expression": "8 mm",
+      "unit": "mm",
+      "value": 8.0,
+      "comment": "TopSketchAfterChamferChamfer distance",
+      "owner": "F2"
+    },
+    {
+      "name": "d5",
+      "expression": "12 mm",
+      "unit": "mm",
+      "value": 12.0,
+      "comment": "Top hole diameter",
+      "owner": "F3"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "TopSketchAfterChamferChamferBase",
+      "component": "C1",
+      "type": "box",
+      "plane": "xy",
+      "corner": [
+        -50.0,
+        -35.0
+      ],
+      "length": "d1",
+      "width": "d2",
+      "height": "d3",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "TopSketchAfterChamferChamfer",
+      "component": "C1",
+      "type": "chamfer",
+      "body": "F1.b0",
+      "edges": [
+        "E{F1:side0|F1:side1}",
+        "E{F1:side0|F1:side3}",
+        "E{F1:side1|F1:side2}",
+        "E{F1:side2|F1:side3}"
+      ],
+      "size": {
+        "type": "equal_distance",
+        "distance": "d4"
+      }
+    },
+    {
+      "uid": "F3",
+      "name": "Top hole",
+      "component": "C1",
+      "type": "sketch",
+      "plane": {
+        "face": "F1:top",
+        "body": "F1.b0"
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "c2",
+          "type": "circle",
+          "center": "p1",
+          "radius": 6.0
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "k1",
+          "type": "diameter",
+          "curve": "c2",
+          "value": "d5"
+        }
+      ]
+    },
+    {
+      "uid": "F4",
+      "name": "TopSketchAfterChamfer",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F3",
+          "region": "r{c2}"
+        }
+      ],
+      "extent": {
+        "type": "through_all"
+      },
+      "flip": true,
+      "operation": "cut",
+      "participants": [
+        "F1.b0"
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    }
+  ]
+}

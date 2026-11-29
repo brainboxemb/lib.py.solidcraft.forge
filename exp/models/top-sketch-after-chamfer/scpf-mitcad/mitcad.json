@@ -1,0 +1,143 @@
+{
+  "backend": "mitcad",
+  "commands": [
+    {
+      "cmd": "add_feature",
+      "def": {
+        "corner": [
+          -50.0,
+          -35.0
+        ],
+        "height": 10,
+        "length": 100,
+        "operation": "new_body",
+        "participants": [],
+        "plane": "xy",
+        "symmetric": false,
+        "type": "box",
+        "width": 70
+      },
+      "name": "TopSketchAfterChamferChamferBase"
+    }
+  ],
+  "format": "scpf-mitcad",
+  "replay": [
+    {
+      "bind_parallel_edges": {
+        "axis": "Z",
+        "body": "body",
+        "expected": 4,
+        "name": "parallel_edges"
+      },
+      "bind_single_body": "body",
+      "commands": [
+        {
+          "cmd": "add_feature",
+          "def": {
+            "body": {
+              "$mitcad_bind": "body"
+            },
+            "edges": {
+              "$mitcad_bind": "parallel_edges"
+            },
+            "size": {
+              "distance": 8,
+              "type": "equal_distance"
+            },
+            "type": "chamfer"
+          },
+          "name": "TopSketchAfterChamferChamfer"
+        }
+      ]
+    },
+    {
+      "bind_face": {
+        "body": "body",
+        "face": {
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "normal_tolerance": 1e-06,
+          "surface": "plane"
+        },
+        "name": "support_face"
+      },
+      "bind_single_body": "body",
+      "commands": [
+        {
+          "as": "attached_sk",
+          "cmd": "add_feature",
+          "def": {
+            "constraints": [],
+            "dimensions": [
+              {
+                "curve": "c2",
+                "id": "k1",
+                "type": "diameter",
+                "value": 12
+              }
+            ],
+            "entities": [
+              {
+                "at": [
+                  0.0,
+                  0.0
+                ],
+                "fixed": true,
+                "id": "p1",
+                "type": "point"
+              },
+              {
+                "center": "p1",
+                "id": "c2",
+                "radius": 6.0,
+                "type": "circle"
+              }
+            ],
+            "plane": {
+              "body": {
+                "$mitcad_bind": "body"
+              },
+              "face": {
+                "$mitcad_bind": "support_face"
+              }
+            },
+            "type": "sketch"
+          },
+          "name": "Top hole"
+        },
+        {
+          "cmd": "add_feature",
+          "def": {
+            "extent": {
+              "type": "through_all"
+            },
+            "flip": true,
+            "operation": "cut",
+            "participants": [
+              {
+                "$mitcad_bind": "body"
+              }
+            ],
+            "profiles": [
+              {
+                "point": [
+                  0.0,
+                  0.0
+                ],
+                "sketch": {
+                  "ref": "attached_sk.uid"
+                }
+              }
+            ],
+            "type": "extrude"
+          },
+          "name": "TopSketchAfterChamfer"
+        }
+      ]
+    }
+  ],
+  "version": 1
+}
