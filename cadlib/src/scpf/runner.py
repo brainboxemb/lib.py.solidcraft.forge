@@ -125,29 +125,18 @@ def _compile_assembly_result(value, name, backend_adapter):
     )
 
 
-def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
-    """Execute a trusted SCPF model source file and return its command document.
+@dataclass(frozen=True)
+class _EvaluatedScript:
+    """Trusted authored result before semantic/backend compilation."""
 
-    Parameters:
-        path: Path to the trusted Python model source file.
-        backend: Native lowering backend. Model evaluation and Forge IR
-            normalization are backend-independent. "solidcraft" is the stable
-            default; "mitcad" is experimental and intentionally incomplete.
+    name: str
+    result: object
+    built: object | None
+    warn_parameters: bool
 
-    Use when:
-        Programmatic tooling needs the same model-loading/root-selection and
-        compilation behaviour as the SCPF CLI.
 
-    Limits:
-        The source is executed as trusted Python. A file must either end in an
-        explicit root model call or define exactly one unambiguous public model
-        class with build().
-
-    Example:
-        document = run_script("models/panel/scpf/model.py")
-    """
-    backend_adapter = get_backend(backend)
-
+def _evaluate_script(path: str | Path) -> _EvaluatedScript:
+    """Execute one trusted SCPF source through the normal authoring loader only."""
     prepared = _prepare_model_source(path)
     path = prepared.path
     syntax = prepared.syntax
@@ -221,6 +210,7 @@ def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
         "component": component,
         "assembly": assembly,
     }
+    built = None
     with _model_import_context(path):
         exec(compile(syntax, str(path), "exec"), context)
 
@@ -248,7 +238,8 @@ def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
         if isinstance(definition, ast.FunctionDef):
             context[name] = _model_function(context[name])
             result = eval(
-                compile(ast.Expression(body=last.value), str(path), "eval"), context
+                compile(ast.Expression(body=last.value), str(path), "eval"),
+                context,
             )
         elif root_is_class or root_is_component:
             root_has_placement = any(
@@ -261,15 +252,15 @@ def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
                     "occurrence executor; this foundational capability is not "
                     "qualified yet"
                 )
-            # A reusable @component source remains directly runnable as a
-            # standalone design. Compile its original model class as the root
-            # shape, while imported/nested uses keep the component factory.
             root_class = (
                 root_object if root_is_class else root_component_class
             )
             constructor = ast.Call(
                 func=ast.Name(id="_scpf_design_object", ctx=ast.Load()),
-                args=[ast.Name(id="_scpf_root_class", ctx=ast.Load()), *last.value.args],
+                args=[
+                    ast.Name(id="_scpf_root_class", ctx=ast.Load()),
+                    *last.value.args,
+                ],
                 keywords=last.value.keywords,
             )
             context["_scpf_design_object"] = _design_object
@@ -303,26 +294,60 @@ def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
                 f"an imported model/component/assembly: {name}"
             )
 
+    if not isinstance(result, (Shape, ModelInstance, Assembly)):
+        raise TypeError(f"{name}() must produce CAD geometry or an assembly")
+    return _EvaluatedScript(
+        name=name,
+        result=result,
+        built=built,
+        warn_parameters=root_is_class or root_is_component or root_is_assembly,
+    )
+
+
+def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
+    """Execute a trusted SCPF model source file and return its command document.
+
+    Parameters:
+        path: Path to the trusted Python model source file.
+        backend: Native lowering backend. Model evaluation and Forge IR
+            normalization are backend-independent. "solidcraft" is the stable
+            default; "mitcad" is experimental and intentionally incomplete.
+
+    Use when:
+        Programmatic tooling needs the same model-loading/root-selection and
+        compilation behaviour as the SCPF CLI.
+
+    Limits:
+        The source is executed as trusted Python. A file must either end in an
+        explicit root model call or define exactly one unambiguous public model
+        class with build().
+
+    Example:
+        document = run_script("models/panel/scpf/model.py")
+    """
+    backend_adapter = get_backend(backend)
+    evaluated = _evaluate_script(path)
+    result = evaluated.result
+    name = evaluated.name
+
     if isinstance(result, Shape):
         document, dependencies = backend_adapter.compile_design(
             normalize_design(result),
             name,
         )
-    elif isinstance(result, (ModelInstance, Assembly)):
+    else:
         document, dependencies = _compile_assembly_result(
             result,
             name,
             backend_adapter,
         )
-    else:
-        raise TypeError(f"{name}() must produce CAD geometry or an assembly")
 
-    if root_is_class or root_is_component or root_is_assembly:
+    if evaluated.warn_parameters:
         _warn_missing_model_parameters(
-            built.parameters,
+            evaluated.built.parameters,
             dependencies,
             context=name,
-            pv_parameters=built.pv_parameters,
+            pv_parameters=evaluated.built.pv_parameters,
             backend_name=backend_adapter.display_name,
         )
     return document
