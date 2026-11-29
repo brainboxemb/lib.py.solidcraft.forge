@@ -3,18 +3,23 @@ import unittest
 
 from scpf.backends.solidcraft import (
     _sketch_chain_geometry_commands,
+    _solidcraft_profile_commands,
     _solidcraft_sketch_graph_commands,
 )
 from scpf.compiler import ModelError
 from scpf.ir import (
     CircleProfileIR,
     PlaneIR,
+    PolygonProfileIR,
+    RoundedRectangleProfileIR,
     SketchChainIR,
     SketchChainSegmentIR,
     SketchEntityGraphIR,
     SketchEntityRefIR,
     SketchMirrorIR,
     SketchRectangularPatternIR,
+    SketchIR,
+    SlotProfileIR,
     TextEntityIR,
 )
 
@@ -148,6 +153,123 @@ class SolidCraftSketchGraphLoweringTests(unittest.TestCase):
         ):
             _solidcraft_sketch_graph_commands(graph)
 
+
+
+    def test_native_slot_profile_family_has_one_backend_spelling_per_construction(self):
+        cases = (
+            (
+                SlotProfileIR(
+                    "center_to_center",
+                    ((-12, 0), (12, 0)),
+                    6,
+                ),
+                "sketch.slot.center_to_center",
+            ),
+            (
+                SlotProfileIR(
+                    "overall",
+                    ((-15, 0), (15, 0)),
+                    6,
+                ),
+                "sketch.slot.overall",
+            ),
+            (
+                SlotProfileIR(
+                    "center_point",
+                    ((0, 0), (12, 0)),
+                    6,
+                ),
+                "sketch.slot.center_point",
+            ),
+            (
+                SlotProfileIR(
+                    "arc_three_point",
+                    ((-12, 0), (0, 8), (12, 0)),
+                    6,
+                ),
+                "sketch.slot.arc_three_point",
+            ),
+            (
+                SlotProfileIR(
+                    "arc_center_sweep",
+                    ((0, 0), (12, 0)),
+                    6,
+                    sweep=120,
+                ),
+                "sketch.slot.arc_center",
+            ),
+            (
+                SlotProfileIR(
+                    "arc_center_end",
+                    ((0, 0), (12, 0), (0, 12)),
+                    6,
+                ),
+                "sketch.slot.arc_center",
+            ),
+        )
+        for profile, expected in cases:
+            with self.subTest(construction=profile.construction):
+                sketch = SketchIR(
+                    name="Slot",
+                    plane=PlaneIR("XY"),
+                    profiles=(profile,),
+                )
+                rows = _solidcraft_profile_commands(
+                    sketch,
+                    profile,
+                    profile_index=1,
+                )
+                self.assertIn(
+                    expected,
+                    [row["command"] for row in rows],
+                )
+
+    def test_rounded_rectangle_and_profile_offsets_lower_natively(self):
+        rounded = RoundedRectangleProfileIR(
+            20,
+            12,
+            2,
+            center=(5, -3),
+        )
+        sketch = SketchIR(
+            name="Rounded",
+            plane=PlaneIR("XY"),
+            profiles=(rounded,),
+        )
+        rows = _solidcraft_profile_commands(
+            sketch,
+            rounded,
+            profile_index=1,
+        )
+        self.assertIn(
+            "sketch.rectangle.rounded_center",
+            [row["command"] for row in rows],
+        )
+        rounded_row = next(
+            row for row in rows
+            if row["command"] == "sketch.rectangle.rounded_center"
+        )
+        self.assertEqual(rounded_row["params"]["center"], [5, -3])
+
+        polygon = PolygonProfileIR(
+            points=((-10, -5), (10, -5), (10, 5), (-10, 5)),
+        )
+        polygon_sketch = SketchIR(
+            name="Polygon",
+            plane=PlaneIR("XY"),
+            profiles=(polygon,),
+        )
+        polygon_rows = _solidcraft_profile_commands(
+            polygon_sketch,
+            polygon,
+            profile_index=1,
+            origin_offset=(6, 2),
+        )
+        line = next(
+            row for row in polygon_rows
+            if row["command"] == "sketch.line"
+        )
+        self.assertEqual(line["params"]["points"][0], [-4, -3])
 
 if __name__ == "__main__":
     unittest.main()
