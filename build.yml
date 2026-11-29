@@ -1,10 +1,10 @@
 schema: 1
-branch: issue/697-typed-normalization
+branch: issue/697-typed-parameter-order
 modules: []
 library: true
 library_tests:
-  - frontend
   - ir
+  - contracts
 models: []
 api_probes: []
 tasks: [test]
