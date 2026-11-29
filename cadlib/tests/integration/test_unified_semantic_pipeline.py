@@ -10,6 +10,10 @@ from scpf.runner import run_script
 
 
 class UnifiedSemanticPipelineTests(unittest.TestCase):
+    def test_unknown_runner_backend_fails_before_source_execution(self):
+        with self.assertRaisesRegex(ValueError, "unknown SCPF backend"):
+            run_script(Path("source-must-not-be-read.py"), backend="unknown")
+
     def test_default_runner_backend_matches_explicit_solidcraft(self):
         root = Path(__file__).resolve().parents[3]
         model = root / "models" / "simple-box" / "scpf" / "model.py"
