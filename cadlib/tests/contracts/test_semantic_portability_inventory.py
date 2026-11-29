@@ -33,7 +33,7 @@ def _legacy_kinds(design):
 
 
 class SemanticPortabilityInventoryTests(unittest.TestCase):
-    def test_all_current_model_sources_report_legacy_semantic_fallbacks(self):
+    def test_all_current_model_sources_are_semantically_portable(self):
         repo = Path(__file__).resolve().parents[3]
         sources = sorted((repo / "models").glob("*/scpf/model.py"))
         self.assertEqual(len(sources), 60)
@@ -45,19 +45,12 @@ class SemanticPortabilityInventoryTests(unittest.TestCase):
             if not is_portable(design):
                 legacy[source.parents[1].name] = _legacy_kinds(design)
 
-        expected = {
-            "anchored-holes": ("rectangular_pattern",),
-            "appearance-color": ("appearance_assignment",),
-            "rectangular-pattern": ("rectangular_pattern",),
-            "sample-plate-drawing": ("union",),
-            "sheet-fold": ("sheet_fold",),
-            "xz-anchor": ("material_assignment",),
-        }
+        expected = {}
+
         self.assertEqual(
             legacy,
             expected,
-            "LegacyShapeIR inventory changed; migrate the intended family or "
-            "explain any newly introduced fallback before updating this baseline. "
+            "physical model catalog must stay free of LegacyShapeIR fallback. "
             + json.dumps(legacy, sort_keys=True),
         )
 
