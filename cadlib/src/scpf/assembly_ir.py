@@ -255,6 +255,20 @@ class DrawingViewIR:
     scale: str | None = None
     visual_style: str | None = None
 
+    def __post_init__(self):
+        if self.at is not None and (
+            not isinstance(self.at, tuple)
+            or len(self.at) != 2
+            or any(not isfinite(float(value)) for value in self.at)
+        ):
+            raise ValueError("DrawingViewIR at must be finite paper XY")
+        if self.scale is not None and (
+            not isinstance(self.scale, str) or not self.scale.strip()
+        ):
+            raise ValueError("DrawingViewIR scale must be non-empty text")
+        if self.visual_style not in {None, "shaded"}:
+            raise ValueError("DrawingViewIR visual_style is unsupported")
+
 
 @dataclass(frozen=True)
 class DrawingNoteIR:
@@ -264,6 +278,20 @@ class DrawingNoteIR:
     at: tuple[float, float]
     cap_mm: float = 3.5
     align: str = "left"
+
+    def __post_init__(self):
+        if not isinstance(self.content, str) or not self.content.strip():
+            raise ValueError("DrawingNoteIR content must be non-empty")
+        if (
+            not isinstance(self.at, tuple)
+            or len(self.at) != 2
+            or any(not isfinite(float(value)) for value in self.at)
+        ):
+            raise ValueError("DrawingNoteIR at must be finite paper XY")
+        if not isfinite(float(self.cap_mm)) or not 0.5 <= float(self.cap_mm) <= 100:
+            raise ValueError("DrawingNoteIR cap_mm is outside qualified range")
+        if self.align not in {"left", "centre", "right"}:
+            raise ValueError("DrawingNoteIR align is unsupported")
 
 
 @dataclass(frozen=True)
@@ -276,6 +304,25 @@ class DrawingRevisionIR:
     checker: str | None = None
     date: str | None = None
     hidden: bool = False
+
+    def __post_init__(self):
+        values = (
+            self.revision,
+            self.description,
+            self.designer,
+            self.checker,
+            self.date,
+        )
+        if not any(value is not None for value in values):
+            raise ValueError("DrawingRevisionIR requires one text field")
+        if any(
+            value is not None
+            and (not isinstance(value, str) or not value.strip())
+            for value in values
+        ):
+            raise ValueError("DrawingRevisionIR text fields must be non-empty")
+        if not isinstance(self.hidden, bool):
+            raise ValueError("DrawingRevisionIR hidden must be bool")
 
 
 @dataclass(frozen=True)
@@ -315,6 +362,22 @@ class ComponentDrawingIR:
     dimensions: tuple[DrawingDimensionIR, ...] = ()
 
     def __post_init__(self):
+        if not isinstance(self.name, str) or not self.name:
+            raise ValueError("ComponentDrawingIR name must be non-empty")
+        if not isinstance(self.template, str) or not self.template:
+            raise ValueError("ComponentDrawingIR template must be non-empty")
+        if not isinstance(self.sheet_name, str) or not self.sheet_name:
+            raise ValueError("ComponentDrawingIR sheet_name must be non-empty")
+        if not isinstance(self.pdf_path, str) or not self.pdf_path:
+            raise ValueError("ComponentDrawingIR pdf_path must be non-empty")
+        if not isfinite(float(self.gap_mm)):
+            raise ValueError("ComponentDrawingIR gap_mm must be finite")
+        if self.scale is not None and (
+            not isinstance(self.scale, str) or not self.scale.strip()
+        ):
+            raise ValueError("ComponentDrawingIR scale must be non-empty text")
+        if self.title_block_style not in {None, "built-in", "compact"}:
+            raise ValueError("ComponentDrawingIR title_block_style is unsupported")
         if not self.target.startswith("occurrence_"):
             raise ValueError("ComponentDrawingIR target must be semantic occurrence id")
         if any(
@@ -357,6 +420,8 @@ class ExplodedMoveIR:
             or any(not isfinite(float(value)) for value in self.translation)
         ):
             raise ValueError("ExplodedMoveIR translation must be finite XYZ")
+        if not any(float(value) != 0 for value in self.translation):
+            raise ValueError("ExplodedMoveIR translation must be non-zero")
 
 
 @dataclass(frozen=True)
@@ -374,6 +439,8 @@ class ExplodedViewIR:
             not isfinite(float(self.scale)) or float(self.scale) <= 0
         ):
             raise ValueError("ExplodedViewIR scale must be positive finite")
+        if self.scale is not None and self.moves:
+            raise ValueError("ExplodedViewIR uses either scale or explicit moves")
         if any(not isinstance(move, ExplodedMoveIR) for move in self.moves):
             raise ValueError("ExplodedViewIR moves must use ExplodedMoveIR")
 
@@ -409,6 +476,20 @@ class AssemblyIR:
             raise ValueError("AssemblyIR relationship references missing occurrence")
         if any(item.target not in occurrence_ids for item in self.anchors):
             raise ValueError("AssemblyIR anchor references missing occurrence")
+        if (
+            not isinstance(self.drawings, tuple)
+            or any(not isinstance(item, ComponentDrawingIR) for item in self.drawings)
+        ):
+            raise ValueError("AssemblyIR drawings must use ComponentDrawingIR")
+        if (
+            not isinstance(self.exploded_views, tuple)
+            or any(not isinstance(item, ExplodedViewIR) for item in self.exploded_views)
+        ):
+            raise ValueError("AssemblyIR exploded_views must use ExplodedViewIR")
+        if not isinstance(self.exploded_display_set, bool):
+            raise ValueError("AssemblyIR exploded_display_set must be bool")
+        if not self.exploded_display_set and self.exploded_display is not None:
+            raise ValueError("AssemblyIR exploded display requires explicit display state")
         if any(item.target not in occurrence_ids for item in self.drawings):
             raise ValueError("AssemblyIR drawing references missing occurrence")
         if any(
