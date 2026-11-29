@@ -83,7 +83,6 @@ EXPECTED_IDS = {
 SCPF_ONLY_IDS = {
     "appearance-color",
     "asymmetric-chamfer",
-    "attached-through-all",
     "configuration-child-feature",
     "configuration-position",
     "configuration-symbolic-math",
@@ -104,6 +103,7 @@ SCPF_ONLY_IDS = {
 }
 
 MITCAD_IDS = {
+    "attached-through-all",
     "box-attached-circle-through-all",
     "attached-circle-through-all",
     "extrude-boolean-cut",
@@ -136,12 +136,12 @@ MITCAD_STATE_VISUAL_IDS = {
 }
 
 MITCAD_FOCUSED_VISUAL_IDS = {
+    "attached-through-all",
     "native-revolve",
     "topology-face-boundary-box",
 }
 
 VISUAL_SCPF_ONLY_IDS = {
-    "attached-through-all",
     "cone-boolean",
     "rotated-sketch-cutter",
     "sheet-contour-flange",
