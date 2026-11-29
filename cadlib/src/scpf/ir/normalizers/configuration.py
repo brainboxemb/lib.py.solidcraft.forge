@@ -25,7 +25,7 @@ from ..configuration import (
     SuppressionColumnIR,
 )
 from ..features import CircularPatternIR, HoleIR, PlasticFeatureIR, RectangularPatternIR
-from ..operations import ChamferIR, FilletIR, RevolveIR
+from ..operations import ChamferIR, ExtrudeIR, FilletIR, RevolveIR
 from .body import _normalize_node
 from .values import _parameter_ir
 
@@ -44,7 +44,11 @@ def resolve_feature_ref(root: IRNode, reference: FeatureRefIR) -> IRNode:
         if isinstance(node, BooleanIR) and segment in {"target", "tool"}:
             node = getattr(node, segment)
             continue
-        if isinstance(node, (HoleIR, PlasticFeatureIR)) and segment == "target":
+        if isinstance(node, (HoleIR, PlasticFeatureIR, ExtrudeIR)) and segment == "target":
+            if node.target is None:
+                raise ValueError(
+                    "FeatureRefIR target segment requires an attached feature target"
+                )
             node = node.target
             continue
         if isinstance(node, (ChamferIR, FilletIR, ShellIR)) and segment == "base":
@@ -96,7 +100,7 @@ def _pattern_authored_feature_ref(
             path=path,
         )
 
-    if isinstance(root, (HoleIR, PlasticFeatureIR, BooleanIR)):
+    if isinstance(root, (HoleIR, PlasticFeatureIR, ExtrudeIR, BooleanIR)):
         if isinstance(design, BooleanShape):
             target_shape, tool_shape = design.target, design.tool
         elif _legacy_shape_kind(
