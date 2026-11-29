@@ -192,6 +192,41 @@ class TypedShapeObjectTests(unittest.TestCase):
         self.assertIsInstance(root, BooleanIR)
         self.assertEqual(root.operation, "cut")
 
+    def test_shape_methods_use_typed_state_after_snapshot_is_poisoned(self):
+        plate = Box(80, 50, 12, anchor=Anchor.BOTTOM)
+        hole = Hole(d=5).at(0, 0, 12)
+        cut = plate - hole
+
+        object.__setattr__(plate, "kind", "__snapshot__")
+        object.__setattr__(plate, "data", ("unusable",))
+        object.__setattr__(hole, "kind", "__snapshot__")
+        object.__setattr__(hole, "data", ("unusable",))
+        object.__setattr__(cut, "kind", "__snapshot__")
+        object.__setattr__(cut, "data", ("unusable",))
+
+        self.assertIsInstance(
+            plate.transform(translate=(1, 0, 0)),
+            SolidTransformShape,
+        )
+        self.assertIsInstance(plate.taper(from_z=4, inset=2), TaperedBoxShape)
+        self.assertIsInstance(plate.fillet(2), FilletShape)
+        self.assertIsInstance(plate.with_appearance("#112233"), AppearanceAssignmentShape)
+        self.assertIsInstance(
+            cut.rectangular_pattern(hole, count=3, spacing=15),
+            RectangularPatternShape,
+        )
+
+        with Sketch(name="FoldLine", plane="XY") as fold_sketch:
+            fold_line = fold_sketch.line(start=(-20, 0), end=(20, 0))
+        object.__setattr__(fold_line, "kind", "__snapshot__")
+        object.__setattr__(fold_line, "data", ("unusable",))
+
+        with Sketch(name="BlankForTypedFacade", plane="XY") as blank:
+            Rectangle2D(80, 40)
+        sheet = blank.sheet_metal(thickness=2, bend_radius=2)
+        folded = sheet.fold(line=fold_line)
+        self.assertIsInstance(folded, SheetFoldShape)
+
     def test_typed_shape_state_is_immutable(self):
         cut = Box(20, 20, 10) - Cylinder(d=5, h=20)
         with self.assertRaises(FrozenInstanceError):

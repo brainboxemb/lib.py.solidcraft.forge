@@ -3,20 +3,9 @@
 from contextvars import ContextVar
 from copy import copy
 from dataclasses import FrozenInstanceError, dataclass, field
-from math import isfinite
 from typing import Any
 
-from .scalars import (
-    Parameter, Expression, _pv, _dim_add, _dim_sub, _dim_abs,
-    half, midpoint, up, down, left, right, front, back,
-    command_value, parameters_in,
-)
-from .selectors import (
-    _DirectionSelector, Anchor, _direction_selector, _selector_rank,
-    _selector_anchor, AnchorFrame, AnchorTopology, Depth, Axis, Edges,
-    _ProfileEdgeSelection, _feature_edge_selection, Faces,
-    _FaceBoundarySelection, _BoundOffset, _AxisRef, _pattern_direction, AxisLine,
-)
+from .selectors import Anchor, Axis, Edges, Faces
 
 _ACTIVE_FEATURE_SCOPE = ContextVar("scpf_active_feature_scope", default=None)
 _FEATURE_TRANSPARENT_KINDS = frozenset({
@@ -33,184 +22,119 @@ _FEATURE_HISTORY_CHAIN_KINDS = frozenset({
 
 
 def _shape_center(shape):
-    """Return the nominal CENTER anchor of a supported frontend Shape.
-
-    Primitive geometry owns its own center/anchor semantics. Composite wrappers
-    remain coordinated here because they describe relationships between Shapes.
-    """
-    if not isinstance(shape, Shape):
-        raise TypeError("align() target must be a Shape")
-
-    primitive_center = shape._alignment_center()
-    if primitive_center is not None:
-        return primitive_center
-
-    from .operations import BooleanShape
-    from .placement import PlacedShape, TranslationShape
-
-    if isinstance(shape, TranslationShape) and shape.kind == "translated":
-        child, delta = shape.source, shape.offset
-        center = _shape_center(child)
-        return tuple(_dim_add(center[i], delta[i]) for i in range(3))
-    if shape.kind == "translated":
-        child, delta = shape.data
-        center = _shape_center(child)
-        return tuple(_dim_add(center[i], delta[i]) for i in range(3))
-
-    if isinstance(shape, PlacedShape) and shape.kind == "placed3d":
-        child = shape.source
-        if child.kind != "cylinder":
-            raise ValueError(
-                "CENTER alignment only supports placed Cylinder CSG shapes"
-            )
-        center = _shape_center(child)
-        return tuple(
-            _dim_add(shape.point[i], center[i])
-            for i in range(3)
-        )
-    if shape.kind == "placed3d":
-        child, x, y, z = shape.data
-        if child.kind != "cylinder":
-            raise ValueError(
-                "CENTER alignment only supports placed Cylinder CSG shapes"
-            )
-        center = _shape_center(child)
-        base = (x, y, z)
-        return tuple(_dim_add(base[i], center[i]) for i in range(3))
-
-    if (
-        isinstance(shape, BooleanShape)
-        and shape.kind in ("intersection", "union")
-    ):
-        left, right = shape.target, shape.tool
-        left_center = _shape_center(left)
-        right_center = _shape_center(right)
-    elif shape.kind in ("intersection", "union"):
-        left, right = shape.data
-        left_center = _shape_center(left)
-        right_center = _shape_center(right)
-    else:
-        left_center = right_center = None
-
-    if left_center is not None:
-        if left_center != right_center:
-            raise ValueError(
-                "CENTER alignment of a CSG composite requires operands "
-                "with the same center"
-            )
-        return left_center
-
-    raise ValueError(
-        "CENTER alignment currently supports direct Box, Sphere, Cylinder, Cone "
-        "and centered CSG composites"
-    )
+    """Compatibility facade for placement-owned center resolution."""
+    from .placement import _shape_center as resolve
+    return resolve(shape)
 
 def _pattern_count(value, label):
-    """Validate a native pattern count and keep direct parameters unitless."""
-    if isinstance(value, Parameter):
-        numeric = value.value
-        if numeric < 1 or not float(numeric).is_integer():
-            raise ValueError(f"{label} must currently evaluate to a positive integer")
-        return value
-    if isinstance(value, Expression):
-        raise TypeError(
-            f"{label} expressions are not supported yet; use a direct model "
-            "parameter or a fixed integer"
-        )
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ValueError(f"{label} must be a positive integer or direct Parameter")
-    return value
+    """Compatibility facade for pattern-owned count validation."""
+    from .patterns import _pattern_count as validate
+    return validate(value, label)
 
 def _pattern_angle(value, label):
-    """Validate an optional circular-pattern angle in degrees."""
-    if value is None:
-        return None
-    if isinstance(value, Parameter):
-        numeric = value.value
-    elif isinstance(value, Expression):
-        raise TypeError(
-            f"{label} expressions are not supported yet; use a direct model "
-            "parameter or a fixed number of degrees"
-        )
-    elif isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{label} must be a number of degrees or direct Parameter")
-    else:
-        numeric = value
-    if not isfinite(numeric) or not 0 < numeric <= 360:
-        raise ValueError(f"{label} must be above 0 and at most 360 degrees")
-    return value
+    """Compatibility facade for pattern-owned angle validation."""
+    from .patterns import _pattern_angle as validate
+    return validate(value, label)
 
 def _circular_pattern_axis(axis, origin):
-    """Validate one fixed circular-pattern axis."""
-    if isinstance(axis, AxisLine):
-        if origin is not None:
-            raise ValueError(
-                "circular_pattern origin must be omitted when axis is AxisLine"
-            )
-        return (axis.origin, axis.direction)
-
-    try:
-        principal = Axis(axis)
-    except (TypeError, ValueError):
-        principal = None
-    if principal is not None and origin is None:
-        return principal.value
-
-    direction = _pattern_direction(axis, "circular_pattern axis")
-    if origin is None:
-        origin = (0, 0, 0)
-    if not isinstance(origin, (tuple, list)) or len(origin) != 3:
-        raise ValueError("circular_pattern origin must be an XYZ point")
-    for coordinate in origin:
-        if isinstance(coordinate, bool) or not isfinite(_pv(coordinate)):
-            raise ValueError(
-                "circular_pattern origin must contain finite numeric dimensions"
-            )
-    return (tuple(origin), direction)
+    """Compatibility facade for pattern-owned axis validation."""
+    from .patterns import _circular_pattern_axis as validate
+    return validate(axis, origin)
 
 def _shape_contains(root, needle):
-    """Return whether the exact source Shape is already in a feature tree."""
+    """Return whether the exact source Shape is already in a feature tree.
+
+    Typed authoring objects are traversed through named attributes. Raw
+    Shape(kind, data) remains the bounded compatibility fallback.
+    """
     if root is needle:
         return True
-    if isinstance(root, Shape):
+    if isinstance(root, TypedShape):
+        for name, value in vars(root).items():
+            if name in {
+                "kind",
+                "data",
+                "_configuration",
+                "_feature_name",
+                "_feature_suppressed",
+            }:
+                continue
+            if _shape_contains(value, needle):
+                return True
+        return False
+    if type(root) is Shape:
         return _shape_contains(root.data, needle)
+    if isinstance(root, dict):
+        return any(_shape_contains(item, needle) for item in root.values())
     if isinstance(root, (tuple, list)):
         return any(_shape_contains(item, needle) for item in root)
     return False
 
 def _feature_pattern_sources(root, feature, operation):
-    """Validate shared source-feature rules for native feature patterns.
-
-    Forge keeps the source Shape itself here. Lowering resolves that exact
-    already-applied Shape to its native SolidCraft history-feature identity;
-    callers never pass native feature-name strings.
-    """
-    if isinstance(feature, Shape):
-        sources = (feature,)
-    elif isinstance(feature, (tuple, list)) and feature:
-        if not all(isinstance(item, Shape) for item in feature):
-            raise TypeError(f"{operation} feature list must contain Shapes")
-        sources = tuple(feature)
-    else:
-        raise TypeError(f"{operation} requires a source feature Shape")
-
-    if any(not _shape_contains(root, source) for source in sources):
-        raise ValueError(
-            f"{operation} source feature must already be applied to this Shape"
-        )
-    return sources
+    """Compatibility facade for pattern-owned feature-source validation."""
+    from .patterns import _feature_pattern_sources as validate
+    return validate(root, feature, operation)
 
 def _feature_history_step_count(node, created_ids):
     """Count authored history steps on one feature scope's result spine."""
     if not isinstance(node, Shape):
         return 0
-    if node.kind in _FEATURE_TRANSPARENT_KINDS:
-        return _feature_history_step_count(node.data[0], created_ids)
-    if node.kind in _FEATURE_HISTORY_CHAIN_KINDS:
+
+    from .history import ExportedFeatureShape
+    from .modifiers import ChamferShape, FilletShape, ShellShape
+    from .operations import BooleanShape, SolidTransformShape
+    from .patterns import CircularPatternShape, RectangularPatternShape
+    from .placement import AnchoredFeatureShape, PlacedShape, TranslationShape
+    from .presentation import AppearanceAssignmentShape, MaterialAssignmentShape
+    from .sheet_metal import (
+        SheetEdgeFlangeShape,
+        SheetFoldShape,
+        SheetHemShape,
+        SheetPathFlangeShape,
+        SheetPerforateShape,
+    )
+
+    transparent = (
+        TranslationShape,
+        PlacedShape,
+        AnchoredFeatureShape,
+        MaterialAssignmentShape,
+        AppearanceAssignmentShape,
+        ExportedFeatureShape,
+    )
+    if isinstance(node, transparent):
+        return _feature_history_step_count(node.source, created_ids)
+
+    chain = (
+        BooleanShape,
+        FilletShape,
+        ChamferShape,
+        ShellShape,
+        RectangularPatternShape,
+        CircularPatternShape,
+        SheetFoldShape,
+        SheetEdgeFlangeShape,
+        SheetHemShape,
+        SheetPathFlangeShape,
+        SheetPerforateShape,
+        SolidTransformShape,
+    )
+    if isinstance(node, chain):
+        parent = node.target if isinstance(node, BooleanShape) else node.source
         return (
             (1 if id(node) in created_ids else 0)
-            + _feature_history_step_count(node.data[0], created_ids)
+            + _feature_history_step_count(parent, created_ids)
         )
+
+    if type(node) is Shape:
+        if node.kind in _FEATURE_TRANSPARENT_KINDS:
+            return _feature_history_step_count(node.data[0], created_ids)
+        if node.kind in _FEATURE_HISTORY_CHAIN_KINDS:
+            return (
+                (1 if id(node) in created_ids else 0)
+                + _feature_history_step_count(node.data[0], created_ids)
+            )
+
     return 1 if id(node) in created_ids else 0
 
 class _FeatureHandle:
@@ -282,8 +206,8 @@ class _FeatureScope(_FeatureHandle):
             )
 
         # Preserve the typed authored operation as the named feature source.
-        # The outer terminal keeps the historical tagged wrapper so legacy
-        # compiler paths remain compatible until Block D removes that bypass.
+        # The outer terminal keeps the historical tagged snapshot for bounded
+        # compatibility consumers; semantic normalization uses typed state.
         source = copy(terminal)
         object.__setattr__(terminal, "_feature_name", self.name)
         object.__setattr__(terminal, "_feature_suppressed", self.suppressed)
@@ -376,33 +300,23 @@ class Shape:
         raise AttributeError(f"Shape has no attribute {name!r}")
 
     def _csg_operand(self, other, operator):
-        other = _shape(other)
-        if (
-            self.kind in ("material_assignment", "appearance_assignment")
-            or other.kind in ("material_assignment", "appearance_assignment")
-        ):
-            raise TypeError(
-                f"material/appearance-assigned Shapes cannot be combined with {operator}. "
-                "Finish one physical part's Shape geometry before calling "
-                "with_material() or with_appearance(). For separate physical "
-                "parts, use component occurrences in an Assembly."
-            )
-        return other
+        from .operations import _csg_operand
+        return _csg_operand(self, other, operator)
 
     def __and__(self, other):
-        from .operations import BooleanShape
-        return BooleanShape("intersect", self, self._csg_operand(other, "&"))
+        from .operations import _boolean_shape
+        return _boolean_shape(self, other, "intersect", "&")
 
     def __add__(self, other):
-        from .operations import BooleanShape
-        return BooleanShape("join", self, self._csg_operand(other, "+"))
+        from .operations import _boolean_shape
+        return _boolean_shape(self, other, "join", "+")
 
     def __or__(self, other):
         return self + other
 
     def __sub__(self, other):
-        from .operations import BooleanShape
-        return BooleanShape("cut", self, self._csg_operand(other, "-"))
+        from .operations import _boolean_shape
+        return _boolean_shape(self, other, "cut", "-")
 
     def configure(self, *, active, columns, rows, drives=None):
         """Attach editable configuration intent to this final model.
@@ -436,14 +350,8 @@ class Shape:
         SolidCraft history name and is resolved only after the component
         definition has been compiled.
         """
-        if (
-            not isinstance(name, str)
-            or not name.isidentifier()
-            or name.startswith("_")
-        ):
-            raise ValueError("exported feature name must be a public Python identifier")
-        from .history import ExportedFeatureShape
-        return ExportedFeatureShape(self, name)
+        from .history import _export_feature_shape
+        return _export_feature_shape(self, name)
 
     def move(self, x=0, y=0, z=0):
         """Translate a CSG shape by millimetres.
@@ -451,13 +359,8 @@ class Shape:
         Translates all primitives in a composite CSG model together.
         General feature-based box placement is not implemented yet.
         """
-        offsets = (_pv(x), _pv(y), _pv(z))
-        if not all(isfinite(v) for v in offsets):
-            raise ValueError("move() requires finite coordinates")
-        if self.kind in ("fillet", "shell", "rectangular_pattern", "circular_pattern"):
-            raise ValueError("move() currently supports only primitive and CSG shapes")
-        from .placement import TranslationShape
-        return TranslationShape(self, offsets)
+        from .placement import _move_shape
+        return _move_shape(self, x, y, z)
 
     def transform(
         self,
@@ -472,43 +375,13 @@ class Shape:
         Translation and rotation are stored in the same SolidCraft Move/Copy
         feature so one feature scope suppresses the complete positional state.
         """
-        def point3(value, label):
-            if not isinstance(value, (tuple, list)) or len(value) != 3:
-                raise ValueError(f"{label} must be an XYZ tuple")
-            result = tuple(value)
-            if any(
-                isinstance(item, bool) or not isfinite(_pv(item))
-                for item in result
-            ):
-                raise ValueError(f"{label} must contain finite CAD dimensions")
-            return result
-
-        translation = point3(translate, "transform translate")
-        rotation_origin = point3(origin, "transform origin")
-        try:
-            principal = axis if isinstance(axis, Axis) else Axis(axis)
-        except (TypeError, ValueError) as exc:
-            raise ValueError(
-                "transform axis must be Axis.X, Axis.Y or Axis.Z"
-            ) from exc
-        if isinstance(angle, bool) or not isfinite(_pv(angle)):
-            raise ValueError("transform angle must be finite")
-        if all(_pv(value) == 0 for value in translation) and _pv(angle) == 0:
-            raise ValueError(
-                "transform requires a non-zero translation or rotation"
-            )
-        axis_vector = {
-            Axis.X: (1.0, 0.0, 0.0),
-            Axis.Y: (0.0, 1.0, 0.0),
-            Axis.Z: (0.0, 0.0, 1.0),
-        }[principal]
-        from .operations import SolidTransformShape
-        return SolidTransformShape(
+        from .operations import _transform_shape
+        return _transform_shape(
             self,
-            translation,
-            axis_vector,
-            angle,
-            rotation_origin,
+            translate=translate,
+            axis=axis,
+            angle=angle,
+            origin=origin,
         )
 
     def taper(self, *, from_z, inset):
@@ -518,15 +391,8 @@ class Shape:
         anchor. The rear perimeter retreats by inset per side from that section
         to the Box top face. This produces native editable sketches and loft.
         """
-        if self.kind != "box":
-            raise ValueError("taper() currently requires a Box")
-        width, height, depth, _anchor = self.data
-        if not 0 < _pv(from_z) < _pv(depth):
-            raise ValueError("taper from_z must lie within the box depth")
-        if not 0 < _pv(inset) * 2 < min(_pv(width), _pv(height)):
-            raise ValueError("taper inset must be below half the footprint")
-        from .operations import TaperedBoxShape
-        return TaperedBoxShape(self, from_z, inset)
+        from .operations import _taper_box
+        return _taper_box(self, from_z=from_z, inset=inset)
 
     def contour_flange(
         self,
@@ -545,46 +411,16 @@ class Shape:
         Material dimensions define the sheet rule used by the new body; the
         contour feature itself receives only that rule name.
         """
-        if self.kind != "sketch_open_chain":
-            raise ValueError(
-                "contour_flange() requires a finished open connected Sketch chain"
-            )
-
-        distance_value = _pv(distance)
-        if not isfinite(distance_value) or distance_value <= 0:
-            raise ValueError("contour flange distance must be positive")
-
-        thickness_value = _pv(thickness)
-        if not isfinite(thickness_value) or thickness_value <= 0:
-            raise ValueError("contour flange thickness must be positive")
-
-        radius_value = _pv(bend_radius)
-        if not isfinite(radius_value) or radius_value <= 0:
-            raise ValueError("contour flange bend_radius must be positive")
-
-        k_value = _pv(k_factor)
-        if not isfinite(k_value) or not 0 < k_value < 1:
-            raise ValueError(
-                "contour flange k_factor must be between 0 and 1"
-            )
-
-        if not isinstance(rule_name, str) or not rule_name.strip():
-            raise ValueError("contour flange rule_name must be non-empty")
-        if not isinstance(flip, bool):
-            raise TypeError("contour flange flip must be True or False")
-        if not isinstance(reverse, bool):
-            raise TypeError("contour flange reverse must be True or False")
-
-        from .sheet_metal import SheetContourFlangeShape
-        return SheetContourFlangeShape(
+        from .sheet_metal import _contour_flange_shape
+        return _contour_flange_shape(
             self,
-            distance,
-            thickness,
-            bend_radius,
-            k_factor,
-            rule_name,
-            flip,
-            reverse,
+            distance=distance,
+            thickness=thickness,
+            bend_radius=bend_radius,
+            k_factor=k_factor,
+            rule_name=rule_name,
+            flip=flip,
+            reverse=reverse,
         )
 
     def flange(
@@ -616,71 +452,15 @@ class Shape:
             Per-edge segment dictionaries, corner relief overrides, chained
             bends and radius overrides are intentionally not exposed.
         """
-        if not isinstance(edges, (list, tuple)) or not edges:
-            raise ValueError(
-                "sheet flange edges must be a non-empty sequence of XYZ points"
-            )
-        normalized_edges = []
-        for point in edges:
-            if not isinstance(point, (list, tuple)) or len(point) != 3:
-                raise ValueError(
-                    "each sheet flange edge pick must have x, y and z"
-                )
-            values = []
-            for coordinate in point:
-                if (
-                    isinstance(coordinate, bool)
-                    or not isinstance(coordinate, (int, float))
-                    or not isfinite(coordinate)
-                ):
-                    raise ValueError(
-                        "sheet flange edge picks must contain fixed finite numbers"
-                    )
-                values.append(float(coordinate))
-            normalized_edges.append(tuple(values))
-
-        height_value = _pv(height)
-        if not isfinite(height_value) or height_value <= 0:
-            raise ValueError("sheet flange height must be positive")
-
-        angle_value = _pv(angle)
-        if (
-            not isfinite(angle_value)
-            or angle_value == 0
-            or abs(angle_value) >= 180
-        ):
-            raise ValueError(
-                "sheet flange angle must be non-zero and below 180 degrees"
-            )
-
-        if height_from not in (None, "outer", "inner", "tangent"):
-            raise ValueError(
-                "sheet flange height_from must be outer, inner, tangent or None"
-            )
-        if position not in (
-            None,
-            "inside",
-            "outside",
-            "middle",
-            "material_outside",
-            "tangent",
-        ):
-            raise ValueError(
-                "sheet flange position must be inside, outside, middle, "
-                "material_outside, tangent or None"
-            )
-        if not isinstance(flip, bool):
-            raise TypeError("sheet flange flip must be True or False")
-
-        from .sheet_metal import SheetEdgeFlangeShape
-        return SheetEdgeFlangeShape(
+        from .sheet_metal import _flange_shape
+        return _flange_shape(
             self,
-            tuple(normalized_edges),
-            height,
-            angle,
-            height_from,
-            position,
-            flip,
+            edges=edges,
+            height=height,
+            angle=angle,
+            height_from=height_from,
+            position=position,
+            flip=flip,
         )
 
     def perforate(
@@ -709,33 +489,13 @@ class Shape:
             This first slice covers the whole sheet only. Sketch/profile-bounded
             local perforation regions are intentionally outside the contract.
         """
-        diameter_value = _pv(diameter)
-        if not isfinite(diameter_value) or diameter_value <= 0:
-            raise ValueError("sheet perforation diameter must be positive")
-
-        pitch_value = _pv(pitch)
-        if not isfinite(pitch_value) or pitch_value <= 0:
-            raise ValueError("sheet perforation pitch must be positive")
-
-        if margin is not None:
-            margin_value = _pv(margin)
-            if not isfinite(margin_value) or margin_value <= 0:
-                raise ValueError(
-                    "sheet perforation margin must be positive when provided"
-                )
-
-        if pattern not in ("staggered", "square"):
-            raise ValueError(
-                "sheet perforation pattern must be staggered or square"
-            )
-
-        from .sheet_metal import SheetPerforateShape
-        return SheetPerforateShape(
+        from .sheet_metal import _perforate_shape
+        return _perforate_shape(
             self,
-            diameter,
-            pitch,
-            margin,
-            pattern,
+            diameter=diameter,
+            pitch=pitch,
+            margin=margin,
+            pattern=pattern,
         )
 
     def path_flange(
@@ -763,44 +523,8 @@ class Shape:
             Tangent arcs and generic edge selectors are intentionally rejected
             until the native path-flange runtime proves those contracts.
         """
-        if not isinstance(edge, (list, tuple)) or len(edge) != 3:
-            raise ValueError("sheet path flange edge must have x, y and z")
-        normalized_edge = []
-        for coordinate in edge:
-            if (
-                isinstance(coordinate, bool)
-                or not isinstance(coordinate, (int, float))
-                or not isfinite(coordinate)
-            ):
-                raise ValueError(
-                    "sheet path flange edge must contain fixed finite numbers"
-                )
-            normalized_edge.append(float(coordinate))
-
-        if not isinstance(path, Shape) or path.kind != "sketch_open_chain":
-            raise ValueError(
-                "sheet path flange path must be a finished open connected Sketch chain"
-            )
-        segments = path.data[4]
-        if not segments or any(segment[0] != "line" for segment in segments):
-            raise ValueError(
-                "sheet path flange currently requires a non-empty line-only Sketch chain"
-            )
-
-        if radius is not None:
-            radius_value = _pv(radius)
-            if not isfinite(radius_value) or radius_value <= 0:
-                raise ValueError(
-                    "sheet path flange radius must be positive when provided"
-                )
-
-        from .sheet_metal import SheetPathFlangeShape
-        return SheetPathFlangeShape(
-            self,
-            tuple(normalized_edge),
-            path,
-            radius,
-        )
+        from .sheet_metal import _path_flange_shape
+        return _path_flange_shape(self, edge=edge, path=path, radius=radius)
 
     def hem(
         self,
@@ -829,47 +553,8 @@ class Shape:
             Generic edge selectors and compound hem profiles are intentionally
             outside this contract.
         """
-        if not isinstance(edges, (list, tuple)) or not edges:
-            raise ValueError(
-                "sheet hem edges must be a non-empty sequence of XYZ points"
-            )
-        normalized_edges = []
-        for point in edges:
-            if not isinstance(point, (list, tuple)) or len(point) != 3:
-                raise ValueError("each sheet hem edge pick must have x, y and z")
-            values = []
-            for coordinate in point:
-                if (
-                    isinstance(coordinate, bool)
-                    or not isinstance(coordinate, (int, float))
-                    or not isfinite(coordinate)
-                ):
-                    raise ValueError(
-                        "sheet hem edge picks must contain fixed finite numbers"
-                    )
-                values.append(float(coordinate))
-            normalized_edges.append(tuple(values))
-
-        length_value = _pv(length)
-        if not isfinite(length_value) or length_value <= 0:
-            raise ValueError("sheet hem length must be positive")
-
-        if gap is not None:
-            gap_value = _pv(gap)
-            if not isfinite(gap_value) or gap_value <= 0:
-                raise ValueError("sheet hem gap must be positive when provided")
-
-        if not isinstance(flip, bool):
-            raise TypeError("sheet hem flip must be True or False")
-
-        from .sheet_metal import SheetHemShape
-        return SheetHemShape(
-            self,
-            tuple(normalized_edges),
-            length,
-            gap,
-            flip,
-        )
+        from .sheet_metal import _hem_shape
+        return _hem_shape(self, edges=edges, length=length, gap=gap, flip=flip)
 
     def fold(
         self,
@@ -913,78 +598,14 @@ class Shape:
                 fixed=(-20, 0, 0),
             )
         """
-        if isinstance(line, Shape):
-            if line.kind != "sketch_open_chain":
-                raise ValueError(
-                    "fold line Shape must be returned by Sketch.line(...)"
-                )
-            _name, _plane, _offset, _start, segments = line.data
-            if len(segments) != 1 or segments[0][0] != "line":
-                raise ValueError(
-                    "fold Sketch line must contain exactly one straight line"
-                )
-            fold_line = line
-        else:
-            if not isinstance(line, (list, tuple)) or len(line) != 2:
-                raise ValueError(
-                    "fold line must contain exactly two points or use Sketch.line(...)"
-                )
-
-            def point3(value, label):
-                if not isinstance(value, (list, tuple)) or len(value) not in (2, 3):
-                    raise ValueError(f"{label} must be an XY or XYZ point")
-                result = tuple(value) if len(value) == 3 else (value[0], value[1], 0)
-                if not all(
-                    isinstance(v, (int, float)) and not isinstance(v, bool)
-                    for v in result
-                ):
-                    raise ValueError(
-                        f"{label} coordinates must be fixed numbers; "
-                        "associative fold lines require Sketch.line(...)"
-                    )
-                if not all(isfinite(v) for v in result):
-                    raise ValueError(f"{label} must contain finite coordinates")
-                return result
-
-            p0 = point3(line[0], "fold line point")
-            p1 = point3(line[1], "fold line point")
-            if tuple(_pv(v) for v in p0) == tuple(_pv(v) for v in p1):
-                raise ValueError("fold line points must be different")
-            fold_line = (p0, p1)
-
-        value = _pv(angle)
-        if not isfinite(value) or value == 0 or abs(value) >= 180:
-            raise ValueError("fold angle must be non-zero and below 180 degrees")
-
-        if position not in ("centerline", "start", "end", "mould"):
-            raise ValueError(
-                "fold position must be centerline, start, end or mould"
-            )
-        if not isinstance(flip, bool):
-            raise TypeError("fold flip must be True or False")
-
-        def fixed_point3(value):
-            if not isinstance(value, (list, tuple)) or len(value) not in (2, 3):
-                raise ValueError("fold fixed must be an XY or XYZ point")
-            result = tuple(value) if len(value) == 3 else (value[0], value[1], 0)
-            if not all(
-                isinstance(v, (int, float)) and not isinstance(v, bool)
-                for v in result
-            ):
-                raise ValueError("fold fixed coordinates must be fixed numbers")
-            if not all(isfinite(v) for v in result):
-                raise ValueError("fold fixed must contain finite coordinates")
-            return result
-
-        fixed_point = None if fixed is None else fixed_point3(fixed)
-        from .sheet_metal import SheetFoldShape
-        return SheetFoldShape(
+        from .sheet_metal import _fold_shape
+        return _fold_shape(
             self,
-            fold_line,
-            angle,
-            fixed_point,
-            position,
-            flip,
+            line=line,
+            angle=angle,
+            fixed=fixed,
+            position=position,
+            flip=flip,
         )
 
     def fillet(self, radius, *, edges=Edges.VERTICAL):
@@ -1008,13 +629,8 @@ class Shape:
             body = Box(80, 50, 15)
             rounded = body.fillet(3, edges=Edges.VERTICAL)
         """
-        _pv(radius)
-        from .modifiers import FilletShape
-        return FilletShape(
-            self,
-            radius,
-            _feature_edge_selection(edges, operation="fillet"),
-        )
+        from .modifiers import _fillet_shape
+        return _fillet_shape(self, radius, edges=edges)
 
     def chamfer(
         self,
@@ -1053,20 +669,13 @@ class Shape:
                 edges=Edges.VERTICAL,
             )
         """
-        _pv(distance)
-        if distance2 is not None:
-            _pv(distance2)
-        if not isinstance(flip, bool):
-            raise TypeError("chamfer flip must be True or False")
-        if flip and distance2 is None:
-            raise ValueError("chamfer flip requires distance2")
-        from .modifiers import ChamferShape
-        return ChamferShape(
+        from .modifiers import _chamfer_shape
+        return _chamfer_shape(
             self,
             distance,
-            _feature_edge_selection(edges, operation="chamfer"),
-            distance2,
-            flip,
+            distance2=distance2,
+            flip=flip,
+            edges=edges,
         )
 
     def shell(self, thickness, *, open=Faces.TOP):
@@ -1087,31 +696,18 @@ class Shape:
         Example:
             Box(80, 50, 30).shell(2, open=Faces.TOP)
         """
-        _pv(thickness)
-        if isinstance(open, Faces):
-            faces = (open,)
-        elif isinstance(open, (list, tuple)) and open:
-            try:
-                faces = tuple(Faces(face) for face in open)
-            except ValueError as exc:
-                raise ValueError("shell open faces must use Faces values") from exc
-        else:
-            raise ValueError("shell open must be a Faces value or non-empty sequence")
-        from .modifiers import ShellShape
-        return ShellShape(self, thickness, faces)
+        from .modifiers import _shell_shape
+        return _shell_shape(self, thickness, open=open)
 
     def with_material(self, name, *, density_g_cm3, color=None):
         """Assign one design-owned physical material to the final body."""
-        if not isinstance(name, str) or not name.strip():
-            raise ValueError("material name must be a non-empty string")
-        if not isinstance(density_g_cm3, (int, float)) or not 0 < density_g_cm3 <= 1000:
-            raise ValueError("material density must be in (0, 1000] g/cm3")
-        if color is not None and (not isinstance(color, str) or
-                                  len(color) != 7 or color[0] != "#" or
-                                  any(c not in "0123456789abcdefABCDEF" for c in color[1:])):
-            raise ValueError("material color must be a #RRGGBB hex string")
-        from .presentation import MaterialAssignmentShape
-        return MaterialAssignmentShape(self, name, density_g_cm3, color)
+        from .presentation import _material_shape
+        return _material_shape(
+            self,
+            name,
+            density_g_cm3=density_g_cm3,
+            color=color,
+        )
 
     def with_appearance(self, color):
         """Assign a fixed display appearance color to the final body.
@@ -1127,15 +723,8 @@ class Shape:
             This first public contract assigns one opaque fixed color to the
             final body. Apply it after all geometry operations.
         """
-        if (
-            not isinstance(color, str)
-            or len(color) != 7
-            or color[0] != "#"
-            or any(c not in "0123456789abcdefABCDEF" for c in color[1:])
-        ):
-            raise ValueError("appearance color must be a #RRGGBB hex string")
-        from .presentation import AppearanceAssignmentShape
-        return AppearanceAssignmentShape(self, color.upper())
+        from .presentation import _appearance_shape
+        return _appearance_shape(self, color)
 
     def at(self, x=0, y=0, z=0, *, anchor=Anchor.CENTER, child=Anchor.CENTER):
         """Place a shape at absolute coordinates or align it to another Shape.
@@ -1161,51 +750,8 @@ class Shape:
             pin = Cylinder(d=8, h=20, axis=Axis.X).at(10, 0, 5, anchor=Anchor.LEFT)
             centered = Sphere(5).at(body)
         """
-        if isinstance(x, Shape):
-            if y != 0 or z != 0:
-                raise ValueError(
-                    "at(target, ...) does not accept coordinate y/z arguments"
-                )
-            try:
-                anchor = Anchor(anchor)
-                child = Anchor(child)
-            except ValueError as exc:
-                raise ValueError("at() requires valid Anchor values") from exc
-            if anchor is not Anchor.CENTER or child is not Anchor.CENTER:
-                raise ValueError(
-                    "shape-to-shape at() currently supports CENTER-to-CENTER only"
-                )
-            target_center = _shape_center(x)
-            child_center = _shape_center(self)
-            delta = tuple(
-                _dim_sub(target_center[i], child_center[i])
-                for i in range(3)
-            )
-            from .placement import TranslationShape
-            return TranslationShape(self, delta)
-
-        if child is not Anchor.CENTER:
-            raise ValueError("child= is only valid for shape-to-shape at()")
-        placed = self._place_at_coordinates(x, y, z, anchor)
-        if placed is not None:
-            return placed
-
-        if anchor is not Anchor.CENTER or child is not Anchor.CENTER:
-            raise ValueError(
-                "anchor/child are only valid for geometric primitives or "
-                "shape-to-shape at()"
-            )
-        if self.kind not in (
-            "circle", "rectangle", "polygon", "positioned", "cylinder", "hole",
-            "lip", "snap_fit", "boss", "rest",
-        ):
-            raise ValueError("at() does not support this shape")
-        from .placement import PlacedShape, PositionedShape
-        if self.kind in (
-            "cylinder", "hole", "lip", "snap_fit", "boss", "rest"
-        ):
-            return PlacedShape(self, (x, y, z))
-        return PositionedShape(self, (x, y, z))
+        from .placement import _at_shape
+        return _at_shape(self, x, y, z, anchor=anchor, child=child)
 
     def rectangular_pattern(
         self,
@@ -1248,47 +794,20 @@ class Shape:
         Example:
             plate.rectangular_pattern(cut, count=3, spacing=24, direction=Axis.X, count2=2, spacing2=28)
         """
-        sources = _feature_pattern_sources(self, feature, "rectangular_pattern")
-
-        count = _pattern_count(count, "rectangular_pattern count")
-        if _pv(spacing) <= 0:
-            raise ValueError("rectangular_pattern spacing must be positive")
-        dir1 = _pattern_direction(direction, "rectangular_pattern direction")
-
-        second_requested = count2 is not None or spacing2 is not None
-        if second_requested and (count2 is None or spacing2 is None):
-            raise ValueError(
-                "rectangular_pattern second direction requires count2 and spacing2"
-            )
-        if second_requested:
-            count2 = _pattern_count(count2, "rectangular_pattern count2")
-            if _pv(spacing2) <= 0:
-                raise ValueError("rectangular_pattern spacing2 must be positive")
-            dir2 = _pattern_direction(direction2, "rectangular_pattern direction2")
-        else:
-            count2 = spacing2 = dir2 = None
-
-        if alignment not in ("left", "center", "right"):
-            raise ValueError("rectangular_pattern alignment must be left, center or right")
-        if second_requested and alignment2 not in ("left", "center", "right"):
-            raise ValueError("rectangular_pattern alignment2 must be left, center or right")
-        if not isinstance(reversed, bool) or not isinstance(reversed2, bool):
-            raise TypeError("rectangular_pattern reversed flags must be bool")
-
-        from .patterns import RectangularPatternShape
-        return RectangularPatternShape(
+        from .patterns import _rectangular_pattern_shape
+        return _rectangular_pattern_shape(
             self,
-            sources,
-            dir1,
-            count,
-            spacing,
-            dir2,
-            count2,
-            spacing2,
-            alignment,
-            alignment2,
-            reversed,
-            reversed2,
+            feature,
+            count=count,
+            spacing=spacing,
+            direction=direction,
+            count2=count2,
+            spacing2=spacing2,
+            direction2=direction2,
+            alignment=alignment,
+            alignment2=alignment2,
+            reversed=reversed,
+            reversed2=reversed2,
         )
 
     def circular_pattern(
@@ -1326,25 +845,16 @@ class Shape:
         Example:
             flange.circular_pattern(bolt_cut, count=6, axis=Axis.Z)
         """
-        sources = _feature_pattern_sources(self, feature, "circular_pattern")
-        count = _pattern_count(count, "circular_pattern count")
-        axis_spec = _circular_pattern_axis(axis, origin)
-        angle = _pattern_angle(angle, "circular_pattern angle")
-        if alignment not in ("left", "center", "right"):
-            raise ValueError(
-                "circular_pattern alignment must be left, center or right"
-            )
-        if not isinstance(reversed, bool):
-            raise TypeError("circular_pattern reversed must be bool")
-        from .patterns import CircularPatternShape
-        return CircularPatternShape(
+        from .patterns import _circular_pattern_shape
+        return _circular_pattern_shape(
             self,
-            sources,
-            axis_spec,
-            count,
-            angle,
-            alignment,
-            reversed,
+            feature,
+            count=count,
+            axis=axis,
+            angle=angle,
+            origin=origin,
+            alignment=alignment,
+            reversed=reversed,
         )
 
     def on(self, target, *, face=Faces.TOP, offset=(0, 0)):
@@ -1369,19 +879,8 @@ class Shape:
         Example:
             Hole(d=8).on(plate, face=Faces.TOP, offset=(20, 0))
         """
-        try:
-            face = Faces(face)
-        except ValueError as exc:
-            raise ValueError("on() face must be a Faces value") from exc
-        face_to_anchor = {
-            Faces.TOP: Anchor.TOP,
-            Faces.BOTTOM: Anchor.BOTTOM,
-            Faces.LEFT: Anchor.LEFT,
-            Faces.RIGHT: Anchor.RIGHT,
-            Faces.FRONT: Anchor.FRONT,
-            Faces.BACK: Anchor.BACK,
-        }
-        return self._anchor_to(target, face_to_anchor[face], Anchor.BOTTOM, offset)
+        from .placement import _on_shape
+        return _on_shape(self, target, face=face, offset=offset)
 
     def attach(self, target, *, parent=Anchor.TOP, child=Anchor.BOTTOM,
                offset=(0, 0)):
@@ -1405,45 +904,18 @@ class Shape:
         Example:
             Boss(d=7, h=12).attach(case, parent=Anchor.INNER_BOTTOM, offset=(10, 10))
         """
-        return self._anchor_to(target, parent, child, offset)
-
-    def _anchor_to(self, target, parent_anchor, child_anchor, offset):
-        if self.kind not in (
-            "cylinder", "linear_repeat", "hole",
-            "lip", "snap_fit", "boss", "rest",
-        ):
-            raise ValueError(
-                "attach() supports Cylinder, Hole, plastic features and their supported patterns"
-            )
-        if not isinstance(target, Shape):
-            raise TypeError("anchor target must be an existing Shape")
-        try:
-            parent_anchor = Anchor(parent_anchor)
-            child_anchor = Anchor(child_anchor)
-        except ValueError as exc:
-            raise ValueError("unknown parent or child anchor") from exc
-        if not isinstance(offset, (tuple, list)) or len(offset) != 2:
-            raise ValueError("offset must be a pair (x, y)")
-        for index, value in enumerate(offset):
-            if isinstance(value, _BoundOffset):
-                expected_axis = "X" if index == 0 else "Y"
-                if value.axis != expected_axis:
-                    raise ValueError(
-                        f"offset position {index} requires {expected_axis} bounds"
-                    )
-                if not isfinite(_pv(value.delta)):
-                    raise ValueError("bound offset must be finite")
-            else:
-                _pv(value)
-        from .placement import AnchoredFeatureShape
-        return AnchoredFeatureShape(
+        from .placement import _attach_shape
+        return _attach_shape(
             self,
             target,
-            parent_anchor,
-            child_anchor,
-            tuple(offset),
+            parent=parent,
+            child=child,
+            offset=offset,
         )
 
+    def _anchor_to(self, target, parent_anchor, child_anchor, offset):
+        from .placement import _anchor_to_shape
+        return _anchor_to_shape(self, target, parent_anchor, child_anchor, offset)
 
 class TypedShape(Shape):
     """Immutable frontend object with named semantic state.

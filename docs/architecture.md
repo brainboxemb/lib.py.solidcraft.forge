@@ -32,6 +32,14 @@ can preserve an editable associative relationship, Forge should preserve that
 relationship rather than baking coordinates or geometry for compiler
 convenience.
 
+The public `Shape` type is a fluent authoring facade, not the implementation
+owner for every CAD domain. Body operations, placement, patterns, modifiers,
+sheet-metal continuation, presentation and authored-history helpers live in
+their matching `scpf.frontend` modules. Typed frontend objects expose named
+immutable state; their `kind/data` payload remains only a bounded compatibility
+snapshot for historical consumers and must not drive new typed authoring
+behavior or semantic normalization.
+
 Unsupported intent fails explicitly. Do not silently substitute Python variants,
 numeric flags, duplicated bodies or approximate geometry when that changes the
 public semantics.

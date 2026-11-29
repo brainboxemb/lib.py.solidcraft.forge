@@ -1,6 +1,8 @@
 """Frontend ownership and compatibility-facade contracts."""
 
+import ast
 import inspect
+import textwrap
 import unittest
 
 import scpf
@@ -68,6 +70,36 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
     def test_shape_facade_does_not_create_new_raw_tagged_results(self):
         source = inspect.getsource(shape.Shape)
         self.assertNotIn("return Shape(", source)
+
+    def test_shape_facade_does_not_read_compatibility_snapshot_as_state(self):
+        tree = ast.parse(textwrap.dedent(inspect.getsource(shape.Shape)))
+        violations = []
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Attribute)
+                and isinstance(node.value, ast.Name)
+                and node.value.id == "self"
+                and node.attr in {"kind", "data"}
+                and isinstance(node.ctx, ast.Load)
+            ):
+                violations.append((node.lineno, node.attr))
+        self.assertEqual(violations, [])
+
+    def test_shape_method_implementation_helpers_have_domain_owners(self):
+        expected = {
+            operations._boolean_shape: "scpf.frontend.operations",
+            operations._transform_shape: "scpf.frontend.operations",
+            placement._move_shape: "scpf.frontend.placement",
+            placement._at_shape: "scpf.frontend.placement",
+            modifiers._fillet_shape: "scpf.frontend.modifiers",
+            patterns._rectangular_pattern_shape: "scpf.frontend.patterns",
+            presentation._appearance_shape: "scpf.frontend.presentation",
+            history._export_feature_shape: "scpf.frontend.history",
+            sheet_metal._fold_shape: "scpf.frontend.sheet_metal",
+        }
+        for implementation, module in expected.items():
+            with self.subTest(implementation=implementation.__name__):
+                self.assertEqual(implementation.__module__, module)
 
     def test_public_scpf_and_core_facades_export_same_objects(self):
         names = (
