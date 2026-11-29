@@ -51,6 +51,44 @@ class SemanticPipelineOwnershipTests(unittest.TestCase):
         )
         self.assertEqual(owners, {"_compile_assembly_result"})
 
+    def test_active_assembly_facade_contains_no_legacy_command_implementation(self):
+        path = _SOURCE / "assembly.py"
+        source = path.read_text(encoding="utf-8")
+        tree = ast.parse(source, filename=str(path))
+        names = {
+            node.name
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef)
+        }
+        forbidden = {
+            "_identity_placement",
+            "_ordinary_replay_order",
+            "_relationship_replay_order",
+            "_occurrence_labels",
+            "_occurrence_replay_variables",
+            "_validate_attachment_relationships",
+        }
+        self.assertTrue(forbidden.isdisjoint(names))
+        self.assertNotIn("drawing.create", source)
+        self.assertNotIn("drawing.view.standard", source)
+        self.assertNotIn("_compile_model_commands", source)
+
+    def test_presentation_legacy_lowering_has_explicit_compiler_owner(self):
+        path = _SOURCE / "compiler" / "legacy_assembly.py"
+        source = path.read_text(encoding="utf-8")
+        tree = ast.parse(source, filename=str(path))
+        names = {
+            node.name
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef)
+        }
+        self.assertIn(
+            "compile_assembly_presentation_with_dependencies",
+            names,
+        )
+        self.assertIn("drawing.create", source)
+        self.assertIn("drawing.view.standard", source)
+
     def test_assembly_legacy_lowering_is_called_only_by_compatibility_facade(self):
         owners = _call_owners(
             _SOURCE / "assembly.py",
