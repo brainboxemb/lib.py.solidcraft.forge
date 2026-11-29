@@ -116,8 +116,14 @@ def _hole_ir_from_feature(
         if (
             not isinstance(direction, (tuple, list))
             or len(direction) != 3
-            or any(parameters_in(value) for value in direction)
         ):
+            return None
+        if any(parameters_in(value) for value in direction):
+            if isinstance(feature, HoleFeatureShape):
+                raise ValueError(
+                    "Hole direction currently requires one fixed XYZ vector; "
+                    "Parameter/Expression direction components are unsupported"
+                )
             return None
         try:
             semantic_direction = tuple(float(pv(value)) for value in direction)

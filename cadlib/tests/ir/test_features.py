@@ -37,7 +37,6 @@ from scpf.ir import (
     FeatureRefIR,
     ExtrudeIR,
     HoleIR,
-    LegacyShapeIR,
     LipFeatureIR,
     ParameterIR,
     PlacementIR,
@@ -242,14 +241,17 @@ class FeatureAuthoringIRTests(unittest.TestCase):
         self.assertIsInstance(cylinder_target.target, BodyIR)
 
         direction_parameter = Parameter("drill_direction", -1)
-        legacy = normalize_shape(
-            Box(30, 30, 12, anchor=Anchor.BOTTOM)
-            + Hole(
-                d=5,
-                direction=(0, 0, direction_parameter),
-            ).at(0, 0, 12)
-        ).root
-        self.assertIsInstance(legacy, LegacyShapeIR)
+        with self.assertRaisesRegex(
+            ValueError,
+            "Hole direction currently requires one fixed XYZ vector",
+        ):
+            normalize_shape(
+                Box(30, 30, 12, anchor=Anchor.BOTTOM)
+                + Hole(
+                    d=5,
+                    direction=(0, 0, direction_parameter),
+                ).at(0, 0, 12)
+            )
 
     def test_attached_extrude_cut_can_be_pattern_source(self):
         plate = Box(80, 50, 8, anchor=Anchor.BOTTOM)

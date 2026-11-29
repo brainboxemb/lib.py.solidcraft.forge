@@ -9,7 +9,6 @@ from scpf.ir import (
     ScalarParameterRefIR,
     ScalarPowerIR,
     ScalarUnaryIR,
-    LegacyShapeIR,
     RevolveIR,
     normalize_shape,
 )
@@ -172,7 +171,7 @@ class ScalarExpressionIRTests(unittest.TestCase):
             [("shared_expression", ("length", "angle"))],
         )
 
-    def test_text_only_mixed_role_expression_remains_explicit_legacy_boundary(self):
+    def test_text_only_mixed_role_expression_fails_closed(self):
         shared = Parameter("text_only_shared", 4)
         height = Expression(
             5,
@@ -184,10 +183,13 @@ class ScalarExpressionIRTests(unittest.TestCase):
                 [(0, 0), (0, height), (10, height), (10, 0)],
                 plane="XZ",
             )
-        model = normalize_shape(
-            sketch.revolve(axis=Axis.X, angle=shared)
-        )
-        self.assertIsInstance(model.root, LegacyShapeIR)
+        with self.assertRaisesRegex(
+            ValueError,
+            "requires typed scalar expressions",
+        ):
+            normalize_shape(
+                sketch.revolve(axis=Axis.X, angle=shared)
+            )
 
     def test_non_affine_mixed_role_expression_stays_semantic(self):
         shared = Parameter("derived_shared", 4)
