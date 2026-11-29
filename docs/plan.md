@@ -12,7 +12,7 @@ maintain competing branch-local plans.
 ## Accepted baseline
 
 The Forge migration is complete and the current public product baseline is
-released as **v0.27.0**.
+released as **v0.28.0**.
 
 The accepted baseline now includes:
 - 59 physical model owners, with SCPF primary per owner and historically real
@@ -208,10 +208,10 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-The compiler-boundary rewrite selected by #695 and the post-rewrite
-architecture cleanup selected by #718 are complete on permanent `dev`.
+Forge v0.28.0 is the released stable baseline.
 
-The normal product path is:
+The compiler-boundary rewrite and its post-rewrite architecture/test cleanup are
+complete. The normal product path is now the accepted architecture:
 
 ```text
 Python OO authoring
@@ -222,38 +222,34 @@ Python OO authoring
     -> real CAD runtime verification
 ```
 
-Blocks A-D (#697, #704, #708, #711) guard that vertical path. The follow-up
-ownership cleanup (#719, #720, #721, #722 and #735) is also complete.
+The test structure follows those same boundaries: frontend authoring, semantic
+IR, serialization, backend lowering, replay/binding and integration/runtime
+qualification have explicit ownership. Do not start another general
+architecture or test-infrastructure refactor without a newly demonstrated
+cross-boundary defect.
 
-#728 / PR #739 completed the correctness follow-up exposed during the test
-ownership migration: fold, edge-flange, hem, path-flange and perforation now
-continue only from semantic `SheetBodyIR`, while general body features may
-still consume sheet material through ordinary `BodyIR` polymorphism. The
-temporary cross-boundary compatibility contract is retired. Qualified permanent
-`dev` head `951496e9abc5bf3a80a5bb207afbdc887e544136` has permanent
-qualification/build run 46262190208 green.
-
-Do not split modules merely by size. The architecture audit explicitly did not
-select `frontend/sketch.py`, IR serialization, replay, or backend domain
-modules for size-only refactors.
+Sheet-metal continuation now requires semantic `SheetBodyIR` for fold,
+flange, hem, path-flange and perforate. Normal rotated assembly attachments
+through local `AnchorFrame` are qualified through native SolidCraft joint
+origins without a Forge matrix engine. Pages static API validation follows the
+current nested `scpf` source ownership.
 
 ## Next
 
-1. #62 — qualify rotated Placement in normal component attachments before
-   choosing an implementation. Current public documentation and the SolidCraft
-   Assembly backend still reject a rotated parent or child because Forge does
-   not yet transform semantic anchor references through occurrence rotation.
-   First establish the native/semantic contract with a minimal regression; do
-   not assume an inline-frame solution or build a general transform engine
-   without that evidence.
+1. #59 — re-audit the migrated generic anchors/parametric-constraints backlog
+   against the current v0.28.0 API and native SolidCraft behavior. Current Forge
+   already has substantial anchor, frame, symbolic-placement and face-relative
+   capability, so first identify a concrete remaining generic contract and
+   native saved-design qualification before choosing any new public API.
 2. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
-   invent a Forge-local plan/log contract before the template contract is
+   invent a Forge-local plan/log contract before the shared template contract is
    accepted.
 
 ## Later
 
-1. Continue the migrated generic Forge CAD/API backlog (#59-#72) after the
-   selected #62 qualification. #61 must not grow another speculative
-   constraint slice without concrete consumer or native saved-design evidence.
+1. Continue the remaining migrated generic Forge CAD/API backlog (#60-#67,
+   #70-#72) through one bounded issue/qualification at a time. #61 must not grow
+   another speculative constraint slice without concrete consumer or native
+   saved-design evidence.
 2. Retire duplicated historical orchestration only after all real public or
    compatibility consumers have equivalent coverage.
