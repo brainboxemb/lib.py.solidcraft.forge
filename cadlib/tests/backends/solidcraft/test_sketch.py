@@ -247,7 +247,7 @@ class SolidCraftSketchGraphLoweringTests(unittest.TestCase):
         )
         rounded_row = next(
             row for row in rows
-            if row["command"] == "sketch.rectangle.rounded_center"
+            if row["command"] == "sketch.rectangle.rounded"
         )
         self.assertEqual(rounded_row["params"]["center"], [5, -3])
 
