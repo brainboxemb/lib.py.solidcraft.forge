@@ -38,9 +38,11 @@ from scpf.frontend.presentation import (
     MaterialAssignmentShape,
 )
 from scpf.frontend.sheet_metal import (
+    SheetContourFlangeShape,
     SheetEdgeFlangeShape,
     SheetFoldShape,
     SheetHemShape,
+    SheetPathFlangeShape,
     SheetPerforateShape,
 )
 from scpf.ir import (
@@ -155,6 +157,85 @@ class TypedShapeObjectTests(unittest.TestCase):
         tapered = plate.taper(from_z=4, inset=2)
         self.assertIsInstance(tapered, TaperedBoxShape)
         self.assertEqual((tapered.from_z, tapered.inset), (4, 2))
+
+    def test_typed_domain_objects_own_their_construction_invariants(self):
+        plate = Box(80, 50, 12, anchor=Anchor.BOTTOM)
+        hole = Hole(d=5).at(0, 0, 12)
+        cut = plate - hole
+
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            RectangularPatternShape(
+                cut,
+                hole,
+                count=0,
+                spacing=15,
+            )
+        with self.assertRaisesRegex(ValueError, "alignment"):
+            CircularPatternShape(
+                cut,
+                hole,
+                count=6,
+                alignment="diagonal",
+            )
+        with self.assertRaises(ValueError):
+            FilletShape(plate, 2, edges=FRONT)
+        with self.assertRaisesRegex(ValueError, "flip requires distance2"):
+            ChamferShape(plate, 1, flip=True)
+        with self.assertRaisesRegex(ValueError, "non-empty sequence"):
+            ShellShape(plate, 2, open=[])
+        with self.assertRaisesRegex(ValueError, "material name"):
+            MaterialAssignmentShape(
+                plate,
+                "",
+                density_g_cm3=1.2,
+            )
+        with self.assertRaisesRegex(ValueError, "appearance color"):
+            AppearanceAssignmentShape(plate, "red")
+        with self.assertRaisesRegex(ValueError, "public Python identifier"):
+            ExportedFeatureShape(plate, "_private")
+        with self.assertRaisesRegex(ValueError, "non-zero translation"):
+            SolidTransformShape(plate)
+        with self.assertRaisesRegex(ValueError, "requires a Box"):
+            TaperedBoxShape(
+                Cylinder(d=8, h=20),
+                from_z=4,
+                inset=1,
+            )
+        with self.assertRaisesRegex(ValueError, "finite coordinates"):
+            TranslationShape(plate, (float("nan"), 0, 0))
+
+        with Sketch(name="DirectContour", plane="XZ") as sketch:
+            chain = sketch.chain(start=(0, 0))
+            chain.line_to((20, 0))
+            contour = chain.finish()
+        with self.assertRaisesRegex(ValueError, "distance"):
+            SheetContourFlangeShape(
+                contour,
+                distance=0,
+                thickness=2,
+                bend_radius=2,
+            )
+        with Sketch(name="DirectBlank", plane="XY") as blank:
+            Rectangle2D(80, 40)
+        sheet = blank.sheet_metal(thickness=2, bend_radius=2)
+        with self.assertRaisesRegex(ValueError, "edges"):
+            SheetEdgeFlangeShape(sheet, edges=[], height=10)
+        with self.assertRaisesRegex(ValueError, "pattern"):
+            SheetPerforateShape(
+                sheet,
+                diameter=4,
+                pitch=8,
+                pattern="hex",
+            )
+        with self.assertRaisesRegex(ValueError, "finished open connected"):
+            SheetPathFlangeShape(
+                sheet,
+                edge=(40, 0, 2),
+                path=plate,
+            )
+        with self.assertRaisesRegex(ValueError, "exactly two points"):
+            SheetFoldShape(sheet, line=((0, 0),))
+
 
     def test_modifier_selector_and_taper_authoring_validation(self):
         body = Box(80, 50, 8)

@@ -87,21 +87,77 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
                 violations.append((node.lineno, node.attr))
         self.assertEqual(violations, [])
 
-    def test_shape_method_implementation_helpers_have_domain_owners(self):
+    def test_shape_method_services_have_domain_owners(self):
         expected = {
-            operations._boolean_shape: "scpf.frontend.operations",
-            operations._transform_shape: "scpf.frontend.operations",
-            placement._move_shape: "scpf.frontend.placement",
+            operations._csg_operand: "scpf.frontend.operations",
+            placement._shape_center: "scpf.frontend.placement",
             placement._at_shape: "scpf.frontend.placement",
-            modifiers._fillet_shape: "scpf.frontend.modifiers",
-            patterns._rectangular_pattern_shape: "scpf.frontend.patterns",
-            presentation._appearance_shape: "scpf.frontend.presentation",
-            history._export_feature_shape: "scpf.frontend.history",
-            sheet_metal._fold_shape: "scpf.frontend.sheet_metal",
+            placement._anchor_to_shape: "scpf.frontend.placement",
+            configuration._configure_model: "scpf.frontend.configuration",
+            sheet_metal._fixed_xyz_points: "scpf.frontend.sheet_metal",
         }
         for implementation, module in expected.items():
             with self.subTest(implementation=implementation.__name__):
                 self.assertEqual(implementation.__module__, module)
+
+    def test_shape_facade_private_delegation_is_service_only(self):
+        tree = ast.parse(textwrap.dedent(inspect.getsource(shape.Shape)))
+        imported_private = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                imported_private.update(
+                    alias.name
+                    for alias in node.names
+                    if alias.name.startswith("_")
+                )
+
+        self.assertEqual(
+            imported_private,
+            {
+                "_csg_operand",
+                "_configure_model",
+                "_at_shape",
+                "_on_shape",
+                "_attach_shape",
+            },
+        )
+
+    def test_typed_domain_owners_have_no_pass_through_factories(self):
+        removed = {
+            patterns: (
+                "_rectangular_pattern_shape",
+                "_circular_pattern_shape",
+            ),
+            modifiers: (
+                "_fillet_shape",
+                "_chamfer_shape",
+                "_shell_shape",
+            ),
+            presentation: (
+                "_material_shape",
+                "_appearance_shape",
+            ),
+            history: ("_export_feature_shape",),
+            operations: (
+                "_boolean_shape",
+                "_transform_shape",
+                "_taper_box",
+            ),
+            placement: ("_move_shape",),
+            sheet_metal: (
+                "_contour_flange_shape",
+                "_flange_shape",
+                "_perforate_shape",
+                "_path_flange_shape",
+                "_hem_shape",
+                "_fold_shape",
+            ),
+        }
+        for module, names in removed.items():
+            source = inspect.getsource(module)
+            for name in names:
+                with self.subTest(module=module.__name__, name=name):
+                    self.assertNotIn(f"def {name}(", source)
 
     def test_public_scpf_and_core_facades_export_same_objects(self):
         names = (

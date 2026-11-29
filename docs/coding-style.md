@@ -58,6 +58,13 @@ Avoid opening an owner module with a large procedural helper layer when the
 module's actual domain objects appear only later. Prefer giving geometry,
 placement, state and other domain behavior an explicit typed owner.
 
+For fluent authoring, do not add a pass-through factory whose only job is
+`Shape.method() -> _helper() -> TypedDomainObject(...)`. Let the fluent
+`Shape` method construct the typed domain object directly and let that object
+own the invariants required for a valid instance. Keep a private function only
+when it owns a real reusable service/algorithm spanning multiple domain types,
+such as cross-object placement/alignment or configuration orchestration.
+
 ## Public and internal API
 
 Use the normal Python underscore convention for implementation-only names.
