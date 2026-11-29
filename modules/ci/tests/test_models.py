@@ -125,6 +125,7 @@ MITCAD_IDS = {
     "round-top-sketch",
     "simple-box",
     "shifted-axis-revolve",
+    "top-sketch-after-chamfer",
     "topology-face-boundary-box",
     "topology-face-boundary-xz",
     "vertical-edge-chamfer",
