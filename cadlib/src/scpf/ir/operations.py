@@ -9,7 +9,7 @@ from math import isfinite
 from typing import Any
 
 from ..core import _pv as pv
-from .base import BodyIR, PlacementIR
+from .base import BodyIR, CylinderIR, FeaturePlacementIR, PlacementIR
 from .profiles import RegionIR
 from .sketch import SketchIR
 
@@ -75,6 +75,31 @@ class ExtrudeIR(BodyIR):
             raise ValueError(
                 "finite ExtrudeIR requires positive CAD distance"
             )
+
+
+@dataclass(frozen=True)
+class AnchoredCylinderIR(BodyIR):
+    """Cylinder CSG operation positioned relative to a typed target body."""
+
+    target: BodyIR
+    cylinder: CylinderIR
+    placement: FeaturePlacementIR
+    operation: str
+    source_kind: str = "anchored_cylinder"
+
+    def __post_init__(self):
+        if not isinstance(self.target, BodyIR):
+            raise ValueError("AnchoredCylinderIR target must be BodyIR")
+        if not isinstance(self.cylinder, CylinderIR):
+            raise ValueError("AnchoredCylinderIR cylinder must be CylinderIR")
+        if not isinstance(self.placement, FeaturePlacementIR):
+            raise ValueError(
+                "AnchoredCylinderIR placement must be FeaturePlacementIR"
+            )
+        if self.placement.mode != "anchored":
+            raise ValueError("AnchoredCylinderIR requires anchored placement")
+        if self.operation not in {"join", "cut"}:
+            raise ValueError("AnchoredCylinderIR operation must be join or cut")
 
 
 @dataclass(frozen=True)
