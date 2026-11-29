@@ -18,6 +18,7 @@ from ...core import (
     _pv as pv,
 )
 from ...frontend.modifiers import ChamferShape, FilletShape
+from ...frontend.operations import SolidTransformShape
 from ...frontend.sketch import SketchRevolveShape
 from ...frontend.shape import Shape, TypedShape, _legacy_shape_kind
 from ..base import BodyIR, PlacementIR
@@ -32,6 +33,7 @@ from ..operations import (
     ParallelEdgeSetIR,
     ProfileEdgeSetIR,
     RevolveIR,
+    SolidTransformIR,
 )
 from ..profiles import (
     CircleProfileIR,
@@ -374,4 +376,33 @@ def _portable_chamfer(shape: Shape) -> ChamferIR | None:
             flip=flip,
         )
     except ValueError:
+        return None
+
+
+
+def _portable_solid_transform(shape: Shape) -> SolidTransformIR | None:
+    """Normalize one typed rigid-body history transform."""
+    if isinstance(shape, SolidTransformShape):
+        source = shape.source
+        translation = shape.translation
+        axis = shape.axis
+        angle = shape.angle
+        origin = shape.origin
+    elif _legacy_shape_kind(shape, "solid_transform"):
+        source, translation, axis, angle, origin = shape.data
+    else:
+        return None
+
+    base = _normalize_node(source)
+    if not isinstance(base, BodyIR):
+        return None
+    try:
+        return SolidTransformIR(
+            base=base,
+            translation=tuple(translation),
+            axis=tuple(float(value) for value in axis),
+            angle=angle,
+            origin=tuple(origin),
+        )
+    except (TypeError, ValueError):
         return None
