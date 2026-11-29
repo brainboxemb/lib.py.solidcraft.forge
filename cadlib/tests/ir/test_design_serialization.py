@@ -25,6 +25,13 @@ from scpf.ir import (
     PlacementIR,
     SEMANTIC_DESIGN_FORMAT,
     SEMANTIC_DESIGN_VERSION,
+    PlaneIR,
+    RectangleProfileIR,
+    SheetBaseIR,
+    SheetHemIR,
+    SheetPerforateIR,
+    SheetRuleIR,
+    SketchIR,
     dumps_model_ir,
     dumps_semantic_design,
     loads_model_ir,
@@ -189,6 +196,32 @@ class SemanticDesignSerializationTests(unittest.TestCase):
             restored.configuration.drives,
             (ParameterDriveIR("Installed", "spacing", "65 mm"),),
         )
+
+    def test_valid_sheet_history_round_trips_with_sheet_base_identity(self):
+        base = SheetBaseIR(
+            blank=SketchIR(
+                name="Blank",
+                plane=PlaneIR("XY"),
+                profiles=(RectangleProfileIR(80, 40),),
+            ),
+            rule=SheetRuleIR("Rule", 2, 2, 0.5),
+        )
+        model = ModelIR(
+            root=SheetPerforateIR(
+                base=SheetHemIR(
+                    base=base,
+                    edges=((40, 0, 2),),
+                    length=8,
+                ),
+                diameter=4,
+                pitch=8,
+            ),
+            parameters=(),
+        )
+        restored = self.assert_round_trip(model)
+        self.assertIsInstance(restored.root, SheetPerforateIR)
+        self.assertIsInstance(restored.root.base, SheetHemIR)
+        self.assertIsInstance(restored.root.base.base, SheetBaseIR)
 
     def test_legacy_model_api_remains_model_only(self):
         model = component_model(18)

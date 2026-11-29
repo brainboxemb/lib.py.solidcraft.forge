@@ -89,7 +89,7 @@ class SheetContourFlangeIR(SheetBodyIR):
 
 @dataclass(frozen=True)
 class SheetFoldIR(SheetBodyIR):
-    base: BodyIR
+    base: SheetBodyIR
     line: tuple[tuple[float, float, float], tuple[float, float, float]] | SketchChainIR
     angle: Any
     fixed: tuple[float, float, float] | None = None
@@ -98,8 +98,8 @@ class SheetFoldIR(SheetBodyIR):
     source_kind: str = "sheet_fold"
 
     def __post_init__(self):
-        if not isinstance(self.base, BodyIR):
-            raise ValueError("SheetFoldIR base must be BodyIR")
+        if not isinstance(self.base, SheetBodyIR):
+            raise ValueError("SheetFoldIR base must be SheetBodyIR")
         if isinstance(self.line, SketchChainIR):
             if self.line.closed or len(self.line.segments) != 1 or self.line.segments[0].kind != "line":
                 raise ValueError("SheetFoldIR Sketch line must be one open straight segment")
@@ -134,7 +134,7 @@ class SheetFoldIR(SheetBodyIR):
 
 @dataclass(frozen=True)
 class SheetEdgeFlangeIR(SheetBodyIR):
-    base: BodyIR
+    base: SheetBodyIR
     edges: tuple[tuple[float, float, float], ...]
     height: Any
     angle: Any = 90
@@ -144,8 +144,8 @@ class SheetEdgeFlangeIR(SheetBodyIR):
     source_kind: str = "sheet_edge_flange"
 
     def __post_init__(self):
-        if not isinstance(self.base, BodyIR):
-            raise ValueError("SheetEdgeFlangeIR base must be BodyIR")
+        if not isinstance(self.base, SheetBodyIR):
+            raise ValueError("SheetEdgeFlangeIR base must be SheetBodyIR")
         if (
             not isinstance(self.edges, tuple)
             or not self.edges
@@ -187,7 +187,7 @@ class SheetEdgeFlangeIR(SheetBodyIR):
 
 @dataclass(frozen=True)
 class SheetHemIR(SheetBodyIR):
-    base: BodyIR
+    base: SheetBodyIR
     edges: tuple[tuple[float, float, float], ...]
     length: Any
     gap: Any | None = None
@@ -195,8 +195,8 @@ class SheetHemIR(SheetBodyIR):
     source_kind: str = "sheet_hem"
 
     def __post_init__(self):
-        if not isinstance(self.base, BodyIR):
-            raise ValueError("SheetHemIR base must be BodyIR")
+        if not isinstance(self.base, SheetBodyIR):
+            raise ValueError("SheetHemIR base must be SheetBodyIR")
         if (
             not isinstance(self.edges, tuple)
             or not self.edges
@@ -231,15 +231,15 @@ class SheetHemIR(SheetBodyIR):
 
 @dataclass(frozen=True)
 class SheetPathFlangeIR(SheetBodyIR):
-    base: BodyIR
+    base: SheetBodyIR
     edge: tuple[float, float, float]
     path: SketchChainIR
     radius: Any | None = None
     source_kind: str = "sheet_path_flange"
 
     def __post_init__(self):
-        if not isinstance(self.base, BodyIR):
-            raise ValueError("SheetPathFlangeIR base must be BodyIR")
+        if not isinstance(self.base, SheetBodyIR):
+            raise ValueError("SheetPathFlangeIR base must be SheetBodyIR")
         if (
             not isinstance(self.edge, tuple)
             or len(self.edge) != 3
@@ -265,7 +265,7 @@ class SheetPathFlangeIR(SheetBodyIR):
 
 @dataclass(frozen=True)
 class SheetPerforateIR(SheetBodyIR):
-    base: BodyIR
+    base: SheetBodyIR
     diameter: Any
     pitch: Any
     margin: Any | None = None
@@ -273,8 +273,8 @@ class SheetPerforateIR(SheetBodyIR):
     source_kind: str = "sheet_perforate"
 
     def __post_init__(self):
-        if not isinstance(self.base, BodyIR):
-            raise ValueError("SheetPerforateIR base must be BodyIR")
+        if not isinstance(self.base, SheetBodyIR):
+            raise ValueError("SheetPerforateIR base must be SheetBodyIR")
         for value, label in (
             (self.diameter, "diameter"),
             (self.pitch, "pitch"),
