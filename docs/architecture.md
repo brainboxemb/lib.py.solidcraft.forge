@@ -174,6 +174,11 @@ Semantic IR has explicit physical ownership below `cadlib/src/scpf/ir/`:
 - `operations.py`: extrude/revolve, topology selectors and modifiers;
 - `features.py`: holes, plastic features and feature patterns;
 - `sheet_metal.py`: sheet rules and sheet history nodes;
+  Sheet continuation nodes are type-preserving history: `SheetFoldIR`,
+  `SheetEdgeFlangeIR`, `SheetHemIR`, `SheetPathFlangeIR` and
+  `SheetPerforateIR` require an existing `SheetBodyIR` base. Generic body
+  features keep normal `BodyIR` polymorphism and may target sheet material,
+  but do not make an ordinary solid a sheet-history base.
 - `body.py`: generic body-history composition and legacy boundary;
 - `configuration.py`: semantic feature identity, configurations and model IR;
 - `normalizers/`: matching values, placement, profiles, sketch, operations,
