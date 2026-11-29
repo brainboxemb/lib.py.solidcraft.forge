@@ -1,0 +1,79 @@
+{
+  "backend": "mitcad",
+  "commands": [
+    {
+      "cmd": "add_parameter",
+      "name": "width",
+      "unit": "mm",
+      "value": 60.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "depth",
+      "unit": "mm",
+      "value": 40.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "height",
+      "unit": "mm",
+      "value": 12.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "chamfer_distance",
+      "unit": "mm",
+      "value": 2.0
+    },
+    {
+      "cmd": "add_feature",
+      "def": {
+        "corner": [
+          "-(width / 2)",
+          "-(depth / 2)"
+        ],
+        "height": "height",
+        "length": "width",
+        "operation": "new_body",
+        "participants": [],
+        "plane": "xy",
+        "symmetric": false,
+        "type": "box",
+        "width": "depth"
+      },
+      "name": "VerticalEdgeChamferBase"
+    }
+  ],
+  "format": "scpf-mitcad",
+  "replay": [
+    {
+      "bind_parallel_edges": {
+        "axis": "Z",
+        "body": "body",
+        "expected": 4,
+        "name": "parallel_edges"
+      },
+      "bind_single_body": "body",
+      "commands": [
+        {
+          "cmd": "add_feature",
+          "def": {
+            "body": {
+              "$mitcad_bind": "body"
+            },
+            "edges": {
+              "$mitcad_bind": "parallel_edges"
+            },
+            "size": {
+              "distance": "chamfer_distance",
+              "type": "equal_distance"
+            },
+            "type": "chamfer"
+          },
+          "name": "VerticalEdgeChamfer"
+        }
+      ]
+    }
+  ],
+  "version": 1
+}

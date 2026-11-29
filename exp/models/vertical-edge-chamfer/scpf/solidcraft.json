@@ -1,0 +1,79 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "60",
+        "name": "width",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "40",
+        "name": "depth",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "12",
+        "name": "height",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "2",
+        "name": "chamfer_distance",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "VerticalEdgeChamfer",
+        "corner": [
+          "-width / 2",
+          "-depth / 2",
+          0
+        ],
+        "height": "height",
+        "length": "width",
+        "width": "depth"
+      }
+    },
+    {
+      "command": "solid.chamfer",
+      "params": {
+        "body": "VerticalEdgeChamfer",
+        "distance": "chamfer_distance",
+        "edges": [
+          [
+            -30.0,
+            -20.0,
+            6.0
+          ],
+          [
+            30.0,
+            -20.0,
+            6.0
+          ],
+          [
+            30.0,
+            20.0,
+            6.0
+          ],
+          [
+            -30.0,
+            20.0,
+            6.0
+          ]
+        ]
+      }
+    }
+  ]
+}
