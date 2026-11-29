@@ -486,7 +486,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(
             ModelError,
-            "requires one shared fixed center",
+            "requires one shared center",
         ):
             compile_ir(
                 ModelIR(root=root, parameters=()),
