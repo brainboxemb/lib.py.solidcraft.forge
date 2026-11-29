@@ -331,9 +331,36 @@ def _solidcraft_relation_polygon_points(sketch) -> tuple[tuple, ...] | None:
             )
         return tuple(point.position for point in relations.points)
 
-    # Orientation and length relations are backend-neutral semantic intent.
-    # SolidCraft receives the authored line loop first, then native constraints
-    # and dimensions referencing backend-local ids assigned in this lowering.
+    if not relations.authored:
+        if count != 4:
+            raise ModelError(
+                "portable SolidCraft #440 relations require one four-line rectangle"
+            )
+
+        expected_orientations = (
+            "vertical",
+            "horizontal",
+            "vertical",
+            "horizontal",
+        )
+        actual_orientations = [None] * count
+        for constraint in relations.constraints:
+            if actual_orientations[constraint.line] is not None:
+                raise ModelError(
+                    "portable SolidCraft #440 relations require one orientation per line"
+                )
+            actual_orientations[constraint.line] = constraint.orientation
+        if tuple(actual_orientations) != expected_orientations:
+            raise ModelError(
+                "portable SolidCraft #440 relations require V/H/V/H rectangle constraints"
+            )
+        if tuple(dimension.line for dimension in relations.dimensions) != (0, 1):
+            raise ModelError(
+                "portable SolidCraft #440 relations require the two driving edge dimensions"
+            )
+
+    # Explicit orientation/length relations are backend-neutral semantic intent.
+    # SolidCraft receives the line loop first and then native relation commands.
     return tuple(point.position for point in relations.points)
 
 
