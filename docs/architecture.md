@@ -70,6 +70,14 @@ Frontend ownership follows the public authoring boundary physically:
 - `scpf.frontend.configuration` owns typed final-model configuration
   authoring metadata and validation; `scpf.configurations` retains only the
   historical lowering/compatibility path;
+- `scpf.frontend.model_components` owns reusable component definitions,
+  occurrence placement/attachment, typed component bounds and `ModelInstance`;
+- `scpf.frontend.drawings` owns drawing views, notes, revisions, dimensions
+  and final drawing authoring values;
+- `scpf.frontend.model_assembly` owns Assembly anchors, exploded presentation
+  state and the public Assembly authoring object;
+- `scpf.model_objects` is a compatibility facade for those frontend owners
+  and must not regain implementation ownership;
 - `scpf.explicit_sketch` is a compatibility facade only and must not regain
   implementation ownership;
 - typed frontend objects expose immutable named semantic state. Legacy
