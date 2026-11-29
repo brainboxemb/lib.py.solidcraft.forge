@@ -8,7 +8,8 @@ class RectangleExtrude:
 
     def build(self):
         with Sketch(name="Rectangle profile", plane="XY") as profile:
-            Rectangle2D(self.width, self.depth)
+            rectangle = Rectangle2D(self.width, self.depth)
+            profile.add(rectangle, offset=(12.0, -6.0))
         return profile.extrude(self.height)
 
 
