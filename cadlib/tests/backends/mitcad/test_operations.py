@@ -621,6 +621,44 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             [12.0, -7.0],
         )
 
+    def test_standalone_circle_extrude_preserves_parameterized_center_dimensions(self):
+        center_x = Parameter("center_x", 13)
+        center_y = Parameter("center_y", -6)
+        model = ModelIR(
+            root=circle_extrude(
+                10,
+                8,
+                center=(center_x + 2, center_y),
+            ),
+            parameters=(
+                ParameterIR("center_x", 13),
+                ParameterIR("center_y", -6),
+            ),
+        )
+        document = compile_ir(model, "ParametricCircleCenter")
+        sketch = document["commands"][-2]["def"]
+        extrude = document["commands"][-1]["def"]
+
+        self.assertEqual(
+            [entity["type"] for entity in sketch["entities"]],
+            ["point", "point", "circle"],
+        )
+        self.assertEqual(sketch["entities"][0]["at"], [0.0, 0.0])
+        self.assertTrue(sketch["entities"][0]["fixed"])
+        self.assertEqual(sketch["entities"][1]["at"], [15.0, -6.0])
+        self.assertNotIn("fixed", sketch["entities"][1])
+        self.assertEqual(
+            [row["type"] for row in sketch["dimensions"]],
+            ["horizontal_distance", "vertical_distance", "diameter"],
+        )
+        self.assertIn("center_x", str(sketch["dimensions"][0]["value"]))
+        self.assertEqual(sketch["dimensions"][1]["value"], "center_y")
+        self.assertEqual(sketch["dimensions"][2]["value"], 10)
+        self.assertEqual(
+            extrude["profiles"][0]["point"],
+            [15.0, -6.0],
+        )
+
     def test_box_attached_rectangle_finite_join_uses_bound_box_participant(self):
         pad_width = Parameter("pad_width", 20)
         pad_depth = Parameter("pad_depth", 10)
@@ -754,19 +792,56 @@ class MitcadOperationLoweringTests(unittest.TestCase):
             [15.0, -6.0],
         )
 
-    def test_parameterized_circle_center_remains_fail_closed(self):
+    def test_attached_circle_preserves_parameterized_center_dimensions(self):
         circle_x = Parameter("circle_x", 15)
         root = box_attached_circle_through_all_cut(center=(circle_x, 0))
+        document = compile_ir(
+            ModelIR(
+                root=root,
+                parameters=(ParameterIR("circle_x", 15),),
+            ),
+            "ParameterizedCircleCenter",
+        )
+        sketch, extrude = document["replay"][0]["commands"]
+        self.assertEqual(
+            [entity["type"] for entity in sketch["def"]["entities"]],
+            ["point", "point", "circle"],
+        )
+        self.assertEqual(sketch["def"]["entities"][0]["at"], [0.0, 0.0])
+        self.assertEqual(sketch["def"]["entities"][1]["at"], [15.0, 0.0])
+        self.assertEqual(
+            [row["type"] for row in sketch["def"]["dimensions"]],
+            ["horizontal_distance", "vertical_distance", "diameter"],
+        )
+        self.assertEqual(sketch["def"]["dimensions"][0]["value"], "circle_x")
+        self.assertEqual(sketch["def"]["dimensions"][1]["value"], 0)
+        self.assertEqual(extrude["def"]["profiles"][0]["point"], [15.0, 0.0])
+
+    def test_parameterized_multi_circle_center_remains_fail_closed(self):
+        circle_x = Parameter("circle_x", 4)
+        root = ExtrudeIR(
+            sketch=SketchIR(
+                name="ParameterizedAnnulus",
+                plane=PlaneIR("XY"),
+                profiles=(
+                    CircleProfileIR(20, center=(circle_x, 0)),
+                    CircleProfileIR(10, center=(circle_x, 0)),
+                ),
+            ),
+            regions=(RegionIR(outer=0, holes=(1,)),),
+            distance=8,
+            direction="positive",
+        )
         with self.assertRaisesRegex(
             ModelError,
-            "fixed Mitcad Circle center does not accept parameterized coordinates",
+            "parameterized Circle center currently requires one profile",
         ):
             compile_ir(
                 ModelIR(
                     root=root,
-                    parameters=(ParameterIR("circle_x", 15),),
+                    parameters=(ParameterIR("circle_x", 4),),
                 ),
-                "ParameterizedCircleCenter",
+                "ParameterizedAnnulus",
             )
 
     def test_shifted_concentric_circle_region_uses_center_relative_selector(self):
