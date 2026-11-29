@@ -621,8 +621,10 @@ def _extrude_regions(
                     _concentric_circle_region_from_pick(sketch, point)
                     for point in profile_picks
                 )
-            except ValueError:
-                return None
+            except ValueError as exc:
+                raise ValueError(
+                    "exact Sketch region pick does not resolve to one bounded region"
+                ) from exc
 
         # Preserve exact single-polygon membership for the older qualified
         # profile contract (normally reached above only if graph/profile
@@ -642,8 +644,10 @@ def _extrude_regions(
                         profile_picks[0],
                     ),
                 )
-            except ValueError:
-                return None
+            except ValueError as exc:
+                raise ValueError(
+                    "exact Sketch polygon pick does not resolve inside the profile"
+                ) from exc
 
         try:
             return tuple(
@@ -657,7 +661,9 @@ def _extrude_regions(
             return None
 
     if exact_regions:
-        return None
+        raise ValueError(
+            "exact_regions=True requires explicit profile pick points"
+        )
 
     if (
         sketch.graph is not None
