@@ -12,6 +12,7 @@ import socket
 import sys
 
 from .replay import (
+    ReplayBindings,
     apply_bindings,
     is_replay_document,
     replay_chunks,
@@ -260,7 +261,7 @@ def send_document(document, *, connect="auto", directory=None, timeout=3610):
         raise LiveError(str(exc)) from exc
     has_bindings = any(item.get("bind") for item in commands)
     checkpoint = None
-    variables = {}
+    variables = ReplayBindings()
     entries = []
     completed = 0
 
@@ -346,6 +347,6 @@ def send_document(document, *, connect="auto", directory=None, timeout=3610):
 
     return {
         "completed": completed,
-        "variables": dict(variables),
+        "variables": variables.snapshot(),
         "replay_log": replay_log(document, variables, entries),
     }

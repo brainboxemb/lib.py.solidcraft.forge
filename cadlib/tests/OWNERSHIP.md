@@ -26,7 +26,10 @@ identity. It must not import `scpf.backends`, `scpf.compiler`,
 Backend lowering tests consume IR. Replay tests consume backend documents and
 scripted backend responses. A replay fake may validate late binding by returning
 arbitrary backend-assigned names/ids, but it never computes geometry or
-topology.
+topology. Replay tests must not import frontend/IR/compiler lowering to
+manufacture their input. SolidCraft binding state is owned by replay; Mitcad
+keeps its backend-specific binding syntax while proving the same identity
+invariant.
 
 `integration/` is only for assertions whose useful contract genuinely crosses
 source ownership boundaries. Physical CAD/runtime verification remains with the

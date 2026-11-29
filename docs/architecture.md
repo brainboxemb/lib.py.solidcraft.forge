@@ -100,7 +100,11 @@ Testing is layered deliberately:
    prove IR -> backend document/logical handles without executing authoring or
    launching a CAD runtime;
 5. replay/transport tests start from backend documents and scripted backend
-   responses and prove late binding to backend-assigned identity;
+   responses and prove late binding to backend-assigned identity. SolidCraft
+   replay owns an explicit binding table from logical `$...` handles to values
+   returned by execution; later commands resolve only through that table.
+   Mitcad keeps its backend-specific binding syntax with the same
+   logical-vs-native identity invariant;
 6. native, geometry, topology and visual qualification use the real CAD engine.
 
 Temporary development branches may narrow the independent `cadlib` owner to

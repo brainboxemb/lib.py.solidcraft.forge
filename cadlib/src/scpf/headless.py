@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 
 from .replay import (
+    ReplayBindings,
     apply_bindings,
     is_replay_document,
     replay_chunks,
@@ -259,7 +260,7 @@ def run_document(
         else _SolidCraftCliReplayTransport(executable=executable, env=env)
     )
 
-    variables = {}
+    variables = ReplayBindings()
     entries = []
     all_results = []
     active_sketch = None
@@ -375,7 +376,7 @@ def run_document(
             )
         return {
             "completed": len(entries),
-            "variables": dict(variables),
+            "variables": variables.snapshot(),
             "results": all_results,
             "replay_log": log,
         }

@@ -22,9 +22,11 @@ Python OO authoring
   persisted semantic IR and stop at backend documents/logical handles. They do
   not import public authoring constructors, run frontend normalizers, call
   `compile_model()`/`run_script()`, or depend on runtime-assigned ids.
-- `replay/`: backend document -> execution/binding mechanics. Scripted
-  transports may return backend-assigned identities but never infer geometry or
-  topology.
+- `replay/`: backend document -> execution/binding mechanics. SolidCraft
+  logical handles are bound only from backend results and later commands resolve
+  through that table; Mitcad keeps its own transport spelling with the same
+  logical-vs-native invariant. Scripted transports may return backend-assigned
+  identities but never infer geometry or topology.
 - `contracts/`: horizontal contracts that deliberately cross more than one
   owner.
 - `contracts/compatibility/`: retained whole-path migration evidence from
