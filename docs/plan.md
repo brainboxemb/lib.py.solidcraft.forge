@@ -241,15 +241,34 @@ Permanent `dev` broad qualification is green after the final Block-D merge.
 files: future moves require a semantic owner, test boundary or concrete product
 need.
 
+The first selected product follow-up is also qualified on permanent `dev`:
+#61 / PR #715 added Sketch-owned Polygon2D segment handles plus explicit
+horizontal/vertical constraints and symbolic driving segment lengths. Public
+authoring normalizes into the existing backend-neutral `SketchRelationsIR`;
+persisted IR records explicit authored intent without invalidating older v1
+relation documents; SolidCraft converts those relations to native sketch
+constraints/dimensions only after backend-local curve identities exist.
+Exact-head PR CI and permanent `dev` qualification are green.
+
+This does not complete the historical #61 umbrella. First-class Sketches,
+named/world/face-supported workplanes and typed Sketch IR already existed before
+#715, while generic point/curve references, additional solver constraint
+families and their saved-design qualification remain separate semantic
+questions.
+
 ## Next
 
 #610 remains blocked on `brainboxemb/template.cad.library#119`; do not invent
 a Forge-local plan/log contract before the template contract is accepted.
 
-With the structural compiler sequence complete, select the next migrated
-Forge product/research item (#59-#72) by demonstrated consumer value and real
-dependencies. Keep frontend modules grouped by semantic family; file size alone
-is not a reason for a new refactor issue.
+Reconcile the remaining #61 umbrella against demonstrated consumer needs and
+actual native behavior before selecting another implementation slice. Treat
+downstream Sketch point/curve references and additional constraint families as
+independent logical changes when selected; each needs its own issue/branch/PR
+rather than reusing #61 as a catch-all implementation branch.
+
+Keep frontend modules grouped by semantic family; file size alone is not a
+reason for a new refactor issue.
 
 ## Later
 
