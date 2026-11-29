@@ -253,17 +253,21 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 1. Continue bounded Mitcad backend parity against the already-complete semantic
    IR; do not start another general compiler/frontend architecture rewrite.
-2. #771 and #775 are complete: centered `RectangleProfileIR` finite
-   extrusion and TOP-attached `CircleProfileIR -> ExtrudeIR(join)` are
-   qualified, with Mitcad end-to-end owner evidence at 14 / 63. #782 is the
-   current backend slice: reuse the replay-bound native TOP body/face identity
-   for `CircleProfileIR -> ExtrudeIR(cut, through_all=True)`, preserving
-   Mitcad's inward TOP-face orientation. Keep finite attached cut, other support
-   anchors, rotation, broader profile families and arbitrary targets
+2. #771, #775 and #782 are complete: centered `RectangleProfileIR`
+   finite extrusion, TOP-attached `CircleProfileIR -> ExtrudeIR(join)`, and
+   TOP-attached `CircleProfileIR -> ExtrudeIR(cut, through_all=True)` are
+   qualified, with Mitcad end-to-end owner evidence at 15 / 64. #787 is the
+   current backend slice: preserve the same replay-bound TOP face and inward
+   through-all semantics while generalizing the target from a standalone circle
+   ExtrudeIR to `PlacementIR(BoxIR)`. Keep finite attached cut, other support
+   anchors, rotation, broader profile families and modifier/history targets
    fail-closed until separately selected.
-3. For short-lived experimental branches, use targeted host-side
+3. For short-lived experimental product branches, use targeted host-side
    `build.yml.library_tests` plus only the physical owners needed for real
-   runtime qualification. Permanent `exp` remains the full integration gate.
+   runtime qualification. Keep candidate coverage wording through that exact-head
+   product qualification; after merge, reconcile qualified coverage separately
+   through docs-only CI so status text does not force duplicate CAD-runtime work.
+   Permanent `exp` remains the full integration gate.
 4. Do not select `exp -> dev` integration until a separately scoped
    stabilization checkpoint is justified.
 
