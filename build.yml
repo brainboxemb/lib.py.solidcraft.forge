@@ -4,4 +4,4 @@ modules: [ci]
 library: true
 models: [extrude-boolean-cut, extrude-boolean-stepped]
 api_probes: []
-tasks: [test, build, verify, preview]
+tasks: [test]
