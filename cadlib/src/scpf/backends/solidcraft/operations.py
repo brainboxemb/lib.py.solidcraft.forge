@@ -66,6 +66,7 @@ from ...ir import (
     RectangleProfileIR,
     RectangularPatternIR,
     RevolveIR,
+    SolidTransformIR,
     RoundedRectangleProfileIR,
     SketchRelationsIR,
     SketchIR,
@@ -170,6 +171,31 @@ def _fillet_commands(model: ModelIR, node: FilletIR, name: str) -> list[dict]:
             body=name,
         ),
     ]
+
+
+def _solid_transform_commands(
+    model: ModelIR,
+    node: SolidTransformIR,
+    name: str,
+) -> list[dict]:
+    """Lower one semantic rigid-body history transform."""
+    commands = _body_commands(model, node.base, name)
+    params = {"bodies": [name]}
+    if any(pv(value) != 0 for value in node.translation):
+        params["translate"] = [
+            command_value(value) for value in node.translation
+        ]
+    if pv(node.angle) != 0:
+        params["axis"] = list(node.axis)
+        params["angle"] = (
+            command_value(node.angle)
+            if parameters_in(node.angle)
+            else f"{number_text(node.angle)} deg"
+        )
+        params["origin"] = [
+            command_value(value) for value in node.origin
+        ]
+    return [*commands, _command("solid.move", **params)]
 
 
 def _translated_body_ir(
