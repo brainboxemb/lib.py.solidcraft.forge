@@ -66,10 +66,18 @@ class BackendImplementationOwnershipTests(unittest.TestCase):
         for path in sorted(root.glob("*.py")):
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             for node in ast.walk(tree):
-                if isinstance(node, ast.ImportFrom):
+                if isinstance(node, ast.Import):
+                    if any(
+                        alias.name.endswith("compiler.legacy")
+                        for alias in node.names
+                    ):
+                        violations.append(
+                            f"{path.name}: imports legacy compiler module"
+                        )
+                elif isinstance(node, ast.ImportFrom):
                     module = node.module or ""
                     names = {alias.name for alias in node.names}
-                    if module in {"scpf.compiler.legacy", "...compiler.legacy"}:
+                    if module.endswith("compiler.legacy"):
                         violations.append(
                             f"{path.name}: imports legacy compiler module"
                         )
