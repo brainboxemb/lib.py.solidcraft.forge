@@ -501,23 +501,35 @@ def _attached_top_circle_extrude_document(
         )
     if sketch.rotation is not None and any(sketch.rotation):
         raise ModelError("Mitcad attached ExtrudeIR does not support rotated sketches")
-    if not isinstance(node.target, ExtrudeIR):
-        raise ModelError(
-            "Mitcad attached ExtrudeIR currently requires an ExtrudeIR target"
-        )
-
     target = node.target
-    if (
-        target.operation != "new_body"
-        or target.target is not None
-        or target.sketch.support is not None
-        or target.through_all
-        or len(target.sketch.profiles) != 1
-        or not isinstance(target.sketch.profiles[0], CircleProfileIR)
+    if isinstance(target, ExtrudeIR):
+        if (
+            target.operation != "new_body"
+            or target.target is not None
+            or target.sketch.support is not None
+            or target.through_all
+            or len(target.sketch.profiles) != 1
+            or not isinstance(target.sketch.profiles[0], CircleProfileIR)
+        ):
+            raise ModelError(
+                "Mitcad attached ExtrudeIR currently requires one standalone "
+                "CircleProfileIR Extrude target"
+            )
+        base_commands = _extrude_commands(
+            target,
+            f"{name}Base",
+            path=("root", "target"),
+        )
+    elif (
+        through_all_cut
+        and isinstance(target, PlacementIR)
+        and isinstance(target.primitive, BoxIR)
     ):
+        base_commands = [_box_command(target, f"{name}Base")]
+    else:
         raise ModelError(
-            "Mitcad attached ExtrudeIR currently requires one standalone "
-            "CircleProfileIR Extrude target"
+            "Mitcad attached ExtrudeIR currently requires a standalone "
+            "CircleProfileIR Extrude target, or a Box target for through-all cut"
         )
 
     if (
@@ -537,11 +549,6 @@ def _attached_top_circle_extrude_document(
     if finite_join:
         _require_positive(node.distance, "attached sketch extrusion distance")
 
-    base_commands = _extrude_commands(
-        target,
-        f"{name}Base",
-        path=("root", "target"),
-    )
     attached_sketch_binding = "attached_sk"
     center = [command_value(value) for value in profile.center]
     replay_commands = [
