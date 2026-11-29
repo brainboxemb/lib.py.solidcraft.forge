@@ -784,6 +784,12 @@ def _compile_assembly_ir_core_with_dependencies(
         model,
         occurrence_labels,
     )
+    occurrence_by_id = {item.id: item for item in model.occurrences}
+    drawing_definition_ids = {
+        occurrence_by_id[drawing.target].definition
+        for drawing in model.drawings
+    }
+    component_refs = {}
     relationships = _semantic_relationship_map(model)
     commands = []
     configured_feature_columns = (
@@ -921,11 +927,16 @@ def _compile_assembly_ir_core_with_dependencies(
             grounded_occurrence_ids.add(first.id)
         if parent_name is not None:
             create_params["parent"] = parent_name
-        commands.append(_bound_command(
+        create_command = _bound_command(
             "component.create",
             occurrence_refs[first.id],
             **create_params,
-        ))
+        )
+        if definition_id in drawing_definition_ids:
+            component_ref = f"$component_{definition_number}"
+            create_command["bind"][component_ref] = "component"
+            component_refs[definition_id] = component_ref
+        commands.append(create_command)
 
         for command in geometry_commands:
             if command["command"] == "material.create":
@@ -968,7 +979,6 @@ def _compile_assembly_ir_core_with_dependencies(
                 **params,
             ))
 
-    occurrence_by_id = {item.id: item for item in model.occurrences}
     for relationship_number, relationship in enumerate(
         model.relationships,
         start=1,
@@ -1029,7 +1039,6 @@ def _compile_assembly_ir_core_with_dependencies(
             params["move_grounded"] = True
         commands.append(_command("occurrence.move", **params))
 
-    occurrence_by_id = {item.id: item for item in model.occurrences}
     for relationship_number, relationship in enumerate(
         model.relationships,
         start=1,
@@ -1177,6 +1186,14 @@ def _compile_assembly_ir_core_with_dependencies(
             visible=False,
         ))
 
+    commands.extend(
+        _presentation_commands(
+            model,
+            occurrence_refs,
+            component_refs,
+        )
+    )
+
     if not commands:
         raise ModelError(f"{name} contains no component instances")
 
@@ -1189,7 +1206,11 @@ def _compile_assembly_ir_core_with_dependencies(
         )
 
     dependencies = _native_dependencies(commands)
-    return _plain_command_value(replay_document(commands)), dependencies
+    document = _plain_command_value(replay_document(commands))
+    artifacts = _drawing_artifacts(model)
+    if artifacts is not None:
+        document["artifacts"] = artifacts
+    return document, dependencies
 
 
 
