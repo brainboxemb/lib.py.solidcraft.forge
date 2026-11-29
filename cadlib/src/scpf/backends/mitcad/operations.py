@@ -636,7 +636,7 @@ def _attached_top_extrude_document(
         selector, entities, constraints, dimensions = _rectangle_profile_transport(
             profile
         )
-        if finite_join:
+        if finite_join or finite_cut:
             _require_positive(node.distance, "attached sketch extrusion distance")
     else:
         raise ModelError(
