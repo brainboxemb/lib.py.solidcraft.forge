@@ -364,6 +364,60 @@ def _solidcraft_relation_polygon_points(sketch) -> tuple[tuple, ...] | None:
     return tuple(point.position for point in relations.points)
 
 
+def _solidcraft_relation_commands(sketch: SketchIR) -> list[dict]:
+    """Lower explicitly authored Sketch relations after geometry creation."""
+    relations = sketch.relations
+    if (
+        relations is None
+        or not relations.authored
+        or not (relations.constraints or relations.dimensions)
+    ):
+        return []
+    if relations.coordinate_dimensions:
+        raise ModelError(
+            "explicit SolidCraft Sketch relations cannot mix coordinate dimensions"
+        )
+    if len(sketch.profiles) != 1 or not isinstance(
+        sketch.profiles[0],
+        PolygonProfileIR,
+    ):
+        raise ModelError(
+            "explicit SolidCraft Sketch relations currently require one polygon profile"
+        )
+
+    profile = sketch.profiles[0]
+    ids = (
+        list(profile.segment_ids)
+        if profile.segment_ids is not None
+        else [
+            chr(ord("a") + index)
+            for index in range(len(profile.points))
+        ]
+    )
+    if len(relations.lines) != len(ids):
+        raise ModelError(
+            "SolidCraft Sketch relations do not match polygon segments"
+        )
+
+    commands = [
+        _command(
+            "sketch.constraint.horizontal_vertical",
+            line=ids[constraint.line],
+            mode=constraint.orientation,
+        )
+        for constraint in relations.constraints
+    ]
+    commands.extend(
+        _command(
+            "sketch.dimension",
+            entities=[ids[dimension.line]],
+            value=command_value(dimension.value),
+        )
+        for dimension in relations.dimensions
+    )
+    return commands
+
+
 def _solidcraft_dimension_sum(left, right):
     """Match the stable standalone Sketch symbolic coordinate spelling."""
     if isinstance(left, (int, float)) and left == 0:
@@ -452,7 +506,7 @@ def _solidcraft_profile_commands(
                 for index in range(len(points))
             ]
         )
-        commands = [
+        return [
             _command(
                 "sketch.line",
                 points=[
@@ -466,34 +520,6 @@ def _solidcraft_profile_commands(
                 ids=ids,
             )
         ]
-        relations = sketch.relations
-        if (
-            relations is not None
-            and relations.authored
-            and not relations.coordinate_dimensions
-            and (relations.constraints or relations.dimensions)
-        ):
-            if len(relations.lines) != len(ids):
-                raise ModelError(
-                    "SolidCraft Sketch relations do not match polygon segments"
-                )
-            for constraint in relations.constraints:
-                commands.append(
-                    _command(
-                        "sketch.constraint.horizontal_vertical",
-                        line=ids[constraint.line],
-                        mode=constraint.orientation,
-                    )
-                )
-            for dimension in relations.dimensions:
-                commands.append(
-                    _command(
-                        "sketch.dimension",
-                        entities=[ids[dimension.line]],
-                        value=command_value(dimension.value),
-                    )
-                )
-        return commands
 
     if not isinstance(profile, SlotProfileIR):
         raise ModelError(
