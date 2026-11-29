@@ -121,7 +121,7 @@ def _mitcad_offset_plane(
     ], {"ref": f"{binding}.uid"}
 
 
-def _mitcad_sketch_plane(plane: PlaneIR):
+def _mitcad_sketch_plane(plane: PlaneIR, *, binding: str = "plane"):
     """Lower PlaneIR through the shared principal-plane transport."""
     offset = _principal_plane_offset(
         plane,
@@ -131,6 +131,7 @@ def _mitcad_sketch_plane(plane: PlaneIR):
         plane.orientation,
         offset,
         label="Sketch IR",
+        binding=binding,
     )
 
 
