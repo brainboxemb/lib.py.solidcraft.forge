@@ -285,6 +285,8 @@ class _FeatureScope(_FeatureHandle):
         # The outer terminal keeps the historical tagged wrapper so legacy
         # compiler paths remain compatible until Block D removes that bypass.
         source = copy(terminal)
+        object.__setattr__(terminal, "_feature_name", self.name)
+        object.__setattr__(terminal, "_feature_suppressed", self.suppressed)
         object.__setattr__(terminal, "kind", "named_feature")
         object.__setattr__(
             terminal,
@@ -1453,6 +1455,16 @@ class TypedShape(Shape):
 
     def __setattr__(self, name, value):
         raise FrozenInstanceError(f"cannot assign to field {name!r}")
+
+
+def _legacy_shape_kind(value, *kinds):
+    """Match only the bounded raw Shape compatibility representation.
+
+    Typed frontend subclasses own semantic identity through their class and
+    named attributes. Their kind/data fields are snapshots for legacy
+    consumers and must not drive new OO -> IR normalization.
+    """
+    return type(value) is Shape and value.kind in kinds
 
 
 def _shape(value):

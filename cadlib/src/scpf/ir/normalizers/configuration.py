@@ -9,7 +9,7 @@ from ...frontend.modifiers import ChamferShape, FilletShape, ShellShape
 from ...frontend.operations import BooleanShape
 from ...frontend.placement import TranslationShape
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
-from ...frontend.shape import Shape
+from ...frontend.shape import Shape, TypedShape, _legacy_shape_kind
 from ..base import BodyIR
 from ..body import BooleanIR, IRNode, LegacyShapeIR, ShellIR, TranslationIR
 from ..configuration import (
@@ -80,90 +80,108 @@ def _pattern_authored_feature_ref(
     if design is feature:
         return FeatureRefIR(path=path)
 
-    if design.kind in {"exported_feature", "named_feature"}:
-        source = (
-            design.source
-            if isinstance(design, ExportedFeatureShape)
-            else design.data[0]
-        )
+    if isinstance(design, ExportedFeatureShape):
         return _pattern_authored_feature_ref(
-            source,
+            design.source,
+            root,
+            feature,
+            path=path,
+        )
+    if _legacy_shape_kind(design, "exported_feature", "named_feature"):
+        return _pattern_authored_feature_ref(
+            design.data[0],
             root,
             feature,
             path=path,
         )
 
-    if (
-        isinstance(root, (HoleIR, PlasticFeatureIR, BooleanIR))
-        and design.kind in {"union", "difference", "intersection"}
-    ):
+    if isinstance(root, (HoleIR, PlasticFeatureIR, BooleanIR)):
         if isinstance(design, BooleanShape):
             target_shape, tool_shape = design.target, design.tool
-        else:
+        elif _legacy_shape_kind(
+            design,
+            "union",
+            "difference",
+            "intersection",
+        ):
             target_shape, tool_shape = design.data
-        while tool_shape.kind == "exported_feature":
-            tool_shape, _name = tool_shape.data
-        if feature is tool_shape:
-            return FeatureRefIR(path=path)
-        target = root.target
-        if isinstance(target, BodyIR):
-            return _pattern_authored_feature_ref(
-                target_shape,
-                target,
-                feature,
-                path=(*path, "target"),
-            )
-        return None
+        else:
+            target_shape = tool_shape = None
 
-    if (
-        isinstance(root, (ChamferIR, FilletIR, ShellIR))
-        and design.kind in {"chamfer", "fillet", "shell"}
-    ):
+        if target_shape is not None:
+            while (
+                isinstance(tool_shape, ExportedFeatureShape)
+                or _legacy_shape_kind(tool_shape, "exported_feature")
+            ):
+                tool_shape = (
+                    tool_shape.source
+                    if isinstance(tool_shape, ExportedFeatureShape)
+                    else tool_shape.data[0]
+                )
+            if feature is tool_shape:
+                return FeatureRefIR(path=path)
+            target = root.target
+            if isinstance(target, BodyIR):
+                return _pattern_authored_feature_ref(
+                    target_shape,
+                    target,
+                    feature,
+                    path=(*path, "target"),
+                )
+            return None
+
+    if isinstance(root, (ChamferIR, FilletIR, ShellIR)):
         if isinstance(design, (ChamferShape, FilletShape, ShellShape)):
             base_shape = design.source
-        else:
+        elif _legacy_shape_kind(design, "chamfer", "fillet", "shell"):
             base_shape = design.data[0]
-        return _pattern_authored_feature_ref(
-            base_shape,
-            root.base,
-            feature,
-            path=(*path, "base"),
-        )
-
-    if (
-        isinstance(root, RevolveIR)
-        and root.operation == "cut"
-        and design.kind == "difference"
-    ):
-        if isinstance(design, BooleanShape):
-            target_shape, tool_shape = design.target, design.tool
         else:
-            target_shape, tool_shape = design.data
-        if feature is tool_shape:
-            return FeatureRefIR(path=path)
-        if isinstance(root.target, BodyIR):
+            base_shape = None
+        if base_shape is not None:
             return _pattern_authored_feature_ref(
-                target_shape,
-                root.target,
+                base_shape,
+                root.base,
                 feature,
-                path=(*path, "target"),
+                path=(*path, "base"),
             )
-        return None
 
-    if (
-        isinstance(root, (RectangularPatternIR, CircularPatternIR))
-        and design.kind in {"rectangular_pattern", "circular_pattern"}
-    ):
+    if isinstance(root, RevolveIR) and root.operation == "cut":
+        if isinstance(design, BooleanShape) and design.operation == "cut":
+            target_shape, tool_shape = design.target, design.tool
+        elif _legacy_shape_kind(design, "difference"):
+            target_shape, tool_shape = design.data
+        else:
+            target_shape = tool_shape = None
+        if target_shape is not None:
+            if feature is tool_shape:
+                return FeatureRefIR(path=path)
+            if isinstance(root.target, BodyIR):
+                return _pattern_authored_feature_ref(
+                    target_shape,
+                    root.target,
+                    feature,
+                    path=(*path, "target"),
+                )
+            return None
+
+    if isinstance(root, (RectangularPatternIR, CircularPatternIR)):
         if isinstance(design, (RectangularPatternShape, CircularPatternShape)):
             original = design.source
-        else:
+        elif _legacy_shape_kind(
+            design,
+            "rectangular_pattern",
+            "circular_pattern",
+        ):
             original = design.data[0]
-        return _pattern_authored_feature_ref(
-            original,
-            root.base,
-            feature,
-            path=(*path, "base"),
-        )
+        else:
+            original = None
+        if original is not None:
+            return _pattern_authored_feature_ref(
+                original,
+                root.base,
+                feature,
+                path=(*path, "base"),
+            )
 
     return None
 
@@ -178,28 +196,35 @@ def _boolean_authored_feature_ref(
     """Map authored CSG object identity to typed semantic history roles."""
     if design is feature:
         return FeatureRefIR(path=path)
-    if design.kind in {"exported_feature", "named_feature"}:
-        source = (
-            design.source
-            if isinstance(design, ExportedFeatureShape)
-            else design.data[0]
-        )
+    if isinstance(design, ExportedFeatureShape):
         return _boolean_authored_feature_ref(
-            source,
+            design.source,
             root,
             feature,
             path=path,
         )
-    if design.kind not in {"union", "difference", "intersection"}:
-        return None
+    if _legacy_shape_kind(design, "exported_feature", "named_feature"):
+        return _boolean_authored_feature_ref(
+            design.data[0],
+            root,
+            feature,
+            path=path,
+        )
 
     if isinstance(design, BooleanShape):
         target_shape, tool_shape = design.target, design.tool
-    else:
+    elif _legacy_shape_kind(
+        design,
+        "union",
+        "difference",
+        "intersection",
+    ):
         target_shape, tool_shape = design.data
+    else:
+        return None
+
     if feature is tool_shape:
         return FeatureRefIR(path=(*path, "tool"))
-
     if feature is target_shape and isinstance(root.target, BodyIR):
         return FeatureRefIR(path=(*path, "target"))
 
@@ -234,44 +259,42 @@ def _configuration_feature_ref(
     if feature is design and isinstance(root, BodyIR):
         return FeatureRefIR(path=("root",))
 
-    if isinstance(root, TranslationIR) and design.kind == "translated":
+    if isinstance(root, TranslationIR):
         if isinstance(design, TranslationShape):
             child = design.source
+        elif _legacy_shape_kind(design, "translated"):
+            child = design.data[0]
         else:
-            child, _offset = design.data
-        reference = _configuration_feature_ref(
-            child,
-            feature,
-            root.body,
-        )
-        translated = FeatureRefIR(
-            path=("root", "body", *reference.path[1:]),
-        )
-        resolve_feature_ref(root, translated)
-        return translated
-
-    # Keep the already-qualified #424 authored Revolve-cut identity stable: the
-    # source tool becomes the semantic root feature rather than a Boolean tool.
-    if (
-        isinstance(root, RevolveIR)
-        and root.operation == "cut"
-        and design.kind == "difference"
-    ):
-        if isinstance(design, BooleanShape):
-            authored_tool = design.tool
-        else:
-            _target, authored_tool = design.data
-        if feature is not authored_tool:
-            raise ValueError(
-                "suppression feature is not the authored root Revolve feature"
+            child = None
+        if child is not None:
+            reference = _configuration_feature_ref(
+                child,
+                feature,
+                root.body,
             )
-        return FeatureRefIR(path=("root",))
+            translated = FeatureRefIR(
+                path=("root", "body", *reference.path[1:]),
+            )
+            resolve_feature_ref(root, translated)
+            return translated
+
+    if isinstance(root, RevolveIR) and root.operation == "cut":
+        if isinstance(design, BooleanShape) and design.operation == "cut":
+            authored_tool = design.tool
+        elif _legacy_shape_kind(design, "difference"):
+            authored_tool = design.data[1]
+        else:
+            authored_tool = None
+        if authored_tool is not None:
+            if feature is not authored_tool:
+                raise ValueError(
+                    "suppression feature is not the authored root Revolve feature"
+                )
+            return FeatureRefIR(path=("root",))
 
     if isinstance(root, BooleanIR):
         reference = _boolean_authored_feature_ref(design, root, feature)
         if reference is not None:
-            # Resolve immediately so malformed semantic paths fail during
-            # frontend normalization rather than in a backend.
             resolve_feature_ref(root, reference)
             return reference
         raise ValueError(
@@ -439,8 +462,9 @@ def _named_feature_ir(design: Shape, root: IRNode) -> tuple[NamedFeatureIR, ...]
 
     def visit(value):
         if isinstance(value, Shape):
-            if value.kind == "named_feature":
-                _source, name, suppressed = value.data
+            name = getattr(value, "_feature_name", None)
+            suppressed = getattr(value, "_feature_suppressed", None)
+            if isinstance(name, str) and isinstance(suppressed, bool):
                 reference = _configuration_feature_ref(
                     design,
                     value,
@@ -453,9 +477,44 @@ def _named_feature_ir(design: Shape, root: IRNode) -> tuple[NamedFeatureIR, ...]
                         suppressed=suppressed,
                     )
                 )
-                visit(value.data[0])
+
+            if isinstance(value, TypedShape):
+                for attribute, item in vars(value).items():
+                    if attribute in {
+                        "kind",
+                        "data",
+                        "_configuration",
+                        "_feature_name",
+                        "_feature_suppressed",
+                    }:
+                        continue
+                    visit(item)
                 return
+
+            if _legacy_shape_kind(value, "named_feature"):
+                source, legacy_name, legacy_suppressed = value.data
+                reference = _configuration_feature_ref(
+                    design,
+                    value,
+                    root,
+                )
+                found.append(
+                    NamedFeatureIR(
+                        name=legacy_name,
+                        feature=reference,
+                        suppressed=legacy_suppressed,
+                    )
+                )
+                visit(source)
+                return
+
             visit(value.data)
+            return
+
+        if isinstance(value, dict):
+            for key, item in value.items():
+                visit(key)
+                visit(item)
             return
         if isinstance(value, (tuple, list)):
             for item in value:

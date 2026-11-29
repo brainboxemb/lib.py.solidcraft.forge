@@ -4,10 +4,11 @@ Private normalization module behind :mod:`scpf.ir`.
 """
 from __future__ import annotations
 
+from ...frontend.history import ExportedFeatureShape
 from ...frontend.operations import BooleanShape
 from ...frontend.placement import TranslationShape
 from ...frontend.scalars import _dim_add
-from ...frontend.shape import Shape
+from ...frontend.shape import Shape, _legacy_shape_kind
 from ..base import BodyIR, BoxIR, ConeIR, CylinderIR, PlacementIR, SphereIR
 from ..body import BooleanIR, IRNode, LegacyShapeIR, TranslationIR
 
@@ -30,9 +31,9 @@ def _translation_compatible_body(node: IRNode) -> bool:
 
 def _translation_ir(shape: Shape) -> TranslationIR | None:
     """Normalize current working translated primitive/CSG body semantics."""
-    if isinstance(shape, TranslationShape) and shape.kind == "translated":
+    if isinstance(shape, TranslationShape):
         child, offset = shape.source, shape.offset
-    elif shape.kind == "translated":
+    elif _legacy_shape_kind(shape, "translated"):
         child, offset = shape.data
     else:
         return None
@@ -66,10 +67,12 @@ def _normalize_node(shape: Shape) -> IRNode:
     from .sheet_metal import _portable_sheet
     from .sketch import _portable_attached_extrude, _portable_extrude
 
-    if shape.kind == "exported_feature":
+    if isinstance(shape, ExportedFeatureShape):
+        return _normalize_node(shape.source)
+    if _legacy_shape_kind(shape, "exported_feature"):
         source, _name = shape.data
         return _normalize_node(source)
-    if shape.kind == "named_feature":
+    if _legacy_shape_kind(shape, "named_feature"):
         source, _name, _suppressed = shape.data
         return _normalize_node(source)
 
@@ -85,21 +88,23 @@ def _normalize_node(shape: Shape) -> IRNode:
     if translation is not None:
         return translation
 
-    if shape.kind in {"union", "difference", "intersection"}:
-        if isinstance(shape, BooleanShape):
-            target_shape, tool_shape = shape.target, shape.tool
-            boolean_operation = shape.operation
-        else:
-            target_shape, tool_shape = shape.data
-            boolean_operation = {
-                "union": "join",
-                "difference": "cut",
-                "intersection": "intersect",
-            }[shape.kind]
+    if isinstance(shape, BooleanShape):
+        target_shape, tool_shape = shape.target, shape.tool
+        boolean_operation = shape.operation
+    elif _legacy_shape_kind(shape, "union", "difference", "intersection"):
+        target_shape, tool_shape = shape.data
+        boolean_operation = {
+            "union": "join",
+            "difference": "cut",
+            "intersection": "intersect",
+        }[shape.kind]
+    else:
+        boolean_operation = None
 
+    if boolean_operation is not None:
         # Preserve an authored subtractive Revolve as that feature rather than
         # manufacturing a new-body Revolve followed by a generic Boolean.
-        if shape.kind == "difference":
+        if boolean_operation == "cut":
             target_placement = _portable_placement(target_shape)
             if (
                 target_placement is not None
@@ -114,19 +119,19 @@ def _normalize_node(shape: Shape) -> IRNode:
                     return revolve_cut
 
         target = _normalize_node(target_shape)
-        if shape.kind in {"union", "difference"}:
+        if boolean_operation in {"join", "cut"}:
             attached_extrude = _portable_attached_extrude(
                 target,
                 target_shape,
                 tool_shape,
-                "join" if shape.kind == "union" else "cut",
+                boolean_operation,
             )
             if attached_extrude is not None:
                 return attached_extrude
             hole = _portable_hole(target, target_shape, tool_shape)
             if hole is not None:
                 return hole
-        if shape.kind == "union":
+        if boolean_operation == "join":
             plastic = _portable_plastic_feature(
                 target,
                 target_shape,
@@ -142,7 +147,12 @@ def _normalize_node(shape: Shape) -> IRNode:
                 target=target,
                 tool=tool,
             )
-        return LegacyShapeIR(shape=shape, source_kind=shape.kind)
+        source_kind = {
+            "join": "union",
+            "cut": "difference",
+            "intersect": "intersection",
+        }[boolean_operation]
+        return LegacyShapeIR(shape=shape, source_kind=source_kind)
 
     extrude = _portable_extrude(shape)
     if extrude is not None:

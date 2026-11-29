@@ -9,7 +9,7 @@ from math import isfinite
 from ...frontend.profiles import PolygonProfileShape, TextProfileShape
 from ...frontend.scalars import _dim_add, _pv as pv, parameters_in
 from ...frontend.selectors import Anchor, Depth
-from ...frontend.shape import Shape
+from ...frontend.shape import Shape, _legacy_shape_kind
 from ...frontend.sketch import (
     AttachedSketchExtrusionShape,
     ConnectedProfileShape,
@@ -236,25 +236,51 @@ def _sketch_graph_from_payload(
 
     semantic_operations = []
     for index, operation in enumerate(operations):
-        source = operation.data[0]
+        if isinstance(operation, SketchRectangularPatternShape):
+            source = operation.source
+            operation_kind = "rectangular_pattern"
+        elif isinstance(operation, SketchMirrorShape):
+            source = operation.source
+            operation_kind = "mirror"
+        elif _legacy_shape_kind(operation, "sketch_pattern_rectangular"):
+            source = operation.data[0]
+            operation_kind = "rectangular_pattern"
+        elif _legacy_shape_kind(operation, "sketch_mirror"):
+            source = operation.data[0]
+            operation_kind = "mirror"
+        else:
+            return None
+
         source_ref = references.get(id(source))
         if source_ref is None:
             return None
         try:
-            if operation.kind == "sketch_pattern_rectangular":
-                (
-                    _source,
-                    count,
-                    spacing,
-                    direction,
-                    count2,
-                    spacing2,
-                    direction2,
-                    alignment,
-                    alignment2,
-                    reversed1,
-                    reversed2,
-                ) = operation.data
+            if operation_kind == "rectangular_pattern":
+                if isinstance(operation, SketchRectangularPatternShape):
+                    count = operation.count
+                    spacing = operation.spacing
+                    direction = operation.direction
+                    count2 = operation.count2
+                    spacing2 = operation.spacing2
+                    direction2 = operation.direction2
+                    alignment = operation.alignment
+                    alignment2 = operation.alignment2
+                    reversed1 = operation.reversed
+                    reversed2 = operation.reversed2
+                else:
+                    (
+                        _source,
+                        count,
+                        spacing,
+                        direction,
+                        count2,
+                        spacing2,
+                        direction2,
+                        alignment,
+                        alignment2,
+                        reversed1,
+                        reversed2,
+                    ) = operation.data
                 semantic = SketchRectangularPatternIR(
                     source=source_ref,
                     count=count,
@@ -272,14 +298,16 @@ def _sketch_graph_from_payload(
                     reversed=reversed1,
                     reversed2=reversed2,
                 )
-            elif operation.kind == "sketch_mirror":
-                _source, axis = operation.data
+            else:
+                axis = (
+                    operation.axis
+                    if isinstance(operation, SketchMirrorShape)
+                    else operation.data[1]
+                )
                 semantic = SketchMirrorIR(
                     source=source_ref,
                     axis=axis,
                 )
-            else:
-                return None
         except (TypeError, ValueError):
             return None
         semantic_operations.append(semantic)
@@ -390,7 +418,7 @@ def _portable_extrude(shape: Shape) -> ExtrudeIR | None:
         profile_picks = shape.profile_picks
         exact_regions = shape.exact_regions
         rotation = shape.rotation
-    elif shape.kind == "sketch_base_extrusion":
+    elif _legacy_shape_kind(shape, "sketch_base_extrusion"):
         (
             sketch_name,
             plane,
@@ -448,10 +476,11 @@ def _portable_attached_extrude(
     operation: str,
 ) -> ExtrudeIR | None:
     """Normalize Sketch(on=...) extrusion over one already-typed target."""
-    if (
-        not isinstance(target, BodyIR)
-        or tool_shape.kind != "explicit_sketch_extrusion"
-        or operation not in {"join", "cut"}
+    if not isinstance(target, BodyIR) or operation not in {"join", "cut"}:
+        return None
+    if not (
+        isinstance(tool_shape, AttachedSketchExtrusionShape)
+        or _legacy_shape_kind(tool_shape, "explicit_sketch_extrusion")
     ):
         return None
 
@@ -552,14 +581,11 @@ def _sketch_chain_ir(
     offset=(0, 0),
 ) -> SketchChainIR | None:
     """Normalize authored connected Sketch paths without native curve ids."""
-    if shape.kind == "sketch_open_chain":
-        if isinstance(shape, OpenSketchChainShape):
-            sketch_name = shape.sketch_name
-            orientation = shape.plane
-            plane_offset = shape.offset
-            segments = shape.segments
-        else:
-            sketch_name, orientation, plane_offset, _start, segments = shape.data
+    if isinstance(shape, OpenSketchChainShape):
+        sketch_name = shape.sketch_name
+        orientation = shape.plane
+        plane_offset = shape.offset
+        segments = shape.segments
         if closed is True:
             return None
         plane_ir = _plane_ir(orientation, plane_offset)
@@ -568,14 +594,32 @@ def _sketch_chain_ir(
         chain_name = sketch_name
         is_closed = False
         profile_offset = (0, 0)
-    elif shape.kind == "connected_profile":
+    elif _legacy_shape_kind(shape, "sketch_open_chain"):
+        sketch_name, orientation, plane_offset, _start, segments = shape.data
+        if closed is True:
+            return None
+        plane_ir = _plane_ir(orientation, plane_offset)
+        if plane_ir is None:
+            return None
+        chain_name = sketch_name
+        is_closed = False
+        profile_offset = (0, 0)
+    elif isinstance(shape, ConnectedProfileShape):
         if closed is False or name is None:
             return None
-        segments = (
-            shape.segments
-            if isinstance(shape, ConnectedProfileShape)
-            else shape.data[1]
-        )
+        segments = shape.segments
+        plane_ir = _plane_ir(plane) if plane is not None else None
+        if plane is not None and plane_ir is None:
+            return None
+        chain_name = name
+        is_closed = True
+        profile_offset = tuple(offset)
+        if len(profile_offset) != 2:
+            return None
+    elif _legacy_shape_kind(shape, "connected_profile"):
+        if closed is False or name is None:
+            return None
+        segments = shape.data[1]
         plane_ir = _plane_ir(plane) if plane is not None else None
         if plane is not None and plane_ir is None:
             return None
@@ -647,13 +691,10 @@ def _sketch_graph_profile_ir(
     profile_anchor,
     offset,
 ) -> SketchGraphEntityIR | None:
-    if profile.kind == "text":
+    if isinstance(profile, TextProfileShape):
         if profile_anchor is not None:
             return None
-        if isinstance(profile, TextProfileShape):
-            text, height, font = profile.text, profile.height, profile.font
-        else:
-            text, height, font = profile.data
+        text, height, font = profile.text, profile.height, profile.font
         try:
             return TextEntityIR(
                 text=text,
@@ -664,7 +705,24 @@ def _sketch_graph_profile_ir(
         except (TypeError, ValueError):
             return None
 
-    if profile.kind == "connected_profile":
+    if _legacy_shape_kind(profile, "text"):
+        if profile_anchor is not None:
+            return None
+        text, height, font = profile.data
+        try:
+            return TextEntityIR(
+                text=text,
+                height=height,
+                font=font,
+                position=tuple(offset),
+            )
+        except (TypeError, ValueError):
+            return None
+
+    if (
+        isinstance(profile, ConnectedProfileShape)
+        or _legacy_shape_kind(profile, "connected_profile")
+    ):
         if profile_anchor is not None:
             return None
         return _sketch_chain_ir(
@@ -676,12 +734,10 @@ def _sketch_graph_profile_ir(
         )
 
     semantic_plane = sketch.plane
-    if semantic_plane is None and profile.kind == "polygon":
-        semantic_plane = (
-            profile.plane
-            if isinstance(profile, PolygonProfileShape)
-            else profile.data[1]
-        )
+    if semantic_plane is None and isinstance(profile, PolygonProfileShape):
+        semantic_plane = profile.plane
+    elif semantic_plane is None and _legacy_shape_kind(profile, "polygon"):
+        semantic_plane = profile.data[1]
     if semantic_plane is None:
         semantic_plane = "XY"
     return _profile_ir_from_shape(
@@ -730,21 +786,30 @@ def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
 
     operations = []
     for index, operation in enumerate(sketch._operations):
-        source = (
-            operation.source
-            if isinstance(
-                operation,
-                (SketchRectangularPatternShape, SketchMirrorShape),
+        if isinstance(operation, SketchRectangularPatternShape):
+            source = operation.source
+            operation_kind = "rectangular_pattern"
+        elif isinstance(operation, SketchMirrorShape):
+            source = operation.source
+            operation_kind = "mirror"
+        elif _legacy_shape_kind(operation, "sketch_pattern_rectangular"):
+            source = operation.data[0]
+            operation_kind = "rectangular_pattern"
+        elif _legacy_shape_kind(operation, "sketch_mirror"):
+            source = operation.data[0]
+            operation_kind = "mirror"
+        else:
+            raise ValueError(
+                f"unsupported Sketch operation {operation.kind!r}"
             )
-            else operation.data[0]
-        )
+
         source_ref = references.get(id(source))
         if source_ref is None:
             raise ValueError(
                 "Sketch operation source has no semantic graph identity"
             )
 
-        if operation.kind == "sketch_pattern_rectangular":
+        if operation_kind == "rectangular_pattern":
             if isinstance(operation, SketchRectangularPatternShape):
                 count = operation.count
                 spacing = operation.spacing
@@ -787,7 +852,7 @@ def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
                 reversed=reversed1,
                 reversed2=reversed2,
             )
-        elif operation.kind == "sketch_mirror":
+        else:
             axis = (
                 operation.axis
                 if isinstance(operation, SketchMirrorShape)
@@ -796,10 +861,6 @@ def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
             semantic = SketchMirrorIR(
                 source=source_ref,
                 axis=axis,
-            )
-        else:
-            raise ValueError(
-                f"unsupported Sketch operation {operation.kind!r}"
             )
 
         operations.append(semantic)
@@ -813,3 +874,4 @@ def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
         open_chains=tuple(open_chains),
         operations=tuple(operations),
     )
+

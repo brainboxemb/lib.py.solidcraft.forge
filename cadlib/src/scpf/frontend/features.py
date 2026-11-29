@@ -131,8 +131,6 @@ class RestFeatureShape(TypedShape):
 
 def _hole_spec(feature):
     """Return Hole-family data by meaning instead of tuple position."""
-    if not isinstance(feature, Shape) or feature.kind != "hole":
-        raise TypeError("expected Hole-family feature")
     if isinstance(feature, HoleFeatureShape):
         return {
             "type": feature.hole_type,
@@ -149,6 +147,8 @@ def _hole_spec(feature):
             "modeled": feature.modeled,
             "ease_out": feature.ease_out,
         }
+    if type(feature) is not Shape or feature.kind != "hole":
+        raise TypeError("expected Hole-family feature")
     return dict(zip(_HOLE_FIELDS, feature.data))
 
 def _validate_hole_direction(direction):
