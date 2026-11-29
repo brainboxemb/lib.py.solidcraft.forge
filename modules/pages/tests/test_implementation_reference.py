@@ -35,6 +35,11 @@ class ImplementationReferenceTests(unittest.TestCase):
             encoding="utf-8",
         )
         emitted = command if emitted_command is None else emitted_command
+        emit_line = (
+            f"    return _command(\\"{emitted}\\", taper=-1)\n"
+            if emit_required_parameter
+            else f"    return _command(\\"{emitted}\\")\n"
+        )
         (backend / "operations.py").write_text(
             "def _command(name, **params):\n"
             "    return {\\"command\\": name, \\"params\\": params}\n\n"
@@ -47,11 +52,7 @@ class ImplementationReferenceTests(unittest.TestCase):
             f"    @scpf.command {command} requires={requires}\n"
             "    @scpf.reason Native feature preserves editable intent.\n"
             '    """\n'
-            (
-                f"    return _command(\\"{emitted}\\", taper=-1)\n"
-                if emit_required_parameter
-                else f"    return _command(\\"{emitted}\\")\n"
-            ),
+            + emit_line,
             encoding="utf-8",
         )
 
