@@ -1,12 +1,11 @@
 schema: 1
-branch: issue/771-mitcad-rectangle-extrude
+branch: issue/775-mitcad-top-attached-extrude
 modules: [ci]
 library: true
 library_tests:
   - backends/mitcad/test_operations.py
+  - replay/test_mitcad.py
 models:
-  - circle-negative-extrude
-  - extrude-boolean-stepped
-  - rectangle-extrude
+  - round-top-sketch
 api_probes: []
 tasks: [test]
