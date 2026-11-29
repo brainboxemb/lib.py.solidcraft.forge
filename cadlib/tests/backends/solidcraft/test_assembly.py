@@ -2,12 +2,28 @@
 from dataclasses import replace
 import unittest
 
-from scpf.assembly_ir import AssemblyIR
+from scpf import Anchor, AnchorFrame, Box, Placement, component
+from scpf.assembly_ir import AssemblyIR, normalize_assembly
 from scpf.backends import get_backend
 from scpf.backends.solidcraft.assembly import compile_configured_ir, compile_ir
 from scpf.ir import ParameterDriveIR, dumps_semantic_design
 
 from .._support import persisted_design
+
+
+@component
+class RotatedAnchorBlock:
+    def build(self):
+        return Box(40, 20, 10, anchor=Anchor.BOTTOM)
+
+    def anchors(self):
+        return {
+            "mount": AnchorFrame(
+                origin=(20, 0, 5),
+                z=(1, 0, 0),
+                x=(0, 0, 1),
+            ),
+        }
 
 
 class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
@@ -86,6 +102,55 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
         )
         self.assertEqual(commands[-1]["command"], "config.table")
 
+
+    def test_rotated_anchorframe_attachment_uses_native_origin_before_move(self):
+        parent = RotatedAnchorBlock(name="parent")
+        child = RotatedAnchorBlock(
+            name="child",
+            placement=Placement(
+                x=60,
+                rotation=((0, 0, 1), 90),
+            ),
+        ).attach(
+            parent,
+            parent="mount",
+            child="mount",
+        )
+
+        design = normalize_assembly(parent + child)
+        document = compile_ir(design, "RotatedAnchorAttachment")
+        commands = document["commands"]
+
+        origin_index = next(
+            index for index, row in enumerate(commands)
+            if row["command"] == "joint.origin"
+        )
+        move_index = next(
+            index for index, row in enumerate(commands)
+            if row["command"] == "occurrence.move"
+            and row["params"].get("axis") == [0.0, 0.0, 1.0]
+        )
+        joint_index = next(
+            index for index, row in enumerate(commands)
+            if row["command"] == "joint.create"
+        )
+
+        self.assertLess(origin_index, move_index)
+        self.assertLess(move_index, joint_index)
+        origin = commands[origin_index]
+        self.assertEqual(origin["params"]["point"], [20, 0, 5])
+        self.assertEqual(origin["params"]["z"], [1, 0, 0])
+        self.assertEqual(origin["params"]["x"], [0, 0, 1])
+
+        move = commands[move_index]
+        self.assertEqual(move["params"]["translate"], [60, 0, 0])
+        self.assertEqual(move["params"]["angle"], "90 deg")
+
+        joint = commands[joint_index]
+        self.assertEqual(
+            joint["params"]["b"],
+            "__scpf_rotated_attach_1_child",
+        )
 
     def test_configured_assembly_drive_lowers_from_semantic_ir(self):
         design = persisted_design("configured_assembly")
