@@ -8,6 +8,7 @@
     "assembly-owned-anchor",
     "asymmetric-chamfer",
     "attach-angle",
+    "attached-circle-through-all",
     "attached-through-all",
     "bracket",
     "circle-negative-extrude",
@@ -185,6 +186,17 @@
         "build123d",
         "pythonscad",
         "pybosl2"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
+      "id": "attached-circle-through-all",
+      "implementations": [
+        "scpf",
+        "scpf-mitcad"
       ],
       "primary": "scpf",
       "purpose": [
@@ -896,6 +908,7 @@
     "assembly-owned-anchor",
     "asymmetric-chamfer",
     "attach-angle",
+    "attached-circle-through-all",
     "attached-through-all",
     "bracket",
     "circle-negative-extrude",
@@ -952,5 +965,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "b6486fd51ed4ada165d82e6d802907af7a2fa284"
+  "source_sha": "f62bf9cb4a3847294383e32bbe0fa7bfed61185d"
 }

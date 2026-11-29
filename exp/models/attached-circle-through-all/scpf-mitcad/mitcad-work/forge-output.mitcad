@@ -1,0 +1,158 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "disc_diameter",
+      "expression": "60 mm",
+      "unit": "mm",
+      "value": 60.0,
+      "comment": ""
+    },
+    {
+      "name": "thickness",
+      "expression": "12 mm",
+      "unit": "mm",
+      "value": 12.0,
+      "comment": ""
+    },
+    {
+      "name": "bore_diameter",
+      "expression": "10 mm",
+      "unit": "mm",
+      "value": 10.0,
+      "comment": ""
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Disc",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "c2",
+          "type": "circle",
+          "center": "p1",
+          "radius": 30.0
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "k1",
+          "type": "diameter",
+          "curve": "c2",
+          "value": "disc_diameter"
+        }
+      ]
+    },
+    {
+      "uid": "F2",
+      "name": "AttachedCircleThroughAllBase",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F1",
+          "region": "r{c2}"
+        }
+      ],
+      "extent": {
+        "type": "distance",
+        "distance": "thickness"
+      },
+      "operation": "new_body"
+    },
+    {
+      "uid": "F3",
+      "name": "Bore",
+      "component": "C1",
+      "type": "sketch",
+      "plane": {
+        "face": "F2:end(r{c2})",
+        "body": "F2.b0"
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "c2",
+          "type": "circle",
+          "center": "p1",
+          "radius": 5.0
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "k1",
+          "type": "diameter",
+          "curve": "c2",
+          "value": "bore_diameter"
+        }
+      ]
+    },
+    {
+      "uid": "F4",
+      "name": "AttachedCircleThroughAll",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F3",
+          "region": "r{c2}"
+        }
+      ],
+      "extent": {
+        "type": "through_all"
+      },
+      "flip": true,
+      "operation": "cut",
+      "participants": [
+        "F2.b0"
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F2.b0",
+      "name": "Body1"
+    }
+  ]
+}

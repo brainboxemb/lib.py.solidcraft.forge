@@ -1,0 +1,84 @@
+{
+  "checks": [
+    {
+      "artifacts": [],
+      "error": null,
+      "evidence": {
+        "bounds": {
+          "actual_max": [
+            30.0,
+            30.0,
+            12.0
+          ],
+          "actual_min": [
+            -30.0,
+            -30.0,
+            0.0
+          ],
+          "expected_max": [
+            30.0,
+            30.0,
+            12.0
+          ],
+          "expected_min": [
+            -30.0,
+            -30.0,
+            0.0
+          ],
+          "max_delta_mm": 0.0,
+          "pass": true,
+          "tolerance_mm": 0.25
+        },
+        "surface_distance_probes": [
+          {
+            "actual_mm": 4.989294534830173,
+            "delta_mm": 0.010705465169826844,
+            "expected_mm": 5.0,
+            "label": "concentric through bore",
+            "pass": true,
+            "point": [
+              0.0,
+              0.0,
+              6.0
+            ],
+            "tolerance_mm": 0.3
+          },
+          {
+            "actual_mm": 0.9995065565177667,
+            "delta_mm": 0.0004934434822333467,
+            "expected_mm": 1.0,
+            "label": "outer cylindrical wall",
+            "pass": true,
+            "point": [
+              29.0,
+              0.0,
+              6.0
+            ],
+            "tolerance_mm": 0.3
+          }
+        ],
+        "volume": {
+          "actual_mm3": 32967.09212950511,
+          "delta_mm3": 19.63073318771785,
+          "expected_mm3": 32986.722862692826,
+          "pass": true,
+          "tolerance_mm3": 30.0
+        },
+        "watertight": {
+          "actual": true,
+          "expected": true,
+          "pass": true
+        }
+      },
+      "id": "geometry",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/attached-circle-through-all/scpf-mitcad/model.stl",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "attached-circle-through-all-scpf-mitcad-geometry"
+}

@@ -1,0 +1,137 @@
+{
+  "format": "scpf-replay-log",
+  "version": 1,
+  "replay_sha256": "8ed54b3146d0f7062095b285dc2e6432f7d2134ec5a7b34777fb1e9520c48120",
+  "variables": {
+    "$face_point_1": [
+      3.0591364091608484,
+      -15.422203443100479,
+      12.0
+    ],
+    "$face_index_1": 1
+  },
+  "commands": [
+    {
+      "index": 0,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "disc_diameter",
+        "expression": "60",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 1,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "thickness",
+        "expression": "12",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 2,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "bore_diameter",
+        "expression": "10",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 3,
+      "command": "sketch.create",
+      "resolved_params": {
+        "name": "Disc",
+        "plane": "XY"
+      }
+    },
+    {
+      "index": 4,
+      "command": "sketch.circle.center",
+      "resolved_params": {
+        "center": [
+          0,
+          0
+        ],
+        "diameter": "disc_diameter"
+      }
+    },
+    {
+      "index": 5,
+      "command": "sketch.finish",
+      "resolved_params": {}
+    },
+    {
+      "index": 6,
+      "command": "solid.extrude",
+      "resolved_params": {
+        "direction": "positive",
+        "body_name": "AttachedCircleThroughAll",
+        "distance": "thickness"
+      }
+    },
+    {
+      "index": 7,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "AttachedCircleThroughAll"
+      },
+      "bindings": {
+        "$face_point_1": [
+          3.0591364091608484,
+          -15.422203443100479,
+          12.0
+        ],
+        "$face_index_1": 1
+      }
+    },
+    {
+      "index": 8,
+      "command": "sketch.create",
+      "resolved_params": {
+        "plane": {
+          "face": [
+            3.0591364091608484,
+            -15.422203443100479,
+            12.0
+          ],
+          "body": "AttachedCircleThroughAll",
+          "index": 1
+        },
+        "project_edges": false,
+        "name": "Bore"
+      }
+    },
+    {
+      "index": 9,
+      "command": "sketch.circle.center",
+      "resolved_params": {
+        "center": [
+          0,
+          0
+        ],
+        "diameter": "bore_diameter"
+      }
+    },
+    {
+      "index": 10,
+      "command": "sketch.finish",
+      "resolved_params": {}
+    },
+    {
+      "index": 11,
+      "command": "solid.extrude",
+      "resolved_params": {
+        "direction": "negative",
+        "operation": "cut",
+        "targets": [
+          "AttachedCircleThroughAll"
+        ],
+        "name": "Bore",
+        "through_all": true
+      }
+    }
+  ],
+  "completed": 12
+}

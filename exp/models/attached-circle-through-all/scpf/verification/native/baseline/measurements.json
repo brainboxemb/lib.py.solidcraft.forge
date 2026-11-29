@@ -1,0 +1,166 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 8136.724972797563,
+      "bbox": {
+        "max": [
+          30.0,
+          30.0,
+          12.0
+        ],
+        "min": [
+          -30.0,
+          -30.0,
+          -1.3405868857607827e-31
+        ]
+      },
+      "center_of_mass": [
+        -7.127355715339801e-17,
+        -1.0692455665858776e-15,
+        6.0
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 6,
+      "face_types": {
+        "cylinder": 2,
+        "plane": 2
+      },
+      "faces": 4,
+      "kernel": {
+        "edges": 6,
+        "faces": 4,
+        "shells": 1,
+        "vertices": 4
+      },
+      "mass_g": 42.55287249287375,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "AttachedCircleThroughAll",
+      "notes": [],
+      "vertices": 4,
+      "volume_mm3": 32986.722862692826
+    }
+  ],
+  "body_count": 1,
+  "params": [
+    {
+      "comment": "",
+      "error": null,
+      "expression": "60",
+      "model": false,
+      "name": "disc_diameter",
+      "unit": "mm",
+      "value": 60.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "12",
+      "model": false,
+      "name": "thickness",
+      "unit": "mm",
+      "value": 12.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "10",
+      "model": false,
+      "name": "bore_diameter",
+      "unit": "mm",
+      "value": 10.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "disc_diameter",
+      "model": true,
+      "name": "d1",
+      "unit": "mm",
+      "value": 60.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "bore_diameter",
+      "model": true,
+      "name": "d3",
+      "unit": "mm",
+      "value": 10.0
+    }
+  ],
+  "sketches": [
+    {
+      "curves": 1,
+      "dof": 0,
+      "id": 1,
+      "name": "Disc",
+      "profiles": 1,
+      "status": "solved",
+      "visible": false,
+      "wires_ok": true
+    },
+    {
+      "curves": 1,
+      "dof": 0,
+      "id": 3,
+      "name": "Bore",
+      "profiles": 1,
+      "status": "solved",
+      "visible": false,
+      "wires_ok": true
+    }
+  ],
+  "timeline": [
+    {
+      "error": null,
+      "id": 1,
+      "ms": 0.112079,
+      "name": "Disc",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "Sketch",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 2,
+      "ms": 46.497464,
+      "name": "Extrude1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "ExtrudeFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 3,
+      "ms": 0.078426,
+      "name": "Bore",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "Sketch",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 4,
+      "ms": 65.68286900000001,
+      "name": "Bore",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "ExtrudeFeature",
+      "warning": null
+    }
+  ],
+  "total": {
+    "area_mm2": 8136.724972797563,
+    "edges": 6,
+    "faces": 4,
+    "mass_g": 42.55287249287375,
+    "open_bodies_skipped": 0,
+    "vertices": 4,
+    "volume_mm3": 32986.722862692826
+  }
+}

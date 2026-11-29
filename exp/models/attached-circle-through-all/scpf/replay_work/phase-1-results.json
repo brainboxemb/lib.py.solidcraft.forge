@@ -1,0 +1,155 @@
+[
+  {
+    "display_value": 60.0,
+    "name": "disc_diameter",
+    "unit": "mm",
+    "value": 60.0
+  },
+  {
+    "display_value": 12.0,
+    "name": "thickness",
+    "unit": "mm",
+    "value": 12.0
+  },
+  {
+    "display_value": 10.0,
+    "name": "bore_diameter",
+    "unit": "mm",
+    "value": 10.0
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "name": "Disc",
+    "projected": null,
+    "sketch": 1,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [
+      "k1",
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "c1"
+      ],
+      "dimensions": [
+        "k1"
+      ],
+      "points": [
+        "c1.center"
+      ]
+    },
+    "curves": [
+      "c1"
+    ],
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 1
+  },
+  {
+    "bodies": [
+      "AttachedCircleThroughAll"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "AttachedCircleThroughAll"
+    ],
+    "feature": 2,
+    "ms": 46.497464,
+    "name": "Extrude1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "body": "AttachedCircleThroughAll",
+    "faces": [
+      {
+        "area": 2258.292654805663,
+        "centroid": [
+          -3.0205165166619913e-15,
+          4.70697157179827e-15,
+          6.0
+        ],
+        "cylinder": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "radius": 30.0
+        },
+        "exact": true,
+        "index": 0,
+        "name": "F2:side:c1",
+        "plane_normal": null,
+        "point": [
+          -22.026968032842156,
+          -20.36695066228987,
+          7.173902627039848
+        ]
+      },
+      {
+        "area": 2809.189874970544,
+        "centroid": [
+          -1.0522100364586464e-15,
+          -1.2950277371798726e-15,
+          12.000000000000002
+        ],
+        "exact": true,
+        "index": 1,
+        "name": "F2:top",
+        "plane_normal": [
+          0.0,
+          -0.0,
+          1.0
+        ],
+        "point": [
+          3.0591364091608484,
+          -15.422203443100479,
+          12.0
+        ]
+      },
+      {
+        "area": 2809.1898749705433,
+        "centroid": [
+          -1.8211327554091963e-15,
+          -8.093923357374206e-16,
+          0.0
+        ],
+        "exact": true,
+        "index": 2,
+        "name": "F2:start",
+        "plane_normal": [
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "point": [
+          -10.229783455441927,
+          6.185488046999463,
+          0.0
+        ]
+      }
+    ]
+  }
+]

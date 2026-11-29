@@ -1,0 +1,60 @@
+[
+  {
+    "attachment": "exact_face",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "name": "Bore",
+    "projected": null,
+    "sketch": 3,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [
+      "k1",
+      "k2"
+    ],
+    "created": {
+      "constraints": [
+        "k2"
+      ],
+      "curves": [
+        "c1"
+      ],
+      "dimensions": [
+        "k1"
+      ],
+      "points": [
+        "c1.center"
+      ]
+    },
+    "curves": [
+      "c1"
+    ],
+    "sketch": {
+      "dof": 0,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 3
+  },
+  {
+    "bodies": [
+      "AttachedCircleThroughAll"
+    ],
+    "changed_bodies": [
+      "AttachedCircleThroughAll"
+    ],
+    "created_bodies": [],
+    "feature": 4,
+    "ms": 65.68286900000001,
+    "name": "Bore",
+    "removed_bodies": [],
+    "warning": null
+  }
+]

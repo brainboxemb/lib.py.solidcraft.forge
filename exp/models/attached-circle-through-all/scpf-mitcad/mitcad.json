@@ -1,0 +1,175 @@
+{
+  "backend": "mitcad",
+  "commands": [
+    {
+      "cmd": "add_parameter",
+      "name": "disc_diameter",
+      "unit": "mm",
+      "value": 60.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "thickness",
+      "unit": "mm",
+      "value": 12.0
+    },
+    {
+      "cmd": "add_parameter",
+      "name": "bore_diameter",
+      "unit": "mm",
+      "value": 10.0
+    },
+    {
+      "as": "csg_sk_root_target",
+      "cmd": "add_feature",
+      "def": {
+        "constraints": [],
+        "dimensions": [
+          {
+            "curve": "c2",
+            "id": "k1",
+            "type": "diameter",
+            "value": "disc_diameter"
+          }
+        ],
+        "entities": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "fixed": true,
+            "id": "p1",
+            "type": "point"
+          },
+          {
+            "center": "p1",
+            "id": "c2",
+            "radius": 30.0,
+            "type": "circle"
+          }
+        ],
+        "plane": "xy",
+        "type": "sketch"
+      },
+      "name": "Disc"
+    },
+    {
+      "cmd": "add_feature",
+      "def": {
+        "extent": {
+          "distance": "thickness",
+          "type": "distance"
+        },
+        "flip": false,
+        "operation": "new_body",
+        "participants": [],
+        "profiles": [
+          {
+            "point": [
+              0,
+              0
+            ],
+            "sketch": {
+              "ref": "csg_sk_root_target.uid"
+            }
+          }
+        ],
+        "type": "extrude"
+      },
+      "name": "AttachedCircleThroughAllBase"
+    }
+  ],
+  "format": "scpf-mitcad",
+  "replay": [
+    {
+      "bind_face": {
+        "body": "body",
+        "face": {
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "normal_tolerance": 1e-06,
+          "surface": "plane"
+        },
+        "name": "support_face"
+      },
+      "bind_single_body": "body",
+      "commands": [
+        {
+          "as": "attached_sk",
+          "cmd": "add_feature",
+          "def": {
+            "constraints": [],
+            "dimensions": [
+              {
+                "curve": "c2",
+                "id": "k1",
+                "type": "diameter",
+                "value": "bore_diameter"
+              }
+            ],
+            "entities": [
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "fixed": true,
+                "id": "p1",
+                "type": "point"
+              },
+              {
+                "center": "p1",
+                "id": "c2",
+                "radius": 5.0,
+                "type": "circle"
+              }
+            ],
+            "plane": {
+              "body": {
+                "$mitcad_bind": "body"
+              },
+              "face": {
+                "$mitcad_bind": "support_face"
+              }
+            },
+            "type": "sketch"
+          },
+          "name": "Bore"
+        },
+        {
+          "cmd": "add_feature",
+          "def": {
+            "extent": {
+              "type": "through_all"
+            },
+            "flip": true,
+            "operation": "cut",
+            "participants": [
+              {
+                "$mitcad_bind": "body"
+              }
+            ],
+            "profiles": [
+              {
+                "point": [
+                  0,
+                  0
+                ],
+                "sketch": {
+                  "ref": "attached_sk.uid"
+                }
+              }
+            ],
+            "type": "extrude"
+          },
+          "name": "AttachedCircleThroughAll"
+        }
+      ]
+    }
+  ],
+  "version": 1
+}
