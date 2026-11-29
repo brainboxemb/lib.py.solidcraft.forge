@@ -1,7 +1,7 @@
 {
   "format": "scpf-replay-log",
   "version": 1,
-  "replay_sha256": "94a374912331219f36e1c0f8aae7a78b08cf1000e97faf3efd69301f8a2d84af",
+  "replay_sha256": "cc634c594c41811216d2724691956b4002958b0762b9047f8af825f6d096cfd9",
   "variables": {
     "$board": 2,
     "$marker": 5
@@ -77,8 +77,8 @@
         "width": 10.0,
         "height": 10.0,
         "center": [
-          0.0,
-          0.0,
+          0,
+          0,
           -5.0
         ],
         "operation": "new",

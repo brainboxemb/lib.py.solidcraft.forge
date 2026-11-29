@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "31w7tfsf07ht7",
+  "id": "9kxe4vf2cfs6v",
   "language": "en",
   "line_group": "0.5",
   "name": "Compact Sample Plate Drawing",
@@ -25,14 +25,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "b5a0a7nh3ctmg"
+        "source": "cf48bhc7fyn41"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "dkxm07e39y9e8",
+      "id": "5c94yhf9b2y89",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -524,7 +524,15 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "4dxczbpjsep7y",
+          "id": "2dms2h6ns3ps2",
+          "kind": "base",
+          "label": "Iso front right",
+          "notes": []
+        },
+        {
+          "balloons": [],
+          "dimensions": [],
+          "id": "7ykhmsajxywvq",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -532,37 +540,29 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "23w51np1jwx2j",
-          "kind": "projected",
-          "label": "Right of Front",
-          "notes": [],
-          "parent": "4dxczbpjsep7y",
-          "side": "right"
-        },
-        {
-          "balloons": [],
-          "dimensions": [],
-          "id": "e8k4zb748fwpj",
+          "id": "2wp7na1qvwwk6",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "4dxczbpjsep7y",
+          "parent": "7ykhmsajxywvq",
           "side": "above"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "fs6xjet7g55vt",
-          "kind": "base",
-          "label": "Iso front right",
-          "notes": []
+          "id": "f6kf473q6x3b4",
+          "kind": "projected",
+          "label": "Right of Front",
+          "notes": [],
+          "parent": "7ykhmsajxywvq",
+          "side": "right"
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "b5a0a7nh3ctmg"
+      "id": "cf48bhc7fyn41"
     }
   ],
   "symbols": [],

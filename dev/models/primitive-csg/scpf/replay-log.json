@@ -1,7 +1,7 @@
 {
   "format": "scpf-replay-log",
   "version": 1,
-  "replay_sha256": "3df00f456acaaddf8257f52bb096580515300e952e3de65a7495e5cb2e21ce7d",
+  "replay_sha256": "3238978f31b1cccc85c285ce48cb4d67864384dabef07cf8439dd97aed6cf587",
   "variables": {
     "$config_name_1": "Box2",
     "$config_row_2c7bf046bc77": 5,
@@ -30,9 +30,9 @@
         "width": 30,
         "height": 20,
         "center": [
-          18.0,
-          0.0,
-          10.0
+          18,
+          0,
+          10
         ],
         "operation": "join",
         "targets": [
@@ -66,9 +66,9 @@
         "width": 50,
         "height": 30,
         "center": [
-          0.0,
-          0.0,
-          15.0
+          0,
+          0,
+          15
         ],
         "operation": "intersect",
         "targets": [
