@@ -4,7 +4,7 @@ import unittest
 from scpf.backends import get_backend
 from scpf.backends.mitcad import compile_ir
 from scpf.compiler import ModelError
-from scpf.ir import CylinderIR, ModelIR, PlacementIR
+from scpf.ir import BoxIR, CylinderIR, ModelIR, PlacementIR
 
 from .._support import fixture_json, persisted_design, persisted_model
 
@@ -24,6 +24,36 @@ class MitcadIRLoweringTests(unittest.TestCase):
                     fixture_json(fixture, "model.mitcad.json"),
                 )
                 self.assertEqual(second, first)
+
+    def test_centered_box_ir_uses_native_symmetric_height(self):
+        model = ModelIR(
+            root=PlacementIR(
+                primitive=BoxIR(40, 30, 10),
+                point=(0, 0, 0),
+                anchor=(0, 0, 0),
+                explicit=False,
+            ),
+            parameters=(),
+        )
+        feature = compile_ir(model, "CenteredBox")["commands"][-1]["def"]
+        self.assertEqual(feature["corner"], [-20.0, -15.0])
+        self.assertTrue(feature["symmetric"])
+
+    def test_axially_offset_cylinder_ir_fails_closed(self):
+        model = ModelIR(
+            root=PlacementIR(
+                primitive=CylinderIR(height=20, diameter=10, axis="Z"),
+                point=(8, -5, 3),
+                anchor=(0, 0, 0),
+                explicit=True,
+            ),
+            parameters=(),
+        )
+        with self.assertRaisesRegex(
+            ModelError,
+            "axial coordinate on the origin plane",
+        ):
+            compile_ir(model, "AxiallyOffsetCylinder")
 
     def test_cylinder_ir_lowers_without_frontend_authoring(self):
         model = ModelIR(
