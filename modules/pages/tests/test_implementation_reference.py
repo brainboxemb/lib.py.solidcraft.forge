@@ -112,8 +112,11 @@ class ImplementationReferenceTests(unittest.TestCase):
             machine = site / "static/reference/implementation.json"
             self.assertTrue(page.is_file())
             self.assertTrue(machine.is_file())
-            self.assertIn("Shape.taper", page.read_text(encoding="utf-8"))
-            self.assertIn("solid.extrude", page.read_text(encoding="utf-8"))
+            rendered = page.read_text(encoding="utf-8")
+            self.assertIn("Shape.taper", rendered)
+            self.assertIn("solid.extrude", rendered)
+            self.assertIn("Backend dependencies", rendered)
+            self.assertIn("requires taper", rendered)
             self.assertEqual(
                 json.loads(machine.read_text(encoding="utf-8"))["entries"][0]["requires"],
                 ["taper"],
