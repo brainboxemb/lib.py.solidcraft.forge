@@ -18,10 +18,10 @@ from ...core import (
     _pv as pv,
 )
 from ...frontend.modifiers import ChamferShape, FilletShape
-from ...frontend.operations import SolidTransformShape
+from ...frontend.operations import SolidTransformShape, TaperedBoxShape
 from ...frontend.sketch import SketchRevolveShape
 from ...frontend.shape import Shape, TypedShape, _legacy_shape_kind
-from ..base import BodyIR, PlacementIR
+from ..base import BodyIR, BoxIR, PlacementIR
 from ..operations import (
     AxisLineIR,
     ChamferIR,
@@ -34,6 +34,7 @@ from ..operations import (
     ProfileEdgeSetIR,
     RevolveIR,
     SolidTransformIR,
+    TaperIR,
 )
 from ..profiles import (
     CircleProfileIR,
@@ -384,6 +385,33 @@ def _portable_chamfer(shape: Shape) -> ChamferIR | None:
     except ValueError:
         return None
 
+
+
+def _portable_taper(shape: Shape) -> TaperIR | None:
+    """Normalize the public Box.taper() contract without backend geometry."""
+    if isinstance(shape, TaperedBoxShape):
+        source = shape.source
+        from_z = shape.from_z
+        inset = shape.inset
+    elif _legacy_shape_kind(shape, "tapered_box"):
+        source, from_z, inset = shape.data
+    else:
+        return None
+
+    base = _normalize_node(source)
+    if (
+        not isinstance(base, PlacementIR)
+        or not isinstance(base.primitive, BoxIR)
+    ):
+        return None
+    try:
+        return TaperIR(
+            base=base,
+            from_z=from_z,
+            inset=inset,
+        )
+    except ValueError:
+        return None
 
 
 def _portable_solid_transform(shape: Shape) -> SolidTransformIR | None:
