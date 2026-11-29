@@ -1,0 +1,15 @@
+schema: 1
+purpose: verification
+section: features
+priority: 98
+title: Extrude Boolean stepped cylinder
+tagline: Three standalone Sketch extrusions compose through native Boolean history
+description: >
+  A circular Sketch extrusion forms the base. An offset circular extrusion
+  joins the base, and a third extrusion cuts a concentric through bore.
+  Both backends consume the same SCPF source and share geometry expectations.
+parameters: Ø40 × 10 mm base; Ø20 boss to Z=20 mm; Ø8 through bore
+stages:
+  - Extrude the base circle from XY
+  - Join the boss extruded from an offset XY plane
+  - Cut the through bore using a third standalone Sketch extrusion
