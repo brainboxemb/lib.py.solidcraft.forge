@@ -111,6 +111,13 @@ def _boolean_command_plan(
         start = len(commands)
         commands.extend(target_commands)
         feature_indexes[target_path] = start + relative_feature
+    elif isinstance(node.target, ExtrudeIR):
+        target_commands = _extrude_commands(
+            node.target, f"{name}Base", path=target_path,
+        )
+        start = len(commands)
+        commands.extend(target_commands)
+        feature_indexes[target_path] = start + len(target_commands) - 1
     else:
         raise ModelError("Mitcad BooleanIR has unsupported target")
 
@@ -127,6 +134,7 @@ def _boolean_command_plan(
             node.tool,
             f"{name}{node.operation.title()}{len(commands)}",
             operation=node.operation,
+            path=tool_path,
         )
         relative_feature = len(tool_commands) - 1
     else:
@@ -175,10 +183,15 @@ def _extrude_commands(
     name: str,
     *,
     operation: str = "new_body",
+    path: tuple[str, ...] | None = None,
 ) -> list[dict]:
     """Lower semantic Sketch/Profile + Extrude IR to native Mitcad features."""
     sketch = node.sketch
-    plane_commands, native_plane = _mitcad_sketch_plane(sketch.plane)
+    sketch_binding = "sk" if path is None else "csg_sk_" + "_".join(path)
+    plane_binding = "plane" if path is None else "csg_extrude_plane_" + "_".join(path)
+    plane_commands, native_plane = _mitcad_sketch_plane(
+        sketch.plane, binding=plane_binding,
+    )
     if len(node.regions) != 1:
         raise ModelError("Mitcad Extrude IR requires one region")
 
@@ -328,7 +341,7 @@ def _extrude_commands(
         "type": "extrude",
         "profiles": [
             {
-                "sketch": {"ref": "sk.uid"},
+                "sketch": {"ref": f"{sketch_binding}.uid"},
                 "point": selector,
             }
         ],
@@ -341,7 +354,7 @@ def _extrude_commands(
         *plane_commands,
         {
             "cmd": "add_feature",
-            "as": "sk",
+            "as": sketch_binding,
             "name": sketch.name,
             "def": sketch_definition,
         },
