@@ -26,6 +26,7 @@ from ...frontend.sheet_metal import (
     SheetPerforateShape,
 )
 from ...frontend.sketch import (
+    SketchLengthDimension,
     SketchRectangularPatternShape,
     SketchRevolveShape,
 )
@@ -77,6 +78,10 @@ def _collect_parameters(value, found=None):
     """Collect named symbolic parameters in deterministic first-use order."""
     if found is None:
         found = {}
+
+    if isinstance(value, SketchLengthDimension):
+        _collect_parameters(value.value, found)
+        return found
 
     if isinstance(value, TypedShape):
         _collect_parameters(_typed_parameter_values(value), found)
@@ -317,6 +322,10 @@ def _length_parameter_names(value, found=None):
     if found is None:
         found = set()
 
+    if isinstance(value, SketchLengthDimension):
+        _length_parameter_names(value.value, found)
+        return found
+
     if isinstance(value, HoleFeatureShape):
         spec = _hole_spec(value)
         for field in (
@@ -421,6 +430,7 @@ def _length_parameter_names(value, found=None):
                 value.direction,
                 value.operations,
                 value.rotation,
+                value.dimensions,
             ),
             found,
         )

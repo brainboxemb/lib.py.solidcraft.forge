@@ -99,6 +99,41 @@ class SketchMirrorShape(TypedShape):
         super().__init__("sketch_mirror", (source, axis))
 
 
+class SketchSegmentHandle:
+    """Sketch-owned reference to one straight profile segment.
+
+    The handle carries only frontend object identity and a semantic segment
+    index. Backend/native curve ids are deliberately not part of authoring.
+    """
+
+    __slots__ = ("sketch", "profile", "index")
+
+    def __init__(self, sketch, profile, index):
+        self.sketch = sketch
+        self.profile = profile
+        self.index = index
+
+
+class SketchOrientationConstraint:
+    """Authored horizontal/vertical relation on one Sketch segment."""
+
+    __slots__ = ("segment", "orientation")
+
+    def __init__(self, segment, orientation):
+        self.segment = segment
+        self.orientation = orientation
+
+
+class SketchLengthDimension:
+    """Authored driving length on one Sketch segment."""
+
+    __slots__ = ("segment", "value")
+
+    def __init__(self, segment, value):
+        self.segment = segment
+        self.value = value
+
+
 class StandaloneSketchExtrusionShape(TypedShape):
     def __init__(
         self,
@@ -113,9 +148,13 @@ class StandaloneSketchExtrusionShape(TypedShape):
         profile_picks,
         exact_regions,
         rotation,
+        constraints=(),
+        dimensions=(),
     ):
         profiles = tuple(profiles)
         operations = tuple(operations)
+        constraints = tuple(constraints)
+        dimensions = tuple(dimensions)
         object.__setattr__(self, "sketch_name", sketch_name)
         object.__setattr__(self, "plane", plane)
         object.__setattr__(self, "origin", origin)
@@ -127,6 +166,8 @@ class StandaloneSketchExtrusionShape(TypedShape):
         object.__setattr__(self, "profile_picks", profile_picks)
         object.__setattr__(self, "exact_regions", exact_regions)
         object.__setattr__(self, "rotation", rotation)
+        object.__setattr__(self, "constraints", constraints)
+        object.__setattr__(self, "dimensions", dimensions)
         super().__init__(
             "sketch_base_extrusion",
             (
@@ -158,9 +199,13 @@ class AttachedSketchExtrusionShape(TypedShape):
         operations,
         profile_picks,
         exact_regions,
+        constraints=(),
+        dimensions=(),
     ):
         profiles = tuple(profiles)
         operations = tuple(operations)
+        constraints = tuple(constraints)
+        dimensions = tuple(dimensions)
         plane_info = tuple(plane_info)
         object.__setattr__(self, "sketch_name", sketch_name)
         object.__setattr__(self, "target", target)
@@ -172,6 +217,8 @@ class AttachedSketchExtrusionShape(TypedShape):
         object.__setattr__(self, "operations", operations)
         object.__setattr__(self, "profile_picks", profile_picks)
         object.__setattr__(self, "exact_regions", exact_regions)
+        object.__setattr__(self, "constraints", constraints)
+        object.__setattr__(self, "dimensions", dimensions)
         super().__init__(
             "explicit_sketch_extrusion",
             (
@@ -202,9 +249,13 @@ class SketchRevolveShape(TypedShape):
         direction,
         operations,
         rotation,
+        constraints=(),
+        dimensions=(),
     ):
         profiles = tuple(profiles)
         operations = tuple(operations)
+        constraints = tuple(constraints)
+        dimensions = tuple(dimensions)
         object.__setattr__(self, "sketch_name", sketch_name)
         object.__setattr__(self, "plane", plane)
         object.__setattr__(self, "origin", origin)
@@ -215,6 +266,8 @@ class SketchRevolveShape(TypedShape):
         object.__setattr__(self, "direction", direction)
         object.__setattr__(self, "operations", operations)
         object.__setattr__(self, "rotation", rotation)
+        object.__setattr__(self, "constraints", constraints)
+        object.__setattr__(self, "dimensions", dimensions)
         super().__init__(
             "sketch_base_revolve",
             (
@@ -596,6 +649,8 @@ class Sketch:
         self._profile_builders = []
         self._chain_builders = []
         self._chains = []
+        self._constraints = []
+        self._dimensions = []
         self._closed = False
         self._token = None
 
@@ -778,6 +833,87 @@ class Sketch:
             offset=tuple(offset),
         )
         return profile
+
+    def segment(self, profile, index):
+        """Return one Sketch-owned straight segment handle.
+
+        The first qualified constraint slice supports Polygon2D segments.
+        Segment i runs from point i to point (i + 1) modulo the polygon size.
+        """
+        if self._closed or self._token is None or _ACTIVE_SKETCH.get() is not self:
+            raise ValueError(
+                "Sketch segment handles must be created inside the Sketch scope"
+            )
+        if not any(row[0] is profile for row in self._profiles):
+            raise ValueError("Sketch segment profile must belong to this Sketch")
+        from .profiles import PolygonProfileShape
+        if not isinstance(profile, PolygonProfileShape):
+            raise ValueError(
+                "Sketch segment constraints currently support Polygon2D profiles"
+            )
+        if type(index) is not int or not 0 <= index < len(profile.points):
+            raise ValueError("Sketch segment index is outside the profile")
+        return SketchSegmentHandle(self, profile, index)
+
+    def _require_segment_handle(self, segment):
+        if not isinstance(segment, SketchSegmentHandle):
+            raise TypeError("Sketch constraint requires a Sketch segment handle")
+        if segment.sketch is not self:
+            raise ValueError("Sketch segment handle belongs to another Sketch")
+        if not any(row[0] is segment.profile for row in self._profiles):
+            raise ValueError("Sketch segment profile no longer belongs to this Sketch")
+        return segment
+
+    def _orient_segment(self, segment, orientation):
+        if self._closed or self._token is None or _ACTIVE_SKETCH.get() is not self:
+            raise ValueError(
+                "Sketch constraints must be authored inside the Sketch scope"
+            )
+        segment = self._require_segment_handle(segment)
+        existing = [
+            constraint for constraint in self._constraints
+            if constraint.segment.profile is segment.profile
+            and constraint.segment.index == segment.index
+        ]
+        if existing:
+            raise ValueError(
+                "Sketch segment already has an orientation constraint"
+            )
+        self._constraints.append(
+            SketchOrientationConstraint(segment, orientation)
+        )
+        return segment
+
+    def horizontal(self, segment):
+        """Constrain one Sketch segment horizontally."""
+        return self._orient_segment(segment, "horizontal")
+
+    def vertical(self, segment):
+        """Constrain one Sketch segment vertically."""
+        return self._orient_segment(segment, "vertical")
+
+    def length(self, segment, value):
+        """Add one positive driving length dimension to a Sketch segment."""
+        if self._closed or self._token is None or _ACTIVE_SKETCH.get() is not self:
+            raise ValueError(
+                "Sketch dimensions must be authored inside the Sketch scope"
+            )
+        segment = self._require_segment_handle(segment)
+        if isinstance(value, bool):
+            raise TypeError("Sketch segment length must be a CAD dimension")
+        concrete = pv(value)
+        if not isfinite(concrete) or concrete <= 0:
+            raise ValueError("Sketch segment length must be positive and finite")
+        if any(
+            dimension.segment.profile is segment.profile
+            and dimension.segment.index == segment.index
+            for dimension in self._dimensions
+        ):
+            raise ValueError(
+                "Sketch segment already has a driving length dimension"
+            )
+        self._dimensions.append(SketchLengthDimension(segment, value))
+        return segment
 
     def _require_entity_source(self, source):
         """Require one profile or sketch-operation result from this Sketch."""
@@ -1085,6 +1221,10 @@ class Sketch:
         if not isinstance(rule_name, str) or not rule_name.strip():
             raise ValueError("sheet metal rule_name must be non-empty")
 
+        if self._constraints or self._dimensions:
+            raise ValueError(
+                "Sketch constraints are not yet supported by sheet_metal()"
+            )
         from .sheet_metal import SheetBaseShape
         return SheetBaseShape(
             self.name,
@@ -1223,6 +1363,8 @@ class Sketch:
                 profile_picks,
                 exact_regions,
                 self.rotation,
+                tuple(self._constraints),
+                tuple(self._dimensions),
             )
 
         return AttachedSketchExtrusionShape(
@@ -1236,6 +1378,8 @@ class Sketch:
             tuple(self._operations),
             profile_picks,
             exact_regions,
+            tuple(self._constraints),
+            tuple(self._dimensions),
         )
 
     def revolve(
@@ -1355,6 +1499,8 @@ class Sketch:
             "symmetric" if sym else None,
             tuple(self._operations),
             self.rotation,
+            tuple(self._constraints),
+            tuple(self._dimensions),
         )
 
 

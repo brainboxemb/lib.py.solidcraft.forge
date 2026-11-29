@@ -159,6 +159,7 @@ class SketchRelationsIR:
     constraints: tuple[SketchOrientationConstraintIR, ...] = ()
     dimensions: tuple[SketchLengthDimensionIR, ...] = ()
     coordinate_dimensions: tuple[SketchCoordinateDimensionIR, ...] = ()
+    authored: bool = False
 
     def __post_init__(self):
         if (
@@ -203,6 +204,8 @@ class SketchRelationsIR:
             raise ValueError(
                 "SketchRelationsIR coordinate dimension references a missing semantic point"
             )
+        if not isinstance(self.authored, bool):
+            raise ValueError("SketchRelationsIR authored must be bool")
 
 
 @dataclass(frozen=True)

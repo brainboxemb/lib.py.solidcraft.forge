@@ -23,6 +23,7 @@ from .sketch import (
     _solidcraft_sketch_support_commands,
     _next_sketch_index,
     _solidcraft_relation_polygon_points,
+    _solidcraft_relation_commands,
     _solidcraft_dimension_sum,
     _solidcraft_profile_commands,
     _solidcraft_axis,

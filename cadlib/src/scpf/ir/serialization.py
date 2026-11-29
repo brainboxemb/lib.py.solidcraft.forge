@@ -271,6 +271,17 @@ def _encode(value, declared):
     if scalar is not None:
         return scalar
 
+    if isinstance(value, SketchRelationsIR):
+        payload = {
+            field.name: _encode(getattr(value, field.name), declared)
+            for field in fields(value)
+            if field.name != "authored" or value.authored
+        }
+        return {
+            "$type": "SketchRelationsIR",
+            "fields": payload,
+        }
+
     if isinstance(value, ConfigurationIR):
         payload = {
             field.name: _encode(getattr(value, field.name), declared)
@@ -467,6 +478,23 @@ def _decode_node(value, parameters):
             field.name: (
                 ()
                 if field.name == "drives" and field.name not in payload
+                else _decode(payload[field.name], parameters)
+            )
+            for field in fields(node_type)
+        }
+    elif node_type is SketchRelationsIR:
+        allowed = (
+            set(expected),
+            set(expected) - {"authored"},
+        )
+        if not any(set(payload) == fields_set for fields_set in allowed):
+            raise SemanticIRSerializationError(
+                "SketchRelationsIR fields must match the v1 relation contract"
+            )
+        kwargs = {
+            field.name: (
+                False
+                if field.name == "authored" and field.name not in payload
                 else _decode(payload[field.name], parameters)
             )
             for field in fields(node_type)
@@ -686,6 +714,17 @@ def _encode_design_value(value):
     if scalar is not None:
         return scalar
 
+    if isinstance(value, SketchRelationsIR):
+        payload = {
+            field.name: _encode_design_value(getattr(value, field.name))
+            for field in fields(value)
+            if field.name != "authored" or value.authored
+        }
+        return {
+            "$type": "SketchRelationsIR",
+            "fields": payload,
+        }
+
     if isinstance(value, ConfigurationIR):
         payload = {
             field.name: _encode_design_value(getattr(value, field.name))
@@ -895,6 +934,23 @@ def _decode_design_node(value):
             field.name: (
                 ()
                 if field.name == "drives" and field.name not in payload
+                else _decode_design_value(payload[field.name])
+            )
+            for field in fields(node_type)
+        }
+    elif node_type is SketchRelationsIR:
+        allowed = (
+            set(expected),
+            set(expected) - {"authored"},
+        )
+        if not any(set(payload) == fields_set for fields_set in allowed):
+            raise SemanticIRSerializationError(
+                "SketchRelationsIR fields must match the v1 relation contract"
+            )
+        kwargs = {
+            field.name: (
+                False
+                if field.name == "authored" and field.name not in payload
                 else _decode_design_value(payload[field.name])
             )
             for field in fields(node_type)

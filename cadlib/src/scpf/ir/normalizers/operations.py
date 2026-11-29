@@ -152,6 +152,8 @@ def _portable_revolve(
         direction = shape.direction
         operations = shape.operations
         rotation = shape.rotation
+        constraints = shape.constraints
+        dimensions = shape.dimensions
     elif _legacy_shape_kind(shape, "sketch_base_revolve"):
         (
             sketch_name,
@@ -165,6 +167,8 @@ def _portable_revolve(
             operations,
             rotation,
         ) = shape.data
+        constraints = ()
+        dimensions = ()
     else:
         return None
 
@@ -173,7 +177,7 @@ def _portable_revolve(
     if operations:
         return None
     if _contains_untyped_expression(
-        (profiles, angle, axis, plane_offset)
+        (profiles, angle, axis, plane_offset, constraints, dimensions)
     ):
         return None
     if direction not in (None, "symmetric"):
@@ -193,6 +197,8 @@ def _portable_revolve(
         profiles,
         operations,
         rotation,
+        constraints=constraints,
+        dimensions=dimensions,
     )
     if (
         sketch is None
