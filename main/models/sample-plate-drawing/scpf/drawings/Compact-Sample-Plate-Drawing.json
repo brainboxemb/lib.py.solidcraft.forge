@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "7pq68b88215b0",
+  "id": "0hak07r01b1vy",
   "language": "en",
   "line_group": "0.5",
   "name": "Compact Sample Plate Drawing",
@@ -25,14 +25,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "50kk6kpmhgx6c"
+        "source": "8e9dekvfpf212"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "7zpsatqe6q42s",
+      "id": "1bkb8h1d6wrzr",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -524,7 +524,15 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "79arc6vjs52dz",
+          "id": "5c9zm98c9yzmd",
+          "kind": "base",
+          "label": "Iso front right",
+          "notes": []
+        },
+        {
+          "balloons": [],
+          "dimensions": [],
+          "id": "9bcn3ywpsdrjw",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -532,37 +540,29 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "1qp7s5rfxkw1b",
+          "id": "7h333p2kdrwgk",
           "kind": "projected",
           "label": "Right of Front",
           "notes": [],
-          "parent": "79arc6vjs52dz",
+          "parent": "9bcn3ywpsdrjw",
           "side": "right"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "2wh5b1y2n30aa",
+          "id": "e4a5hys5rz6md",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "79arc6vjs52dz",
+          "parent": "9bcn3ywpsdrjw",
           "side": "above"
-        },
-        {
-          "balloons": [],
-          "dimensions": [],
-          "id": "a7836t9187ts8",
-          "kind": "base",
-          "label": "Iso front right",
-          "notes": []
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "50kk6kpmhgx6c"
+      "id": "8e9dekvfpf212"
     }
   ],
   "symbols": [],
