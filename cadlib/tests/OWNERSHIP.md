@@ -113,6 +113,7 @@ These tests may create normal OO authoring values, but stop at semantic IR:
 - `ir/test_scalars.py`
 - `ir/test_sheet_metal.py`
 - `ir/test_sketch.py`
+- `ir/test_taper.py`
 - `ir/test_sketch_constraint_persistence.py`
 - `ir/test_sketch_constraints.py`
 - `ir/test_sketch_entities.py`
@@ -188,6 +189,7 @@ These deliberately cross one or more internal owners:
 - `contracts/test_replay_contract.py`
 - `contracts/test_semantic_design_persistence.py`
 - `contracts/test_semantic_portability_inventory.py`
+- `contracts/test_taper.py`
 
 Support:
 - `contracts/_support.py`
@@ -198,13 +200,6 @@ migration gate: it executes every current physical SCPF model source through
 the normal trusted source loader and semantic normalization before any backend
 can hide a fallback. Its explicit legacy baseline may only shrink while #776
 is active; after migration it becomes a zero-legacy regression gate.
-
-One retained special case:
-
-- `contracts/test_legacy_taper.py` — **legacy guard**. It protects a
-  historical taper compatibility contract. Do not grow this into a general
-  feature test. Retire it when the real motivating taper behavior is wholly
-  owned by typed frontend/IR/backend tests and physical owner qualification.
 
 The former `contracts/compatibility/` migration-shadow directory is retired
 and must not be recreated.
