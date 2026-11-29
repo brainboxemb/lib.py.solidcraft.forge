@@ -80,6 +80,7 @@ from ...ir import (
     SketchMirrorIR,
     SketchRectangularPatternIR,
     TextEntityIR,
+    TaperIR,
     TranslationIR,
     SheetBaseIR,
     SheetContourFlangeIR,
@@ -124,6 +125,7 @@ from .operations import (
     _fillet_commands, _translated_body_ir, _boolean_commands,
     _extrude_commands, _revolve_commands, _chamfer_commands, _shell_commands,
     _solid_transform_commands,
+    _taper_commands,
 )
 from .sheet_metal import (
     _sheet_base_commands, _sheet_contour_commands, _sheet_fold_commands,
@@ -190,6 +192,9 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
 
     if isinstance(node, ExtrudeIR):
         return _extrude_commands(model, node, name)
+
+    if isinstance(node, TaperIR):
+        return _taper_commands(model, node, name)
 
     if isinstance(node, BooleanIR):
         return _boolean_commands(model, node, name)
