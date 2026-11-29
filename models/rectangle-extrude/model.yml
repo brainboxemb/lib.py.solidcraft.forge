@@ -5,12 +5,12 @@ priority: 99
 title: Rectangle extrusion
 tagline: One fixed-offset Rectangle2D Sketch becomes one native finite extrusion
 description: >
-  A rectangular profile centered at local (12, -6) mm on the XY plane is
-  extruded in positive Z. The same SCPF source proves fixed non-origin
-  RectangleProfileIR center semantics and finite ExtrudeIR lowering independently
-  in SolidCraft and Mitcad.
-parameters: 48 × 28 mm profile at local center (12, -6) mm; 8 mm extrusion
+  A rectangular profile centered by editable center_x=12 mm and center_y=-6 mm
+  on the XY plane is extruded in positive Z. The same SCPF source proves
+  parameter-driven RectangleProfileIR center semantics and finite ExtrudeIR
+  lowering independently in SolidCraft and Mitcad.
+parameters: 48 × 28 mm profile; center_x=12 mm; center_y=-6 mm; 8 mm extrusion
 stages:
-  - Create one Rectangle2D at fixed local center (12, -6) mm on XY
+  - Create one Rectangle2D at parameter-driven local center (12, -6) mm on XY
   - Preserve the rectangular sketch as native point/line solver geometry
   - Extrude the selected rectangular region by 8 mm
