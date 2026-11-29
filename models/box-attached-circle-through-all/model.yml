@@ -5,12 +5,13 @@ priority: 101
 title: Box attached circle through-all
 tagline: A TOP-attached circular Sketch cuts through a primitive Box target
 description: >
-  An 80 × 50 × 12 mm bottom-anchored Box receives a centered Ø8 mm circular
-  Sketch on its semantic TOP face. The Sketch cuts THROUGH_ALL through the Box.
+  An 80 × 50 × 12 mm bottom-anchored Box receives a Ø8 mm circular Sketch
+  shifted 15 mm in local X on its semantic TOP face. The Sketch cuts THROUGH_ALL
+  through the Box.
   SolidCraft and Mitcad consume the same SCPF source.
-parameters: 80 × 50 × 12 mm plate; Ø8 mm centered through bore
+parameters: 80 × 50 × 12 mm plate; Ø8 mm through bore at local X=15 mm
 stages:
   - Create the bottom-anchored Box target
   - Resolve the native TOP support face
-  - Attach the circular bore Sketch
+  - Attach the circular bore Sketch at local X=15 mm
   - Cut THROUGH_ALL into the bound Box body
