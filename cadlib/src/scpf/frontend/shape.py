@@ -285,6 +285,8 @@ class _FeatureScope(_FeatureHandle):
         # The outer terminal keeps the historical tagged wrapper so legacy
         # compiler paths remain compatible until Block D removes that bypass.
         source = copy(terminal)
+        object.__setattr__(terminal, "_feature_name", self.name)
+        object.__setattr__(terminal, "_feature_suppressed", self.suppressed)
         object.__setattr__(terminal, "kind", "named_feature")
         object.__setattr__(
             terminal,
