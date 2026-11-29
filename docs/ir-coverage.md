@@ -34,7 +34,7 @@ Current conservative family-level inventory:
 - legacy: **0 / 20 (0%)**
 - families with at least some typed IR: **20 / 20 (100%)**
 - physical SCPF owners on the integration candidate: **69**
-- owners with current end-to-end `scpf-mitcad` evidence: **21 / 69 (30.4%)**
+- owners with current end-to-end `scpf-mitcad` evidence: **22 / 69 (31.9%)**
 
 The family percentages are intentionally unweighted. They show migration shape,
 not effort or backend parity.
@@ -54,7 +54,7 @@ not effort or backend parity.
 | Revolve | complete | yes | partial | qualified slices | #586 reuses the complete Sketch graph for the current working standalone Revolve surface: Circle/Rectangle/RoundedRectangle/Polygon/closed connected profile, symmetric sweep and symbolic AxisLine/angle intent; Slot/Text/pattern remain outside the current Revolve compiler surface and Mitcad remains a qualified subset. |
 | Boolean body operations | complete | partial | partial | qualified slices | #581 represents join/cut/intersect as recursive BodyIR × BodyIR composition in authored order. SolidCraft retains qualified primitive/Extrude/Revolve tool lowering; #758 adds a qualified Mitcad slice where an already-supported standalone ExtrudeIR is the native Boolean tool. #767 qualifies standalone ExtrudeIR target/tool composition with path-local helper bindings through the shared `extrude-boolean-stepped` SolidCraft/Mitcad owner. Other BodyIR tool families remain backend catch-up. |
 | Topology/reference selectors | complete | yes | partial | qualified slices | #562 types the current public face-boundary, principal-parallel, cardinal direction-pair, named Polygon segment/vertex and explicit fixed-pick selector vocabulary; Mitcad support remains a backend subset. |
-| Chamfer | complete | yes | partial | qualified slices | #562 types the complete public distance/distance2/flip contract over shared EdgeSelectionIR and typed BodyIR; #832 qualifies equal-distance ChamferIR on PlacementIR(BoxIR) with ParallelEdgeSetIR("Z") / Edges.VERTICAL by reusing the existing replay-bound Z-parallel edge set. Asymmetric parallel-edge and non-Z selector variants remain backend catch-up. |
+| Chamfer | complete | yes | partial | qualified slices | #562 types the complete public distance/distance2/flip contract over shared EdgeSelectionIR and typed BodyIR; #832 qualifies equal-distance ChamferIR on PlacementIR(BoxIR) with ParallelEdgeSetIR("Z") / Edges.VERTICAL by reusing the existing replay-bound Z-parallel edge set, and #846 proves that topology-changing Chamfer history can be followed by a fresh body/TOP-face replay binding before an attached Sketch cut. Asymmetric parallel-edge, non-Z selector and broader modifier-history variants remain backend catch-up. |
 | Fillet | complete | yes | partial | qualified slices | #562 types the complete public radius + EdgeSelectionIR contract over typed BodyIR; backend support remains a separate dimension. |
 | Feature identity, suppression, configuration | complete | partial | partial | qualified slices | #615 aligns the completed semantic family with the v0.26 public frontend: final-model `.configure(...)` becomes ordered `ConfigurationIR`, reusable child identity stays `ComponentFeatureRefIR`, and scoped `feature(name, suppressed=...)` becomes backend-neutral `NamedFeatureIR` over exact `FeatureRefIR`. Backend support remains independent. |
 | Hole family | complete | yes | unsupported | no | #550 represents current public absolute/anchored Hole-family meaning through shared FeaturePlacementIR, with TOP/BOTTOM simple SolidCraft lowering and backend-unsupported anchored variants remaining typed/fail-closed. |
@@ -159,3 +159,7 @@ remains outward and is not reinterpreted as a cut.
 #832 then reuses the already-qualified `bind_parallel_edges` replay topology
 contract for equal-distance Z-parallel ChamferIR and qualifies the new
 `vertical-edge-chamfer` owner in SolidCraft and Mitcad.
+#846 then composes that qualified Chamfer history with a second replay stage,
+rebinds the resulting body and TOP face after the topology change, and qualifies
+Mitcad on the existing `top-sketch-after-chamfer` owner without carrying native
+pre-Chamfer topology identity forward.
