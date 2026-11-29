@@ -10,10 +10,14 @@ from scpf.ir import (
     ChamferIR,
     ConeIR,
     CylinderIR,
+    DirectionPairEdgeSetIR,
     ExtrudeIR,
     FaceBoundaryIR,
+    FilletIR,
     ModelIR,
+    ParallelEdgeSetIR,
     ParameterIR,
+    ProfileEdgeSetIR,
     PlacementIR,
     PlaneIR,
     RectangleProfileIR,
@@ -184,6 +188,84 @@ class MitcadOperationLoweringTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ModelError, "unsupported typed tool ExtrudeIR"):
             compile_ir(model, "ExtrudeTool")
+
+
+    def test_parallel_edge_fillet_uses_runtime_edge_binding(self):
+        radius = Parameter("radius", 2)
+        model = ModelIR(
+            root=FilletIR(
+                base=placement(BoxIR(50, 40, 20)),
+                radius=radius,
+                edges=ParallelEdgeSetIR("Z"),
+            ),
+            parameters=(ParameterIR("radius", 2),),
+        )
+        document = compile_ir(model, "Fillet")
+        stage = document["replay"][0]
+        self.assertEqual(
+            stage["bind_parallel_edges"],
+            {
+                "name": "parallel_edges",
+                "body": "body",
+                "axis": "Z",
+                "expected": 4,
+            },
+        )
+        definition = stage["commands"][0]["def"]
+        self.assertEqual(definition["type"], "fillet")
+        self.assertEqual(
+            definition["edges"],
+            {"$mitcad_bind": "parallel_edges"},
+        )
+        self.assertEqual(definition["radius"], "radius")
+
+    def test_asymmetric_face_chamfer_keeps_reference_face_and_flip(self):
+        model = ModelIR(
+            root=ChamferIR(
+                base=placement(BoxIR(60, 40, 12)),
+                distance=0.18,
+                distance2=0.65,
+                flip=True,
+                edges=FaceBoundaryIR(("top",)),
+            ),
+            parameters=(),
+        )
+        stage = compile_ir(model, "Chamfer")["replay"][0]
+        boundary = stage["bind_face_boundary_edges"]
+        self.assertEqual(boundary["face"]["normal"], [0, 0, 1])
+        self.assertEqual(boundary["face_name"], "reference_face")
+        chamfer = stage["commands"][0]["def"]["sets"][0]
+        self.assertEqual(
+            chamfer["size"],
+            {
+                "type": "two_distances",
+                "distance1": 0.18,
+                "distance2": 0.65,
+            },
+        )
+        self.assertEqual(
+            chamfer["reference_face"],
+            {"$mitcad_bind": "reference_face"},
+        )
+        self.assertTrue(chamfer["flip"])
+
+    def test_unqualified_modifier_selectors_fail_closed(self):
+        cases = (
+            ChamferIR(
+                base=placement(BoxIR(60, 40, 12)),
+                distance=1,
+                edges=DirectionPairEdgeSetIR(((-1, -1, 0),)),
+            ),
+            ChamferIR(
+                base=placement(BoxIR(60, 40, 12)),
+                distance=1,
+                edges=ProfileEdgeSetIR(("top",), "segments", "both"),
+            ),
+        )
+        for node in cases:
+            with self.subTest(selector=type(node.edges).__name__):
+                with self.assertRaises(ModelError):
+                    compile_ir(ModelIR(root=node, parameters=()), "Unsupported")
 
 if __name__ == "__main__":
     unittest.main()
