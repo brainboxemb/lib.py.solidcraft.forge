@@ -1121,7 +1121,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
     def test_attached_circle_non_top_support_fails_closed(self):
         with self.assertRaisesRegex(
             ModelError,
-            "requires positive finite join or negative TOP through-all cut semantics",
+            "requires positive finite join/cut or negative TOP through-all cut semantics",
         ):
             compile_ir(
                 ModelIR(root=attached_circle_join(parent="bottom"), parameters=()),
@@ -1131,7 +1131,7 @@ class MitcadOperationLoweringTests(unittest.TestCase):
     def test_attached_circle_negative_direction_fails_closed(self):
         with self.assertRaisesRegex(
             ModelError,
-            "requires positive finite join or negative TOP through-all cut semantics",
+            "requires positive finite join/cut or negative TOP through-all cut semantics",
         ):
             compile_ir(
                 ModelIR(root=attached_circle_join(direction="negative"), parameters=()),
