@@ -12,12 +12,14 @@ from scpf.ir import (
     PolygonProfileIR,
     RegionIR,
     RevolveIR,
+    RoundedRectangleProfileIR,
     SketchIR,
     SketchLengthDimensionIR,
     SketchLineIR,
     SketchOrientationConstraintIR,
     SketchPointIR,
     SketchRelationsIR,
+    SlotProfileIR,
 )
 
 
@@ -125,6 +127,34 @@ class MitcadSketchLoweringTests(unittest.TestCase):
         )
         with self.assertRaises(ModelError):
             compile_ir(model, "Symmetric")
+
+
+    def test_unqualified_profile_families_fail_closed(self):
+        profiles = (
+            RoundedRectangleProfileIR(20, 12, 2),
+            SlotProfileIR(
+                "center_to_center",
+                ((-8, 0), (8, 0)),
+                4,
+            ),
+        )
+        for profile in profiles:
+            with self.subTest(profile=type(profile).__name__):
+                model = ModelIR(
+                    root=RevolveIR(
+                        sketch=SketchIR(
+                            name="Unsupported",
+                            plane=PlaneIR("XZ"),
+                            profiles=(profile,),
+                        ),
+                        region=RegionIR(outer=0),
+                        axis=AxisLineIR("X"),
+                        angle=180,
+                    ),
+                    parameters=(),
+                )
+                with self.assertRaises(ModelError):
+                    compile_ir(model, "Unsupported")
 
 if __name__ == "__main__":
     unittest.main()
