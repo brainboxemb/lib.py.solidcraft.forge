@@ -9,7 +9,7 @@ description: >
   shifted 15 mm in local X on its semantic TOP face. The Sketch cuts THROUGH_ALL
   through the Box.
   SolidCraft and Mitcad consume the same SCPF source.
-parameters: 80 × 50 × 12 mm plate; Ø8 mm through bore at local X=15 mm
+parameters: 80 × 50 × 12 mm plate; Ø8 mm through bore; editable bore_x=15 mm
 stages:
   - Create the bottom-anchored Box target
   - Resolve the native TOP support face
