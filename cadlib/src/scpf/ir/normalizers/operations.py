@@ -19,7 +19,7 @@ from ...core import (
 )
 from ...frontend.modifiers import ChamferShape, FilletShape
 from ...frontend.sketch import SketchRevolveShape
-from ...frontend.shape import Shape
+from ...frontend.shape import Shape, TypedShape, _legacy_shape_kind
 from ..base import BodyIR, PlacementIR
 from ..operations import (
     AxisLineIR,
@@ -113,7 +113,13 @@ def _contains_untyped_expression(value) -> bool:
     """Return whether authored intent contains compatibility-only expression text."""
     if isinstance(value, Expression):
         return value.scalar_ir is None
-    if isinstance(value, Shape):
+    if isinstance(value, TypedShape):
+        return any(
+            _contains_untyped_expression(item)
+            for name, item in vars(value).items()
+            if name not in {"kind", "data", "_configuration"}
+        )
+    if type(value) is Shape:
         return _contains_untyped_expression(value.data)
     if isinstance(value, dict):
         return any(
@@ -144,7 +150,7 @@ def _portable_revolve(
         direction = shape.direction
         operations = shape.operations
         rotation = shape.rotation
-    elif shape.kind == "sketch_base_revolve":
+    elif _legacy_shape_kind(shape, "sketch_base_revolve"):
         (
             sketch_name,
             plane,
@@ -302,9 +308,9 @@ def _edge_selection_ir(edges) -> EdgeSelectionIR | None:
 
 def _portable_fillet(shape: Shape) -> FilletIR | None:
     """Normalize public constant-radius Fillet with shared selector semantics."""
-    if isinstance(shape, FilletShape) and shape.kind == "fillet":
+    if isinstance(shape, FilletShape):
         base_shape, radius, edges = shape.source, shape.radius, shape.edges
-    elif shape.kind == "fillet" and len(shape.data) == 3:
+    elif _legacy_shape_kind(shape, "fillet") and len(shape.data) == 3:
         base_shape, radius, edges = shape.data
     else:
         return None
@@ -331,13 +337,13 @@ def _portable_fillet(shape: Shape) -> FilletIR | None:
 
 def _portable_chamfer(shape: Shape) -> ChamferIR | None:
     """Normalize public Chamfer with the shared semantic edge vocabulary."""
-    if isinstance(shape, ChamferShape) and shape.kind == "chamfer":
+    if isinstance(shape, ChamferShape):
         base_shape = shape.source
         distance = shape.distance
         edges = shape.edges
         distance2 = shape.distance2
         flip = shape.flip
-    elif shape.kind == "chamfer":
+    elif _legacy_shape_kind(shape, "chamfer"):
         if len(shape.data) == 3:
             base_shape, distance, edges = shape.data
             distance2 = None
