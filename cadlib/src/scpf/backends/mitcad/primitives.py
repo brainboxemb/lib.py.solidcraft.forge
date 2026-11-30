@@ -10,10 +10,9 @@ from math import isfinite
 
 from ...bounds import _AxisAlignedBounds
 from ...compiler import ModelError, _require_positive
-from ...core import (
+from ...frontend.scalars import (
     Expression,
     Parameter,
-    Shape,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
@@ -22,6 +21,7 @@ from ...core import (
     number_text,
     parameters_in,
 )
+from ...frontend.shape import Shape
 from ...ir import (
     AxisLineIR,
     BooleanIR,
