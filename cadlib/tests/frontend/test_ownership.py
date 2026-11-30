@@ -253,6 +253,25 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
                 self.assertTrue(hasattr(owner, name))
                 self.assertFalse(hasattr(core, name))
 
+    def test_semantic_normalizers_do_not_import_core_compatibility_facade(self):
+        normalizer_root = (
+            Path(__file__).resolve().parents[2]
+            / "src"
+            / "scpf"
+            / "ir"
+            / "normalizers"
+        )
+        offenders = []
+        for source_path in sorted(normalizer_root.glob("*.py")):
+            tree = ast.parse(source_path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if (
+                    isinstance(node, ast.ImportFrom)
+                    and node.module == "core"
+                ):
+                    offenders.append(source_path.name)
+        self.assertEqual(offenders, [])
+
     def test_bounds_owner_has_no_frontend_or_backend_dependency(self):
         tree = ast.parse(inspect.getsource(bounds))
         violations = []
