@@ -188,6 +188,19 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
                 self.assertFalse(hasattr(shape, name))
                 self.assertFalse(hasattr(core, name))
 
+    def test_core_does_not_reexport_private_shape_internals(self):
+        names = (
+            "_shape_contains",
+            "_feature_history_step_count",
+            "_FeatureHandle",
+            "_FeatureScope",
+            "_shape",
+        )
+        for name in names:
+            with self.subTest(name=name):
+                self.assertTrue(hasattr(shape, name))
+                self.assertFalse(hasattr(core, name))
+
     def test_public_scpf_and_core_facades_export_same_objects(self):
         names = (
             "Parameter",
@@ -216,7 +229,6 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
             "_native_dependencies": scalars._native_dependencies,
             "_direction_selector": selectors._direction_selector,
             "_feature_edge_selection": selectors._feature_edge_selection,
-            "_shape": shape._shape,
             "_box_corner_from_anchor": bounds._box_corner_from_anchor,
             "_hole_spec": features._hole_spec,
         }
