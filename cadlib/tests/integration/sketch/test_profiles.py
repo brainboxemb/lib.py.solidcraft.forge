@@ -201,7 +201,7 @@ class SketchProfileTests(unittest.TestCase):
 
     def test_unpositioned_polygon_keeps_parameters_for_all_extrusion_directions(self):
         from scpf.core import Parameter, Polygon2D
-        from scpf.features import compile_features
+        from scpf import compile_model
 
         width = Parameter("opening_width", 844.0)
         trim = Parameter("glazing_wood_width", 12.0)
@@ -216,7 +216,7 @@ class SketchProfileTests(unittest.TestCase):
                         (-width / 2 + trim, trim),
                     ], plane="XZ", world=True)
                 shape = sketch.extrude(distance)
-                commands = compile_features(shape, "Strip")
+                commands = compile_model(shape, "Strip")["commands"]
                 line = next(
                     command["params"]
                     for command in commands
@@ -244,7 +244,7 @@ class SketchProfileTests(unittest.TestCase):
             edges=Edges.from_vertices("lower_left"),
         )
 
-        commands = compile_features(shape, "BackBoard")
+        commands = compile_model(shape, "BackBoard")["commands"]
         sketch = next(
             item["params"]
             for item in commands
