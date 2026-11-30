@@ -124,11 +124,16 @@ Frontend ownership follows the public authoring boundary physically:
 - frontend objects expose immutable named semantic state through concrete
   Shape subclasses; there is no second tagged Shape representation or
   TypedShape layer;
-- `scpf.core` remains a compatibility facade for existing public and internal
-  imports and must not regain unrelated implementation ownership.
+- `scpf.core` remains a compatibility export facade for historical/public
+  import names and must not become an internal service locator. Active semantic
+  IR plus SolidCraft/Mitcad backend owners import the actual frontend foundation
+  owner directly and are guarded against importing `scpf.core`.
 
 The dependency direction is scalars/selectors -> Shape base -> typed authoring
-domains -> semantic IR normalizers. Convenience methods on `Shape` use local
+domains -> semantic IR normalizers. Semantic IR and backend lowering may consume
+the existing symbolic scalar/selector foundations where their typed contracts
+require them, but those dependencies point at the owning modules rather than
+through a compatibility facade. Convenience methods on `Shape` use local
 imports to construct the appropriate typed domain object without creating eager
 module cycles.
 
