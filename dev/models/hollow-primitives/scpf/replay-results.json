@@ -15,7 +15,7 @@
       "RoundSection"
     ],
     "feature": 3,
-    "ms": 48.054676,
+    "ms": 30.612879,
     "name": "Cylinder1",
     "removed_bodies": [],
     "warning": null
@@ -183,7 +183,7 @@
     ],
     "created_bodies": [],
     "feature": 4,
-    "ms": 1196.912561,
+    "ms": 777.845684,
     "name": "Shell1",
     "removed_bodies": [],
     "warning": null
@@ -208,7 +208,7 @@
       "RectangularSection"
     ],
     "feature": 7,
-    "ms": 7.0376270000000005,
+    "ms": 4.907268999999999,
     "name": "Box1",
     "removed_bodies": [],
     "warning": null
@@ -485,8 +485,216 @@
     ],
     "created_bodies": [],
     "feature": 8,
-    "ms": 64.45924,
+    "ms": 44.590425,
     "name": "Shell2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "active": 0
+  },
+  {
+    "component": 9,
+    "grounded": false,
+    "name": "OvalSection",
+    "occurrence": 10,
+    "parent": 0
+  },
+  {
+    "attachment": "fixed",
+    "created": {
+      "constraints": [],
+      "curves": [],
+      "dimensions": [],
+      "points": []
+    },
+    "name": "d3_OvalSection__Oval tube profile",
+    "projected": null,
+    "sketch": 11,
+    "sketching_view": 1
+  },
+  {
+    "constraints": [],
+    "created": {
+      "constraints": [],
+      "curves": [
+        "e1"
+      ],
+      "dimensions": [],
+      "points": [
+        "p1",
+        "p2"
+      ]
+    },
+    "curves": [
+      "e1"
+    ],
+    "sketch": {
+      "dof": 5,
+      "solved": true
+    }
+  },
+  {
+    "profiles": 1,
+    "sketch": 11
+  },
+  {
+    "bodies": [
+      "RoundSection",
+      "RectangularSection",
+      "OvalSection"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "OvalSection"
+    ],
+    "feature": 12,
+    "ms": 30.79971,
+    "name": "Extrude1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "body": "OvalSection",
+    "faces": [
+      {
+        "area": 6371.587374764624,
+        "centroid": [
+          -4.906764756498273e-16,
+          -2.6778111071685174e-16,
+          25.00000000000009
+        ],
+        "exact": true,
+        "index": 0,
+        "name": "F12:side:e1",
+        "plane_normal": null,
+        "point": [
+          -3.4725797329815142,
+          14.808839964428975,
+          44.82812641281051
+        ]
+      },
+      {
+        "area": 1170.4957812377268,
+        "centroid": [
+          -3.6422655108183915e-16,
+          1.3354973539667435e-15,
+          50.00000000000001
+        ],
+        "exact": true,
+        "index": 1,
+        "name": "F12:top",
+        "plane_normal": [
+          0.0,
+          -0.0,
+          1.0
+        ],
+        "point": [
+          -1.940362785231835,
+          -0.8528080478489346,
+          50.0
+        ]
+      },
+      {
+        "area": 1170.4957812377268,
+        "centroid": [
+          -7.770166423079235e-16,
+          1.4569062043273566e-16,
+          0.0
+        ],
+        "exact": true,
+        "index": 2,
+        "name": "F12:start",
+        "plane_normal": [
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "point": [
+          6.071257341574868,
+          2.2748100802900053,
+          0.0
+        ]
+      }
+    ]
+  },
+  {
+    "body": "OvalSection",
+    "faces": [
+      {
+        "area": 6371.587374764624,
+        "centroid": [
+          -4.906764756498273e-16,
+          -2.6778111071685174e-16,
+          25.00000000000009
+        ],
+        "exact": true,
+        "index": 0,
+        "name": "F12:side:e1",
+        "plane_normal": null,
+        "point": [
+          -3.4725797329815142,
+          14.808839964428975,
+          44.82812641281051
+        ]
+      },
+      {
+        "area": 1170.4957812377268,
+        "centroid": [
+          -3.6422655108183915e-16,
+          1.3354973539667435e-15,
+          50.00000000000001
+        ],
+        "exact": true,
+        "index": 1,
+        "name": "F12:top",
+        "plane_normal": [
+          0.0,
+          -0.0,
+          1.0
+        ],
+        "point": [
+          -1.940362785231835,
+          -0.8528080478489346,
+          50.0
+        ]
+      },
+      {
+        "area": 1170.4957812377268,
+        "centroid": [
+          -7.770166423079235e-16,
+          1.4569062043273566e-16,
+          0.0
+        ],
+        "exact": true,
+        "index": 2,
+        "name": "F12:start",
+        "plane_normal": [
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "point": [
+          6.071257341574868,
+          2.2748100802900053,
+          0.0
+        ]
+      }
+    ]
+  },
+  {
+    "bodies": [
+      "RoundSection",
+      "RectangularSection",
+      "OvalSection"
+    ],
+    "changed_bodies": [
+      "OvalSection"
+    ],
+    "created_bodies": [],
+    "feature": 13,
+    "ms": 3596.4461290000004,
+    "name": "Shell3",
     "removed_bodies": [],
     "warning": null
   },
@@ -547,6 +755,36 @@
       ],
       [
         35.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "occurrence": 10,
+    "pending": false,
+    "transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        90.0,
         0.0,
         0.0,
         1.0

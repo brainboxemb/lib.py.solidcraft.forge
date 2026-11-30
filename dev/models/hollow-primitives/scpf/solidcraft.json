@@ -164,6 +164,107 @@
       }
     },
     {
+      "bind": {
+        "$oval": "occurrence"
+      },
+      "command": "component.create",
+      "params": {
+        "grounded": false,
+        "name": "OvalSection"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "d3_OvalSection__Oval tube profile",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.ellipse",
+      "params": {
+        "axes": false,
+        "center": [
+          0.0,
+          0.0
+        ],
+        "major": [
+          25.0,
+          0.0
+        ],
+        "minor_radius": 15.0
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "body_name": "OvalSection",
+        "direction": "positive",
+        "distance": 50
+      }
+    },
+    {
+      "bind": {
+        "$d3_OvalSection_topology_face_name_1": {
+          "field": "faces",
+          "max": "area",
+          "select": "name",
+          "where": {
+            "plane_normal": [
+              0,
+              0,
+              -1
+            ]
+          }
+        }
+      },
+      "command": "model.faces",
+      "params": {
+        "body": "OvalSection"
+      }
+    },
+    {
+      "bind": {
+        "$d3_OvalSection_topology_face_name_2": {
+          "field": "faces",
+          "max": "area",
+          "select": "name",
+          "where": {
+            "plane_normal": [
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      },
+      "command": "model.faces",
+      "params": {
+        "body": "OvalSection"
+      }
+    },
+    {
+      "command": "solid.shell",
+      "params": {
+        "body": "OvalSection",
+        "faces": [
+          "$d3_OvalSection_topology_face_name_1",
+          "$d3_OvalSection_topology_face_name_2"
+        ],
+        "thickness": 3
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
       "command": "occurrence.move",
       "params": {
         "move_grounded": true,
@@ -181,6 +282,17 @@
         "occurrence": "$rectangular",
         "translate": [
           35,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$oval",
+        "translate": [
+          90,
           0,
           0
         ]

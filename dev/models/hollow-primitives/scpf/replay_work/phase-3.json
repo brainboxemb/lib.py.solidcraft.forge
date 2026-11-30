@@ -24,26 +24,56 @@
       }
     },
     {
-      "command": "occurrence.move",
+      "command": "component.create",
       "params": {
-        "occurrence": 2,
-        "translate": [
-          -35,
-          0,
-          0
-        ],
-        "move_grounded": true
+        "name": "OvalSection",
+        "grounded": false
       }
     },
     {
-      "command": "occurrence.move",
+      "command": "sketch.create",
       "params": {
-        "occurrence": 6,
-        "translate": [
-          35,
-          0,
-          0
-        ]
+        "name": "d3_OvalSection__Oval tube profile",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.ellipse",
+      "params": {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "major": [
+          25.0,
+          0.0
+        ],
+        "minor_radius": 15.0,
+        "axes": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "direction": "positive",
+        "body_name": "OvalSection",
+        "distance": 50
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "OvalSection"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "OvalSection"
       }
     }
   ]
