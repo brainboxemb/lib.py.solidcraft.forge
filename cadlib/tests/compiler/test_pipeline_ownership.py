@@ -95,6 +95,26 @@ class SemanticPipelineOwnershipTests(unittest.TestCase):
                 offenders.append(path.relative_to(_SOURCE).as_posix())
         self.assertEqual(offenders, [])
 
+    def test_legacy_shape_compiler_owners_are_retired(self):
+        retired = (
+            _SOURCE / "compiler" / "legacy.py",
+            _SOURCE / "compiler" / "legacy_features",
+            _SOURCE / "features.py",
+            _SOURCE / "csg.py",
+            _SOURCE / "sketches.py",
+        )
+        self.assertEqual([path for path in retired if path.exists()], [])
+
+        compiler_source = (_SOURCE / "compiler" / "__init__.py").read_text(
+            encoding="utf-8"
+        )
+        configuration_source = (_SOURCE / "configurations.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("_compile_model_commands", compiler_source)
+        self.assertNotIn("compile_shape_legacy", compiler_source)
+        self.assertNotIn("_configuration_commands", configuration_source)
+
     def test_legacy_assembly_compiler_owner_is_retired(self):
         self.assertFalse(
             (_SOURCE / "compiler" / "legacy_assembly.py").exists()
