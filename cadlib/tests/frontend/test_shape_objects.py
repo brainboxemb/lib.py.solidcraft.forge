@@ -58,7 +58,7 @@ from scpf.ir import (
 )
 
 
-class TypedShapeObjectTests(unittest.TestCase):
+class ShapeObjectTests(unittest.TestCase):
     def test_boolean_and_placement_methods_return_named_objects(self):
         plate = Box(80, 50, 12, anchor=Anchor.BOTTOM)
         bore = Cylinder(d=8, h=20).at(10, 0, 0)
@@ -421,31 +421,27 @@ class TypedShapeObjectTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exactly one straight line"):
             sheet.fold(line=fold_line)
 
-    def test_kind_data_are_compatibility_snapshots_not_the_only_state(self):
+    def test_shape_objects_own_named_semantic_state_only(self):
         plate = Box(40, 30, 10)
-        cut = plate - Cylinder(d=5, h=20)
+        tool = Cylinder(d=5, h=20)
+        cut = plate - tool
 
         self.assertIsInstance(cut, BooleanShape)
-        self.assertEqual(cut.kind, "difference")
-        self.assertEqual(cut.data, (cut.target, cut.tool))
+        self.assertEqual(cut.operation, "cut")
+        self.assertIs(cut.target, plate)
+        self.assertIs(cut.tool, tool)
+        for value in (plate, tool, cut):
+            self.assertFalse(hasattr(value, "kind"))
+            self.assertFalse(hasattr(value, "data"))
 
-        # Prove semantic normalization reads the typed attributes first.
-        object.__setattr__(cut, "data", ("legacy-snapshot-is-not-authoritative",))
         root = normalize_shape(cut).root
         self.assertIsInstance(root, BooleanIR)
         self.assertEqual(root.operation, "cut")
 
-    def test_shape_methods_use_typed_state_after_snapshot_is_poisoned(self):
+    def test_shape_methods_compose_directly_from_typed_state(self):
         plate = Box(80, 50, 12, anchor=Anchor.BOTTOM)
         hole = Hole(d=5).at(0, 0, 12)
         cut = plate - hole
-
-        object.__setattr__(plate, "kind", "__snapshot__")
-        object.__setattr__(plate, "data", ("unusable",))
-        object.__setattr__(hole, "kind", "__snapshot__")
-        object.__setattr__(hole, "data", ("unusable",))
-        object.__setattr__(cut, "kind", "__snapshot__")
-        object.__setattr__(cut, "data", ("unusable",))
 
         self.assertIsInstance(
             plate.transform(translate=(1, 0, 0)),
@@ -453,7 +449,10 @@ class TypedShapeObjectTests(unittest.TestCase):
         )
         self.assertIsInstance(plate.taper(from_z=4, inset=2), TaperedBoxShape)
         self.assertIsInstance(plate.fillet(2), FilletShape)
-        self.assertIsInstance(plate.with_appearance("#112233"), AppearanceAssignmentShape)
+        self.assertIsInstance(
+            plate.with_appearance("#112233"),
+            AppearanceAssignmentShape,
+        )
         self.assertIsInstance(
             cut.rectangular_pattern(hole, count=3, spacing=15),
             RectangularPatternShape,
@@ -461,8 +460,6 @@ class TypedShapeObjectTests(unittest.TestCase):
 
         with Sketch(name="FoldLine", plane="XY") as fold_sketch:
             fold_line = fold_sketch.line(start=(-20, 0), end=(20, 0))
-        object.__setattr__(fold_line, "kind", "__snapshot__")
-        object.__setattr__(fold_line, "data", ("unusable",))
 
         with Sketch(name="BlankForTypedFacade", plane="XY") as blank:
             Rectangle2D(80, 40)
