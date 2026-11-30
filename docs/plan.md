@@ -257,16 +257,15 @@ Normal `dev` and experimental `exp` work proceed independently.
    SolidCraft 0.50.0 registry after the existing plastic qualification wave.
    #949 completed Cone/frustum, #953 typed native Torus, #957 typed Boss, #963
    explicit Lip, #1000 explicit rectangular Rest and #1004 explicit SnapFit;
-   those public paths now have current native/geometry/visual evidence. #999
+   those public paths now have current native/geometry/visual evidence. #1009
+   completed the missing `Sketch.revolve()` human/agent reference and coverage
+   reporting plus the stale explicit +Z Boss coverage correction. #999
    separately owns the still-unqualified `Lip.attach()` rim placement
-   contract; other attach variants remain truthful lower-level gaps. #1009 is
-   the current bounded child and is reporting-only: add the missing dedicated
-   `Sketch.revolve()` API/reference/coverage entry and correct the stale
-   Boss.at/directional coverage row to match existing evidence. After that,
-   dimensional `solid.coil` is the smallest self-contained future new-API
-   design candidate, but it requires a change/design document and explicit
-   approval before implementation. Sweep/Loft/Pipe remain deferred until their
-   reusable profile/path/section design is selected.
+   contract; other attach variants remain truthful lower-level gaps. #1013 is
+   the current bounded child and is design/change documentation only for a
+   dimensional `solid.coil` API. No Coil API/IR/backend implementation may
+   begin until that proposal is explicitly approved. Sweep/Loft/Pipe remain
+   deferred until their reusable profile/path/section design is selected.
 2. #66 remains open but is upstream-blocked. Released build123d 0.12.0 has only
    `make_brake_formed`, which has no developed-flat-pattern contract, and
    released 0.13.0 is otherwise identical apart from its OCP upgrade. Wait for
