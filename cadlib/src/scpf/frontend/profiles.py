@@ -9,10 +9,10 @@ from math import isfinite
 
 from .selectors import Edges
 from .scalars import Expression, Parameter, _pv, half, left, right
-from .shape import Shape, TypedShape, feature
+from .shape import Shape, feature
 
 
-class ProfileShape(TypedShape):
+class ProfileShape(Shape):
     """Base for immutable typed 2D authoring profiles."""
 
 
@@ -21,14 +21,14 @@ class TextProfileShape(ProfileShape):
         object.__setattr__(self, "text", text)
         object.__setattr__(self, "height", height)
         object.__setattr__(self, "font", font)
-        super().__init__("text", (text, height, font))
+        super().__init__()
 
 
 class RectangleProfileShape(ProfileShape):
     def __init__(self, width, depth):
         object.__setattr__(self, "width", width)
         object.__setattr__(self, "depth", depth)
-        super().__init__("rectangle", (width, depth))
+        super().__init__()
 
 
 class RoundedRectangleProfileShape(ProfileShape):
@@ -36,7 +36,7 @@ class RoundedRectangleProfileShape(ProfileShape):
         object.__setattr__(self, "width", width)
         object.__setattr__(self, "depth", depth)
         object.__setattr__(self, "radius", radius)
-        super().__init__("rounded_rectangle", (width, depth, radius))
+        super().__init__()
 
 
 class SlotCenterToCenterProfileShape(ProfileShape):
@@ -45,7 +45,7 @@ class SlotCenterToCenterProfileShape(ProfileShape):
         object.__setattr__(self, "start", start)
         object.__setattr__(self, "end", end)
         object.__setattr__(self, "width", width)
-        super().__init__("slot_center_to_center", (start, end, width))
+        super().__init__()
 
 
 class SlotOverallProfileShape(ProfileShape):
@@ -54,7 +54,7 @@ class SlotOverallProfileShape(ProfileShape):
         object.__setattr__(self, "start", start)
         object.__setattr__(self, "end", end)
         object.__setattr__(self, "width", width)
-        super().__init__("slot_overall", (start, end, width))
+        super().__init__()
 
 
 class SlotCenterPointProfileShape(ProfileShape):
@@ -63,7 +63,7 @@ class SlotCenterPointProfileShape(ProfileShape):
         object.__setattr__(self, "center", center)
         object.__setattr__(self, "end", end)
         object.__setattr__(self, "width", width)
-        super().__init__("slot_center_point", (center, end, width))
+        super().__init__()
 
 
 class SlotArcThreePointProfileShape(ProfileShape):
@@ -73,7 +73,7 @@ class SlotArcThreePointProfileShape(ProfileShape):
         object.__setattr__(self, "through", through)
         object.__setattr__(self, "end", end)
         object.__setattr__(self, "width", width)
-        super().__init__("slot_arc_three_point", (start, through, end, width))
+        super().__init__()
 
 
 class SlotArcCenterProfileShape(ProfileShape):
@@ -85,13 +85,13 @@ class SlotArcCenterProfileShape(ProfileShape):
         object.__setattr__(self, "end", end)
         object.__setattr__(self, "sweep", sweep)
         object.__setattr__(self, "width", width)
-        super().__init__("slot_arc_center", (center, start, end, sweep, width))
+        super().__init__()
 
 
 class CircleProfileShape(ProfileShape):
     def __init__(self, diameter):
         object.__setattr__(self, "diameter", diameter)
-        super().__init__("circle", (diameter,))
+        super().__init__()
 
 
 class PolygonProfileShape(ProfileShape):
@@ -101,7 +101,7 @@ class PolygonProfileShape(ProfileShape):
         object.__setattr__(self, "points", points)
         object.__setattr__(self, "plane", plane)
         object.__setattr__(self, "ids", ids)
-        super().__init__("polygon", (points, plane, ids))
+        super().__init__()
 
 def Text2D(text, *, height=6.0, font="DejaVu Sans Bold"):
     """Editable sketch lettering (height is capital height, in mm)."""
