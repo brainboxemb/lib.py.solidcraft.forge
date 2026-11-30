@@ -10,7 +10,7 @@ from ...frontend.history import ExportedFeatureShape
 from ...frontend.operations import BooleanShape
 from ...frontend.placement import TranslationShape
 from ...frontend.scalars import _dim_add
-from ...frontend.shape import Shape, _legacy_shape_kind
+from ...frontend.shape import Shape
 from ..base import BodyIR, BoxIR, ConeIR, CylinderIR, PlacementIR, SphereIR
 from ..body import BooleanIR, IRNode, TranslationIR
 from ..operations import ExtrudeIR
@@ -40,12 +40,9 @@ def _translation_compatible_body(node: IRNode) -> bool:
 
 def _translation_ir(shape: Shape) -> TranslationIR | None:
     """Normalize qualified geometric body translation into TranslationIR."""
-    if isinstance(shape, TranslationShape):
-        child, offset = shape.source, shape.offset
-    elif _legacy_shape_kind(shape, "translated"):
-        child, offset = shape.data
-    else:
+    if not isinstance(shape, TranslationShape):
         return None
+    child, offset = shape.source, shape.offset
     body = _normalize_node(child)
     if not _translation_compatible_body(body):
         return None
@@ -90,12 +87,6 @@ def _normalize_node(shape: Shape) -> IRNode:
 
     if isinstance(shape, ExportedFeatureShape):
         return _normalize_node(shape.source)
-    if _legacy_shape_kind(shape, "exported_feature"):
-        source, _name = shape.data
-        return _normalize_node(source)
-    if _legacy_shape_kind(shape, "named_feature"):
-        source, _name, _suppressed = shape.data
-        return _normalize_node(source)
 
     presentation = _portable_presentation(shape, _normalize_node)
     if presentation is not None:
@@ -116,13 +107,6 @@ def _normalize_node(shape: Shape) -> IRNode:
     if isinstance(shape, BooleanShape):
         target_shape, tool_shape = shape.target, shape.tool
         boolean_operation = shape.operation
-    elif _legacy_shape_kind(shape, "union", "difference", "intersection"):
-        target_shape, tool_shape = shape.data
-        boolean_operation = {
-            "union": "join",
-            "difference": "cut",
-            "intersection": "intersect",
-        }[shape.kind]
     else:
         boolean_operation = None
 
@@ -227,6 +211,6 @@ def _normalize_node(shape: Shape) -> IRNode:
 
     raise ValueError(
         "unsupported Forge semantic shape "
-        f"{shape.kind!r} ({type(shape).__name__}); "
+        f"{type(shape).__name__}; "
         "no typed semantic IR normalizer owns this authored intent"
     )
