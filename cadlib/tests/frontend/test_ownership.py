@@ -36,7 +36,6 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
             configuration._Configuration: "scpf.frontend.configuration",
             scalars.Expression: "scpf.frontend.scalars",
             shape.Shape: "scpf.frontend.shape",
-            shape.TypedShape: "scpf.frontend.shape",
             shape.feature: "scpf.frontend.shape",
             operations.BooleanShape: "scpf.frontend.operations",
             placement.TranslationShape: "scpf.frontend.placement",
@@ -73,7 +72,7 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
         source = inspect.getsource(shape.Shape)
         self.assertNotIn("return Shape(", source)
 
-    def test_shape_facade_does_not_read_compatibility_snapshot_as_state(self):
+    def test_shape_base_has_no_tagged_state(self):
         tree = ast.parse(textwrap.dedent(inspect.getsource(shape.Shape)))
         violations = []
         for node in ast.walk(tree):
