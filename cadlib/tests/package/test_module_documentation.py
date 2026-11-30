@@ -95,6 +95,7 @@ class ModuleDocumentationTests(unittest.TestCase):
                 "assembly_ir.py",
                 "ir/serialization.py",
                 "backends/solidcraft/assembly.py",
+                "backends/mitcad_headless.py",
             )
         )
         definition_time_exceptions = {
