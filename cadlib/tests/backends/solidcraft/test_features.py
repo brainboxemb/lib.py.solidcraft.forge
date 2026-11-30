@@ -12,13 +12,16 @@ from scpf.ir import (
     ExtrudeIR,
     FeaturePlacementIR,
     FeatureRefIR,
+    FaceSetIR,
     HoleIR,
+    LipFeatureIR,
     ModelIR,
     PlacementIR,
     PlaneIR,
     PlasticFeatureIR,
     RectangularPatternIR,
     RegionIR,
+    ShellIR,
     SketchEntityGraphIR,
     SketchIR,
     SketchSupportIR,
@@ -240,6 +243,41 @@ class SolidCraftHoleLoweringTests(unittest.TestCase):
 
 
 class SolidCraftPlasticFeatureLoweringTests(unittest.TestCase):
+    def test_lip_lowers_from_semantic_ir_to_native_plastic_lip(self):
+        target = ShellIR(
+            base=PlacementIR(
+                primitive=BoxIR(50, 40, 20),
+                point=(0, 0, 0),
+                anchor=(0, 0, -1),
+                explicit=False,
+            ),
+            thickness=3,
+            open_faces=FaceSetIR(("top",)),
+        )
+        root = PlasticFeatureIR(
+            target=target,
+            placement=absolute((0, -18.5, 20)),
+            feature=LipFeatureIR(width=2, height=3),
+        )
+
+        commands = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "LipCase",
+        )["commands"]
+        lip = next(
+            row for row in commands
+            if row["command"] == "plastic.lip"
+        )
+        self.assertEqual(
+            lip["params"],
+            {
+                "face": [0, -18.5, 20],
+                "width": 2,
+                "height": 3,
+                "body": "LipCase",
+            },
+        )
+
     def test_boss_lowers_from_semantic_ir_to_native_plastic_boss(self):
         target = PlacementIR(
             primitive=BoxIR(50, 40, 8),

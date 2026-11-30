@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "bounds_min": [-25.0, -20.0, 0.0],
+  "bounds_max": [25.0, 20.0, 23.0],
+  "bounds_tolerance_mm": 0.3,
+  "volume_mm3": 15552.0,
+  "volume_tolerance_mm3": 5.0,
+  "watertight": true,
+  "bounds_sufficient": false,
+  "surface_distance_probes": [
+    {
+      "label": "raised lip band center",
+      "point": [0.0, -18.0, 21.5],
+      "distance_mm": 1.0,
+      "tolerance_mm": 0.25
+    },
+    {
+      "label": "lip top height",
+      "point": [0.0, -18.0, 22.5],
+      "distance_mm": 0.5,
+      "tolerance_mm": 0.25
+    }
+  ]
+}

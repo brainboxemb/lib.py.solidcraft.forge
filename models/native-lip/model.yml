@@ -1,0 +1,16 @@
+schema: 1
+purpose: verification
+section: fundamentals
+priority: 28
+title: Native lip
+tagline: A typed enclosure lip remains a native plastic Lip feature
+description: >
+  A 2 mm wide, 3 mm tall lip is added to the rim of a simple open-top
+  50 x 40 x 20 mm enclosure with 3 mm walls through Forge's typed Lip feature
+  and saved as native SolidCraft history.
+parameters: 2 mm lip width; 3 mm lip height; 3 mm enclosure wall
+stages:
+  - Shell one simple rectangular enclosure with the top open
+  - Select a point on the top rim face and author one typed Lip
+  - Lower directly to native plastic.lip
+  - Verify native history, resulting lip geometry and current visual output
