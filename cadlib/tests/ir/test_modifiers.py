@@ -89,7 +89,12 @@ class ModifierAuthoringIRTests(unittest.TestCase):
         self.assertIs(profile.width, width)
         self.assertIs(profile.depth, depth)
         self.assertIs(model.root.base.distance, height)
-        self.assertEqual(model.root.base.sketch.plane.origin[2], 0)
+        plane_z = model.root.base.sketch.plane.origin[2]
+        self.assertEqual(plane_z.value, 0)
+        self.assertEqual(
+            [parameter.name for parameter in plane_z.parameters],
+            ["oval_height"],
+        )
 
         roles = {parameter.name: parameter.roles for parameter in model.parameters}
         for name in ("oval_width", "oval_depth", "oval_wall", "oval_height"):
