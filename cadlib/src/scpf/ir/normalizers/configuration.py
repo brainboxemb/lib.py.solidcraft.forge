@@ -81,7 +81,8 @@ def normalize_configured_design(
 ) -> ModelIR | ConfiguredDesignIR:
     """Normalize v0.26 final-model configuration over Shape or Assembly."""
     from ...frontend.configuration import _Configuration
-    from ...model_objects import Assembly, ModelInstance
+    from ...frontend.model_assembly import Assembly
+    from ...frontend.model_components import ModelInstance
 
     configured = getattr(design, "_configuration", None)
     if not isinstance(configured, _Configuration):
@@ -388,7 +389,8 @@ def _normalize_configuration(configured, feature_resolver) -> ConfigurationIR:
 
 def _authored_assembly(value):
     """Return one authored Assembly without importing backend assembly lowering."""
-    from ...model_objects import Assembly, ModelInstance
+    from ...frontend.model_assembly import Assembly
+    from ...frontend.model_components import ModelInstance
 
     if isinstance(value, ModelInstance):
         return Assembly((value,))
@@ -406,7 +408,7 @@ def _assembly_configuration_feature_ref(
 ):
     """Resolve assembly suppression identity to semantic definition identity."""
     from ...assembly_ir import ComponentFeatureRefIR
-    from ...model_objects import _ComponentFeatureReference
+    from ...frontend.model_components import _ComponentFeatureReference
 
     assembly = _authored_assembly(authored_design)
     definition_ids = {}
