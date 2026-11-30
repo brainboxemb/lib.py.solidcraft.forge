@@ -294,7 +294,7 @@ For `Sketch(on=target, parent=Anchor.TOP)`:
 - a numeric `offset=(u, v)` is reserved for a real design displacement.
 
 Therefore code such as `offset=(-width/2, -depth/2)` used only to emulate
-centering is a smell. Circle2D, Rectangle2D and RoundedRectangle2D use CENTER
+centering is a smell. Circle2D, Ellipse2D, Rectangle2D and RoundedRectangle2D use CENTER
 when anchor is omitted; `offset=(u, v)` is applied afterwards as a real local
 design displacement.
 
