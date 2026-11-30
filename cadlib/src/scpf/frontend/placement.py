@@ -9,10 +9,10 @@ from math import isfinite
 
 from .scalars import _dim_add, _dim_sub, _pv
 from .selectors import Anchor, Faces, _BoundOffset
-from .shape import Shape, TypedShape, _legacy_shape_kind
+from .shape import Shape
 
 
-class TranslationShape(TypedShape):
+class TranslationShape(Shape):
     """Translate one authored Shape by an XYZ offset."""
 
     def __init__(self, source, offset):
@@ -29,21 +29,15 @@ class TranslationShape(TypedShape):
             RectangularPatternShape,
             CircularPatternShape,
         )
-        if isinstance(source, unsupported) or _legacy_shape_kind(
-            source,
-            "fillet",
-            "shell",
-            "rectangular_pattern",
-            "circular_pattern",
-        ):
+        if isinstance(source, unsupported):
             raise ValueError("move() currently supports only primitive and CSG shapes")
 
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "offset", offset)
-        super().__init__("translated", (source, offset))
+        super().__init__()
 
 
-class PlacedShape(TypedShape):
+class PlacedShape(Shape):
     """Absolute XYZ placement wrapper for a feature or primitive."""
 
     def __init__(self, source, point):
@@ -52,10 +46,10 @@ class PlacedShape(TypedShape):
             raise ValueError("PlacedShape point must contain XYZ coordinates")
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "point", point)
-        super().__init__("placed3d", (source, *point))
+        super().__init__()
 
 
-class PlacedBoxShape(TypedShape):
+class PlacedBoxShape(Shape):
     """Absolute Box placement retaining the authored anchor selector."""
 
     def __init__(self, source, point, anchor):
@@ -65,11 +59,11 @@ class PlacedBoxShape(TypedShape):
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "point", point)
         object.__setattr__(self, "anchor", anchor)
-        super().__init__("placed_box", (source, *point, anchor))
+        super().__init__()
 
 
-class PositionedShape(TypedShape):
-    """Compatibility placement for planar/profile authoring values."""
+class PositionedShape(Shape):
+    """Absolute placement for planar/profile authoring values."""
 
     def __init__(self, source, point):
         point = tuple(point)
@@ -77,10 +71,10 @@ class PositionedShape(TypedShape):
             raise ValueError("PositionedShape point must contain XYZ coordinates")
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "point", point)
-        super().__init__("positioned", (source, *point))
+        super().__init__()
 
 
-class AnchoredFeatureShape(TypedShape):
+class AnchoredFeatureShape(Shape):
     """Place one feature relative to an existing authored Shape."""
 
     def __init__(self, source, target, parent_anchor, child_anchor, offset):
@@ -90,10 +84,7 @@ class AnchoredFeatureShape(TypedShape):
         object.__setattr__(self, "parent_anchor", parent_anchor)
         object.__setattr__(self, "child_anchor", child_anchor)
         object.__setattr__(self, "offset", offset)
-        super().__init__(
-            "anchored",
-            (source, target, parent_anchor, child_anchor, offset),
-        )
+        super().__init__()
 
 
 def _shape_center(shape):
@@ -114,11 +105,6 @@ def _shape_center(shape):
             _dim_add(center[index], shape.offset[index])
             for index in range(3)
         )
-    if _legacy_shape_kind(shape, "translated"):
-        child, delta = shape.data
-        center = _shape_center(child)
-        return tuple(_dim_add(center[index], delta[index]) for index in range(3))
-
     if isinstance(shape, PlacedShape):
         child = shape.source
         if not isinstance(child, CylinderPrimitive):
@@ -130,23 +116,9 @@ def _shape_center(shape):
             _dim_add(shape.point[index], center[index])
             for index in range(3)
         )
-    if _legacy_shape_kind(shape, "placed3d"):
-        child, x, y, z = shape.data
-        if not _legacy_shape_kind(child, "cylinder"):
-            raise ValueError(
-                "CENTER alignment only supports placed Cylinder CSG shapes"
-            )
-        center = _shape_center(child)
-        base = (x, y, z)
-        return tuple(_dim_add(base[index], center[index]) for index in range(3))
-
     if isinstance(shape, BooleanShape) and shape.operation in {"join", "intersect"}:
         left_center = _shape_center(shape.target)
         right_center = _shape_center(shape.tool)
-    elif _legacy_shape_kind(shape, "union", "intersection"):
-        left, right = shape.data
-        left_center = _shape_center(left)
-        right_center = _shape_center(right)
     else:
         left_center = right_center = None
 
@@ -226,20 +198,6 @@ def _at_shape(shape, x=0, y=0, z=0, *, anchor=Anchor.CENTER, child=Anchor.CENTER
     if isinstance(shape, placed_types):
         return PlacedShape(shape, (x, y, z))
 
-    if type(shape) is Shape:
-        if _legacy_shape_kind(shape, "circle", "rectangle", "polygon", "positioned"):
-            return PositionedShape(shape, (x, y, z))
-        if _legacy_shape_kind(
-            shape,
-            "cylinder",
-            "hole",
-            "lip",
-            "snap_fit",
-            "boss",
-            "rest",
-        ):
-            return PlacedShape(shape, (x, y, z))
-
     raise ValueError("at() does not support this shape")
 
 
@@ -261,16 +219,7 @@ def _anchor_to_shape(shape, target, parent_anchor, child_anchor, offset):
         BossFeatureShape,
         RestFeatureShape,
     )
-    if not isinstance(shape, supported) and not _legacy_shape_kind(
-        shape,
-        "cylinder",
-        "linear_repeat",
-        "hole",
-        "lip",
-        "snap_fit",
-        "boss",
-        "rest",
-    ):
+    if not isinstance(shape, supported):
         raise ValueError(
             "attach() supports Cylinder, Hole, plastic features and their supported patterns"
         )
