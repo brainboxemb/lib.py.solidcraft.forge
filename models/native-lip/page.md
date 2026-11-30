@@ -32,10 +32,17 @@ authored length parameters.
 
 ## Geometry evidence
 
-The first qualification run deliberately measures the current native result
-before final volume/probe expectations are pinned. The final contract must
-distinguish the added lip from the underlying shell rather than accepting
-command success alone.
+**Bounds sufficient:** `false`
+
+The 3 mm shell has a 44 x 34 mm inner opening. SolidCraft's default inside Lip
+raises a 2 mm band outward from that inner edge: `48 x 38 - 44 x 34 = 328 mm²`.
+At 3 mm height the Lip contributes 984 mm³, giving 15,552 mm³ total model
+volume and a Z maximum of 23 mm.
+
+Two mesh distance probes pass through the raised front Lip band. In particular,
+the probe at Z=22.5 mm is 0.5 mm below the Lip top; without the Lip the nearest
+shell surface would remain down at Z=20 mm. This distinguishes real Lip
+geometry from command success alone.
 
 ## Visual evidence
 
