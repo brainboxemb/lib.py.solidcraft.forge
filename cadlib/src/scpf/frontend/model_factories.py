@@ -10,15 +10,24 @@ from enum import Enum
 import functools
 import inspect
 
-from .. import core
-from ..core import (
+from .scalars import (
     Expression,
     Parameter,
-    Shape,
+    _pv as pv,
+    _track_pv_reads,
     command_value,
     parameters_in,
-    _pv as pv,
 )
+from .selectors import (
+    Anchor,
+    AnchorFrame,
+    AnchorTopology,
+    _AxisRef,
+    _BoundOffset,
+    _DirectionSelector,
+    _ProfileEdgeSelection,
+)
+from .shape import Shape
 from .model_assembly import Assembly
 from .model_components import ModelDefinition, ModelInstance, Placement
 
@@ -156,24 +165,24 @@ def _plain_reference_fields(cls):
 
 def _definition_identity_value(value, name):
     """Return one stable hashable value for a reusable component input."""
-    if isinstance(value, core._DirectionSelector):
+    if isinstance(value, _DirectionSelector):
         return (
             "direction_selector",
             tuple(value.vector),
         )
-    if isinstance(value, core._ProfileEdgeSelection):
+    if isinstance(value, _ProfileEdgeSelection):
         return (
             "profile_edge_selection",
             tuple(value.patterns),
             value.sides,
             value.kind,
         )
-    if isinstance(value, core._AxisRef):
+    if isinstance(value, _AxisRef):
         return (
             "axis_ref",
             str(value),
         )
-    if isinstance(value, core._BoundOffset):
+    if isinstance(value, _BoundOffset):
         return (
             "bound_offset",
             value.axis,
@@ -454,7 +463,7 @@ def _component_anchor_frames(instance):
         raise TypeError("component anchors must be returned as a dict")
 
     anchors = []
-    standard_names = {anchor.value for anchor in core.Anchor}
+    standard_names = {anchor.value for anchor in Anchor}
     for name, frame in value.items():
         if not isinstance(name, str) or not name.isidentifier():
             raise ValueError(
@@ -464,7 +473,7 @@ def _component_anchor_frames(instance):
             raise ValueError(
                 f"component anchor {name!r} conflicts with a standard Anchor"
             )
-        if not isinstance(frame, (core.AnchorFrame, core.AnchorTopology)):
+        if not isinstance(frame, (AnchorFrame, AnchorTopology)):
             raise TypeError(
                 f"component anchor {name!r} must be an AnchorFrame "
                 "or AnchorTopology"
@@ -500,7 +509,7 @@ def _build_object(
         if isinstance(value, Parameter):
             tracked_parameters.append(value)
 
-    with core._track_pv_reads(tracked_parameters) as pv_parameters:
+    with _track_pv_reads(tracked_parameters) as pv_parameters:
         result = build()
         anchors = _component_anchor_frames(instance)
 
