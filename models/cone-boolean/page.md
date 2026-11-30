@@ -23,7 +23,7 @@ The Box and fillet establish ordered feature history. Forge then delegates the p
 
 ## SolidCraft result
 
-One connected native body retains the filleted Box history and the joined tapered Cone.
+One connected native body retains the explicit `BoxFeature -> FilletFeature -> ConeFeature` timeline. Native measurement also requires exactly one conical face, so the tapered result is not accepted from its outer envelope alone.
 
 ## Saved-design test
 
@@ -32,9 +32,9 @@ Not required for this focused compiler-route case. Parameterized Cone expression
 ## Geometry evidence
 
 > Geometry-rationale provenance: Forge #785 / #746 public capability promotion.
-**Bounds sufficient:** `true`
+**Bounds sufficient:** `false`
 
-The focused native model must remain one body with the unchanged Box footprint and a top extent of Z26. The command-contract test separately proves that the taper is authored as native `solid.cone` Boolean history rather than a temporary solid approximation.
+The focused native model must remain one closed body with the unchanged Box footprint and a top extent of Z26, the expected volume, exactly one conical face and an error-free `BoxFeature -> FilletFeature -> ConeFeature` timeline. The command-contract test separately proves the authored `solid.cone` join parameters. Together these checks distinguish native tapered history from a generic envelope approximation.
 
 ## Reference notes
 

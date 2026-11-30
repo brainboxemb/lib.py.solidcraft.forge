@@ -2,7 +2,9 @@
 
 from cad_verification import (
     BodyEnvelope,
+    SolidCraftBodyExpectation,
     SolidCraftModelExpectation,
+    SolidCraftTimelineExpectation,
     SolidCraftVerification,
 )
 
@@ -18,5 +20,18 @@ VERIFICATION = SolidCraftVerification(
             ),
         ),
         bounds_tolerance=0.01,
+        named_bodies=(
+            SolidCraftBodyExpectation(
+                closed=True,
+                volume_mm3=40741.85831691334,
+                volume_tolerance=0.01,
+                face_type_counts={"cone": 1},
+            ),
+        ),
+        timeline=(
+            SolidCraftTimelineExpectation("BoxFeature"),
+            SolidCraftTimelineExpectation("FilletFeature"),
+            SolidCraftTimelineExpectation("ConeFeature"),
+        ),
     ),
 )

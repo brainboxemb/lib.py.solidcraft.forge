@@ -1,7 +1,8 @@
 schema: 1
-branch: issue/64-anchorframe-placement-parity
-modules: []
+branch: issue/949-cone-native-visual
+modules: [pages]
 library: true
-models: [anchorframe-placement-parity]
+library_tests: [backends/solidcraft/test_primitives.py]
+models: [cone-boolean]
 api_probes: []
 tasks: [test]
