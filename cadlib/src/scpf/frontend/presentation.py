@@ -5,10 +5,10 @@ Outputs: immutable presentation-assignment history for semantic normalization.
 Lifecycle: Active frontend owner.
 """
 
-from .shape import TypedShape
+from .shape import Shape
 
 
-class MaterialAssignmentShape(TypedShape):
+class MaterialAssignmentShape(Shape):
     def __init__(self, source, name, *, density_g_cm3, color=None):
         if not isinstance(name, str) or not name.strip():
             raise ValueError("material name must be a non-empty string")
@@ -29,13 +29,10 @@ class MaterialAssignmentShape(TypedShape):
         object.__setattr__(self, "name", name)
         object.__setattr__(self, "density_g_cm3", density_g_cm3)
         object.__setattr__(self, "color", color)
-        super().__init__(
-            "material_assignment",
-            (source, name, density_g_cm3, color),
-        )
+        super().__init__()
 
 
-class AppearanceAssignmentShape(TypedShape):
+class AppearanceAssignmentShape(Shape):
     def __init__(self, source, color):
         if (
             not isinstance(color, str)
@@ -48,7 +45,7 @@ class AppearanceAssignmentShape(TypedShape):
 
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "color", color)
-        super().__init__("appearance_assignment", (source, color))
+        super().__init__()
 
 
 __all__ = ["MaterialAssignmentShape", "AppearanceAssignmentShape"]
