@@ -38,6 +38,7 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
         self.assertIn("occurrence.copy", names)
         self.assertIn("occurrence.move", names)
         self.assertIn("joint.create", names)
+        self.assertNotIn("browser.visibility", names)
 
         joint = next(row for row in commands if row["command"] == "joint.create")
         self.assertEqual(joint["params"]["type"], "rigid")
