@@ -254,15 +254,14 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 1. #67 remains the SOLID CREATE coverage parent. Its active inventory is
    reconciled against the typed frontend/IR/backend rather than the migrated
-   historical table. #949 completed the already-public Cone/frustum gap and
-   #953 completed typed native Torus through `TorusIR -> solid.torus`, including
-   ordinary primitive CSG, current SolidCraft native/geometry evidence and an
-   approved visual baseline; unsupported Mitcad lowering remains fail-closed.
-   #957 is the current bounded child: qualify the already-public typed Boss
-   plastic feature through its existing `BossFeatureIR -> plastic.boss` path and
-   a dedicated native/geometry/visual owner. Keep Lip, SnapFit and Rest separate,
-   and do not start Sweep/Loft/Pipe until their reusable profile/path design is
-   selected.
+   historical table. #949 completed the already-public Cone/frustum gap, #953
+   completed typed native Torus and #957 completed the existing typed Boss path
+   through `BossFeatureIR -> plastic.boss` with direct backend, current
+   SolidCraft native/geometry and approved visual evidence. #963 is the current
+   bounded child: qualify the already-public typed Lip plastic feature through
+   its existing `LipFeatureIR -> plastic.lip` path on a minimal shelled support.
+   Keep SnapFit and Rest separate, and do not start Sweep/Loft/Pipe until their
+   reusable profile/path design is selected.
 2. #66 remains open but is upstream-blocked. Released build123d 0.12.0 has only
    `make_brake_formed`, which has no developed-flat-pattern contract, and
    released 0.13.0 is otherwise identical apart from its OCP upgrade. Wait for
