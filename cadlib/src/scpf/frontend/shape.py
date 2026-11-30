@@ -1,30 +1,16 @@
-"""Own the common Shape authoring facade and feature-scope mechanics.
+"""Own the common Shape authoring base and feature-scope mechanics.
 
-Inputs: typed frontend history objects and compatibility construction state.
-Outputs: fluent Shape/TypedShape behavior and feature-tree authoring helpers.
-Lifecycle: Active frontend base owner; kind/data is compatibility state, not new semantics.
+Inputs: typed frontend authoring objects.
+Outputs: shared fluent Shape behavior and feature-tree authoring helpers.
+Lifecycle: Active frontend base owner; semantic state lives on typed subclasses.
 """
 
 from contextvars import ContextVar
-from copy import copy
-from dataclasses import FrozenInstanceError, dataclass, field
-from typing import Any
+from dataclasses import FrozenInstanceError
 
 from .selectors import Anchor, Axis, Edges, Faces
 
 _ACTIVE_FEATURE_SCOPE = ContextVar("scpf_active_feature_scope", default=None)
-_FEATURE_TRANSPARENT_KINDS = frozenset({
-    "translated", "placed3d", "anchored", "labeled",
-    "material_assignment", "appearance_assignment", "exported_feature",
-    "named_feature",
-})
-_FEATURE_HISTORY_CHAIN_KINDS = frozenset({
-    "union", "difference", "intersection", "fillet", "chamfer", "shell",
-    "rectangular_pattern", "circular_pattern", "sheet_fold",
-    "sheet_edge_flange", "sheet_hem", "sheet_path_flange", "sheet_perforate",
-    "solid_transform",
-})
-
 
 def feature(name, *, suppressed=False):
     """Author and name exactly one suppressible CAD history feature.
@@ -50,42 +36,30 @@ def feature(name, *, suppressed=False):
     """
     return _FeatureScope(name, suppressed)
 
-@dataclass(frozen=True)
 class Shape:
-    """Store Forge authoring geometry and feature intent before IR normalization.
+    """Common immutable base for Forge authoring objects.
 
-    Parameters:
-        kind: Forge node type. Public constructors set this; normal model code should not invent kind values.
-        data: Data stored for that node type. Public constructors and methods build this payload.
+    Shape supplies fluent composition, placement, feature, configuration and
+    presentation behavior shared by typed frontend objects. Semantic state is
+    owned by concrete subclasses through named attributes.
 
-    Use when:
-        Shape values are normally returned by constructors such as Box(),
-        Cylinder(), Hole() and Sketch.extrude(), then transformed or combined
-        with the supported Shape methods/operators.
-
-    Limits:
-        Shape is Forge's frontend authoring representation, not a native CAD
-        BRep. The runner normalizes final Shape intent into semantic ModelIR
-        before backend lowering; the selected native CAD engine owns final BRep
-        and feature history. Users normally do not instantiate Shape(kind, data)
-        directly.
-
-    Example:
-        body = Box(80, 50, 12)
+    Shape itself is not a generic tagged-node constructor. Use public typed
+    constructors such as Box(), Cylinder(), Hole() and Sketch.extrude().
     """
 
-    kind: str
-    data: Any
-    _configuration: object | None = field(
-        default=None,
-        repr=False,
-        compare=False,
-    )
+    _configuration = None
 
-    def __post_init__(self):
+    def __init__(self):
+        if type(self) is Shape:
+            raise TypeError(
+                "Shape is an authoring base; use a typed Forge constructor"
+            )
         scope = _ACTIVE_FEATURE_SCOPE.get()
         if scope is not None:
             scope._register(self)
+
+    def __setattr__(self, name, value):
+        raise FrozenInstanceError(f"cannot assign to field {name!r}")
 
     def _alignment_center(self):
         """Return a typed center when this Shape owns primitive semantics."""
@@ -760,18 +734,6 @@ class Shape:
             offset=offset,
         )
 
-class TypedShape(Shape):
-    """Immutable frontend object with named semantic state.
-
-    Typed frontend subclasses expose their authored meaning through named
-    attributes. kind/data remain a compatibility snapshot only while
-    historical compiler paths still consume tagged Shape payloads.
-    """
-
-    def __setattr__(self, name, value):
-        raise FrozenInstanceError(f"cannot assign to field {name!r}")
-
-
 def _shape_center(shape):
     """Compatibility facade for placement-owned center resolution."""
     from .placement import _shape_center as resolve
@@ -793,18 +755,12 @@ def _circular_pattern_axis(axis, origin):
     return validate(axis, origin)
 
 def _shape_contains(root, needle):
-    """Return whether the exact source Shape is already in a feature tree.
-
-    Typed authoring objects are traversed through named attributes. Raw
-    Shape(kind, data) remains the bounded compatibility fallback.
-    """
+    """Return whether the exact source Shape is already in a typed feature tree."""
     if root is needle:
         return True
-    if isinstance(root, TypedShape):
+    if isinstance(root, Shape):
         for name, value in vars(root).items():
             if name in {
-                "kind",
-                "data",
                 "_configuration",
                 "_feature_name",
                 "_feature_suppressed",
@@ -813,8 +769,6 @@ def _shape_contains(root, needle):
             if _shape_contains(value, needle):
                 return True
         return False
-    if type(root) is Shape:
-        return _shape_contains(root.data, needle)
     if isinstance(root, dict):
         return any(_shape_contains(item, needle) for item in root.values())
     if isinstance(root, (tuple, list)):
@@ -876,15 +830,6 @@ def _feature_history_step_count(node, created_ids):
             (1 if id(node) in created_ids else 0)
             + _feature_history_step_count(parent, created_ids)
         )
-
-    if type(node) is Shape:
-        if node.kind in _FEATURE_TRANSPARENT_KINDS:
-            return _feature_history_step_count(node.data[0], created_ids)
-        if node.kind in _FEATURE_HISTORY_CHAIN_KINDS:
-            return (
-                (1 if id(node) in created_ids else 0)
-                + _feature_history_step_count(node.data[0], created_ids)
-            )
 
     return 1 if id(node) in created_ids else 0
 
@@ -956,30 +901,10 @@ class _FeatureScope(_FeatureHandle):
                 "feature scope must author exactly one CAD history feature"
             )
 
-        # Preserve the typed authored operation as the named feature source.
-        # The outer terminal keeps the historical tagged snapshot for bounded
-        # compatibility consumers; semantic normalization uses typed state.
-        source = copy(terminal)
         object.__setattr__(terminal, "_feature_name", self.name)
         object.__setattr__(terminal, "_feature_suppressed", self.suppressed)
-        object.__setattr__(terminal, "kind", "named_feature")
-        object.__setattr__(
-            terminal,
-            "data",
-            (source, self.name, self.suppressed),
-        )
         self._shape = terminal
         return False
-
-def _legacy_shape_kind(value, *kinds):
-    """Match only the bounded raw Shape compatibility representation.
-
-    Typed frontend subclasses own semantic identity through their class and
-    named attributes. Their kind/data fields are snapshots for legacy
-    consumers and must not drive new OO -> IR normalization.
-    """
-    return type(value) is Shape and value.kind in kinds
-
 
 def _shape(value):
     if not isinstance(value, Shape):
