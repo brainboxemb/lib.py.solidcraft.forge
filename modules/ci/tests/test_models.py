@@ -177,6 +177,37 @@ STANDARD_MULTI_ENGINE_IDS = (
 )
 
 
+def _solidcraft_verify_pairs(model):
+    if model.id == "anchorframe-placement-parity":
+        return [("anchorframe", "native"), ("placement", "native")]
+    if model.id not in (
+        SCPF_ONLY_IDS
+        | MITCAD_FOCUSED_IDS
+        | MITCAD_FOCUSED_VISUAL_IDS
+        | MITCAD_STATE_VISUAL_IDS
+    ):
+        return [("scpf", "native"), ("scpf", "visual")]
+    if model.id == "sheet-perforate":
+        return [("scpf", "native"), ("scpf", "manufacturing-visual")]
+    if model.id in (
+        {
+            "multi-profile-extrude",
+            "asymmetric-chamfer",
+            "topology-face-boundary-xz",
+        }
+        | VISUAL_SCPF_ONLY_IDS
+        | NATIVE_GEOMETRY_VISUAL_SCPF_ONLY_IDS
+        | MITCAD_FOCUSED_VISUAL_IDS
+    ):
+        return [("scpf", "native"), ("scpf", "visual")]
+    if model.id in STATE_VISUAL_STAGES:
+        return [
+            ("scpf", "native"),
+            *(( "scpf", stage) for stage in STATE_VISUAL_STAGES[model.id]),
+        ]
+    return [("scpf", "native")]
+
+
 class ModelTests(unittest.TestCase):
     def setUp(self):
         self.repo = Path.cwd()
@@ -566,16 +597,19 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(mitcad["preview_items"], [])
 
         solidcraft = manifests[1]
+        expected_solidcraft_builds = {
+            (model_id, "scpf")
+            for model_id in EXPECTED_IDS - CUSTOM_SCPF_OWNER_IDS
+        } | {
+            ("anchorframe-placement-parity", "anchorframe"),
+            ("anchorframe-placement-parity", "placement"),
+        }
         self.assertEqual(
             {
                 (row["owner"], row["implementation"])
                 for row in solidcraft["build_items"]
             },
-            {
-                *((model_id, "scpf") for model_id in EXPECTED_IDS - CUSTOM_SCPF_OWNER_IDS),
-                ("anchorframe-placement-parity", "anchorframe"),
-                ("anchorframe-placement-parity", "placement"),
-            },
+            expected_solidcraft_builds,
         )
         self.assertEqual(
             [
@@ -585,43 +619,7 @@ class ModelTests(unittest.TestCase):
             [
                 pair
                 for model in self.models
-                for pair in (
-                    (
-                        [("anchorframe", "native"), ("placement", "native")]
-                        if model.id == "anchorframe-placement-parity"
-                        else (
-                        [("scpf", "native"), ("scpf", "manufacturing-visual")]
-                        if model.id == "sheet-perforate"
-                        else (
-                            [("scpf", "native"), ("scpf", "visual")]
-                            if model.id in {
-                                "multi-profile-extrude",
-                                "asymmetric-chamfer",
-                                "topology-face-boundary-xz",
-                            }
-                            | VISUAL_SCPF_ONLY_IDS
-                            | NATIVE_GEOMETRY_VISUAL_SCPF_ONLY_IDS
-                            | MITCAD_FOCUSED_VISUAL_IDS
-                            else (
-                                [
-                                    ("scpf", "native"),
-                                    *[
-                                        ("scpf", stage)
-                                        for stage in STATE_VISUAL_STAGES[model.id]
-                                    ],
-                                ]
-                                if model.id in STATE_VISUAL_STAGES
-                                else [("scpf", "native")]
-                            )
-                        )
-                    )
-                    if model.id in SCPF_ONLY_IDS
-                    or model.id in MITCAD_FOCUSED_IDS
-                    or model.id in MITCAD_FOCUSED_VISUAL_IDS
-                    or model.id in MITCAD_STATE_VISUAL_IDS
-                    else [("scpf", "native"), ("scpf", "visual")]
-                        )
-                )
+                for pair in _solidcraft_verify_pairs(model)
             ],
         )
 
