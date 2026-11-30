@@ -273,6 +273,27 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
                     )
         self.assertEqual(offenders, [])
 
+    def test_solidcraft_backend_does_not_import_core_compatibility_facade(self):
+        backend_root = (
+            Path(__file__).resolve().parents[2]
+            / "src"
+            / "scpf"
+            / "backends"
+            / "solidcraft"
+        )
+        offenders = []
+        for source_path in sorted(backend_root.rglob("*.py")):
+            tree = ast.parse(source_path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if (
+                    isinstance(node, ast.ImportFrom)
+                    and node.module == "core"
+                ):
+                    offenders.append(
+                        str(source_path.relative_to(backend_root))
+                    )
+        self.assertEqual(offenders, [])
+
     def test_bounds_owner_has_no_frontend_or_backend_dependency(self):
         tree = ast.parse(inspect.getsource(bounds))
         violations = []
