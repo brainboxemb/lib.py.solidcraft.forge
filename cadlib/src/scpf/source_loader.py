@@ -257,6 +257,7 @@ def _evaluate_script(path: str | Path) -> _EvaluatedScript:
         "Rest": core.Rest,
         "Depth": core.Depth,
         "Sphere": core.Sphere,
+        "Torus": core.Torus,
         "Polygon2D": core.Polygon2D,
         "Rectangle2D": core.Rectangle2D,
         "RoundedRectangle2D": core.RoundedRectangle2D,
