@@ -56,19 +56,17 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Cylinder axis"):
             Cylinder(d=12, h=30, axis="diagonal")
 
-    def test_kind_data_remain_legacy_compatibility_snapshots(self):
+    def test_primitives_expose_named_state_without_tagged_snapshot(self):
         box = Box(10, 20, 30, anchor=Anchor.BOTTOM)
-        self.assertEqual(box.kind, "box")
-        self.assertEqual(
-            box.data,
-            (10, 20, 30, box.anchor),
-        )
+        self.assertEqual((box.length, box.width, box.thickness), (10, 20, 30))
+        self.assertFalse(hasattr(box, "kind"))
+        self.assertFalse(hasattr(box, "data"))
 
         cylinder = Cylinder(d=8, h=15, axis=Axis.Y, anchor=Anchor.FRONT)
-        self.assertEqual(
-            cylinder.data,
-            (15, 8, "Y", cylinder.anchor),
-        )
+        self.assertEqual((cylinder.height, cylinder.diameter), (15, 8))
+        self.assertIs(cylinder.axis, Axis.Y)
+        self.assertFalse(hasattr(cylinder, "kind"))
+        self.assertFalse(hasattr(cylinder, "data"))
 
     def test_typed_primitive_state_is_immutable(self):
         box = Box(10, 20, 30)
@@ -111,21 +109,21 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
 
     def test_absolute_placement_keeps_typed_primitive_children(self):
         box = Box(10, 20, 30).at(1, 2, 3, anchor=Anchor.BOTTOM)
-        self.assertEqual(box.kind, "placed_box")
-        self.assertIsInstance(box.data[0], BoxPrimitive)
+        self.assertIsInstance(box.source, BoxPrimitive)
 
         cylinder = Cylinder(d=8, h=20).at(1, 2, 3, anchor=Anchor.BOTTOM)
-        self.assertEqual(cylinder.kind, "placed3d")
-        self.assertIsInstance(cylinder.data[0], CylinderPrimitive)
-        self.assertEqual(cylinder.data[0].anchor.vector, (0, 0, -1))
+        self.assertIsInstance(cylinder.source, CylinderPrimitive)
+        self.assertEqual(cylinder.source.anchor.vector, (0, 0, -1))
 
         cone = Cone(d=12, top_d=8, h=20).at(1, 2, 3, anchor=Anchor.TOP)
-        self.assertEqual(cone.kind, "placed3d")
-        self.assertIsInstance(cone.data[0], ConePrimitive)
+        self.assertIsInstance(cone.source, ConePrimitive)
 
         sphere = Sphere(5).at(1, 2, 3, anchor=Anchor.RIGHT)
-        self.assertEqual(sphere.kind, "translated")
-        self.assertIsInstance(sphere.data[0], SpherePrimitive)
+        self.assertIsInstance(sphere.source, SpherePrimitive)
+
+        for placed in (box, cylinder, cone, sphere):
+            self.assertFalse(hasattr(placed, "kind"))
+            self.assertFalse(hasattr(placed, "data"))
 
     def test_semantic_ir_normalization_consumes_typed_primitives(self):
         cases = (
@@ -135,7 +133,7 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
             (Cone(d=12, top_d=8, h=20, axis=Axis.X), ConeIR),
         )
         for shape, expected in cases:
-            with self.subTest(shape=shape.kind):
+            with self.subTest(shape=type(shape).__name__):
                 root = normalize_shape(shape).root
                 self.assertIsInstance(root, PlacementIR)
                 self.assertIsInstance(root.primitive, expected)
