@@ -46,8 +46,13 @@ geometry from command success alone.
 
 ## Visual evidence
 
-Owner-local visual evidence is added only after native history and geometry
-qualification are green.
+The owner-local SolidCraft visual adapter renders the same saved design with its
+deterministic ISO camera. The approved baseline comes from the adapter render
+after native and geometry qualification were already green; expected-shape
+projection independently checks the full [-25, -20, 0] to [25, 20, 23] envelope.
+
+Only the explicit `Lip.at(...)` rim-face path is qualified here.
+`Lip.attach(...)` remains a separate placement question tracked by #999.
 
 ## Backend scope
 
