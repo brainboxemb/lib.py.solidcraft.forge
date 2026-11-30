@@ -11,7 +11,7 @@ from ...frontend.modifiers import ChamferShape, FilletShape, ShellShape
 from ...frontend.operations import BooleanShape
 from ...frontend.placement import TranslationShape
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
-from ...frontend.shape import Shape, TypedShape
+from ...frontend.shape import Shape
 from ..base import BodyIR
 from ..body import BooleanIR, IRNode, ShellIR, TranslationIR
 from ..configuration import (
@@ -488,11 +488,9 @@ def _named_feature_ir(design: Shape, root: IRNode) -> tuple[NamedFeatureIR, ...]
                     )
                 )
 
-            if isinstance(value, TypedShape):
+            if isinstance(value, Shape):
                 for attribute, item in vars(value).items():
                     if attribute in {
-                        "kind",
-                        "data",
                         "_configuration",
                         "_feature_name",
                         "_feature_suppressed",
