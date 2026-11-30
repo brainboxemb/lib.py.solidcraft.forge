@@ -17,7 +17,7 @@ from ...frontend.primitives import (
 )
 from ...frontend.scalars import Parameter, parameters_in
 from ...frontend.selectors import Depth
-from ...frontend.shape import Shape, TypedShape
+from ...frontend.shape import Shape
 from ...frontend.sheet_metal import (
     SheetBaseShape,
     SheetContourFlangeShape,
@@ -36,16 +36,14 @@ from ..base import ParameterIR
 
 
 _TYPED_METADATA = frozenset({
-    "kind",
-    "data",
     "_configuration",
     "_feature_name",
     "_feature_suppressed",
 })
 
 
-def _typed_values(value: TypedShape):
-    """Yield named semantic state, never the legacy kind/data snapshot."""
+def _typed_values(value: Shape):
+    """Yield named semantic state from one Shape authoring object."""
     return tuple(
         item
         for name, item in vars(value).items()
@@ -53,7 +51,7 @@ def _typed_values(value: TypedShape):
     )
 
 
-def _typed_parameter_values(value: TypedShape):
+def _typed_parameter_values(value: Shape):
     """Return semantic parameter-discovery order for typed authoring objects.
 
     Attribute insertion order is an implementation detail and must not change
@@ -85,7 +83,7 @@ def _collect_parameters(value, found=None):
         _collect_parameters(value.value, found)
         return found
 
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         _collect_parameters(_typed_parameter_values(value), found)
         return found
     if isinstance(value, dict):
@@ -133,7 +131,7 @@ def _count_parameter_names(value, found=None):
         _count_parameter_names(value.source, found)
         return found
 
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         _count_parameter_names(_typed_values(value), found)
         return found
 
@@ -190,7 +188,7 @@ def _angle_parameter_names(value, found=None):
         _angle_parameter_names(value.source, found)
         return found
 
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         _angle_parameter_names(_typed_values(value), found)
         return found
 
@@ -330,7 +328,7 @@ def _length_parameter_names(value, found=None):
         )
         return found
 
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         _length_parameter_names(_typed_values(value), found)
         return found
 
@@ -364,7 +362,7 @@ def _ratio_parameter_names(value, found=None):
         _ratio_parameter_names(value.contour, found)
         return found
 
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         _ratio_parameter_names(_typed_values(value), found)
         return found
 
