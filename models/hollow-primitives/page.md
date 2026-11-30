@@ -10,10 +10,14 @@ IR family.
 
 - `Tube(d=..., wall=..., h=..., axis=..., anchor=...)`
 - `RectTube(width, depth, wall, h, anchor=...)`
+- `OvalTube(width, depth, wall, h, anchor=...)`
 
 `Tube` interprets `d` as the outer diameter. `RectTube` uses outer
-`width` along X, outer `depth` along Y and `h` along Z. Wall thickness
-must be positive and below half of every affected outer dimension.
+`width` along X, outer `depth` along Y and `h` along Z. `OvalTube`
+uses a true ellipse: `width` is the major X-axis outside size and `depth`
+the minor Y-axis outside size, with `width >= depth`. Its constant-distance
+wall must remain below the ellipse minimum radius of curvature
+`depth² / (2 × width)`.
 
 ## Forge model
 
