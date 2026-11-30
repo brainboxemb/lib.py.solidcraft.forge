@@ -1,6 +1,6 @@
 """SCPF: readable Python CAD model descriptions compiled to SolidCraft."""
 from .core import (
-    Box, Cylinder, Cone, Sphere, Hole, CounterboreHole, CountersinkHole, ThreadedHole, Lip, SnapFit, Boss, Rest, Depth,
+    Box, Cylinder, Cone, Sphere, Tube, RectTube, Hole, CounterboreHole, CountersinkHole, ThreadedHole, Lip, SnapFit, Boss, Rest, Depth,
     Rectangle2D, RoundedRectangle2D, Circle2D, Polygon2D,
     SlotCenterToCenter2D, SlotOverall2D, SlotCenterPoint2D,
     SlotArcThreePoint2D, SlotArcCenter2D,
@@ -20,7 +20,7 @@ from .model_objects import (
 )
 
 __all__ = [
-    "Box", "Cylinder", "Cone", "Sphere", "Hole", "CounterboreHole", "CountersinkHole", "ThreadedHole", "Lip", "SnapFit", "Boss", "Rest",
+    "Box", "Cylinder", "Cone", "Sphere", "Tube", "RectTube", "Hole", "CounterboreHole", "CountersinkHole", "ThreadedHole", "Lip", "SnapFit", "Boss", "Rest",
     "Depth", "Rectangle2D", "RoundedRectangle2D", "Circle2D", "Polygon2D",
     "SlotCenterToCenter2D", "SlotOverall2D", "SlotCenterPoint2D",
     "SlotArcThreePoint2D", "SlotArcCenter2D", "Shape", "Parameter", "feature",
