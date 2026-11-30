@@ -22,7 +22,7 @@ from ...core import (
 from ...frontend.modifiers import ChamferShape, FilletShape
 from ...frontend.operations import SolidTransformShape, TaperedBoxShape
 from ...frontend.sketch import SketchRevolveShape
-from ...frontend.shape import Shape, TypedShape
+from ...frontend.shape import Shape
 from ..base import BodyIR, BoxIR, PlacementIR
 from ..operations import (
     AxisLineIR,
@@ -118,11 +118,15 @@ def _contains_untyped_expression(value) -> bool:
     """Return whether authored intent contains compatibility-only expression text."""
     if isinstance(value, Expression):
         return value.scalar_ir is None
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         return any(
             _contains_untyped_expression(item)
             for name, item in vars(value).items()
-            if name not in {"kind", "data", "_configuration"}
+            if name not in {
+                "_configuration",
+                "_feature_name",
+                "_feature_suppressed",
+            }
         )
     if isinstance(value, dict):
         return any(
