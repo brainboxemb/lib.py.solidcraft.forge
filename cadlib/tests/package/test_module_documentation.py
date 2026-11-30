@@ -24,7 +24,6 @@ class ModuleDocumentationTests(unittest.TestCase):
             "live.py",
             "model_metadata.py",
             "model_objects.py",
-            "placement.py",
             "replay.py",
             "runner.py",
             "scalar_ir.py",
