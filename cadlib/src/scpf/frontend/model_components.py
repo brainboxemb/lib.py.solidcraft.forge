@@ -26,9 +26,12 @@ from ..core import (
 )
 
 from .modifiers import ChamferShape, FilletShape, ShellShape
-from .operations import BooleanShape
+from .operations import BooleanShape, TaperedBoxShape
+from .patterns import CircularPatternShape, RectangularPatternShape
+from .placement import PlacedBoxShape
 from .presentation import AppearanceAssignmentShape, MaterialAssignmentShape
-from .profiles import PolygonProfileShape
+from .primitives import BoxPrimitive
+from .profiles import PolygonProfileShape, RectangleProfileShape
 from .sketch import StandaloneSketchExtrusionShape
 
 
@@ -538,6 +541,9 @@ def _unwrap_rectangular_shape(shape):
                 FilletShape,
                 ChamferShape,
                 ShellShape,
+                TaperedBoxShape,
+                CircularPatternShape,
+                RectangularPatternShape,
             ),
         ):
             shape = shape.source
@@ -611,24 +617,67 @@ def _xz_polygon_rectangle_bounds(shape):
 
 def _rectangular_bounds(instance):
     """Return local axis-aligned bounds for a supported rectangular component."""
-    from ..placement import _base_rectangle
-
     shape = _unwrap_rectangular_shape(instance.definition.shape)
-    try:
-        (width, depth), (x, y, z), height = _base_rectangle(shape)
-    except ValueError:
-        try:
-            return _xz_polygon_rectangle_bounds(shape)
-        except ValueError as exc:
-            raise ValueError(
-                "component attach requires a supported rectangular model"
-            ) from exc
 
-    return (
-        (x, _dim_add(x, width)),
-        (y, _dim_add(y, depth)),
-        (z, _dim_add(z, height)),
-    )
+    if isinstance(shape, BoxPrimitive):
+        corner = shape._bounds.minimum_corner_at(
+            (0, 0, 0),
+            shape.anchor.vector,
+        )
+        return tuple(
+            (corner[index], _dim_add(corner[index], span))
+            for index, span in enumerate(
+                (shape.length, shape.width, shape.thickness)
+            )
+        )
+
+    if isinstance(shape, PlacedBoxShape):
+        box = shape.source
+        if not isinstance(box, BoxPrimitive):
+            raise ValueError(
+                "component attach requires PlacedBoxShape to wrap a Box"
+            )
+        corner = box._bounds.minimum_corner_at(
+            shape.point,
+            shape.anchor.vector,
+        )
+        return tuple(
+            (corner[index], _dim_add(corner[index], span))
+            for index, span in enumerate(
+                (box.length, box.width, box.thickness)
+            )
+        )
+
+    if isinstance(shape, StandaloneSketchExtrusionShape):
+        if (
+            shape.plane == "XY"
+            and shape.origin is None
+            and shape.offset is None
+            and shape.rotation is None
+            and shape.direction == "positive"
+            and len(shape.profiles) == 1
+        ):
+            profile, profile_anchor, offset = shape.profiles[0]
+            if isinstance(profile, RectangleProfileShape):
+                width, depth = profile.width, profile.depth
+                if profile_anchor is Anchor.CENTER:
+                    x = _dim_sub(offset[0], half(width))
+                    y = _dim_sub(offset[1], half(depth))
+                else:
+                    x, y = offset
+                z = 0
+                return (
+                    (x, _dim_add(x, width)),
+                    (y, _dim_add(y, depth)),
+                    (z, _dim_add(z, shape.distance)),
+                )
+
+    try:
+        return _xz_polygon_rectangle_bounds(shape)
+    except ValueError as exc:
+        raise ValueError(
+            "component attach requires a supported rectangular model"
+        ) from exc
 
 
 _CORNER_ANCHORS = {
