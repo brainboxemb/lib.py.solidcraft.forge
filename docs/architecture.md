@@ -109,8 +109,9 @@ Frontend ownership follows the public authoring boundary physically:
 - `scpf.frontend.sketch` owns the Sketch scope, connected chains, sketch
   operations and typed Extrude/Revolve/Sheet-base authoring results;
 - `scpf.frontend.configuration` owns typed final-model configuration
-  authoring metadata and validation; `scpf.configurations` is only a historical
-  import facade plus stable replay row-identity helper;
+  authoring metadata and validation; `scpf.configurations` is a historical
+  compatibility import facade only, while backend-specific replay identity stays
+  with the backend owner;
 - `scpf.frontend.model_components` owns reusable component definitions,
   occurrence placement/attachment, typed component bounds and `ModelInstance`;
 - `scpf.frontend.drawings` owns drawing views, notes, revisions, dimensions
