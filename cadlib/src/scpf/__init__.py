@@ -19,7 +19,6 @@ from .frontend.features import (
     ThreadedHole,
 )
 from .frontend.model_components import Placement
-from .frontend.model_factories import assembly, component
 from .frontend.primitives import (
     Box,
     Cone,
@@ -77,6 +76,7 @@ from .frontend.selectors import (
 from .frontend.shape import Shape, feature
 from .frontend.sketch import Sketch
 from .runner import ModelParameterWarning, run_script
+from .frontend.model_factories import assembly, component
 
 __all__ = [
     "Box", "Cylinder", "Cone", "Sphere", "Torus", "Tube", "RectTube", "OvalTube", "Hole", "CounterboreHole", "CountersinkHole", "ThreadedHole", "Lip", "SnapFit", "Boss", "Rest",
