@@ -159,7 +159,9 @@ Compiler ownership follows the semantic boundary physically:
   features/configuration and other backend-specific semantic domains;
 - `scpf.backends.solidcraft.assembly` owns semantic `AssemblyIR`, including
   final-design drawing/exploded presentation, plus configured-`AssemblyIR`
-  lowering;
+  lowering. Mechanical lowering does not mutate unrelated browser presentation
+  such as the Joints-folder visibility; SolidCraft's native/default visibility
+  remains in effect unless future explicit authored/tooling intent says otherwise;
 - `scpf.assembly` is the thin public/semantic Assembly compilation facade;
   all Assembly authoring is normalized and dispatched through the backend
   adapter path;
