@@ -57,14 +57,11 @@ class Shape:
         body = Box(80, 50, 12)
     """
 
-    def __new__(cls, *args, **kwargs):
-        if cls is Shape:
+    def __init__(self):
+        if type(self) is Shape:
             raise TypeError(
                 "Shape is an authoring base class; use a concrete Forge constructor"
             )
-        return super().__new__(cls)
-
-    def __init__(self):
         object.__setattr__(self, "_configuration", None)
         scope = _ACTIVE_FEATURE_SCOPE.get()
         if scope is not None:
