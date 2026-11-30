@@ -1,11 +1,9 @@
 """Provide the historical configuration authoring compatibility facade.
 
 Inputs: typed frontend configuration values.
-Outputs: historical import names plus stable replay row identity.
-Lifecycle: Compatibility facade; semantic lowering lives in backend owners.
+Outputs: historical import names resolving to typed frontend configuration values.
+Lifecycle: Compatibility facade; it owns no independent configuration behavior.
 """
-
-import hashlib
 
 from .frontend.configuration import (
     _Configuration,
@@ -17,12 +15,6 @@ from .frontend.configuration import (
 )
 
 
-def _row_variable(name):
-    """Return one stable replay identity for an authored configuration row."""
-    digest = hashlib.sha256(name.encode("utf-8")).hexdigest()[:12]
-    return f"$config_row_{digest}"
-
-
 __all__ = [
     "_Configuration",
     "_ParameterColumn",
@@ -30,5 +22,4 @@ __all__ = [
     "_SuppressionColumn",
     "_configuration_column",
     "_configure_model",
-    "_row_variable",
 ]
