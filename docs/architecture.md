@@ -65,14 +65,13 @@ the resulting design and dispatch it through the semantic backend path. Assembly
 drawing/exploded presentation is part of semantic AssemblyIR and follows the
 same backend boundary.
 
-The public `Shape` type is a fluent authoring facade, not the implementation
-owner for every CAD domain. Body operations, placement, patterns, modifiers,
-sheet-metal continuation, presentation and authored-history helpers live in
-their matching `scpf.frontend` modules. Typed frontend objects expose named
-immutable state. Active frontend services and semantic normalizers no longer
-decode raw `Shape(kind, data)` values. After retirement of the legacy Shape
-compiler, the remaining snapshot fields on typed objects have no active
-consumer; their physical removal/base-class simplification is tracked by #925.
+The public `Shape` type is the common immutable fluent authoring base, not a
+generic tagged node and not the implementation owner for every CAD domain.
+Body operations, placement, patterns, modifiers, sheet-metal continuation,
+presentation and authored-history helpers live in their matching
+`scpf.frontend` modules. Concrete Shape subclasses expose semantic meaning
+through named immutable state; there is no parallel `kind/data`
+representation or separate `TypedShape` layer.
 
 Unsupported intent fails explicitly. Do not silently substitute Python variants,
 numeric flags, duplicated bodies or approximate geometry when that changes the
@@ -92,8 +91,8 @@ Frontend ownership follows the public authoring boundary physically:
   expression helpers;
 - `scpf.frontend.selectors` owns anchors, directions, axes and topology
   selectors;
-- `scpf.frontend.shape` owns the common `Shape` / `TypedShape` base,
-  feature scopes and feature-tree helpers;
+- `scpf.frontend.shape` owns the common `Shape` base, feature scopes and
+  feature-tree helpers;
 - `scpf.frontend.primitives` owns Box, Sphere, Cylinder and Cone typed
   primitive objects;
 - `scpf.frontend.placement` owns translation, absolute placement and anchored
@@ -122,10 +121,9 @@ Frontend ownership follows the public authoring boundary physically:
   and must not regain implementation ownership;
 - `scpf.explicit_sketch` is a compatibility facade only and must not regain
   implementation ownership;
-- typed frontend objects expose immutable named semantic state. Raw
-  `Shape(kind, data)` construction is rejected by the semantic boundary;
-  remaining snapshot fields have no active consumer and are temporary debt
-  pending the #925 Shape/TypedShape simplification;
+- concrete Shape subclasses expose immutable named semantic state. Direct
+  tagged `Shape(kind, data)` construction is not an authoring contract and
+  active frontend/semantic code must not recreate a parallel representation;
 - `scpf.core` remains a compatibility facade for existing public and internal
   imports and must not regain unrelated implementation ownership.
 
@@ -133,6 +131,11 @@ The dependency direction is scalars/selectors -> Shape base -> typed authoring
 domains -> semantic IR normalizers. Convenience methods on `Shape` use local
 imports to construct the appropriate typed domain object without creating eager
 module cycles.
+
+The old root `scpf.placement` compatibility owner is retired. Symbolic scalar
+composition belongs to `scpf.frontend.scalars`; reusable-component rectangular
+bounds belong to `scpf.frontend.model_components`; authored placement objects
+belong to `scpf.frontend.placement`.
 
 Implementation modules document the same ownership boundary at file top.
 Active frontend, semantic-IR, backend and compiler-owner modules state their
@@ -166,9 +169,9 @@ Compiler ownership follows the semantic boundary physically:
   all Assembly authoring is normalized and dispatched through the backend
   adapter path;
 - backend dispatch modules select a domain lowering from typed semantic IR
-  only; `LegacyShapeIR` is retired from the active IR type system, and backends
-  never reinterpret frontend-private `Shape.data` or re-enter legacy Shape
-  compilation;
+  only; `LegacyShapeIR` and tagged Shape lowering are retired, so backends
+  never reinterpret frontend authoring objects or re-enter a legacy compiler
+  path;
 - normal product orchestration uses one path:
   `normalize_design() -> BackendAdapter.compile_design()`; compiler/runner
   facades must not dispatch configured Shape, Assembly geometry or Assembly
