@@ -36,7 +36,6 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
             configuration._Configuration: "scpf.frontend.configuration",
             scalars.Expression: "scpf.frontend.scalars",
             shape.Shape: "scpf.frontend.shape",
-            shape.TypedShape: "scpf.frontend.shape",
             shape.feature: "scpf.frontend.shape",
             operations.BooleanShape: "scpf.frontend.operations",
             placement.TranslationShape: "scpf.frontend.placement",
@@ -73,19 +72,18 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
         source = inspect.getsource(shape.Shape)
         self.assertNotIn("return Shape(", source)
 
-    def test_shape_facade_does_not_read_compatibility_snapshot_as_state(self):
-        tree = ast.parse(textwrap.dedent(inspect.getsource(shape.Shape)))
-        violations = []
-        for node in ast.walk(tree):
-            if (
-                isinstance(node, ast.Attribute)
-                and isinstance(node.value, ast.Name)
-                and node.value.id == "self"
-                and node.attr in {"kind", "data"}
-                and isinstance(node.ctx, ast.Load)
-            ):
-                violations.append((node.lineno, node.attr))
-        self.assertEqual(violations, [])
+    def test_shape_base_has_no_tagged_payload_state(self):
+        source = textwrap.dedent(inspect.getsource(shape.Shape))
+        tree = ast.parse(source)
+        attributes = {
+            node.attr
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Attribute)
+            and node.attr in {"kind", "data"}
+        }
+        self.assertEqual(attributes, set())
+        self.assertFalse(hasattr(shape.Shape, "kind"))
+        self.assertFalse(hasattr(shape.Shape, "data"))
 
     def test_shape_method_services_have_domain_owners(self):
         expected = {
