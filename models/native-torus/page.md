@@ -26,17 +26,19 @@ primitive CSG path. No Revolve, temporary body or mesh approximation is used.
 
 ## SolidCraft result
 
-One closed native ring with a single `TorusFeature`. Native measurement must
-report exactly one toroidal face, bounds from -25/-25/-5 to 25/25/5 and the
-analytic torus volume `2 × π² × major × minor²`.
+One closed native ring with a single `TorusFeature`. SolidCraft 0.50 reports
+the body as one kernel face; the generic measurement classifier currently calls
+that surface `other`, so Forge does not fake a `torus` face label. Native
+verification instead combines the TorusFeature history with the exact bounds,
+one-face body and analytic volume `2 × π² × major × minor²`.
 
 ## Geometry evidence
 
 **Bounds sufficient:** `false`
 
 Bounds alone cannot distinguish the ring from another body with the same outer
-envelope. Verification therefore requires native Torus history, one toroidal
-face, closed-body state and analytic volume in addition to the mesh envelope.
+envelope. Verification therefore requires native Torus history, exactly one body face,
+closed-body state and analytic volume in addition to the mesh envelope.
 
 ## Visual evidence
 

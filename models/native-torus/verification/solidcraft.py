@@ -22,7 +22,7 @@ VERIFICATION = SolidCraftVerification(
             closed=True,
             volume_mm3=1000 * math.pi**2,
             volume_tolerance=0.5,
-            face_type_counts={"torus": 1},
+            face_count=1,
         ),),
         timeline=(
             SolidCraftTimelineExpectation(
