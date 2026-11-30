@@ -11,7 +11,7 @@ from math import cos, isfinite, radians, sin
 
 from ...bounds import _AxisAlignedBounds
 from ...compiler import ModelError
-from ...core import (
+from ...frontend.scalars import (
     Expression,
     Parameter,
     _dim_abs,
