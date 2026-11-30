@@ -3,15 +3,17 @@ purpose: [example, verification]
 section: assemblies
 priority: 58
 title: AnchorFrame / Placement Parity
-tagline: HUB75-like corner clocking and saved-design parity without product code
+tagline: Retained HUB75 A/B corner frames qualified against explicit Placement
 description: >
-  Two parameterized SideBoard occurrences carry eight non-symmetric brackets.
-  One implementation uses direct corner-to-AnchorFrame rigid relationships;
-  the other uses explicit known-good Placement poses. Both keep the eight
-  brackets inside one CornerBrackets browser group.
-parameters: opening 120→160 mm; depth 80→100 mm; height 60→80 mm; board thickness 12 mm
+  One grounded parameterized frame carries eight non-symmetric brackets.
+  The AnchorFrame implementation uses retained A/B child frames at all eight
+  standard corners; the Placement implementation expresses the same mated
+  frames directly. A separate research issue owns the historical two-SideBoard
+  floating-chain grounding regression.
+parameters: frame 120×80×60 → 160×100×80 mm; bracket 20×10×6 mm
 stages:
-  - Build two parameterized SideBoard occurrences
-  - Place or attach four non-symmetric brackets to the outer corners of each board
-  - Group all eight brackets under CornerBrackets
-  - Mutate opening, depth and height in the saved design without rerunning Python
+  - Build one grounded parameterized FrameBlock
+  - Attach eight non-symmetric brackets through retained A/B AnchorFrames
+  - Compare against explicit Placement poses for the same frame mating
+  - Keep all eight brackets in one ungrounded CornerBrackets browser group
+  - Mutate frame width, depth and height without rerunning Python
