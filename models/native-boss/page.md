@@ -31,9 +31,10 @@ boss wall and central bore.
 
 ## Visual evidence
 
-Visual regression is added only after the native/geometry qualification run
-has produced a current render for this exact owner. Borrowed or synthetic
-baselines are not accepted.
+The approved ISO regression baseline comes from the current SolidCraft
+`solidcraft-visual` adapter after native/geometry qualification proved this
+owner. It is captured from this exact Boss owner; no synthetic or borrowed
+baseline is used.
 
 ## Backend scope
 
