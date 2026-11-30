@@ -743,26 +743,6 @@ class Shape:
         """Allow typed primitive subclasses to own absolute placement."""
         return None
 
-def _shape_center(shape):
-    """Compatibility facade for placement-owned center resolution."""
-    from .placement import _shape_center as resolve
-    return resolve(shape)
-
-def _pattern_count(value, label):
-    """Compatibility facade for pattern-owned count validation."""
-    from .patterns import _pattern_count as validate
-    return validate(value, label)
-
-def _pattern_angle(value, label):
-    """Compatibility facade for pattern-owned angle validation."""
-    from .patterns import _pattern_angle as validate
-    return validate(value, label)
-
-def _circular_pattern_axis(axis, origin):
-    """Compatibility facade for pattern-owned axis validation."""
-    from .patterns import _circular_pattern_axis as validate
-    return validate(axis, origin)
-
 def _shape_contains(root, needle):
     """Return whether the exact source Shape is already in a feature tree.
 
@@ -786,11 +766,6 @@ def _shape_contains(root, needle):
     if isinstance(root, (tuple, list)):
         return any(_shape_contains(item, needle) for item in root)
     return False
-
-def _feature_pattern_sources(root, feature, operation):
-    """Compatibility facade for pattern-owned feature-source validation."""
-    from .patterns import _feature_pattern_sources as validate
-    return validate(root, feature, operation)
 
 def _feature_history_step_count(node, created_ids):
     """Count authored history steps on one feature scope's result spine."""
