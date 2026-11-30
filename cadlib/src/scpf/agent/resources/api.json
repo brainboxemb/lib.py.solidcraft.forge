@@ -1423,6 +1423,14 @@
           "summary": "Create a cylindrical solid centred around the origin by default."
         },
         {
+          "name": "Tube",
+          "summary": "Create a straight round hollow section through one native Shell feature."
+        },
+        {
+          "name": "RectTube",
+          "summary": "Create a straight sharp-corner rectangular hollow section through native Shell."
+        },
+        {
           "name": "Cone",
           "summary": "Create a native cone or tapered cylinder (frustum)."
         },
