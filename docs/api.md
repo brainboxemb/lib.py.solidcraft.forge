@@ -105,6 +105,7 @@ Cone(*, d, top_d=0, h, axis=Axis.Z, anchor=Anchor.CENTER)
 Sphere(radius, *, anchor=Anchor.CENTER)
 Tube(*, d, wall, h, axis=Axis.Z, anchor=Anchor.CENTER)
 RectTube(width, depth, wall, h, *, anchor=Anchor.CENTER)
+OvalTube(width, depth, wall, h, *, anchor=Anchor.CENTER)
 ```
 
 `anchor` selects which world-cardinal primitive datum lies at model
