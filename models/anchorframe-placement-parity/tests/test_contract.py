@@ -25,15 +25,19 @@ class AnchorFramePlacementParityTests(unittest.TestCase):
                 if row["command"] == "parameters.add"
             ]
 
+        anchor_parameters = dict(parameters(anchorframe))
         self.assertEqual(
-            parameters(anchorframe),
-            [
-                ("opening_width", "120"),
-                ("board_depth", "80"),
-                ("board_height", "60"),
-            ],
+            anchor_parameters,
+            {
+                "opening_width": "120 mm",
+                "board_depth": "80",
+                "board_height": "60",
+            },
         )
-        self.assertEqual(parameters(placement), parameters(anchorframe))
+        self.assertEqual(
+            dict(parameters(placement)),
+            anchor_parameters,
+        )
 
         for document in (anchorframe, placement):
             group = next(
