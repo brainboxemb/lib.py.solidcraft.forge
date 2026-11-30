@@ -1,7 +1,7 @@
 schema: 1
-branch: docs/1013-dimensional-coil-design
-modules: []
-library: true
+branch: issue/1020-ci-owner-inventory
+modules: [ci]
+library: false
 models: []
 api_probes: []
 tasks: [test]
