@@ -4,6 +4,7 @@ import unittest
 from scpf.backends.solidcraft import compile_ir
 from scpf.core import Parameter
 from scpf.ir import (
+    BooleanIR,
     BoxIR,
     ConeIR,
     CylinderIR,
@@ -15,7 +16,14 @@ from scpf.ir import (
 )
 
 
-def compile_primitive(primitive, *, point=(0, 0, 0), anchor=(0, 0, 0), explicit=False, parameters=()):
+def compile_primitive(
+    primitive,
+    *,
+    point=(0, 0, 0),
+    anchor=(0, 0, 0),
+    explicit=False,
+    parameters=(),
+):
     return compile_ir(
         ModelIR(
             root=PlacementIR(
@@ -28,6 +36,15 @@ def compile_primitive(primitive, *, point=(0, 0, 0), anchor=(0, 0, 0), explicit=
         ),
         "Primitive",
     )["commands"][-1]
+
+
+def placed(primitive):
+    return PlacementIR(
+        primitive=primitive,
+        point=(0, 0, 0),
+        anchor=(0, 0, 0),
+        explicit=False,
+    )
 
 
 class SolidCraftPrimitiveLoweringTests(unittest.TestCase):
@@ -53,6 +70,31 @@ class SolidCraftPrimitiveLoweringTests(unittest.TestCase):
         )
         self.assertEqual(command["params"]["operation"], "new")
 
+    def test_torus_csg_uses_native_operation_and_target(self):
+        target = placed(BoxIR(60, 60, 12))
+        tool = placed(TorusIR(major_radius=20, minor_radius=5))
+
+        for operation in ("join", "cut", "intersect"):
+            with self.subTest(operation=operation):
+                document = compile_ir(
+                    ModelIR(
+                        root=BooleanIR(
+                            operation=operation,
+                            target=target,
+                            tool=tool,
+                        ),
+                        parameters=(),
+                    ),
+                    "Primitive",
+                )
+                torus = next(
+                    command
+                    for command in document["commands"]
+                    if command["command"] == "solid.torus"
+                )
+                self.assertEqual(torus["params"]["operation"], operation)
+                self.assertEqual(torus["params"]["targets"], ["Primitive"])
+                self.assertNotIn("body_name", torus["params"])
 
     def test_cylinder_axis_and_anchor_matrix_preserves_native_base(self):
         cases = (
