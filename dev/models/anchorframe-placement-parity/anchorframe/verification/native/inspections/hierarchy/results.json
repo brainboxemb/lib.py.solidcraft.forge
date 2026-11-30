@@ -1,0 +1,816 @@
+[
+  {
+    "component": 0,
+    "group_by": [
+      "definition"
+    ],
+    "group_children": false,
+    "levels": "top",
+    "mass": false,
+    "numbered": false,
+    "rows": [
+      {
+        "bom_type": "normal",
+        "components": [
+          1
+        ],
+        "count": 1,
+        "definition": "CornerBrackets",
+        "description": "",
+        "finish": "",
+        "item": 1,
+        "material": "Default",
+        "part_number": "",
+        "properties": {},
+        "revision": ""
+      },
+      {
+        "bom_type": "normal",
+        "components": [
+          3
+        ],
+        "count": 1,
+        "definition": "FrameBlock",
+        "description": "",
+        "finish": "",
+        "item": 2,
+        "material": "Default",
+        "part_number": "",
+        "properties": {},
+        "revision": ""
+      }
+    ],
+    "show_purchased_contents": false,
+    "show_suppressed_parts": false,
+    "total_occurrences": 2
+  },
+  {
+    "component": 0,
+    "group_by": [
+      "definition"
+    ],
+    "group_children": false,
+    "levels": "flat",
+    "mass": false,
+    "numbered": false,
+    "rows": [
+      {
+        "bom_type": "normal",
+        "components": [
+          6
+        ],
+        "count": 8,
+        "definition": "Bracket",
+        "description": "",
+        "finish": "",
+        "item": 1,
+        "material": "Default",
+        "part_number": "",
+        "properties": {},
+        "revision": ""
+      },
+      {
+        "bom_type": "normal",
+        "components": [
+          3
+        ],
+        "count": 1,
+        "definition": "FrameBlock",
+        "description": "",
+        "finish": "",
+        "item": 2,
+        "material": "Default",
+        "part_number": "",
+        "properties": {},
+        "revision": ""
+      }
+    ],
+    "show_purchased_contents": false,
+    "show_suppressed_parts": false,
+    "total_occurrences": 9
+  },
+  {
+    "active": 0,
+    "active_path": [],
+    "components": [
+      {
+        "bodies": [],
+        "children": [
+          {
+            "component": 1,
+            "grounded": false,
+            "id": 2,
+            "name": "CornerBrackets:1",
+            "parent": 0,
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 3,
+            "grounded": true,
+            "id": 4,
+            "name": "FrameBlock:1",
+            "parent": 0,
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          }
+        ],
+        "construction": [],
+        "features": [],
+        "id": 0,
+        "name": "model",
+        "occurrences": [],
+        "parent": null,
+        "sketches": []
+      },
+      {
+        "bodies": [],
+        "children": [
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 7,
+            "name": "Bracket:1",
+            "parent": 1,
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -60.0,
+                -40.0,
+                66.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 9,
+            "name": "Bracket:2",
+            "parent": 1,
+            "transform": [
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                -1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                -60.0,
+                -40.0,
+                -6.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 10,
+            "name": "Bracket:3",
+            "parent": 1,
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -60.0,
+                40.0,
+                66.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 11,
+            "name": "Bracket:4",
+            "parent": 1,
+            "transform": [
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                -1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                -60.0,
+                40.0,
+                -6.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 12,
+            "name": "Bracket:5",
+            "parent": 1,
+            "transform": [
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                60.0,
+                -40.0,
+                66.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 13,
+            "name": "Bracket:6",
+            "parent": 1,
+            "transform": [
+              [
+                -1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.0
+              ],
+              [
+                60.0,
+                -40.0,
+                -6.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 14,
+            "name": "Bracket:7",
+            "parent": 1,
+            "transform": [
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                60.0,
+                40.0,
+                66.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 15,
+            "name": "Bracket:8",
+            "parent": 1,
+            "transform": [
+              [
+                -1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.0
+              ],
+              [
+                60.0,
+                40.0,
+                -6.0,
+                1.0
+              ]
+            ]
+          }
+        ],
+        "construction": [],
+        "features": [],
+        "id": 1,
+        "name": "CornerBrackets",
+        "occurrences": [
+          {
+            "component": 1,
+            "grounded": false,
+            "id": 2,
+            "name": "CornerBrackets:1",
+            "parent": 0,
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          }
+        ],
+        "parent": 0,
+        "sketches": []
+      },
+      {
+        "bodies": [
+          "FrameBlock"
+        ],
+        "children": [],
+        "construction": [],
+        "features": [
+          "Box1"
+        ],
+        "id": 3,
+        "name": "FrameBlock",
+        "occurrences": [
+          {
+            "component": 3,
+            "grounded": true,
+            "id": 4,
+            "name": "FrameBlock:1",
+            "parent": 0,
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          }
+        ],
+        "parent": 0,
+        "sketches": []
+      },
+      {
+        "bodies": [
+          "Bracket"
+        ],
+        "children": [],
+        "construction": [],
+        "features": [
+          "Box2"
+        ],
+        "id": 6,
+        "name": "Bracket",
+        "occurrences": [
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 7,
+            "name": "Bracket:1",
+            "parent": 1,
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -60.0,
+                -40.0,
+                66.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 9,
+            "name": "Bracket:2",
+            "parent": 1,
+            "transform": [
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                -1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                -60.0,
+                -40.0,
+                -6.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 10,
+            "name": "Bracket:3",
+            "parent": 1,
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -60.0,
+                40.0,
+                66.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 11,
+            "name": "Bracket:4",
+            "parent": 1,
+            "transform": [
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                -1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                -60.0,
+                40.0,
+                -6.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 12,
+            "name": "Bracket:5",
+            "parent": 1,
+            "transform": [
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                60.0,
+                -40.0,
+                66.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 13,
+            "name": "Bracket:6",
+            "parent": 1,
+            "transform": [
+              [
+                -1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.0
+              ],
+              [
+                60.0,
+                -40.0,
+                -6.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 14,
+            "name": "Bracket:7",
+            "parent": 1,
+            "transform": [
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                60.0,
+                40.0,
+                66.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 6,
+            "grounded": false,
+            "id": 15,
+            "name": "Bracket:8",
+            "parent": 1,
+            "transform": [
+              [
+                -1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                -1.0,
+                0.0
+              ],
+              [
+                60.0,
+                40.0,
+                -6.0,
+                1.0
+              ]
+            ]
+          }
+        ],
+        "parent": 1,
+        "sketches": []
+      }
+    ],
+    "pending_moves": []
+  }
+]

@@ -1,0 +1,732 @@
+{
+  "checks": [
+    {
+      "artifacts": [
+        {
+          "kind": "file",
+          "path": "baseline/measurements.json",
+          "sha256": "f7d59fcc3d3e09177733ab9c55f27ae3ec02d5db96a4129f750a26b1389348ec",
+          "size": 7860
+        }
+      ],
+      "error": null,
+      "evidence": {
+        "body_count": {
+          "actual": 9,
+          "expected": 9,
+          "label": "SolidCraft body count",
+          "pass": true
+        },
+        "body_envelopes": {
+          "actual_count": 9,
+          "expected_count": 9,
+          "kind": "body_envelopes",
+          "matched_pairs": [
+            {
+              "actual": {
+                "label": "FrameBlock",
+                "max": [
+                  60.0,
+                  40.0,
+                  60.0
+                ],
+                "min": [
+                  -60.0,
+                  -40.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  60.0,
+                  40.0,
+                  60.0
+                ],
+                "min": [
+                  -60.0,
+                  -40.0,
+                  0.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket",
+                "max": [
+                  -40.0,
+                  -30.0,
+                  72.0
+                ],
+                "min": [
+                  -60.0,
+                  -40.0,
+                  66.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  -40.0,
+                  -30.0,
+                  72.0
+                ],
+                "min": [
+                  -60.0,
+                  -40.0,
+                  66.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:2)",
+                "max": [
+                  -60.0,
+                  -30.0,
+                  14.0
+                ],
+                "min": [
+                  -66.0,
+                  -40.0,
+                  -6.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  -60.0,
+                  -30.0,
+                  14.0
+                ],
+                "min": [
+                  -66.0,
+                  -40.0,
+                  -6.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:3)",
+                "max": [
+                  -40.0,
+                  50.0,
+                  72.0
+                ],
+                "min": [
+                  -60.0,
+                  40.0,
+                  66.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  -40.0,
+                  50.0,
+                  72.0
+                ],
+                "min": [
+                  -60.0,
+                  40.0,
+                  66.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:4)",
+                "max": [
+                  -60.0,
+                  50.0,
+                  14.0
+                ],
+                "min": [
+                  -66.0,
+                  40.0,
+                  -6.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  -60.0,
+                  50.0,
+                  14.0
+                ],
+                "min": [
+                  -66.0,
+                  40.0,
+                  -6.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:5)",
+                "max": [
+                  66.0,
+                  -30.0,
+                  66.0
+                ],
+                "min": [
+                  60.0,
+                  -40.0,
+                  46.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  66.0,
+                  -30.0,
+                  66.0
+                ],
+                "min": [
+                  60.0,
+                  -40.0,
+                  46.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:6)",
+                "max": [
+                  60.0,
+                  -30.0,
+                  -6.0
+                ],
+                "min": [
+                  40.0,
+                  -40.0,
+                  -12.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  60.0,
+                  -30.0,
+                  -6.0
+                ],
+                "min": [
+                  40.0,
+                  -40.0,
+                  -12.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:7)",
+                "max": [
+                  66.0,
+                  50.0,
+                  66.0
+                ],
+                "min": [
+                  60.0,
+                  40.0,
+                  46.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  66.0,
+                  50.0,
+                  66.0
+                ],
+                "min": [
+                  60.0,
+                  40.0,
+                  46.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:8)",
+                "max": [
+                  60.0,
+                  50.0,
+                  -6.0
+                ],
+                "min": [
+                  40.0,
+                  40.0,
+                  -12.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  60.0,
+                  50.0,
+                  -6.0
+                ],
+                "min": [
+                  40.0,
+                  40.0,
+                  -12.0
+                ]
+              },
+              "max_delta": 0.0
+            }
+          ],
+          "pass": true,
+          "tolerance": 0.001,
+          "unmatched_actual": [],
+          "unmatched_expected": []
+        },
+        "parameters": {
+          "actual": {
+            "frame_depth": 80.0,
+            "frame_height": 60.0,
+            "frame_width": 120.0
+          },
+          "expected": {
+            "frame_depth": 80.0,
+            "frame_height": 60.0,
+            "frame_width": 120.0
+          },
+          "label": "SolidCraft parameters",
+          "pass": true
+        }
+      },
+      "id": "baseline",
+      "reason": null,
+      "status": "pass"
+    },
+    {
+      "artifacts": [
+        {
+          "kind": "file",
+          "path": "saved_designs/size_160x100x80/model.sc",
+          "sha256": "0906414b969ffa9baf79e6ebbba710c549b69a800628c9c3078585269541f7b2",
+          "size": 7019
+        },
+        {
+          "kind": "file",
+          "path": "saved_designs/size_160x100x80/measurements.json",
+          "sha256": "44d2b4792ecc6aba650150f127f4070d68850ecdd029d7fcc893718a2c34390a",
+          "size": 7921
+        }
+      ],
+      "error": null,
+      "evidence": {
+        "body_count": {
+          "actual": 9,
+          "expected": 9,
+          "label": "SolidCraft body count",
+          "pass": true
+        },
+        "body_envelopes": {
+          "actual_count": 9,
+          "expected_count": 9,
+          "kind": "body_envelopes",
+          "matched_pairs": [
+            {
+              "actual": {
+                "label": "FrameBlock",
+                "max": [
+                  80.0,
+                  50.0,
+                  80.0
+                ],
+                "min": [
+                  -80.0,
+                  -50.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  80.0,
+                  50.0,
+                  80.0
+                ],
+                "min": [
+                  -80.0,
+                  -50.0,
+                  0.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket",
+                "max": [
+                  -60.0,
+                  -40.0,
+                  92.0
+                ],
+                "min": [
+                  -80.0,
+                  -50.0,
+                  86.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  -60.0,
+                  -40.0,
+                  92.0
+                ],
+                "min": [
+                  -80.0,
+                  -50.0,
+                  86.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:2)",
+                "max": [
+                  -80.0,
+                  -40.0,
+                  14.0
+                ],
+                "min": [
+                  -86.0,
+                  -50.0,
+                  -6.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  -80.0,
+                  -40.0,
+                  14.0
+                ],
+                "min": [
+                  -86.0,
+                  -50.0,
+                  -6.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:3)",
+                "max": [
+                  -60.0,
+                  60.0,
+                  92.0
+                ],
+                "min": [
+                  -80.0,
+                  50.0,
+                  86.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  -60.0,
+                  60.0,
+                  92.0
+                ],
+                "min": [
+                  -80.0,
+                  50.0,
+                  86.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:4)",
+                "max": [
+                  -80.0,
+                  60.0,
+                  14.0
+                ],
+                "min": [
+                  -86.0,
+                  50.0,
+                  -6.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  -80.0,
+                  60.0,
+                  14.0
+                ],
+                "min": [
+                  -86.0,
+                  50.0,
+                  -6.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:5)",
+                "max": [
+                  86.0,
+                  -40.0,
+                  86.0
+                ],
+                "min": [
+                  80.0,
+                  -50.0,
+                  66.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  86.0,
+                  -40.0,
+                  86.0
+                ],
+                "min": [
+                  80.0,
+                  -50.0,
+                  66.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:6)",
+                "max": [
+                  80.0,
+                  -40.0,
+                  -6.0
+                ],
+                "min": [
+                  60.0,
+                  -50.0,
+                  -12.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  80.0,
+                  -40.0,
+                  -6.0
+                ],
+                "min": [
+                  60.0,
+                  -50.0,
+                  -12.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:7)",
+                "max": [
+                  86.0,
+                  60.0,
+                  86.0
+                ],
+                "min": [
+                  80.0,
+                  50.0,
+                  66.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  86.0,
+                  60.0,
+                  86.0
+                ],
+                "min": [
+                  80.0,
+                  50.0,
+                  66.0
+                ]
+              },
+              "max_delta": 0.0
+            },
+            {
+              "actual": {
+                "label": "Bracket (CornerBrackets:1/Bracket:8)",
+                "max": [
+                  80.0,
+                  60.0,
+                  -6.0
+                ],
+                "min": [
+                  60.0,
+                  50.0,
+                  -12.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  80.0,
+                  60.0,
+                  -6.0
+                ],
+                "min": [
+                  60.0,
+                  50.0,
+                  -12.0
+                ]
+              },
+              "max_delta": 0.0
+            }
+          ],
+          "pass": true,
+          "tolerance": 0.001,
+          "unmatched_actual": [],
+          "unmatched_expected": []
+        },
+        "parameters": {
+          "actual": {
+            "frame_depth": 100.0,
+            "frame_height": 80.0,
+            "frame_width": 160.0
+          },
+          "expected": {
+            "frame_depth": 100.0,
+            "frame_height": 80.0,
+            "frame_width": 160.0
+          },
+          "label": "SolidCraft parameters",
+          "pass": true
+        }
+      },
+      "id": "saved_design_size_160x100x80",
+      "reason": null,
+      "status": "pass"
+    },
+    {
+      "artifacts": [
+        {
+          "kind": "file",
+          "path": "inspections/hierarchy/results.json",
+          "sha256": "3c495b41111670626c62e0e558e4dfccc4f23d03a2636911038048664dfee004",
+          "size": 16510
+        }
+      ],
+      "error": null,
+      "evidence": {
+        "checks": [
+          {
+            "comparison": {
+              "actual": 1,
+              "expected": 1,
+              "label": "SolidCraft inspection check top_group_count",
+              "pass": true
+            },
+            "id": "top_group_count",
+            "path": [
+              0,
+              "rows",
+              {
+                "select": {
+                  "field": "definition",
+                  "value": "CornerBrackets"
+                }
+              },
+              "count"
+            ]
+          },
+          {
+            "comparison": {
+              "actual": 8,
+              "expected": 8,
+              "label": "SolidCraft inspection check flat_bracket_count",
+              "pass": true
+            },
+            "id": "flat_bracket_count",
+            "path": [
+              1,
+              "rows",
+              {
+                "select": {
+                  "field": "definition",
+                  "value": "Bracket"
+                }
+              },
+              "count"
+            ]
+          },
+          {
+            "comparison": {
+              "actual": 1,
+              "expected": 1,
+              "label": "SolidCraft inspection check group_occurrence_count",
+              "pass": true
+            },
+            "id": "group_occurrence_count",
+            "path": [
+              2,
+              "components",
+              {
+                "select": {
+                  "field": "name",
+                  "value": "CornerBrackets"
+                }
+              },
+              "occurrences"
+            ]
+          },
+          {
+            "comparison": {
+              "actual": false,
+              "expected": false,
+              "label": "SolidCraft inspection check group_ungrounded",
+              "pass": true
+            },
+            "id": "group_ungrounded",
+            "path": [
+              2,
+              "components",
+              {
+                "select": {
+                  "field": "name",
+                  "value": "CornerBrackets"
+                }
+              },
+              "occurrences",
+              0,
+              "grounded"
+            ]
+          }
+        ]
+      },
+      "id": "inspection_hierarchy",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/anchorframe-placement-parity/anchorframe/model.sc",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "anchorframe-placement-parity"
+}

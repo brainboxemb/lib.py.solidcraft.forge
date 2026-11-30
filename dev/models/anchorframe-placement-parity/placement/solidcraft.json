@@ -1,0 +1,286 @@
+{
+  "commands": [
+    {
+      "command": "component.create",
+      "params": {
+        "activate": false,
+        "grounded": false,
+        "name": "CornerBrackets"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "120",
+        "name": "frame_width",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "80",
+        "name": "frame_depth",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "60",
+        "name": "frame_height",
+        "unit": "mm"
+      }
+    },
+    {
+      "bind": {
+        "$frame": "occurrence"
+      },
+      "command": "component.create",
+      "params": {
+        "grounded": true,
+        "name": "FrameBlock"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "FrameBlock",
+        "corner": [
+          "-frame_width / 2",
+          "-frame_depth / 2",
+          0
+        ],
+        "height": "frame_height",
+        "length": "frame_width",
+        "width": "frame_depth"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "bind": {
+        "$left_front_top": "occurrence"
+      },
+      "command": "component.create",
+      "params": {
+        "grounded": false,
+        "name": "Bracket",
+        "parent": "CornerBrackets"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "Bracket",
+        "corner": [
+          0,
+          0,
+          0
+        ],
+        "height": 6.0,
+        "length": 20.0,
+        "width": 10.0
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "bind": {
+        "$left_front_bottom": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "bind": {
+        "$left_back_top": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "bind": {
+        "$left_back_bottom": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "bind": {
+        "$right_front_top": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "bind": {
+        "$right_front_bottom": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "bind": {
+        "$right_back_top": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "bind": {
+        "$right_back_bottom": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$left_front_top",
+        "translate": [
+          "-(frame_width / 2)",
+          "-(frame_depth / 2)",
+          "frame_height + 6 mm"
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "angle": "90 deg",
+        "axis": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "occurrence": "$left_front_bottom",
+        "translate": [
+          "-(frame_width / 2)",
+          "-(frame_depth / 2)",
+          -6.0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$left_back_top",
+        "translate": [
+          "-(frame_width / 2)",
+          "frame_depth / 2",
+          "frame_height + 6 mm"
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "angle": "90 deg",
+        "axis": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "occurrence": "$left_back_bottom",
+        "translate": [
+          "-(frame_width / 2)",
+          "frame_depth / 2",
+          -6.0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "angle": "90 deg",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "occurrence": "$right_front_top",
+        "translate": [
+          "frame_width / 2",
+          "-(frame_depth / 2)",
+          "frame_height + 6 mm"
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "angle": "180 deg",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "occurrence": "$right_front_bottom",
+        "translate": [
+          "frame_width / 2",
+          "-(frame_depth / 2)",
+          -6.0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "angle": "90 deg",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "occurrence": "$right_back_top",
+        "translate": [
+          "frame_width / 2",
+          "frame_depth / 2",
+          "frame_height + 6 mm"
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "angle": "180 deg",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "occurrence": "$right_back_bottom",
+        "translate": [
+          "frame_width / 2",
+          "frame_depth / 2",
+          -6.0
+        ]
+      }
+    }
+  ],
+  "format": "scpf-replay",
+  "version": 2
+}

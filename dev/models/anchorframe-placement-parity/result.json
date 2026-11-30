@@ -1,0 +1,36 @@
+{
+  "id": "anchorframe-placement-parity",
+  "implementations": {
+    "anchorframe": {
+      "build_status": "pass",
+      "builder": "builder-scpf",
+      "preview_status": null,
+      "status": "pass",
+      "verification_stages": {
+        "native": {
+          "adapter": "solidcraft-model",
+          "runtime": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.8",
+          "status": "pass"
+        }
+      },
+      "verification_status": "pass"
+    },
+    "placement": {
+      "build_status": "pass",
+      "builder": "builder-scpf",
+      "preview_status": null,
+      "status": "pass",
+      "verification_stages": {
+        "native": {
+          "adapter": "solidcraft-model",
+          "runtime": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.8",
+          "status": "pass"
+        }
+      },
+      "verification_status": "pass"
+    }
+  },
+  "primary": "anchorframe",
+  "schema": 2,
+  "status": "pass"
+}

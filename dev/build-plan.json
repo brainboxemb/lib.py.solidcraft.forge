@@ -2,6 +2,7 @@
   "active": [
     "anchor-topology-mutation",
     "anchored-holes",
+    "anchorframe-placement-parity",
     "appearance-color",
     "as-built-attach",
     "assembly-decorator",
@@ -108,6 +109,18 @@
         "pybosl2"
       ],
       "primary": "scpf",
+      "purpose": [
+        "example",
+        "verification"
+      ]
+    },
+    {
+      "id": "anchorframe-placement-parity",
+      "implementations": [
+        "anchorframe",
+        "placement"
+      ],
+      "primary": "anchorframe",
       "purpose": [
         "example",
         "verification"
@@ -865,6 +878,7 @@
   "selected": [
     "anchor-topology-mutation",
     "anchored-holes",
+    "anchorframe-placement-parity",
     "appearance-color",
     "as-built-attach",
     "assembly-decorator",
@@ -925,5 +939,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "89d8824ee236a85bd744ad26bc3a0d2530eabbe4"
+  "source_sha": "f287d536afc7190fa7d379a2ac87f87cdbe51335"
 }

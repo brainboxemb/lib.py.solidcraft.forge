@@ -1,0 +1,426 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 43200.0,
+      "bbox": {
+        "max": [
+          60.0,
+          40.0,
+          60.0
+        ],
+        "min": [
+          -60.0,
+          -40.0,
+          0.0
+        ]
+      },
+      "center_of_mass": [
+        3.7974561766734245e-16,
+        2.6645352591003756e-16,
+        30.0
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 12,
+      "face_types": {
+        "plane": 6
+      },
+      "faces": 6,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 743.04,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "FrameBlock",
+      "notes": [],
+      "vertices": 8,
+      "volume_mm3": 576000.0
+    },
+    {
+      "area_mm2": 760.0,
+      "bbox": {
+        "max": [
+          -40.0,
+          -30.0,
+          72.0
+        ],
+        "min": [
+          -60.0,
+          -40.0,
+          66.0
+        ]
+      },
+      "center_of_mass": [
+        -50.0,
+        -35.0,
+        69.0
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 12,
+      "face_types": {
+        "plane": 6
+      },
+      "faces": 6,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 1.548,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "Bracket",
+      "notes": [],
+      "vertices": 8,
+      "volume_mm3": 1200.0
+    },
+    {
+      "area_mm2": 760.0,
+      "bbox": {
+        "max": [
+          -60.0,
+          -30.0,
+          14.0
+        ],
+        "min": [
+          -66.0,
+          -40.0,
+          -6.0
+        ]
+      },
+      "center_of_mass": [
+        -63.0,
+        -35.0,
+        4.0
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 12,
+      "face_types": {
+        "plane": 6
+      },
+      "faces": 6,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 1.548,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "Bracket (CornerBrackets:1/Bracket:2)",
+      "notes": [],
+      "vertices": 8,
+      "volume_mm3": 1200.0
+    },
+    {
+      "area_mm2": 760.0,
+      "bbox": {
+        "max": [
+          -40.0,
+          50.0,
+          72.0
+        ],
+        "min": [
+          -60.0,
+          40.0,
+          66.0
+        ]
+      },
+      "center_of_mass": [
+        -50.0,
+        45.0,
+        69.0
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 12,
+      "face_types": {
+        "plane": 6
+      },
+      "faces": 6,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 1.548,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "Bracket (CornerBrackets:1/Bracket:3)",
+      "notes": [],
+      "vertices": 8,
+      "volume_mm3": 1200.0
+    },
+    {
+      "area_mm2": 760.0,
+      "bbox": {
+        "max": [
+          -60.0,
+          50.0,
+          14.0
+        ],
+        "min": [
+          -66.0,
+          40.0,
+          -6.0
+        ]
+      },
+      "center_of_mass": [
+        -63.0,
+        45.0,
+        4.0
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 12,
+      "face_types": {
+        "plane": 6
+      },
+      "faces": 6,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 1.548,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "Bracket (CornerBrackets:1/Bracket:4)",
+      "notes": [],
+      "vertices": 8,
+      "volume_mm3": 1200.0
+    },
+    {
+      "area_mm2": 760.0,
+      "bbox": {
+        "max": [
+          66.0,
+          -30.0,
+          66.0
+        ],
+        "min": [
+          60.0,
+          -40.0,
+          46.0
+        ]
+      },
+      "center_of_mass": [
+        63.0,
+        -35.0,
+        56.0
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 12,
+      "face_types": {
+        "plane": 6
+      },
+      "faces": 6,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 1.548,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "Bracket (CornerBrackets:1/Bracket:5)",
+      "notes": [],
+      "vertices": 8,
+      "volume_mm3": 1200.0
+    },
+    {
+      "area_mm2": 760.0,
+      "bbox": {
+        "max": [
+          60.0,
+          -30.0,
+          -6.0
+        ],
+        "min": [
+          40.0,
+          -40.0,
+          -12.000000000000004
+        ]
+      },
+      "center_of_mass": [
+        50.0,
+        -35.0,
+        -9.000000000000002
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 12,
+      "face_types": {
+        "plane": 6
+      },
+      "faces": 6,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 1.5480000000000003,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "Bracket (CornerBrackets:1/Bracket:6)",
+      "notes": [],
+      "vertices": 8,
+      "volume_mm3": 1200.0000000000002
+    },
+    {
+      "area_mm2": 760.0,
+      "bbox": {
+        "max": [
+          66.0,
+          50.0,
+          66.0
+        ],
+        "min": [
+          60.0,
+          40.0,
+          46.0
+        ]
+      },
+      "center_of_mass": [
+        63.0,
+        45.0,
+        56.0
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 12,
+      "face_types": {
+        "plane": 6
+      },
+      "faces": 6,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 1.548,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "Bracket (CornerBrackets:1/Bracket:7)",
+      "notes": [],
+      "vertices": 8,
+      "volume_mm3": 1200.0
+    },
+    {
+      "area_mm2": 760.0,
+      "bbox": {
+        "max": [
+          60.0,
+          50.0,
+          -6.0
+        ],
+        "min": [
+          40.0,
+          40.0,
+          -12.000000000000004
+        ]
+      },
+      "center_of_mass": [
+        50.0,
+        45.0,
+        -9.000000000000002
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 12,
+      "face_types": {
+        "plane": 6
+      },
+      "faces": 6,
+      "kernel": {
+        "edges": 12,
+        "faces": 6,
+        "shells": 1,
+        "vertices": 8
+      },
+      "mass_g": 1.5480000000000003,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "Bracket (CornerBrackets:1/Bracket:8)",
+      "notes": [],
+      "vertices": 8,
+      "volume_mm3": 1200.0000000000002
+    }
+  ],
+  "body_count": 9,
+  "params": [
+    {
+      "comment": "",
+      "error": null,
+      "expression": "120",
+      "model": false,
+      "name": "frame_width",
+      "unit": "mm",
+      "value": 120.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "80",
+      "model": false,
+      "name": "frame_depth",
+      "unit": "mm",
+      "value": 80.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "60",
+      "model": false,
+      "name": "frame_height",
+      "unit": "mm",
+      "value": 60.0
+    }
+  ],
+  "sketches": [],
+  "timeline": [
+    {
+      "error": null,
+      "id": 5,
+      "ms": 7.295567,
+      "name": "Box1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "BoxFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 8,
+      "ms": 5.5679240000000005,
+      "name": "Box2",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "BoxFeature",
+      "warning": null
+    }
+  ],
+  "total": {
+    "area_mm2": 49280.0,
+    "edges": 108,
+    "faces": 54,
+    "mass_g": 755.424,
+    "open_bodies_skipped": 0,
+    "vertices": 72,
+    "volume_mm3": 585600.0
+  }
+}

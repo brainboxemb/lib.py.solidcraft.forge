@@ -1,0 +1,792 @@
+[
+  {
+    "component": 1,
+    "grounded": false,
+    "name": "CornerBrackets",
+    "occurrence": 2,
+    "parent": 0
+  },
+  {
+    "display_value": 120.0,
+    "name": "frame_width",
+    "unit": "mm",
+    "value": 120.0
+  },
+  {
+    "display_value": 80.0,
+    "name": "frame_depth",
+    "unit": "mm",
+    "value": 80.0
+  },
+  {
+    "display_value": 60.0,
+    "name": "frame_height",
+    "unit": "mm",
+    "value": 60.0
+  },
+  {
+    "component": 3,
+    "grounded": true,
+    "name": "FrameBlock",
+    "occurrence": 4,
+    "parent": 0
+  },
+  {
+    "bodies": [
+      "FrameBlock"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "FrameBlock"
+    ],
+    "feature": 5,
+    "ms": 7.320804,
+    "name": "Box1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "active": 0
+  },
+  {
+    "component": 6,
+    "grounded": false,
+    "name": "Bracket",
+    "occurrence": 7,
+    "parent": 1
+  },
+  {
+    "bodies": [
+      "FrameBlock",
+      "Bracket"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "Bracket"
+    ],
+    "feature": 8,
+    "ms": 5.678992,
+    "name": "Box2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "active": 0
+  },
+  {
+    "component": 6,
+    "occurrence": 9
+  },
+  {
+    "component": 6,
+    "occurrence": 10
+  },
+  {
+    "component": 6,
+    "occurrence": 11
+  },
+  {
+    "component": 6,
+    "occurrence": 12
+  },
+  {
+    "component": 6,
+    "occurrence": 13
+  },
+  {
+    "component": 6,
+    "occurrence": 14
+  },
+  {
+    "component": 6,
+    "occurrence": 15
+  },
+  {
+    "occurrence": 7,
+    "pending": false,
+    "transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -60.0,
+        -40.0,
+        66.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "occurrence": 9,
+    "pending": false,
+    "transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -66.0,
+        -40.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "occurrence": 10,
+    "pending": false,
+    "transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -60.0,
+        40.0,
+        66.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "occurrence": 11,
+    "pending": false,
+    "transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -66.0,
+        40.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "occurrence": 12,
+    "pending": false,
+    "transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        54.0,
+        -40.0,
+        60.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "occurrence": 13,
+    "pending": false,
+    "transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        60.0,
+        -40.0,
+        6.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "occurrence": 14,
+    "pending": false,
+    "transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        54.0,
+        40.0,
+        60.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "occurrence": 15,
+    "pending": false,
+    "transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        60.0,
+        40.0,
+        6.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "conflicts": [],
+    "dof": [
+      {
+        "dof": 0,
+        "occurrence": 0
+      },
+      {
+        "dof": 6,
+        "occurrence": 2
+      },
+      {
+        "dof": 0,
+        "occurrence": 4
+      },
+      {
+        "dof": 0,
+        "occurrence": 7
+      },
+      {
+        "dof": 6,
+        "occurrence": 9
+      },
+      {
+        "dof": 6,
+        "occurrence": 10
+      },
+      {
+        "dof": 6,
+        "occurrence": 11
+      },
+      {
+        "dof": 6,
+        "occurrence": 12
+      },
+      {
+        "dof": 6,
+        "occurrence": 13
+      },
+      {
+        "dof": 6,
+        "occurrence": 14
+      },
+      {
+        "dof": 6,
+        "occurrence": 15
+      }
+    ],
+    "errors": [],
+    "fixed": [
+      0,
+      4
+    ],
+    "joint": 16,
+    "name": "Attach left_front_top"
+  },
+  {
+    "conflicts": [],
+    "dof": [
+      {
+        "dof": 0,
+        "occurrence": 0
+      },
+      {
+        "dof": 6,
+        "occurrence": 2
+      },
+      {
+        "dof": 0,
+        "occurrence": 4
+      },
+      {
+        "dof": 0,
+        "occurrence": 7
+      },
+      {
+        "dof": 0,
+        "occurrence": 9
+      },
+      {
+        "dof": 6,
+        "occurrence": 10
+      },
+      {
+        "dof": 6,
+        "occurrence": 11
+      },
+      {
+        "dof": 6,
+        "occurrence": 12
+      },
+      {
+        "dof": 6,
+        "occurrence": 13
+      },
+      {
+        "dof": 6,
+        "occurrence": 14
+      },
+      {
+        "dof": 6,
+        "occurrence": 15
+      }
+    ],
+    "errors": [],
+    "fixed": [
+      0,
+      4
+    ],
+    "joint": 17,
+    "name": "Attach left_front_bottom"
+  },
+  {
+    "conflicts": [],
+    "dof": [
+      {
+        "dof": 0,
+        "occurrence": 0
+      },
+      {
+        "dof": 6,
+        "occurrence": 2
+      },
+      {
+        "dof": 0,
+        "occurrence": 4
+      },
+      {
+        "dof": 0,
+        "occurrence": 7
+      },
+      {
+        "dof": 0,
+        "occurrence": 9
+      },
+      {
+        "dof": 0,
+        "occurrence": 10
+      },
+      {
+        "dof": 6,
+        "occurrence": 11
+      },
+      {
+        "dof": 6,
+        "occurrence": 12
+      },
+      {
+        "dof": 6,
+        "occurrence": 13
+      },
+      {
+        "dof": 6,
+        "occurrence": 14
+      },
+      {
+        "dof": 6,
+        "occurrence": 15
+      }
+    ],
+    "errors": [],
+    "fixed": [
+      0,
+      4
+    ],
+    "joint": 18,
+    "name": "Attach left_back_top"
+  },
+  {
+    "conflicts": [],
+    "dof": [
+      {
+        "dof": 0,
+        "occurrence": 0
+      },
+      {
+        "dof": 6,
+        "occurrence": 2
+      },
+      {
+        "dof": 0,
+        "occurrence": 4
+      },
+      {
+        "dof": 0,
+        "occurrence": 7
+      },
+      {
+        "dof": 0,
+        "occurrence": 9
+      },
+      {
+        "dof": 0,
+        "occurrence": 10
+      },
+      {
+        "dof": 0,
+        "occurrence": 11
+      },
+      {
+        "dof": 6,
+        "occurrence": 12
+      },
+      {
+        "dof": 6,
+        "occurrence": 13
+      },
+      {
+        "dof": 6,
+        "occurrence": 14
+      },
+      {
+        "dof": 6,
+        "occurrence": 15
+      }
+    ],
+    "errors": [],
+    "fixed": [
+      0,
+      4
+    ],
+    "joint": 19,
+    "name": "Attach left_back_bottom"
+  },
+  {
+    "conflicts": [],
+    "dof": [
+      {
+        "dof": 0,
+        "occurrence": 0
+      },
+      {
+        "dof": 6,
+        "occurrence": 2
+      },
+      {
+        "dof": 0,
+        "occurrence": 4
+      },
+      {
+        "dof": 0,
+        "occurrence": 7
+      },
+      {
+        "dof": 0,
+        "occurrence": 9
+      },
+      {
+        "dof": 0,
+        "occurrence": 10
+      },
+      {
+        "dof": 0,
+        "occurrence": 11
+      },
+      {
+        "dof": 0,
+        "occurrence": 12
+      },
+      {
+        "dof": 6,
+        "occurrence": 13
+      },
+      {
+        "dof": 6,
+        "occurrence": 14
+      },
+      {
+        "dof": 6,
+        "occurrence": 15
+      }
+    ],
+    "errors": [],
+    "fixed": [
+      0,
+      4
+    ],
+    "joint": 20,
+    "name": "Attach right_front_top"
+  },
+  {
+    "conflicts": [],
+    "dof": [
+      {
+        "dof": 0,
+        "occurrence": 0
+      },
+      {
+        "dof": 6,
+        "occurrence": 2
+      },
+      {
+        "dof": 0,
+        "occurrence": 4
+      },
+      {
+        "dof": 0,
+        "occurrence": 7
+      },
+      {
+        "dof": 0,
+        "occurrence": 9
+      },
+      {
+        "dof": 0,
+        "occurrence": 10
+      },
+      {
+        "dof": 0,
+        "occurrence": 11
+      },
+      {
+        "dof": 0,
+        "occurrence": 12
+      },
+      {
+        "dof": 0,
+        "occurrence": 13
+      },
+      {
+        "dof": 6,
+        "occurrence": 14
+      },
+      {
+        "dof": 6,
+        "occurrence": 15
+      }
+    ],
+    "errors": [],
+    "fixed": [
+      0,
+      4
+    ],
+    "joint": 21,
+    "name": "Attach right_front_bottom"
+  },
+  {
+    "conflicts": [],
+    "dof": [
+      {
+        "dof": 0,
+        "occurrence": 0
+      },
+      {
+        "dof": 6,
+        "occurrence": 2
+      },
+      {
+        "dof": 0,
+        "occurrence": 4
+      },
+      {
+        "dof": 0,
+        "occurrence": 7
+      },
+      {
+        "dof": 0,
+        "occurrence": 9
+      },
+      {
+        "dof": 0,
+        "occurrence": 10
+      },
+      {
+        "dof": 0,
+        "occurrence": 11
+      },
+      {
+        "dof": 0,
+        "occurrence": 12
+      },
+      {
+        "dof": 0,
+        "occurrence": 13
+      },
+      {
+        "dof": 0,
+        "occurrence": 14
+      },
+      {
+        "dof": 6,
+        "occurrence": 15
+      }
+    ],
+    "errors": [],
+    "fixed": [
+      0,
+      4
+    ],
+    "joint": 22,
+    "name": "Attach right_back_top"
+  },
+  {
+    "conflicts": [],
+    "dof": [
+      {
+        "dof": 0,
+        "occurrence": 0
+      },
+      {
+        "dof": 6,
+        "occurrence": 2
+      },
+      {
+        "dof": 0,
+        "occurrence": 4
+      },
+      {
+        "dof": 0,
+        "occurrence": 7
+      },
+      {
+        "dof": 0,
+        "occurrence": 9
+      },
+      {
+        "dof": 0,
+        "occurrence": 10
+      },
+      {
+        "dof": 0,
+        "occurrence": 11
+      },
+      {
+        "dof": 0,
+        "occurrence": 12
+      },
+      {
+        "dof": 0,
+        "occurrence": 13
+      },
+      {
+        "dof": 0,
+        "occurrence": 14
+      },
+      {
+        "dof": 0,
+        "occurrence": 15
+      }
+    ],
+    "errors": [],
+    "fixed": [
+      0,
+      4
+    ],
+    "joint": 23,
+    "name": "Attach right_back_bottom"
+  }
+]
