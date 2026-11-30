@@ -1,0 +1,275 @@
+{
+  "format": "scpf-replay-log",
+  "version": 1,
+  "replay_sha256": "83f15c89935af70f268cca995c25601376ca86020d9164b737347c921b91e9a7",
+  "variables": {
+    "$round": 2,
+    "$d1_RoundSection_topology_face_name_1": "F3:bottom",
+    "$d1_RoundSection_topology_face_name_2": "F3:top",
+    "$rectangular": 6,
+    "$d2_RectangularSection_topology_face_name_1": "F7:-z",
+    "$d2_RectangularSection_topology_face_name_2": "F7:+z",
+    "$oval": 10,
+    "$d3_OvalSection_topology_face_name_1": "F12:start",
+    "$d3_OvalSection_topology_face_name_2": "F12:top"
+  },
+  "commands": [
+    {
+      "index": 0,
+      "command": "component.create",
+      "resolved_params": {
+        "name": "RoundSection",
+        "grounded": true
+      },
+      "bindings": {
+        "$round": 2
+      }
+    },
+    {
+      "index": 1,
+      "command": "solid.cylinder",
+      "resolved_params": {
+        "height": 50,
+        "diameter": 30,
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "body_name": "RoundSection"
+      }
+    },
+    {
+      "index": 2,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "RoundSection"
+      },
+      "bindings": {
+        "$d1_RoundSection_topology_face_name_1": "F3:bottom"
+      }
+    },
+    {
+      "index": 3,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "RoundSection"
+      },
+      "bindings": {
+        "$d1_RoundSection_topology_face_name_2": "F3:top"
+      }
+    },
+    {
+      "index": 4,
+      "command": "solid.shell",
+      "resolved_params": {
+        "faces": [
+          "F3:bottom",
+          "F3:top"
+        ],
+        "thickness": 3,
+        "body": "RoundSection"
+      }
+    },
+    {
+      "index": 5,
+      "command": "component.activate",
+      "resolved_params": {
+        "component": "root"
+      }
+    },
+    {
+      "index": 6,
+      "command": "component.create",
+      "resolved_params": {
+        "name": "RectangularSection",
+        "grounded": false
+      },
+      "bindings": {
+        "$rectangular": 6
+      }
+    },
+    {
+      "index": 7,
+      "command": "solid.box",
+      "resolved_params": {
+        "length": 40,
+        "width": 20,
+        "height": 50,
+        "corner": [
+          -20.0,
+          -10.0,
+          0
+        ],
+        "body_name": "RectangularSection"
+      }
+    },
+    {
+      "index": 8,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "RectangularSection"
+      },
+      "bindings": {
+        "$d2_RectangularSection_topology_face_name_1": "F7:-z"
+      }
+    },
+    {
+      "index": 9,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "RectangularSection"
+      },
+      "bindings": {
+        "$d2_RectangularSection_topology_face_name_2": "F7:+z"
+      }
+    },
+    {
+      "index": 10,
+      "command": "solid.shell",
+      "resolved_params": {
+        "faces": [
+          "F7:-z",
+          "F7:+z"
+        ],
+        "thickness": 2,
+        "body": "RectangularSection"
+      }
+    },
+    {
+      "index": 11,
+      "command": "component.activate",
+      "resolved_params": {
+        "component": "root"
+      }
+    },
+    {
+      "index": 12,
+      "command": "component.create",
+      "resolved_params": {
+        "name": "OvalSection",
+        "grounded": false
+      },
+      "bindings": {
+        "$oval": 10
+      }
+    },
+    {
+      "index": 13,
+      "command": "sketch.create",
+      "resolved_params": {
+        "name": "d3_OvalSection__Oval tube profile",
+        "plane": "XY"
+      }
+    },
+    {
+      "index": 14,
+      "command": "sketch.ellipse",
+      "resolved_params": {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "major": [
+          25.0,
+          0.0
+        ],
+        "minor_radius": 15.0,
+        "axes": false
+      }
+    },
+    {
+      "index": 15,
+      "command": "sketch.finish",
+      "resolved_params": {}
+    },
+    {
+      "index": 16,
+      "command": "solid.extrude",
+      "resolved_params": {
+        "direction": "positive",
+        "body_name": "OvalSection",
+        "distance": 50
+      }
+    },
+    {
+      "index": 17,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "OvalSection"
+      },
+      "bindings": {
+        "$d3_OvalSection_topology_face_name_1": "F12:start"
+      }
+    },
+    {
+      "index": 18,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "OvalSection"
+      },
+      "bindings": {
+        "$d3_OvalSection_topology_face_name_2": "F12:top"
+      }
+    },
+    {
+      "index": 19,
+      "command": "solid.shell",
+      "resolved_params": {
+        "faces": [
+          "F12:start",
+          "F12:top"
+        ],
+        "thickness": 3,
+        "body": "OvalSection"
+      }
+    },
+    {
+      "index": 20,
+      "command": "component.activate",
+      "resolved_params": {
+        "component": "root"
+      }
+    },
+    {
+      "index": 21,
+      "command": "occurrence.move",
+      "resolved_params": {
+        "occurrence": 2,
+        "translate": [
+          -35,
+          0,
+          0
+        ],
+        "move_grounded": true
+      }
+    },
+    {
+      "index": 22,
+      "command": "occurrence.move",
+      "resolved_params": {
+        "occurrence": 6,
+        "translate": [
+          35,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "index": 23,
+      "command": "occurrence.move",
+      "resolved_params": {
+        "occurrence": 10,
+        "translate": [
+          90,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "completed": 24
+}

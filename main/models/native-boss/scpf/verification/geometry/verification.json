@@ -1,0 +1,84 @@
+{
+  "checks": [
+    {
+      "artifacts": [],
+      "error": null,
+      "evidence": {
+        "bounds": {
+          "actual_max": [
+            25.0,
+            20.0,
+            16.0
+          ],
+          "actual_min": [
+            -25.0,
+            -20.0,
+            0.0
+          ],
+          "expected_max": [
+            25.0,
+            20.0,
+            16.0
+          ],
+          "expected_min": [
+            -25.0,
+            -20.0,
+            0.0
+          ],
+          "max_delta_mm": 0.0,
+          "pass": true,
+          "tolerance_mm": 0.3
+        },
+        "surface_distance_probes": [
+          {
+            "actual_mm": 0.9991111890813418,
+            "delta_mm": 0.0008888109186582227,
+            "expected_mm": 1.0,
+            "label": "boss outer wall",
+            "pass": true,
+            "point": [
+              4.0,
+              0.0,
+              12.0
+            ],
+            "tolerance_mm": 0.3
+          },
+          {
+            "actual_mm": 1.4969222041133992,
+            "delta_mm": 0.0030777958866008426,
+            "expected_mm": 1.5,
+            "label": "boss central bore",
+            "pass": true,
+            "point": [
+              0.0,
+              0.0,
+              12.0
+            ],
+            "tolerance_mm": 0.3
+          }
+        ],
+        "volume": {
+          "actual_mm3": 16571.596377229125,
+          "delta_mm3": 0.17348572421542485,
+          "expected_mm3": 16571.76986295334,
+          "pass": true,
+          "tolerance_mm3": 5.0
+        },
+        "watertight": {
+          "actual": true,
+          "expected": true,
+          "pass": true
+        }
+      },
+      "id": "geometry",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/native-boss/scpf/model.stl",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "native-boss-scpf-geometry"
+}

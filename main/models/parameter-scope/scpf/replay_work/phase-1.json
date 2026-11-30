@@ -24,7 +24,7 @@
         "corner": [
           "-(d1_Panel_width / 2)",
           -10.0,
-          0.0
+          0
         ],
         "operation": "new",
         "body_name": "Panel"
@@ -60,7 +60,7 @@
         "corner": [
           "-(d2_Panel_2_width / 2) + 100 mm",
           -10.0,
-          0.0
+          0
         ],
         "operation": "new",
         "body_name": "Panel_2"
@@ -96,7 +96,7 @@
         "corner": [
           "-(shared_width / 2) + 220 mm",
           -10.0,
-          0.0
+          0
         ],
         "operation": "new",
         "body_name": "Panel_3"
@@ -135,7 +135,7 @@
         "corner": [
           "-((shared_width / 2) / 2) + 460 mm",
           -10.0,
-          0.0
+          0
         ],
         "operation": "new",
         "body_name": "Panel_4"

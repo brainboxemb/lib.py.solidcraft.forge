@@ -1,0 +1,124 @@
+{
+  "checks": [
+    {
+      "artifacts": [
+        {
+          "kind": "file",
+          "path": "baseline/measurements.json",
+          "sha256": "7a1a1ad0d44a55115faa5756c03854c2335b3dee8fe2a157c38f05f55360a0a3",
+          "size": 1651
+        }
+      ],
+      "error": null,
+      "evidence": {
+        "body_count": {
+          "actual": 1,
+          "expected": 1,
+          "label": "SolidCraft body count",
+          "pass": true
+        },
+        "body_envelopes": {
+          "actual_count": 1,
+          "expected_count": 1,
+          "kind": "body_envelopes",
+          "matched_pairs": [
+            {
+              "actual": {
+                "label": "NativeTorus",
+                "max": [
+                  25.0,
+                  25.0,
+                  5.0
+                ],
+                "min": [
+                  -25.0,
+                  -25.0,
+                  -5.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  25.0,
+                  25.0,
+                  5.0
+                ],
+                "min": [
+                  -25.0,
+                  -25.0,
+                  -5.0
+                ]
+              },
+              "max_delta": 0.0
+            }
+          ],
+          "pass": true,
+          "tolerance": 0.01,
+          "unmatched_actual": [],
+          "unmatched_expected": []
+        },
+        "named_bodies": [
+          {
+            "closed": {
+              "actual": true,
+              "expected": true,
+              "label": "sole body closed",
+              "pass": true
+            },
+            "face_count": {
+              "actual": 1,
+              "expected": 1,
+              "label": "sole body face count",
+              "pass": true
+            },
+            "selector": "sole",
+            "volume": {
+              "actual": 9869.60440108936,
+              "delta": 1.8189894035458565e-12,
+              "expected": 9869.604401089358,
+              "kind": "scalar",
+              "label": "sole body volume",
+              "pass": true,
+              "tolerance": 0.5
+            }
+          }
+        ],
+        "parameters": {
+          "actual": {
+            "major_radius": 20.0,
+            "minor_radius": 5.0
+          },
+          "expected": {
+            "major_radius": 20.0,
+            "minor_radius": 5.0
+          },
+          "label": "SolidCraft parameters",
+          "pass": true
+        },
+        "timeline": {
+          "actual": [
+            {
+              "type": "TorusFeature"
+            }
+          ],
+          "expected": [
+            {
+              "type": "TorusFeature"
+            }
+          ],
+          "label": "SolidCraft timeline",
+          "pass": true
+        }
+      },
+      "id": "baseline",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/native-torus/scpf/model.sc",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "native-torus"
+}

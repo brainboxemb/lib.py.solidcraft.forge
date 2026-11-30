@@ -1,0 +1,221 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 8991.238174573988,
+      "bbox": {
+        "max": [
+          -20.000000000000004,
+          15.0,
+          50.0
+        ],
+        "min": [
+          -50.0,
+          -15.0,
+          0.0
+        ]
+      },
+      "center_of_mass": [
+        -35.0,
+        3.3912138303728396e-15,
+        24.999999999999996
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 6,
+      "face_types": {
+        "cylinder": 2,
+        "plane": 2
+      },
+      "faces": 4,
+      "kernel": {
+        "edges": 6,
+        "faces": 4,
+        "shells": 1,
+        "vertices": 4
+      },
+      "mass_g": 16.413250818679877,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "RoundSection",
+      "notes": [],
+      "vertices": 4,
+      "volume_mm3": 12723.450247038663
+    },
+    {
+      "area_mm2": 11648.0,
+      "bbox": {
+        "max": [
+          55.0,
+          10.0,
+          50.0
+        ],
+        "min": [
+          15.0,
+          -10.0,
+          0.0
+        ]
+      },
+      "center_of_mass": [
+        35.0,
+        -6.329630697128239e-16,
+        25.0
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 24,
+      "face_types": {
+        "plane": 10
+      },
+      "faces": 10,
+      "kernel": {
+        "edges": 24,
+        "faces": 10,
+        "shells": 1,
+        "vertices": 16
+      },
+      "mass_g": 14.448,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "RectangularSection",
+      "notes": [],
+      "vertices": 16,
+      "volume_mm3": 11200.0
+    },
+    {
+      "area_mm2": 12530.282941543323,
+      "bbox": {
+        "max": [
+          115.0,
+          15.0,
+          50.000000000000014
+        ],
+        "min": [
+          65.0,
+          -15.0,
+          0.0
+        ]
+      },
+      "center_of_mass": [
+        90.0,
+        5.0564404679942775e-15,
+        25.0
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 6,
+      "face_types": {
+        "other": 2,
+        "plane": 2
+      },
+      "faces": 4,
+      "kernel": {
+        "edges": 6,
+        "faces": 4,
+        "shells": 1,
+        "vertices": 4
+      },
+      "mass_g": 22.8736791256045,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "OvalSection",
+      "notes": [],
+      "vertices": 4,
+      "volume_mm3": 17731.53420589496
+    }
+  ],
+  "body_count": 3,
+  "params": [],
+  "sketches": [
+    {
+      "curves": 1,
+      "dof": 5,
+      "id": 11,
+      "name": "d3_OvalSection__Oval tube profile",
+      "profiles": 1,
+      "status": "solved",
+      "visible": false,
+      "wires_ok": true
+    }
+  ],
+  "timeline": [
+    {
+      "error": null,
+      "id": 3,
+      "ms": 28.990916,
+      "name": "Cylinder1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "CylinderFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 4,
+      "ms": 825.8346819999999,
+      "name": "Shell1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "ShellFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 7,
+      "ms": 4.70853,
+      "name": "Box1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "BoxFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 8,
+      "ms": 42.380429,
+      "name": "Shell2",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "ShellFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 11,
+      "ms": 4.483662,
+      "name": "d3_OvalSection__Oval tube profile",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "Sketch",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 12,
+      "ms": 29.563955999999997,
+      "name": "Extrude1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "ExtrudeFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 13,
+      "ms": 3680.546434,
+      "name": "Shell3",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "ShellFeature",
+      "warning": null
+    }
+  ],
+  "total": {
+    "area_mm2": 33169.52111611731,
+    "edges": 36,
+    "faces": 18,
+    "mass_g": 53.734929944284374,
+    "open_bodies_skipped": 0,
+    "vertices": 24,
+    "volume_mm3": 41654.984452933626
+  }
+}

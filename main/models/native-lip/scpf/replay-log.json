@@ -1,0 +1,79 @@
+{
+  "format": "scpf-replay-log",
+  "version": 1,
+  "replay_sha256": "c416709d293c47f760f4946268938b1cc1167996b91def600788e62765ca69fb",
+  "variables": {
+    "$topology_face_name_1": "F1:+z"
+  },
+  "commands": [
+    {
+      "index": 0,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "lip_width",
+        "expression": "2",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 1,
+      "command": "parameters.add",
+      "resolved_params": {
+        "name": "lip_height",
+        "expression": "3",
+        "unit": "mm"
+      }
+    },
+    {
+      "index": 2,
+      "command": "solid.box",
+      "resolved_params": {
+        "length": 50,
+        "width": 40,
+        "height": 20,
+        "corner": [
+          -25.0,
+          -20.0,
+          0
+        ],
+        "body_name": "NativeLip"
+      }
+    },
+    {
+      "index": 3,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "NativeLip"
+      },
+      "bindings": {
+        "$topology_face_name_1": "F1:+z"
+      }
+    },
+    {
+      "index": 4,
+      "command": "solid.shell",
+      "resolved_params": {
+        "faces": [
+          "F1:+z"
+        ],
+        "thickness": 3,
+        "body": "NativeLip"
+      }
+    },
+    {
+      "index": 5,
+      "command": "plastic.lip",
+      "resolved_params": {
+        "face": [
+          0.0,
+          -18.5,
+          20.0
+        ],
+        "width": "lip_width",
+        "height": "lip_height",
+        "body": "NativeLip"
+      }
+    }
+  ],
+  "completed": 6
+}

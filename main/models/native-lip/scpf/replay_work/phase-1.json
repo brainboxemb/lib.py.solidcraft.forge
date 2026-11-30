@@ -1,0 +1,40 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "lip_width",
+        "expression": "2",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "lip_height",
+        "expression": "3",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 50,
+        "width": 40,
+        "height": 20,
+        "corner": [
+          -25.0,
+          -20.0,
+          0
+        ],
+        "body_name": "NativeLip"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "NativeLip"
+      }
+    }
+  ]
+}

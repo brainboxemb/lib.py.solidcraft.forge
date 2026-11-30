@@ -1,0 +1,84 @@
+{
+  "checks": [
+    {
+      "artifacts": [],
+      "error": null,
+      "evidence": {
+        "bounds": {
+          "actual_max": [
+            30.0,
+            30.0,
+            7.0
+          ],
+          "actual_min": [
+            -30.0,
+            -30.0,
+            0.0
+          ],
+          "expected_max": [
+            30.0,
+            30.0,
+            7.0
+          ],
+          "expected_min": [
+            -30.0,
+            -30.0,
+            0.0
+          ],
+          "max_delta_mm": 0.0,
+          "pass": true,
+          "tolerance_mm": 0.3
+        },
+        "surface_distance_probes": [
+          {
+            "actual_mm": 0.5,
+            "delta_mm": 0.0,
+            "expected_mm": 0.5,
+            "label": "rest top height",
+            "pass": true,
+            "point": [
+              0.0,
+              0.0,
+              6.5
+            ],
+            "tolerance_mm": 0.25
+          },
+          {
+            "actual_mm": 1.0,
+            "delta_mm": 0.0,
+            "expected_mm": 1.0,
+            "label": "rest long side",
+            "pass": true,
+            "point": [
+              9.0,
+              0.0,
+              5.0
+            ],
+            "tolerance_mm": 0.25
+          }
+        ],
+        "volume": {
+          "actual_mm3": 11600.0,
+          "delta_mm3": 0.0,
+          "expected_mm3": 11600.0,
+          "pass": true,
+          "tolerance_mm3": 5.0
+        },
+        "watertight": {
+          "actual": true,
+          "expected": true,
+          "pass": true
+        }
+      },
+      "id": "geometry",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/native-rest/scpf/model.stl",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "native-rest-scpf-geometry"
+}

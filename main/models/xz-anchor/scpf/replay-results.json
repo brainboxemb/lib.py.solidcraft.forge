@@ -73,7 +73,7 @@
       "Board"
     ],
     "feature": 4,
-    "ms": 8.624074,
+    "ms": 6.306058,
     "name": "Extrude1",
     "removed_bodies": [],
     "warning": null
@@ -110,7 +110,7 @@
       "RightMarker"
     ],
     "feature": 7,
-    "ms": 7.01014,
+    "ms": 4.183509,
     "name": "Box1",
     "removed_bodies": [],
     "warning": null
@@ -136,7 +136,7 @@
       "LeftMarker"
     ],
     "feature": 10,
-    "ms": 5.841709,
+    "ms": 3.380658,
     "name": "Box2",
     "removed_bodies": [],
     "warning": null
@@ -259,20 +259,5 @@
     ],
     "joint": 12,
     "name": "Attach LeftMarker to Board"
-  },
-  {
-    "changed": 2,
-    "visibility": {
-      "hidden_bodies": [],
-      "hidden_joints": [
-        11,
-        12
-      ],
-      "hidden_occurrences": [],
-      "hidden_origin": [],
-      "hidden_sketches": [],
-      "shown_sketches": []
-    },
-    "visible": false
   }
 ]

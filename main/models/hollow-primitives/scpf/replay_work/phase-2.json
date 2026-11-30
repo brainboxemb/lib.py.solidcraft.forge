@@ -1,0 +1,60 @@
+{
+  "commands": [
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "RoundSection"
+      }
+    },
+    {
+      "command": "solid.shell",
+      "params": {
+        "faces": [
+          "F3:bottom",
+          "F3:top"
+        ],
+        "thickness": 3,
+        "body": "RoundSection"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "RectangularSection",
+        "grounded": false
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 40,
+        "width": 20,
+        "height": 50,
+        "corner": [
+          -20.0,
+          -10.0,
+          0
+        ],
+        "body_name": "RectangularSection"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "RectangularSection"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "RectangularSection"
+      }
+    }
+  ]
+}

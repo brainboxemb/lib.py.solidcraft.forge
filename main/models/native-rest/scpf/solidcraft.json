@@ -1,0 +1,61 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "10",
+        "name": "rest_width",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "4",
+        "name": "rest_height",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "20",
+        "name": "rest_length",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "NativeRest",
+        "corner": [
+          -30.0,
+          -30.0,
+          0
+        ],
+        "height": 3,
+        "length": 60,
+        "width": 60
+      }
+    },
+    {
+      "command": "plastic.rest",
+      "params": {
+        "along": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "body": "NativeRest",
+        "height": "rest_height",
+        "length": "rest_length",
+        "position": [
+          0.0,
+          0.0,
+          3.0
+        ],
+        "width": "rest_width"
+      }
+    }
+  ]
+}

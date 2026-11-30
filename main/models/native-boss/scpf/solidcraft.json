@@ -1,0 +1,61 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "10",
+        "name": "boss_diameter",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "8",
+        "name": "boss_height",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "3",
+        "name": "boss_hole_diameter",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "NativeBoss",
+        "corner": [
+          -25.0,
+          -20.0,
+          0
+        ],
+        "height": 8,
+        "length": 50,
+        "width": 40
+      }
+    },
+    {
+      "command": "plastic.boss",
+      "params": {
+        "body": "NativeBoss",
+        "diameter": "boss_diameter",
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "height": "boss_height",
+        "hole_diameter": "boss_hole_diameter",
+        "position": [
+          0.0,
+          0.0,
+          8.0
+        ]
+      }
+    }
+  ]
+}

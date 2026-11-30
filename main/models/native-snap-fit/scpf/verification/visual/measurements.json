@@ -1,0 +1,124 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 4074.9736659610103,
+      "bbox": {
+        "max": [
+          20.0,
+          20.0,
+          19.0
+        ],
+        "min": [
+          -20.0,
+          -20.0,
+          0.0
+        ]
+      },
+      "center_of_mass": [
+        -0.015013753056238534,
+        -1.715177835098475e-15,
+        2.2166106356968216
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 30,
+      "face_types": {
+        "plane": 13
+      },
+      "faces": 13,
+      "kernel": {
+        "edges": 30,
+        "faces": 13,
+        "shells": 1,
+        "vertices": 20
+      },
+      "mass_g": 8.44176,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "NativeSnapFit",
+      "notes": [],
+      "vertices": 20,
+      "volume_mm3": 6544.0
+    }
+  ],
+  "body_count": 1,
+  "params": [
+    {
+      "comment": "",
+      "error": null,
+      "expression": "15",
+      "model": false,
+      "name": "snap_length",
+      "unit": "mm",
+      "value": 15.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "1.5",
+      "model": false,
+      "name": "snap_thickness",
+      "unit": "mm",
+      "value": 1.5
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "6",
+      "model": false,
+      "name": "snap_width",
+      "unit": "mm",
+      "value": 6.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "1",
+      "model": false,
+      "name": "catch_depth",
+      "unit": "mm",
+      "value": 1.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "3",
+      "model": false,
+      "name": "catch_length",
+      "unit": "mm",
+      "value": 3.0
+    }
+  ],
+  "sketches": [],
+  "timeline": [
+    {
+      "error": null,
+      "id": 1,
+      "ms": 6.349488,
+      "name": "Box1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "BoxFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 2,
+      "ms": 10.042898,
+      "name": "SnapFit1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "SnapFitFeature",
+      "warning": null
+    }
+  ],
+  "total": {
+    "area_mm2": 4074.9736659610103,
+    "edges": 30,
+    "faces": 13,
+    "mass_g": 8.44176,
+    "open_bodies_skipped": 0,
+    "vertices": 20,
+    "volume_mm3": 6544.0
+  }
+}

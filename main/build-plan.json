@@ -2,6 +2,7 @@
   "active": [
     "anchor-topology-mutation",
     "anchored-holes",
+    "anchorframe-placement-parity",
     "appearance-color",
     "as-built-attach",
     "assembly-decorator",
@@ -26,8 +27,14 @@
     "four-corner-l",
     "group-hierarchy",
     "hole-family",
+    "hollow-primitives",
     "multi-profile-extrude",
+    "native-boss",
+    "native-lip",
+    "native-rest",
     "native-revolve",
+    "native-snap-fit",
+    "native-torus",
     "parameter-scope",
     "parametric-anchor",
     "parametric-attach",
@@ -107,6 +114,18 @@
         "pybosl2"
       ],
       "primary": "scpf",
+      "purpose": [
+        "example",
+        "verification"
+      ]
+    },
+    {
+      "id": "anchorframe-placement-parity",
+      "implementations": [
+        "anchorframe",
+        "placement"
+      ],
+      "primary": "anchorframe",
       "purpose": [
         "example",
         "verification"
@@ -418,6 +437,17 @@
       ]
     },
     {
+      "id": "hollow-primitives",
+      "implementations": [
+        "scpf"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "example",
+        "verification"
+      ]
+    },
+    {
       "id": "multi-profile-extrude",
       "implementations": [
         "scpf",
@@ -429,10 +459,60 @@
       ]
     },
     {
+      "id": "native-boss",
+      "implementations": [
+        "scpf"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
+      "id": "native-lip",
+      "implementations": [
+        "scpf"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
+      "id": "native-rest",
+      "implementations": [
+        "scpf"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
       "id": "native-revolve",
       "implementations": [
         "scpf",
         "scpf-mitcad"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
+      "id": "native-snap-fit",
+      "implementations": [
+        "scpf"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
+      "id": "native-torus",
+      "implementations": [
+        "scpf"
       ],
       "primary": "scpf",
       "purpose": [
@@ -853,6 +933,7 @@
   "selected": [
     "anchor-topology-mutation",
     "anchored-holes",
+    "anchorframe-placement-parity",
     "appearance-color",
     "as-built-attach",
     "assembly-decorator",
@@ -877,8 +958,14 @@
     "four-corner-l",
     "group-hierarchy",
     "hole-family",
+    "hollow-primitives",
     "multi-profile-extrude",
+    "native-boss",
+    "native-lip",
+    "native-rest",
     "native-revolve",
+    "native-snap-fit",
+    "native-torus",
     "parameter-scope",
     "parametric-anchor",
     "parametric-attach",
@@ -912,5 +999,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "e9ed359ca5721873094f18cb392045ade419d4c1"
+  "source_sha": "61b7626d8cc6a4e0db27b60135f73ac7882e7d9d"
 }

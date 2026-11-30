@@ -1,0 +1,38 @@
+{
+  "commands": [
+    {
+      "command": "component.create",
+      "params": {
+        "name": "RoundSection",
+        "grounded": true
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "height": 50,
+        "diameter": 30,
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "body_name": "RoundSection"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "RoundSection"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "RoundSection"
+      }
+    }
+  ]
+}

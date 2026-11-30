@@ -1,0 +1,56 @@
+{
+  "checks": [
+    {
+      "artifacts": [],
+      "error": null,
+      "evidence": {
+        "bounds": {
+          "actual_max": [
+            25.0,
+            25.0,
+            5.0
+          ],
+          "actual_min": [
+            -25.0,
+            -25.0,
+            -5.0
+          ],
+          "expected_max": [
+            25.0,
+            25.0,
+            5.0
+          ],
+          "expected_min": [
+            -25.0,
+            -25.0,
+            -5.0
+          ],
+          "max_delta_mm": 0.0,
+          "pass": true,
+          "tolerance_mm": 0.3
+        },
+        "volume": {
+          "actual_mm3": 9865.658179810054,
+          "delta_mm3": 3.9462212793041545,
+          "expected_mm3": 9869.604401089358,
+          "pass": true,
+          "tolerance_mm3": 5.0
+        },
+        "watertight": {
+          "actual": true,
+          "expected": true,
+          "pass": true
+        }
+      },
+      "id": "geometry",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/native-torus/scpf/model.stl",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "native-torus-scpf-geometry"
+}

@@ -1,0 +1,61 @@
+{
+  "commands": [
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "OvalSection"
+      }
+    },
+    {
+      "command": "solid.shell",
+      "params": {
+        "faces": [
+          "F12:start",
+          "F12:top"
+        ],
+        "thickness": 3,
+        "body": "OvalSection"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": 2,
+        "translate": [
+          -35,
+          0,
+          0
+        ],
+        "move_grounded": true
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": 6,
+        "translate": [
+          35,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": 10,
+        "translate": [
+          90,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "commands": [
+    {
+      "command": "component.create",
+      "params": {
+        "name": "CornerBrackets",
+        "activate": false,
+        "grounded": false
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "frame_width",
+        "expression": "120",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "frame_depth",
+        "expression": "80",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "frame_height",
+        "expression": "60",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "FrameBlock",
+        "grounded": true
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "frame_width",
+        "width": "frame_depth",
+        "height": "frame_height",
+        "corner": [
+          "-frame_width / 2",
+          "-frame_depth / 2",
+          0
+        ],
+        "body_name": "FrameBlock"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "Bracket",
+        "grounded": false,
+        "parent": "CornerBrackets"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 20.0,
+        "width": 10.0,
+        "height": 6.0,
+        "corner": [
+          0,
+          0,
+          0
+        ],
+        "body_name": "Bracket"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    }
+  ]
+}

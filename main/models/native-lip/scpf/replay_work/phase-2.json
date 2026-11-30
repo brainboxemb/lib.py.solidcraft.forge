@@ -1,0 +1,27 @@
+{
+  "commands": [
+    {
+      "command": "solid.shell",
+      "params": {
+        "faces": [
+          "F1:+z"
+        ],
+        "thickness": 3,
+        "body": "NativeLip"
+      }
+    },
+    {
+      "command": "plastic.lip",
+      "params": {
+        "face": [
+          0.0,
+          -18.5,
+          20.0
+        ],
+        "width": "lip_width",
+        "height": "lip_height",
+        "body": "NativeLip"
+      }
+    }
+  ]
+}

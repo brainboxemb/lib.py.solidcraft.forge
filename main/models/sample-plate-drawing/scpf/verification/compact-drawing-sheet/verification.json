@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "actual.png",
-          "sha256": "6e8f1ede5c297c2edf5198cb999a41019793d13a6cbba3f4110cdc2cedfb0c98",
-          "size": 39032
+          "sha256": "6fc1b8fdd140ffb5898e19a5d72b06d4eef34cb66e49410d7cc012981e6bf15d",
+          "size": 37860
         },
         {
           "kind": "file",
@@ -17,8 +17,8 @@
         {
           "kind": "file",
           "path": "diff.png",
-          "sha256": "ea5bc441ec933844aa3374c1bdcf6feb680fa7a11a841f0c528d54e9be8a3f92",
-          "size": 4581
+          "sha256": "0b98a74d5217a1f02a72fc675314c78956f8657e24d551ca186cbd7bacf87149",
+          "size": 4702
         }
       ],
       "error": null,
@@ -30,11 +30,11 @@
         "goal_image": null,
         "overlay_image": null,
         "regression": {
-          "changed_pixel_fraction": 0.0,
+          "changed_pixel_fraction": 0.003676,
           "changed_pixel_threshold": 12,
           "max_changed_fraction": 0.02,
           "max_mean_difference": 1.5,
-          "mean_absolute_difference": 0.0,
+          "mean_absolute_difference": 0.122549,
           "pass": true
         }
       },

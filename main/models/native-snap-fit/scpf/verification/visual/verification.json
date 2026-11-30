@@ -1,0 +1,82 @@
+{
+  "checks": [
+    {
+      "artifacts": [
+        {
+          "kind": "file",
+          "path": "visual/iso/camera.json",
+          "sha256": "17b3ec156a66da3a73f58f1587688bfb1b0fb719bff74b4968548b3f17ee239c",
+          "size": 158
+        },
+        {
+          "kind": "file",
+          "path": "visual/iso/actual.png",
+          "sha256": "75ebe6414ea2b2d1879ce131f60ae65a04e5d278796c2ea65f6c6535b49cee36",
+          "size": 66958
+        },
+        {
+          "kind": "file",
+          "path": "visual/iso/goal.png",
+          "sha256": "039160565ead46aa7119c0a198a73079f992edc0423a4a315dd2c09937aeb312",
+          "size": 8077
+        },
+        {
+          "kind": "file",
+          "path": "visual/iso/overlay.png",
+          "sha256": "bcf0516f8dfdac656ec504ae30e9fb7d779e8ac355f91bff8ad80387c3bf1ba8",
+          "size": 45445
+        },
+        {
+          "kind": "file",
+          "path": "visual/iso/diff.png",
+          "sha256": "7ac4bd8641cb0a1763ed4d8ceb25837d052d444ee621dbc192a748fbdeab87da",
+          "size": 2456
+        }
+      ],
+      "error": null,
+      "evidence": {
+        "actual_image": "visual/iso/actual.png",
+        "baseline": "baselines/iso.json",
+        "baseline_status": "pass",
+        "camera": "visual/iso/camera.json",
+        "diff_image": "visual/iso/diff.png",
+        "expected_shape_required": true,
+        "expected_shape_status": "pass",
+        "goal_image": "visual/iso/goal.png",
+        "overlay_image": "visual/iso/overlay.png",
+        "regression": {
+          "changed_pixel_fraction": 0.0,
+          "changed_pixel_threshold": 12,
+          "max_changed_fraction": 0.08,
+          "max_mean_difference": 6.0,
+          "mean_absolute_difference": 0.0,
+          "pass": true
+        },
+        "regression_required": true,
+        "view": "iso"
+      },
+      "id": "iso",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/native-snap-fit/scpf/model.sc",
+  "metadata": {
+    "baseline_provenance": {
+      "approval": "approved",
+      "runtime": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.8",
+      "solidcraft_version": "0.50.0",
+      "source_commit": "fe6b70d6d5a4cbcfd69eae5b72f9b97352713b3c",
+      "workflow_run": 46463834224
+    },
+    "kind": "solidcraft-visual",
+    "measurements": "measurements.json",
+    "rendered_model": null,
+    "state": null,
+    "visual_report": "visual.json"
+  },
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "native-snap-fit-scpf-visual"
+}

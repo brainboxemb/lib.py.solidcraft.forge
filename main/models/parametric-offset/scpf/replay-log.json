@@ -1,7 +1,7 @@
 {
   "format": "scpf-replay-log",
   "version": 1,
-  "replay_sha256": "8749f4cfa80b0ce442d3e2a62e0983a6bc9a805da2c5bc60faf887a51a48337f",
+  "replay_sha256": "cf54e7e0e73ced61d0b88e52b24a970528b3c82fb226cad47b90ef21cd081a95",
   "variables": {
     "$base": 2,
     "$marker": 5
@@ -141,15 +141,7 @@
           0.0
         ]
       }
-    },
-    {
-      "index": 9,
-      "command": "browser.visibility",
-      "resolved_params": {
-        "folder": "joints",
-        "visible": false
-      }
     }
   ],
-  "completed": 10
+  "completed": 9
 }

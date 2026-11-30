@@ -27,7 +27,7 @@
       "Base"
     ],
     "feature": 3,
-    "ms": 8.551373,
+    "ms": 6.067695,
     "name": "Box1",
     "removed_bodies": [],
     "warning": null
@@ -52,7 +52,7 @@
       "Companion"
     ],
     "feature": 6,
-    "ms": 7.084598,
+    "ms": 4.264104000000001,
     "name": "Box2",
     "removed_bodies": [],
     "warning": null
@@ -78,7 +78,7 @@
       "Marker"
     ],
     "feature": 9,
-    "ms": 6.982176,
+    "ms": 4.166666,
     "name": "Box3",
     "removed_bodies": [],
     "warning": null
@@ -143,19 +143,5 @@
     ],
     "joint": 10,
     "name": "Attach Marker to base"
-  },
-  {
-    "changed": 1,
-    "visibility": {
-      "hidden_bodies": [],
-      "hidden_joints": [
-        10
-      ],
-      "hidden_occurrences": [],
-      "hidden_origin": [],
-      "hidden_sketches": [],
-      "shown_sketches": []
-    },
-    "visible": false
   }
 ]

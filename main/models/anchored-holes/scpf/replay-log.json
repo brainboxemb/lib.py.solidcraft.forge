@@ -1,7 +1,7 @@
 {
   "format": "scpf-replay-log",
   "version": 1,
-  "replay_sha256": "748789da00b1d9203ac1aa9d2640b08ab2316475754f5a1bb5188af21f065e83",
+  "replay_sha256": "f278ba2692eeb2e9c93a9e7e6f8c8623b2150c21a04810abd1dcfc2c10df19d6",
   "variables": {
     "$face_point_1": [
       21.690481051546996,
@@ -51,8 +51,8 @@
       "index": 4,
       "command": "sketch.create",
       "resolved_params": {
-        "plane": "XY",
-        "name": "Base"
+        "name": "Base",
+        "plane": "XY"
       }
     },
     {
@@ -78,9 +78,9 @@
       "index": 7,
       "command": "solid.extrude",
       "resolved_params": {
-        "distance": "thickness",
         "direction": "positive",
-        "body_name": "AnchoredHoles"
+        "body_name": "AnchoredHoles",
+        "distance": "thickness"
       }
     },
     {
@@ -120,8 +120,8 @@
       "command": "sketch.circle.center",
       "resolved_params": {
         "center": [
-          "(width / 2)",
-          "((depth - (spacing)) / 2)"
+          "width / 2",
+          "(depth - (spacing)) / 2"
         ],
         "diameter": 8
       }
@@ -135,13 +135,13 @@
       "index": 12,
       "command": "solid.extrude",
       "resolved_params": {
+        "direction": "negative",
         "operation": "cut",
         "targets": [
           "AnchoredHoles"
         ],
         "name": "Hole",
-        "through_all": true,
-        "direction": "negative"
+        "through_all": true
       }
     },
     {

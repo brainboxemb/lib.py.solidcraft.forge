@@ -264,13 +264,6 @@
         "name": "Attach LeftMarker to Board",
         "type": "rigid"
       }
-    },
-    {
-      "command": "browser.visibility",
-      "params": {
-        "folder": "joints",
-        "visible": false
-      }
     }
   ],
   "format": "scpf-replay",

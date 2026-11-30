@@ -1,0 +1,84 @@
+{
+  "checks": [
+    {
+      "artifacts": [],
+      "error": null,
+      "evidence": {
+        "bounds": {
+          "actual_max": [
+            20.0,
+            20.0,
+            19.0
+          ],
+          "actual_min": [
+            -20.0,
+            -20.0,
+            0.0
+          ],
+          "expected_max": [
+            20.0,
+            20.0,
+            19.0
+          ],
+          "expected_min": [
+            -20.0,
+            -20.0,
+            0.0
+          ],
+          "max_delta_mm": 0.0,
+          "pass": true,
+          "tolerance_mm": 0.3
+        },
+        "surface_distance_probes": [
+          {
+            "actual_mm": 0.5,
+            "delta_mm": 0.0,
+            "expected_mm": 0.5,
+            "label": "cantilever near top",
+            "pass": true,
+            "point": [
+              -0.75,
+              0.0,
+              18.5
+            ],
+            "tolerance_mm": 0.15
+          },
+          {
+            "actual_mm": 0.41886116980931853,
+            "delta_mm": 1.906814706131854e-10,
+            "expected_mm": 0.41886117,
+            "label": "triangular catch interior",
+            "pass": true,
+            "point": [
+              0.41886117,
+              0.0,
+              16.41886117
+            ],
+            "tolerance_mm": 0.1
+          }
+        ],
+        "volume": {
+          "actual_mm3": 6544.0,
+          "delta_mm3": 0.0,
+          "expected_mm3": 6544.0,
+          "pass": true,
+          "tolerance_mm3": 5.0
+        },
+        "watertight": {
+          "actual": true,
+          "expected": true,
+          "pass": true
+        }
+      },
+      "id": "geometry",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/native-snap-fit/scpf/model.stl",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "native-snap-fit-scpf-geometry"
+}

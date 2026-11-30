@@ -1,7 +1,7 @@
 {
   "format": "scpf-replay-log",
   "version": 1,
-  "replay_sha256": "1f5acdf6fe457d5077e7ac4d152ea550e8fe7d36be557b4684149b0822756bc6",
+  "replay_sha256": "c298e899dc2d950f37e59681a163ff0c4e1d46be3ff37e8215afc64527da1085",
   "variables": {
     "$local": 2,
     "$override": 5,
@@ -40,7 +40,7 @@
         "corner": [
           "-(d1_Panel_width / 2)",
           -10.0,
-          0.0
+          0
         ],
         "operation": "new",
         "body_name": "Panel"
@@ -83,7 +83,7 @@
         "corner": [
           "-(d2_Panel_2_width / 2) + 100 mm",
           -10.0,
-          0.0
+          0
         ],
         "operation": "new",
         "body_name": "Panel_2"
@@ -126,7 +126,7 @@
         "corner": [
           "-(shared_width / 2) + 220 mm",
           -10.0,
-          0.0
+          0
         ],
         "operation": "new",
         "body_name": "Panel_3"
@@ -175,7 +175,7 @@
         "corner": [
           "-((shared_width / 2) / 2) + 460 mm",
           -10.0,
-          0.0
+          0
         ],
         "operation": "new",
         "body_name": "Panel_4"

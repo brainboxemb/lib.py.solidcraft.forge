@@ -1,0 +1,642 @@
+{
+  "commands": [
+    {
+      "command": "component.create",
+      "params": {
+        "activate": false,
+        "grounded": false,
+        "name": "CornerBrackets"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "120",
+        "name": "frame_width",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "80",
+        "name": "frame_depth",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "60",
+        "name": "frame_height",
+        "unit": "mm"
+      }
+    },
+    {
+      "bind": {
+        "$frame": "occurrence"
+      },
+      "command": "component.create",
+      "params": {
+        "grounded": true,
+        "name": "FrameBlock"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "FrameBlock",
+        "corner": [
+          "-frame_width / 2",
+          "-frame_depth / 2",
+          0
+        ],
+        "height": "frame_height",
+        "length": "frame_width",
+        "width": "frame_depth"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "bind": {
+        "$left_front_top": "occurrence"
+      },
+      "command": "component.create",
+      "params": {
+        "grounded": false,
+        "name": "Bracket",
+        "parent": "CornerBrackets"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "Bracket",
+        "corner": [
+          0,
+          0,
+          0
+        ],
+        "height": 6.0,
+        "length": 20.0,
+        "width": 10.0
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "bind": {
+        "$left_front_bottom": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "bind": {
+        "$left_back_top": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "bind": {
+        "$left_back_bottom": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "bind": {
+        "$right_front_top": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "bind": {
+        "$right_front_bottom": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "bind": {
+        "$right_back_top": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "bind": {
+        "$right_back_bottom": "occurrence"
+      },
+      "command": "occurrence.copy",
+      "params": {
+        "component": "Bracket"
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$left_front_top",
+        "translate": [
+          "-(frame_width / 2)",
+          "-(frame_depth / 2)",
+          "frame_height - -6 mm"
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$left_front_bottom",
+        "translate": [
+          "(-(frame_width / 2)) - 6 mm",
+          "-(frame_depth / 2)",
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$left_back_top",
+        "translate": [
+          "-(frame_width / 2)",
+          "(-(frame_depth / 2)) + (frame_depth)",
+          "frame_height - -6 mm"
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$left_back_bottom",
+        "translate": [
+          "(-(frame_width / 2)) - 6 mm",
+          "(-(frame_depth / 2)) + (frame_depth)",
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$right_front_top",
+        "translate": [
+          "((-(frame_width / 2)) + (frame_width)) - 6 mm",
+          "-(frame_depth / 2)",
+          "frame_height"
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$right_front_bottom",
+        "translate": [
+          "(-(frame_width / 2)) + (frame_width)",
+          "-(frame_depth / 2)",
+          6.0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$right_back_top",
+        "translate": [
+          "((-(frame_width / 2)) + (frame_width)) - 6 mm",
+          "(-(frame_depth / 2)) + (frame_depth)",
+          "frame_height"
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$right_back_bottom",
+        "translate": [
+          "(-(frame_width / 2)) + (frame_width)",
+          "(-(frame_depth / 2)) + (frame_depth)",
+          6.0
+        ]
+      }
+    },
+    {
+      "command": "joint.create",
+      "params": {
+        "a": {
+          "corner": [
+            -60.0,
+            -40.0,
+            60.0
+          ],
+          "edge": [
+            -60.0,
+            -40.0,
+            30.0
+          ],
+          "occurrence": "$frame",
+          "on": [
+            0.0,
+            -40.0,
+            30.0
+          ],
+          "x": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        "angle": 0.0,
+        "b": {
+          "occurrence": "$left_front_top",
+          "point": [
+            -60.0,
+            -40.0,
+            60.0
+          ],
+          "x": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "z": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "name": "Attach left_front_top",
+        "type": "rigid"
+      }
+    },
+    {
+      "command": "joint.create",
+      "params": {
+        "a": {
+          "corner": [
+            -60.0,
+            -40.0,
+            0.0
+          ],
+          "edge": [
+            -60.0,
+            -40.0,
+            30.0
+          ],
+          "occurrence": "$frame",
+          "on": [
+            0.0,
+            -40.0,
+            30.0
+          ],
+          "x": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "angle": 0.0,
+        "b": {
+          "occurrence": "$left_front_bottom",
+          "point": [
+            -60.0,
+            -40.0,
+            0.0
+          ],
+          "x": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "z": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "name": "Attach left_front_bottom",
+        "type": "rigid"
+      }
+    },
+    {
+      "command": "joint.create",
+      "params": {
+        "a": {
+          "corner": [
+            -60.0,
+            40.0,
+            60.0
+          ],
+          "edge": [
+            -60.0,
+            40.0,
+            30.0
+          ],
+          "occurrence": "$frame",
+          "on": [
+            0.0,
+            40.0,
+            30.0
+          ],
+          "x": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "angle": 0.0,
+        "b": {
+          "occurrence": "$left_back_top",
+          "point": [
+            -60.0,
+            40.0,
+            60.0
+          ],
+          "x": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "name": "Attach left_back_top",
+        "type": "rigid"
+      }
+    },
+    {
+      "command": "joint.create",
+      "params": {
+        "a": {
+          "corner": [
+            -60.0,
+            40.0,
+            0.0
+          ],
+          "edge": [
+            -60.0,
+            40.0,
+            30.0
+          ],
+          "occurrence": "$frame",
+          "on": [
+            0.0,
+            40.0,
+            30.0
+          ],
+          "x": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "angle": 0.0,
+        "b": {
+          "occurrence": "$left_back_bottom",
+          "point": [
+            -60.0,
+            40.0,
+            0.0
+          ],
+          "x": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "name": "Attach left_back_bottom",
+        "type": "rigid"
+      }
+    },
+    {
+      "command": "joint.create",
+      "params": {
+        "a": {
+          "corner": [
+            60.0,
+            -40.0,
+            60.0
+          ],
+          "edge": [
+            60.0,
+            -40.0,
+            30.0
+          ],
+          "occurrence": "$frame",
+          "on": [
+            0.0,
+            -40.0,
+            30.0
+          ],
+          "x": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "angle": 0.0,
+        "b": {
+          "occurrence": "$right_front_top",
+          "point": [
+            60.0,
+            -40.0,
+            60.0
+          ],
+          "x": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "z": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "name": "Attach right_front_top",
+        "type": "rigid"
+      }
+    },
+    {
+      "command": "joint.create",
+      "params": {
+        "a": {
+          "corner": [
+            60.0,
+            -40.0,
+            0.0
+          ],
+          "edge": [
+            60.0,
+            -40.0,
+            30.0
+          ],
+          "occurrence": "$frame",
+          "on": [
+            0.0,
+            -40.0,
+            30.0
+          ],
+          "x": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "angle": 0.0,
+        "b": {
+          "occurrence": "$right_front_bottom",
+          "point": [
+            60.0,
+            -40.0,
+            0.0
+          ],
+          "x": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "z": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "name": "Attach right_front_bottom",
+        "type": "rigid"
+      }
+    },
+    {
+      "command": "joint.create",
+      "params": {
+        "a": {
+          "corner": [
+            60.0,
+            40.0,
+            60.0
+          ],
+          "edge": [
+            60.0,
+            40.0,
+            30.0
+          ],
+          "occurrence": "$frame",
+          "on": [
+            0.0,
+            40.0,
+            30.0
+          ],
+          "x": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        "angle": 0.0,
+        "b": {
+          "occurrence": "$right_back_top",
+          "point": [
+            60.0,
+            40.0,
+            60.0
+          ],
+          "x": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "name": "Attach right_back_top",
+        "type": "rigid"
+      }
+    },
+    {
+      "command": "joint.create",
+      "params": {
+        "a": {
+          "corner": [
+            60.0,
+            40.0,
+            0.0
+          ],
+          "edge": [
+            60.0,
+            40.0,
+            30.0
+          ],
+          "occurrence": "$frame",
+          "on": [
+            0.0,
+            40.0,
+            30.0
+          ],
+          "x": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "angle": 0.0,
+        "b": {
+          "occurrence": "$right_back_bottom",
+          "point": [
+            60.0,
+            40.0,
+            0.0
+          ],
+          "x": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "name": "Attach right_back_bottom",
+        "type": "rigid"
+      }
+    }
+  ],
+  "format": "scpf-replay",
+  "version": 2
+}

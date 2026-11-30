@@ -1,7 +1,7 @@
 {
   "format": "scpf-replay-log",
   "version": 1,
-  "replay_sha256": "537bb6b24c986b8bfcee136d07b4051480930eaf4e3ee802ab9efb47a5eceeb0",
+  "replay_sha256": "5786e019ad791adc93f42a79dd09e30922a2af26795ff001ffd07218727b22bc",
   "variables": {
     "$board": 2,
     "$rightmarker": 6,
@@ -41,8 +41,8 @@
       "index": 3,
       "command": "sketch.create",
       "resolved_params": {
-        "plane": "XZ",
-        "name": "d1_Board__Profile"
+        "name": "d1_Board__Profile",
+        "plane": "XZ"
       }
     },
     {
@@ -85,9 +85,9 @@
       "index": 6,
       "command": "solid.extrude",
       "resolved_params": {
-        "distance": 12.0,
         "direction": "positive",
-        "body_name": "Board"
+        "body_name": "Board",
+        "distance": 12.0
       }
     },
     {
@@ -292,15 +292,7 @@
           "occurrence": 9
         }
       }
-    },
-    {
-      "index": 20,
-      "command": "browser.visibility",
-      "resolved_params": {
-        "folder": "joints",
-        "visible": false
-      }
     }
   ],
-  "completed": 21
+  "completed": 20
 }
