@@ -52,7 +52,6 @@ from ...ir import (
     FilletIR,
     HoleIR,
     LipFeatureIR,
-    LegacyShapeIR,
     MaterialAssignmentIR,
     ModelIR,
     NamedFeatureIR,
@@ -242,12 +241,6 @@ def compile_ir_commands_with_dependencies(model: ModelIR, name: str):
         raise TypeError("SolidCraft backend requires Forge ModelIR")
     if not name or not name.isidentifier():
         raise ModelError("the model name must be a valid identifier")
-
-    if isinstance(model.root, LegacyShapeIR):
-        raise ModelError(
-            "SolidCraft semantic backend requires typed Forge IR; "
-            "LegacyShapeIR cannot enter normal backend lowering"
-        )
 
     commands = _portable_commands(model, name)
     if model.named_features:
