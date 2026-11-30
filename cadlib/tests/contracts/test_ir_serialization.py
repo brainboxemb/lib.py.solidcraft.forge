@@ -9,7 +9,7 @@ from dataclasses import is_dataclass
 import json
 import unittest
 
-from scpf import Box, Cone, Cylinder, Parameter, Sphere
+from scpf import Box, Cone, Cylinder, Ellipse2D, Parameter, Sketch, Sphere
 from scpf.backends.solidcraft import compile_ir as compile_solidcraft_ir
 from scpf.frontend.scalars import Expression
 from scpf.ir import (
@@ -17,6 +17,7 @@ from scpf.ir import (
     CircleProfileIR,
     ConeIR,
     CylinderIR,
+    EllipseProfileIR,
     ExtrudeIR,
     ModelIR,
     PlacementIR,
@@ -76,6 +77,21 @@ class SemanticIRSerializationTests(unittest.TestCase):
                     loaded.root.primitive,
                     expected_primitive,
                 )
+
+    def test_ellipse_profile_round_trips_through_semantic_persistence(self):
+        width = Parameter("ellipse_width", 50)
+        with Sketch(name="Ellipse", plane="XY") as sketch:
+            Ellipse2D(width, 30)
+        model = normalize_model(sketch.extrude(12))
+        canonical = dumps_model_ir(model)
+        loaded = loads_model_ir(canonical)
+
+        self.assertEqual(dumps_model_ir(loaded), canonical)
+        self.assertIsInstance(loaded.root, ExtrudeIR)
+        self.assertIsInstance(
+            loaded.root.sketch.profiles[0],
+            EllipseProfileIR,
+        )
 
     def test_symbolic_expression_persists_typed_scalar_semantics(self):
         size = Parameter("size", 40)
