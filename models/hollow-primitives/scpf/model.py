@@ -57,7 +57,11 @@ class HollowPrimitives:
             name="rectangular",
             placement=Placement(x=35),
         )
-        return round_section + rectangular_section
+        oval_section = OvalSection(
+            name="oval",
+            placement=Placement(x=90),
+        )
+        return round_section + rectangular_section + oval_section
 
 
 HollowPrimitives()
