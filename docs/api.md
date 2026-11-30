@@ -103,6 +103,8 @@ Box(length, width, thickness, *, anchor=Anchor.CENTER)
 Cylinder(*, d, h, axis=Axis.Z, anchor=Anchor.CENTER)
 Cone(*, d, top_d=0, h, axis=Axis.Z, anchor=Anchor.CENTER)
 Sphere(radius, *, anchor=Anchor.CENTER)
+Tube(*, d, wall, h, axis=Axis.Z, anchor=Anchor.CENTER)
+RectTube(width, depth, wall, h, *, anchor=Anchor.CENTER)
 ```
 
 `anchor` selects which world-cardinal primitive datum lies at model
