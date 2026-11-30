@@ -1122,14 +1122,9 @@ def _compile_assembly_ir_core_with_dependencies(
                 AnchorFrameIR,
             )
         ):
-            # A corner -> AnchorFrame joint needs a complete parent frame.
-            # Leaving either axis implicit lets SolidCraft choose a minimum-turn
-            # orientation that can differ between mirrored corners.
-            parent_origin["z"] = list(
-                _semantic_corner_normal(
-                    relationship.parent_anchor.value,
-                )
-            )
+            # The topology-backed corner already owns the parent normal.
+            # SolidCraft 0.42 still needs the remaining corner clocking explicit
+            # when the child is an AnchorFrame.
             parent_origin["x"] = list(
                 _semantic_corner_native_x(
                     relationship.parent_anchor.value,
