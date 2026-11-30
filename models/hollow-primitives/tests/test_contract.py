@@ -16,7 +16,7 @@ class HollowPrimitiveCommandTests(unittest.TestCase):
 
         self.assertEqual(
             sum(row["command"] == "solid.shell" for row in commands),
-            2,
+            3,
         )
         self.assertEqual(
             sum(row["command"] == "solid.cylinder" for row in commands),
