@@ -42,9 +42,10 @@ closed-body state and analytic volume in addition to the mesh envelope.
 
 ## Visual evidence
 
-Visual regression is added from a captured current SolidCraft render only after
-the native/geometry qualification run proves this owner. No synthetic baseline
-is accepted.
+The approved ISO regression baseline comes from the current SolidCraft
+`solidcraft-visual` adapter after native/geometry qualification proved this
+owner. The reproduced render passes with zero normalized pixel difference; no
+synthetic or borrowed baseline is used.
 
 ## Backend scope
 
