@@ -289,7 +289,7 @@ For `Sketch(on=target, parent=Anchor.TOP)`:
 - Forge passes authored profile coordinates directly in that native sketch frame instead of adding a reconstructed face-centre offset;
 - `project_edges=False` is explicit so the result does not depend on a session setting;
 - `anchor=None` means use the profile type's defined default;
-- for Circle2D, Rectangle2D and RoundedRectangle2D that default is CENTER;
+- for Circle2D, Ellipse2D, Rectangle2D and RoundedRectangle2D that default is CENTER;
 - explicit `anchor=CENTER` centres a dimension-defined profile on the sketch origin;
 - a numeric `offset=(u, v)` is reserved for a real design displacement.
 
