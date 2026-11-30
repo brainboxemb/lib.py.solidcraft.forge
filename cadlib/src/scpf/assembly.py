@@ -6,7 +6,8 @@ drawing/exploded presentation cross the same semantic design boundary.
 Lifecycle: Active semantic compilation facade; backend lowering owns native details.
 """
 
-from .model_objects import Assembly, ModelInstance
+from .frontend.model_assembly import Assembly
+from .frontend.model_components import ModelInstance
 from .assembly_ir import AssemblyIR
 from .backends.solidcraft.assembly import (
     compile_ir_with_dependencies as _compile_assembly_ir_core_with_dependencies,

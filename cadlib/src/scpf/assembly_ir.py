@@ -17,9 +17,8 @@ from .frontend.scalars import _pv as pv, parameters_in
 from .frontend.selectors import Anchor, AnchorFrame, AnchorTopology
 from .frontend.history import ExportedFeatureShape
 from .ir import FeatureRefIR, ModelIR, normalize_shape
-from .model_objects import (
-    Assembly,
-    AssemblyAnchor,
+from .frontend.model_assembly import Assembly, AssemblyAnchor
+from .frontend.model_components import (
     Attachment,
     ModelDefinition,
     ModelInstance,

@@ -14,7 +14,8 @@ from pathlib import Path
 import warnings
 
 from .frontend.shape import Shape
-from .model_objects import Assembly, ModelInstance
+from .frontend.model_assembly import Assembly
+from .frontend.model_components import ModelInstance
 from .frontend.model_factories import assembly, component
 from .source_loader import _evaluate_script
 from .backends import get_backend
