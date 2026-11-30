@@ -92,12 +92,11 @@ def _shape_center(shape):
     if not isinstance(shape, Shape):
         raise TypeError("align() target must be a Shape")
 
-    primitive_center = shape._alignment_center()
-    if primitive_center is not None:
-        return primitive_center
-
     from .operations import BooleanShape
-    from .primitives import CylinderPrimitive
+    from .primitives import CylinderPrimitive, Primitive
+
+    if isinstance(shape, Primitive):
+        return shape._alignment_center()
 
     if isinstance(shape, TranslationShape):
         center = _shape_center(shape.source)
@@ -161,9 +160,10 @@ def _at_shape(shape, x=0, y=0, z=0, *, anchor=Anchor.CENTER, child=Anchor.CENTER
 
     if child is not Anchor.CENTER:
         raise ValueError("child= is only valid for shape-to-shape at()")
-    placed = shape._place_at_coordinates(x, y, z, anchor)
-    if placed is not None:
-        return placed
+
+    from .primitives import Primitive
+    if isinstance(shape, Primitive):
+        return shape._place_at_coordinates(x, y, z, anchor)
 
     if anchor is not Anchor.CENTER or child is not Anchor.CENTER:
         raise ValueError(

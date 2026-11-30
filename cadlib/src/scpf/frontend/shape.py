@@ -735,13 +735,6 @@ class Shape:
             offset=offset,
         )
 
-    def _alignment_center(self):
-        """Return a typed center when this Shape owns primitive semantics."""
-        return None
-
-    def _place_at_coordinates(self, x, y, z, anchor):
-        """Allow typed primitive subclasses to own absolute placement."""
-        return None
 
 def _shape_contains(root, needle):
     """Return whether the exact source Shape is already in a feature tree.

@@ -89,6 +89,12 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
         source = inspect.getsource(shape.Shape)
         self.assertNotIn("return Shape(", source)
 
+    def test_shape_base_has_no_primitive_placement_protocol(self):
+        self.assertFalse(hasattr(shape.Shape, "_alignment_center"))
+        self.assertFalse(hasattr(shape.Shape, "_place_at_coordinates"))
+        self.assertTrue(hasattr(primitives.Primitive, "_alignment_center"))
+        self.assertTrue(hasattr(primitives.Primitive, "_place_at_coordinates"))
+
     def test_shape_base_has_no_tagged_state(self):
         tree = ast.parse(textwrap.dedent(inspect.getsource(shape.Shape)))
         violations = []
