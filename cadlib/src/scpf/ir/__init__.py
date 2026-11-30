@@ -29,6 +29,7 @@ from .base import (
 )
 from .profiles import (
     CircleProfileIR,
+    EllipseProfileIR,
     PolygonProfileIR,
     ProfileIR,
     RectangleProfileIR,
@@ -140,6 +141,7 @@ __all__ = [
     "BoxIR",
     "ChamferIR",
     "CircleProfileIR",
+    "EllipseProfileIR",
     "CircularPatternIR",
     "RectangleProfileIR",
     "RoundedRectangleProfileIR",
