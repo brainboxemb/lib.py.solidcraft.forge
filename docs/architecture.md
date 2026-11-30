@@ -64,13 +64,13 @@ orchestration: choose a backend, execute the prepared trusted source, normalize
 the resulting design and dispatch it through the semantic backend path. The
 bounded Assembly drawing/exploded compatibility exception remains explicit.
 
-The public `Shape` type is a fluent authoring facade, not the implementation
-owner for every CAD domain. Body operations, placement, patterns, modifiers,
-sheet-metal continuation, presentation and authored-history helpers live in
-their matching `scpf.frontend` modules. Typed frontend objects expose named
-immutable state. The remaining `kind/data` snapshot is transitional frontend
-compatibility tracked by #925; active semantic IR and backend lowering do not
-carry or interpret that duplicate representation.
+The public `Shape` type is the common immutable fluent authoring base, not a
+generic tagged node and not the implementation owner for every CAD domain. Body
+operations, placement, patterns, modifiers, sheet-metal continuation,
+presentation and authored-history helpers live in their matching
+`scpf.frontend` modules. Concrete Shape subclasses expose their semantic
+meaning through named immutable state; there is no parallel `kind/data`
+representation.
 
 Unsupported intent fails explicitly. Do not silently substitute Python variants,
 numeric flags, duplicated bodies or approximate geometry when that changes the
@@ -90,8 +90,8 @@ Frontend ownership follows the public authoring boundary physically:
   expression helpers;
 - `scpf.frontend.selectors` owns anchors, directions, axes and topology
   selectors;
-- `scpf.frontend.shape` owns the common `Shape` / `TypedShape` base,
-  feature scopes and feature-tree helpers;
+- `scpf.frontend.shape` owns the common `Shape` base, feature scopes and
+  feature-tree helpers;
 - `scpf.frontend.primitives` owns Box, Sphere, Cylinder and Cone typed
   primitive objects;
 - `scpf.frontend.placement` owns translation, absolute placement and anchored
@@ -108,8 +108,8 @@ Frontend ownership follows the public authoring boundary physically:
 - `scpf.frontend.sketch` owns the Sketch scope, connected chains, sketch
   operations and typed Extrude/Revolve/Sheet-base authoring results;
 - `scpf.frontend.configuration` owns typed final-model configuration
-  authoring metadata and validation; `scpf.configurations` retains only the
-  historical lowering/compatibility path;
+  authoring metadata and validation; `scpf.configurations` is only a thin
+  historical import facade plus the stable replay-row identity helper;
 - `scpf.frontend.model_components` owns reusable component definitions,
   occurrence placement/attachment, typed component bounds and `ModelInstance`;
 - `scpf.frontend.drawings` owns drawing views, notes, revisions, dimensions
@@ -120,9 +120,9 @@ Frontend ownership follows the public authoring boundary physically:
   and must not regain implementation ownership;
 - `scpf.explicit_sketch` is a compatibility facade only and must not regain
   implementation ownership;
-- typed frontend objects expose immutable named semantic state. Remaining
-  raw `Shape.kind/data` compatibility is explicitly transitional under #925;
-  it must not be the source of new frontend, semantic-IR or backend logic;
+- concrete Shape subclasses expose immutable named semantic state. Direct
+  tagged `Shape(kind, data)` construction is not an authoring contract and
+  active frontend/semantic code must not recreate a parallel representation;
 - `scpf.core` remains a compatibility facade for existing public and internal
   imports and must not regain unrelated implementation ownership.
 
@@ -151,8 +151,9 @@ required capabilities, not copied runtime versions or SHAs.
 
 Compiler ownership follows the semantic boundary physically:
 
-- `scpf.compiler` is a stable facade with small backend-neutral dispatch,
-  validation/errors and only separately justified compatibility helpers;
+- `scpf.compiler` is a stable facade with small backend-neutral semantic
+  dispatch and validation/errors; the retired legacy Shape compiler, CSG and
+  sketch lowering stack is not part of the active architecture;
 - `scpf.backends.solidcraft` and `scpf.backends.mitcad` are stable backend
   facades whose implementation modules own primitives, sketches, operations,
   features/configuration and other backend-specific semantic domains;
@@ -163,9 +164,8 @@ Compiler ownership follows the semantic boundary physically:
   all Assembly authoring is normalized and dispatched through the backend
   adapter path;
 - backend dispatch modules select a domain lowering from typed semantic IR
-  only; `LegacyShapeIR` is retired from the active IR type system, and backends
-  never reinterpret frontend-private `Shape.data` or re-enter legacy Shape
-  compilation;
+  only; `LegacyShapeIR` and tagged Shape lowering are retired, so backends
+  never reinterpret frontend objects or re-enter a legacy compiler path;
 - normal product orchestration uses one path:
   `normalize_design() -> BackendAdapter.compile_design()`; compiler/runner
   facades must not dispatch configured Shape, Assembly geometry or Assembly
