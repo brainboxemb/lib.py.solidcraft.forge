@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from math import isfinite
 
-from ...core import Depth, Faces, _BoundOffset, _pv as pv, parameters_in
+from ...frontend.scalars import _pv as pv, parameters_in
+from ...frontend.selectors import Depth, Faces, _BoundOffset
 from ...frontend.features import (
     _hole_spec,
     BossFeatureShape,
