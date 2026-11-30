@@ -152,7 +152,8 @@ def prepare_api_reference(source_root: Path, site: Path) -> None:
         + "Reference for the public SCPF Python surface.\n\n"
         + "The descriptive contract is retained from the accepted historical Forge reference. "
         + "Current Forge validates every referenced public symbol statically against "
-        + "`cadlib/src/scpf` during the Pages build.\n",
+        + "`cadlib/src/scpf` during the Pages build.\n\n"
+        + "[Implementation map](implementation/) is generated from code-local backend/IR provenance markers.\n",
         encoding="utf-8",
     )
     for row in manifest["references"]:

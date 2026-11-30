@@ -44,12 +44,12 @@ class SemanticPipelineOwnershipTests(unittest.TestCase):
         self.assertNotIn("compiler.legacy", source)
         self.assertNotIn("compile_shape_legacy", source)
 
-    def test_runner_legacy_assembly_call_is_presentation_only(self):
+    def test_runner_has_no_assembly_compatibility_dispatch(self):
         owners = _call_owners(
             _SOURCE / "runner.py",
             "_compile_assembly_with_dependencies",
         )
-        self.assertEqual(owners, {"_compile_assembly_result"})
+        self.assertEqual(owners, set())
 
     def test_active_assembly_facade_contains_no_legacy_command_implementation(self):
         path = _SOURCE / "assembly.py"
@@ -73,28 +73,61 @@ class SemanticPipelineOwnershipTests(unittest.TestCase):
         self.assertNotIn("drawing.view.standard", source)
         self.assertNotIn("_compile_model_commands", source)
 
-    def test_presentation_legacy_lowering_has_explicit_compiler_owner(self):
-        path = _SOURCE / "compiler" / "legacy_assembly.py"
+    def test_presentation_lowering_is_owned_by_semantic_solidcraft_backend(self):
+        path = _SOURCE / "backends" / "solidcraft" / "assembly.py"
         source = path.read_text(encoding="utf-8")
-        tree = ast.parse(source, filename=str(path))
-        names = {
-            node.name
-            for node in tree.body
-            if isinstance(node, ast.FunctionDef)
-        }
-        self.assertIn(
-            "compile_assembly_presentation_with_dependencies",
-            names,
-        )
+        self.assertIn("_presentation_commands", source)
         self.assertIn("drawing.create", source)
         self.assertIn("drawing.view.standard", source)
+        self.assertIn("explode.create", source)
 
-    def test_assembly_legacy_lowering_is_called_only_by_compatibility_facade(self):
-        owners = _call_owners(
-            _SOURCE / "assembly.py",
-            "_compile_assembly_legacy_with_dependencies",
+    def test_active_source_has_no_raw_shape_kind_decoder(self):
+        offenders = []
+        for path in _SOURCE.rglob("*.py"):
+            if "_legacy_shape_kind" in path.read_text(encoding="utf-8"):
+                offenders.append(path.relative_to(_SOURCE).as_posix())
+        self.assertEqual(offenders, [])
+
+    def test_active_source_has_no_legacy_shape_ir_type(self):
+        offenders = []
+        for path in _SOURCE.rglob("*.py"):
+            if "LegacyShapeIR" in path.read_text(encoding="utf-8"):
+                offenders.append(path.relative_to(_SOURCE).as_posix())
+        self.assertEqual(offenders, [])
+
+    def test_legacy_shape_compiler_owners_are_retired(self):
+        retired = (
+            _SOURCE / "compiler" / "legacy.py",
+            _SOURCE / "compiler" / "legacy_features",
+            _SOURCE / "features.py",
+            _SOURCE / "csg.py",
+            _SOURCE / "sketches.py",
         )
-        self.assertEqual(owners, {"_compile_assembly_with_dependencies"})
+        self.assertEqual([path for path in retired if path.exists()], [])
+
+        compiler_source = (_SOURCE / "compiler" / "__init__.py").read_text(
+            encoding="utf-8"
+        )
+        configuration_source = (_SOURCE / "configurations.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("_compile_model_commands", compiler_source)
+        self.assertNotIn("compile_shape_legacy", compiler_source)
+        self.assertNotIn("_configuration_commands", configuration_source)
+
+    def test_legacy_assembly_compiler_owner_is_retired(self):
+        self.assertFalse(
+            (_SOURCE / "compiler" / "legacy_assembly.py").exists()
+        )
+        assembly_source = (_SOURCE / "assembly.py").read_text(
+            encoding="utf-8"
+        )
+        runner_source = (_SOURCE / "runner.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("_compile_assembly_legacy", assembly_source)
+        self.assertNotIn("legacy_assembly", assembly_source)
+        self.assertNotIn("legacy_assembly", runner_source)
 
 
 if __name__ == "__main__":

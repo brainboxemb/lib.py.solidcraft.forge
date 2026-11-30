@@ -28,6 +28,12 @@ groups:
           with Sketch(plane='XY') as sketch:
               Rectangle2D(100, 60)
         example: anchored-holes
+      - title: "Ellipse2D(width, depth)"
+        description: "True native ellipse with major width along sketch X and minor depth along sketch Y."
+        snippet: |
+          with Sketch(plane='XY') as sketch:
+              Ellipse2D(50, 30)
+        example: hollow-primitives
       - title: "Circle2D(d=...)"
         description: "A round 2D profile authored inside a Sketch."
         snippet: |
@@ -42,6 +48,18 @@ groups:
         description: "Native cylinder centred by default; choose an axial anchor such as BOTTOM or LEFT when that end should define the datum."
         snippet: "Cylinder(d=24, h=14, axis=Axis.X, anchor=LEFT)"
         example:
+      - title: "Tube(d=..., wall=..., h=..., axis=..., anchor=CENTER)"
+        description: "Straight round hollow section: native Cylinder followed by one editable Shell."
+        snippet: "Tube(d=30, wall=3, h=50, anchor=BOTTOM)"
+        example: hollow-primitives
+      - title: "RectTube(width, depth, wall, h, *, anchor=CENTER)"
+        description: "Straight sharp-corner rectangular hollow section: native Box followed by one editable Shell."
+        snippet: "RectTube(40, 20, 2, 100, anchor=BOTTOM)"
+        example: hollow-primitives
+      - title: "OvalTube(width, depth, wall, h, *, anchor=CENTER)"
+        description: "True elliptical hollow section: native Ellipse Sketch, Extrude and constant-distance Shell."
+        snippet: "OvalTube(50, 30, 3, 50, anchor=BOTTOM)"
+        example: hollow-primitives
       - title: "Sphere(radius, *, anchor=CENTER)"
         description: "Native sphere centred by default; cardinal anchors select tangent datums."
         snippet: "Sphere(12, anchor=LEFT)"

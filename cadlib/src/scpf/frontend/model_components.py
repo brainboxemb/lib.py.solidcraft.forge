@@ -1,36 +1,39 @@
-"""Reusable component-definition and occurrence authoring objects.
+"""Own reusable component definitions, occurrences and typed component bounds.
 
-This module owns reusable model definitions, occurrence placement/attachment,
-typed bounds and ModelInstance behavior. Public compatibility imports remain
-available through :mod:`scpf.model_objects`.
+Inputs: authored model classes, placements, anchors, parameters and attachment intent.
+Outputs: reusable definitions, ModelInstance values and occurrence relationships.
+Lifecycle: Active frontend owner; scpf.model_objects is only a compatibility facade.
 """
 from dataclasses import dataclass, field, replace
 import re
 from itertools import count
 from math import isfinite
 
-from ..core import (
+from .scalars import (
+    _dim_add,
+    _dim_sub,
+    _pv as pv,
+    half,
+    midpoint,
+    parameters_in,
+)
+from .selectors import (
     Anchor,
     AnchorFrame,
     AnchorTopology,
     Axis,
-    Shape,
     _DirectionSelector,
     _selector_anchor,
-    _dim_add,
-    _dim_sub,
-    half,
-    midpoint,
-    parameters_in,
-    _pv as pv,
 )
+from .shape import Shape
 
 from .modifiers import ChamferShape, FilletShape, ShellShape
-from .operations import BooleanShape
+from .operations import BooleanShape, TaperedBoxShape
 from .presentation import AppearanceAssignmentShape, MaterialAssignmentShape
-from .profiles import PolygonProfileShape
-from .shape import _legacy_shape_kind
+from .profiles import PolygonProfileShape, RectangleProfileShape
 from .sketch import StandaloneSketchExtrusionShape
+from .placement import PlacedBoxShape
+from .primitives import BoxPrimitive
 
 
 _OCCURRENCE_IDS = count(1)
@@ -69,14 +72,6 @@ class ModelDefinition:
 
 
 @dataclass(frozen=True)
-class _ComponentFeatureReference:
-    """Definition-level reference to one explicitly exported Forge feature."""
-
-    definition_key: tuple
-    name: str
-
-
-@dataclass(frozen=True)
 class Attachment:
     """Associative relationship between two model occurrences."""
 
@@ -92,361 +87,6 @@ class Attachment:
     flip: bool = False
     name: str | None = None
     as_built: bool = False
-
-
-def _custom_anchor(instance, name):
-    try:
-        return dict(instance.definition.anchors)[name]
-    except KeyError as exc:
-        raise ValueError(
-            f"{instance.definition.class_name} has no component anchor {name!r}"
-        ) from exc
-
-
-def _resolve_anchor_reference(instance, value):
-    """Resolve a standard, composed, named, or direct attachment frame."""
-    if isinstance(value, _DirectionSelector):
-        return _selector_anchor(value)
-    if isinstance(value, (Anchor, AnchorFrame, AnchorTopology)):
-        return value
-    if isinstance(value, str):
-        try:
-            return Anchor(value)
-        except ValueError:
-            _custom_anchor(instance, value)
-            return value
-    raise ValueError(
-        "component attach requires a cardinal selector, Anchor, AnchorFrame, "
-        "AnchorTopology or anchor name"
-    )
-
-
-def _anchor_local_point(instance, anchor):
-    if isinstance(anchor, Anchor):
-        return _anchor_point(instance, anchor)
-    if isinstance(anchor, AnchorFrame):
-        return anchor.origin
-    if isinstance(anchor, AnchorTopology):
-        return anchor.corner if anchor.corner is not None else anchor.edge
-    custom = _custom_anchor(instance, anchor)
-    if isinstance(custom, AnchorFrame):
-        return custom.origin
-    return custom.corner if custom.corner is not None else custom.edge
-
-
-def _unwrap_rectangular_shape(shape):
-    """Follow typed wrappers that retain the base component's nominal bounds."""
-    while True:
-        if isinstance(
-            shape,
-            (
-                MaterialAssignmentShape,
-                AppearanceAssignmentShape,
-                FilletShape,
-                ChamferShape,
-                ShellShape,
-            ),
-        ):
-            shape = shape.source
-            continue
-        if isinstance(shape, BooleanShape):
-            shape = shape.target
-            continue
-        if _legacy_shape_kind(
-            shape,
-            "material_assignment",
-            "appearance_assignment",
-            "fillet",
-            "chamfer",
-            "shell",
-            "union",
-            "difference",
-        ):
-            shape = shape.data[0]
-            continue
-        return shape
-
-
-def _xz_polygon_rectangle_bounds(shape):
-    """Bounds for one rectangular XZ polygon extrusion.
-
-    Typed Sketch/Profile objects are authoritative. Raw Shape(kind, data)
-    remains a bounded compatibility fallback only.
-    """
-    shape = _unwrap_rectangular_shape(shape)
-    if isinstance(shape, StandaloneSketchExtrusionShape):
-        plane = shape.plane
-        origin = shape.origin
-        plane_offset = shape.offset
-        profiles = shape.profiles
-        distance = shape.distance
-        direction = shape.direction
-        rotation = shape.rotation
-    elif _legacy_shape_kind(shape, "sketch_base_extrusion"):
-        (
-            _name,
-            plane,
-            origin,
-            plane_offset,
-            profiles,
-            distance,
-            direction,
-            _operations,
-            _profile_picks,
-            _exact_regions,
-            rotation,
-        ) = shape.data
-    else:
-        raise ValueError("not an XZ Sketch extrusion")
-
-    if plane != "XZ" or origin is not None or rotation is not None:
-        raise ValueError("not a supported XZ Sketch extrusion")
-    if len(profiles) != 1:
-        raise ValueError("XZ attachment rectangle requires one profile")
-
-    profile, profile_anchor, profile_offset = profiles[0]
-    if isinstance(profile, PolygonProfileShape):
-        if profile.plane != "XZ":
-            raise ValueError("not an XZ polygon")
-        points = profile.points
-    elif _legacy_shape_kind(profile, "polygon"):
-        if profile.data[1] != "XZ":
-            raise ValueError("not an XZ polygon")
-        points = profile.data[0]
-    else:
-        raise ValueError("not an XZ polygon")
-
-    if profile_anchor is not None:
-        raise ValueError("XZ attachment polygon uses authored coordinates")
-    if any(pv(value) != 0 for value in profile_offset):
-        raise ValueError("XZ attachment polygon must use the Sketch origin")
-    plane_y = 0.0 if plane_offset is None else pv(plane_offset)
-
-    if len(points) != 4:
-        raise ValueError("XZ attachment rectangle requires four vertices")
-    world_points = [(pv(u), -pv(v)) for u, v in points]
-    xs = [point[0] for point in world_points]
-    zs = [point[1] for point in world_points]
-    xmin, xmax = min(xs), max(xs)
-    zmin, zmax = min(zs), max(zs)
-    if xmin == xmax or zmin == zmax:
-        raise ValueError("degenerate XZ attachment rectangle")
-    expected = {
-        (xmin, zmin), (xmin, zmax), (xmax, zmin), (xmax, zmax)
-    }
-    if set(world_points) != expected:
-        raise ValueError("XZ polygon is not an axis-aligned rectangle")
-
-    depth = pv(distance)
-    if depth <= 0:
-        raise ValueError("attachment extrusion distance must be positive")
-    if direction == "positive":
-        ymin, ymax = plane_y, plane_y + depth
-    elif direction == "negative":
-        ymin, ymax = plane_y - depth, plane_y
-    elif direction == "symmetric":
-        ymin, ymax = plane_y - half(depth), plane_y + half(depth)
-    else:
-        raise ValueError("unsupported extrusion direction")
-
-    return ((xmin, xmax), (ymin, ymax), (zmin, zmax))
-
-
-def _rectangular_bounds(instance):
-    """Return local axis-aligned bounds for a supported rectangular component."""
-    from ..placement import _base_rectangle
-
-    shape = _unwrap_rectangular_shape(instance.definition.shape)
-    try:
-        (width, depth), (x, y, z), height = _base_rectangle(shape)
-    except ValueError:
-        try:
-            return _xz_polygon_rectangle_bounds(shape)
-        except ValueError as exc:
-            raise ValueError(
-                "component attach requires a supported rectangular model"
-            ) from exc
-
-    return (
-        (x, _dim_add(x, width)),
-        (y, _dim_add(y, depth)),
-        (z, _dim_add(z, height)),
-    )
-
-
-_CORNER_ANCHORS = {
-    Anchor.FRONT_TOP_LEFT,
-    Anchor.FRONT_TOP_RIGHT,
-    Anchor.FRONT_BOTTOM_LEFT,
-    Anchor.FRONT_BOTTOM_RIGHT,
-    Anchor.BACK_TOP_LEFT,
-    Anchor.BACK_TOP_RIGHT,
-    Anchor.BACK_BOTTOM_LEFT,
-    Anchor.BACK_BOTTOM_RIGHT,
-}
-
-
-def _anchor_point(instance, anchor):
-    """Local point represented by one reusable-component anchor."""
-    bounds = _rectangular_bounds(instance)
-    (xmin, xmax), (ymin, ymax), (zmin, zmax) = bounds
-    xmid = midpoint(xmin, xmax)
-    ymid = midpoint(ymin, ymax)
-    zmid = midpoint(zmin, zmax)
-    points = {
-        Anchor.CENTER: (xmid, ymid, zmid),
-        Anchor.LEFT: (xmin, ymid, zmid),
-        Anchor.RIGHT: (xmax, ymid, zmid),
-        Anchor.FRONT: (xmid, ymin, zmid),
-        Anchor.BACK: (xmid, ymax, zmid),
-        Anchor.BOTTOM: (xmid, ymid, zmin),
-        Anchor.TOP: (xmid, ymid, zmax),
-        Anchor.FRONT_TOP_LEFT: (xmin, ymin, zmax),
-        Anchor.FRONT_TOP_RIGHT: (xmax, ymin, zmax),
-        Anchor.FRONT_BOTTOM_LEFT: (xmin, ymin, zmin),
-        Anchor.FRONT_BOTTOM_RIGHT: (xmax, ymin, zmin),
-        Anchor.BACK_TOP_LEFT: (xmin, ymax, zmax),
-        Anchor.BACK_TOP_RIGHT: (xmax, ymax, zmax),
-        Anchor.BACK_BOTTOM_LEFT: (xmin, ymax, zmin),
-        Anchor.BACK_BOTTOM_RIGHT: (xmax, ymax, zmin),
-    }
-    if anchor not in points:
-        raise ValueError(f"{anchor} is not a supported assembly anchor")
-    return points[anchor]
-
-
-def _corner_origin_points(instance, anchor):
-    """Return edge, face and corner picks for a native SolidCraft corner origin.
-
-    The chosen edge is the vertical left/right edge of the front/back face.
-    Its topology stays the same when height changes; SolidCraft stores that
-    edge, the face and the second corner edge by name, so the origin follows
-    saved-design dimension changes symmetrically on both sides.
-    """
-    if anchor not in _CORNER_ANCHORS:
-        raise ValueError("corner origin requires a corner Anchor")
-    (xmin, xmax), (ymin, ymax), (zmin, zmax) = _rectangular_bounds(instance)
-    xmid = midpoint(xmin, xmax)
-    zmid = midpoint(zmin, zmax)
-
-    front = anchor.value.startswith("front_")
-    left = anchor.value.endswith("_left")
-    top = "_top_" in anchor.value
-    y = ymin if front else ymax
-    x = xmin if left else xmax
-    z = zmax if top else zmin
-    edge = (x, y, zmid)
-    on = (xmid, y, zmid)
-    corner = (x, y, z)
-    return edge, on, corner
-
-
-def _corner_native_x(anchor):
-    """Native SolidCraft clocking axis for one standard corner anchor."""
-    mapping = {
-        Anchor.FRONT_TOP_LEFT: (0.0, 0.0, -1.0),
-        Anchor.FRONT_TOP_RIGHT: (-1.0, 0.0, 0.0),
-        Anchor.FRONT_BOTTOM_RIGHT: (0.0, 0.0, 1.0),
-        Anchor.FRONT_BOTTOM_LEFT: (1.0, 0.0, 0.0),
-        Anchor.BACK_TOP_LEFT: (1.0, 0.0, 0.0),
-        Anchor.BACK_TOP_RIGHT: (0.0, 0.0, -1.0),
-        Anchor.BACK_BOTTOM_RIGHT: (-1.0, 0.0, 0.0),
-        Anchor.BACK_BOTTOM_LEFT: (0.0, 0.0, 1.0),
-    }
-    try:
-        return mapping[anchor]
-    except KeyError as exc:
-        raise ValueError("corner clocking requires a corner Anchor") from exc
-
-
-def _corner_normal(anchor):
-    """Outward normal of the front/back face owning a corner anchor."""
-    if anchor not in _CORNER_ANCHORS:
-        raise ValueError("corner normal requires a corner Anchor")
-    return (
-        (0.0, -1.0, 0.0)
-        if anchor.value.startswith("front_")
-        else (0.0, 1.0, 0.0)
-    )
-
-
-def _anchor_origin(instance, anchor, occurrence, *, position=None):
-    """Build one SolidCraft joint-origin reference for one known occurrence."""
-    if position is None:
-        position = instance.placement.position
-
-    def world(point):
-        return [
-            point[i] + position[i]
-            for i in range(3)
-        ]
-
-    if anchor in _CORNER_ANCHORS:
-        edge, on, corner = _corner_origin_points(instance, anchor)
-        result = {
-            "edge": world(edge),
-            "on": world(on),
-            "corner": world(corner),
-        }
-    else:
-        result = {
-            "face": world(_anchor_point(instance, anchor)),
-        }
-
-    result["occurrence"] = occurrence
-    return result
-
-
-def _face_offset(anchor, offset):
-    """Map a two-value face offset into XYZ."""
-    u, v = offset
-    if anchor in (Anchor.LEFT, Anchor.RIGHT):
-        return (0.0, u, v)
-    if anchor in (Anchor.FRONT, Anchor.BACK):
-        return (u, 0.0, v)
-    if anchor in (Anchor.TOP, Anchor.BOTTOM):
-        return (u, v, 0.0)
-    if anchor is Anchor.CENTER:
-        return (u, v, 0.0)
-    if anchor in _CORNER_ANCHORS and u == 0 and v == 0:
-        return (0.0, 0.0, 0.0)
-    raise ValueError("unsupported assembly anchor")
-
-
-def _normalize_rotation(axis, degrees):
-    """Return one validated numeric axis-angle placement."""
-    if degrees is None:
-        raise ValueError("placement rotation requires an angle in degrees")
-    if isinstance(axis, Axis):
-        axis = axis.value
-    if isinstance(axis, str):
-        named_axes = {
-            "X": (1, 0, 0),
-            "Y": (0, 1, 0),
-            "Z": (0, 0, 1),
-        }
-        try:
-            axis = named_axes[axis]
-        except KeyError as exc:
-            raise ValueError(
-                "placement rotation named axis must be X, Y or Z"
-            ) from exc
-    if not isinstance(axis, (tuple, list)) or len(axis) != 3:
-        raise ValueError(
-            "placement rotation axis must be X, Y, Z or an XYZ triple"
-        )
-    try:
-        values = tuple(float(pv(value)) for value in axis)
-        angle = float(pv(degrees))
-    except (TypeError, ValueError) as exc:
-        raise ValueError(
-            "placement rotation requires numeric axis and degrees"
-        ) from exc
-    if not all(isfinite(value) for value in (*values, angle)):
-        raise ValueError("placement rotation requires finite values")
-    if sum(value * value for value in values) <= 0:
-        raise ValueError("placement rotation axis must be non-zero")
-    return values, angle
 
 
 @dataclass(frozen=True)
@@ -841,6 +481,296 @@ class ModelInstance:
 
     __or__ = __add__
 
+
+
+@dataclass(frozen=True)
+class _ComponentFeatureReference:
+    """Definition-level reference to one explicitly exported Forge feature."""
+
+    definition_key: tuple
+    name: str
+
+
+def _custom_anchor(instance, name):
+    try:
+        return dict(instance.definition.anchors)[name]
+    except KeyError as exc:
+        raise ValueError(
+            f"{instance.definition.class_name} has no component anchor {name!r}"
+        ) from exc
+
+
+def _resolve_anchor_reference(instance, value):
+    """Resolve a standard, composed, named, or direct attachment frame."""
+    if isinstance(value, _DirectionSelector):
+        return _selector_anchor(value)
+    if isinstance(value, (Anchor, AnchorFrame, AnchorTopology)):
+        return value
+    if isinstance(value, str):
+        try:
+            return Anchor(value)
+        except ValueError:
+            _custom_anchor(instance, value)
+            return value
+    raise ValueError(
+        "component attach requires a cardinal selector, Anchor, AnchorFrame, "
+        "AnchorTopology or anchor name"
+    )
+
+
+def _anchor_local_point(instance, anchor):
+    if isinstance(anchor, Anchor):
+        return _anchor_point(instance, anchor)
+    if isinstance(anchor, AnchorFrame):
+        return anchor.origin
+    if isinstance(anchor, AnchorTopology):
+        return anchor.corner if anchor.corner is not None else anchor.edge
+    custom = _custom_anchor(instance, anchor)
+    if isinstance(custom, AnchorFrame):
+        return custom.origin
+    return custom.corner if custom.corner is not None else custom.edge
+
+
+def _unwrap_rectangular_shape(shape):
+    """Follow typed wrappers that retain the base component's nominal bounds."""
+    while True:
+        if isinstance(
+            shape,
+            (
+                MaterialAssignmentShape,
+                AppearanceAssignmentShape,
+                FilletShape,
+                ChamferShape,
+                ShellShape,
+            ),
+        ):
+            shape = shape.source
+            continue
+        if isinstance(shape, BooleanShape):
+            shape = shape.target
+            continue
+        return shape
+
+
+def _xz_polygon_rectangle_bounds(shape):
+    """Bounds for one rectangular XZ polygon extrusion.
+
+    Typed Sketch/Profile objects are authoritative.
+    """
+    shape = _unwrap_rectangular_shape(shape)
+    if isinstance(shape, StandaloneSketchExtrusionShape):
+        plane = shape.plane
+        origin = shape.origin
+        plane_offset = shape.offset
+        profiles = shape.profiles
+        distance = shape.distance
+        direction = shape.direction
+        rotation = shape.rotation
+    else:
+        raise ValueError("not an XZ Sketch extrusion")
+
+    if plane != "XZ" or origin is not None or rotation is not None:
+        raise ValueError("not a supported XZ Sketch extrusion")
+    if len(profiles) != 1:
+        raise ValueError("XZ attachment rectangle requires one profile")
+
+    profile, profile_anchor, profile_offset = profiles[0]
+    if isinstance(profile, PolygonProfileShape):
+        if profile.plane != "XZ":
+            raise ValueError("not an XZ polygon")
+        points = profile.points
+    else:
+        raise ValueError("not an XZ polygon")
+
+    if profile_anchor is not None:
+        raise ValueError("XZ attachment polygon uses authored coordinates")
+    if any(pv(value) != 0 for value in profile_offset):
+        raise ValueError("XZ attachment polygon must use the Sketch origin")
+    plane_y = 0.0 if plane_offset is None else pv(plane_offset)
+
+    if len(points) != 4:
+        raise ValueError("XZ attachment rectangle requires four vertices")
+    world_points = [(pv(u), -pv(v)) for u, v in points]
+    xs = [point[0] for point in world_points]
+    zs = [point[1] for point in world_points]
+    xmin, xmax = min(xs), max(xs)
+    zmin, zmax = min(zs), max(zs)
+    if xmin == xmax or zmin == zmax:
+        raise ValueError("degenerate XZ attachment rectangle")
+    expected = {
+        (xmin, zmin), (xmin, zmax), (xmax, zmin), (xmax, zmax)
+    }
+    if set(world_points) != expected:
+        raise ValueError("XZ polygon is not an axis-aligned rectangle")
+
+    depth = pv(distance)
+    if depth <= 0:
+        raise ValueError("attachment extrusion distance must be positive")
+    if direction == "positive":
+        ymin, ymax = plane_y, plane_y + depth
+    elif direction == "negative":
+        ymin, ymax = plane_y - depth, plane_y
+    elif direction == "symmetric":
+        ymin, ymax = plane_y - half(depth), plane_y + half(depth)
+    else:
+        raise ValueError("unsupported extrusion direction")
+
+    return ((xmin, xmax), (ymin, ymax), (zmin, zmax))
+
+
+def _rectangular_bounds(instance):
+    """Return typed local axis-aligned bounds for a rectangular component."""
+    shape = _unwrap_rectangular_shape(instance.definition.shape)
+
+    if isinstance(shape, TaperedBoxShape):
+        shape = shape.source
+
+    if isinstance(shape, BoxPrimitive):
+        corner = shape._bounds.minimum_corner_at(
+            (0, 0, 0),
+            shape.anchor.vector,
+        )
+        return (
+            (corner[0], _dim_add(corner[0], shape.length)),
+            (corner[1], _dim_add(corner[1], shape.width)),
+            (corner[2], _dim_add(corner[2], shape.thickness)),
+        )
+
+    if isinstance(shape, PlacedBoxShape):
+        box = shape.source
+        if not isinstance(box, BoxPrimitive):
+            raise ValueError("placed component Box must wrap BoxPrimitive")
+        corner = box._bounds.minimum_corner_at(
+            shape.point,
+            shape.anchor.vector,
+        )
+        return (
+            (corner[0], _dim_add(corner[0], box.length)),
+            (corner[1], _dim_add(corner[1], box.width)),
+            (corner[2], _dim_add(corner[2], box.thickness)),
+        )
+
+    if isinstance(shape, StandaloneSketchExtrusionShape):
+        if (
+            shape.plane == "XY"
+            and shape.origin is None
+            and shape.offset is None
+            and shape.rotation is None
+            and shape.direction == "positive"
+            and len(shape.profiles) == 1
+        ):
+            profile, profile_anchor, offset = shape.profiles[0]
+            if isinstance(profile, RectangleProfileShape):
+                if profile_anchor is Anchor.CENTER:
+                    x = _dim_sub(offset[0], half(profile.width))
+                    y = _dim_sub(offset[1], half(profile.depth))
+                else:
+                    x, y = offset
+                return (
+                    (x, _dim_add(x, profile.width)),
+                    (y, _dim_add(y, profile.depth)),
+                    (0, shape.distance),
+                )
+
+    try:
+        return _xz_polygon_rectangle_bounds(shape)
+    except ValueError as exc:
+        raise ValueError(
+            "component attach requires a supported rectangular model"
+        ) from exc
+
+
+_CORNER_ANCHORS = {
+    Anchor.FRONT_TOP_LEFT,
+    Anchor.FRONT_TOP_RIGHT,
+    Anchor.FRONT_BOTTOM_LEFT,
+    Anchor.FRONT_BOTTOM_RIGHT,
+    Anchor.BACK_TOP_LEFT,
+    Anchor.BACK_TOP_RIGHT,
+    Anchor.BACK_BOTTOM_LEFT,
+    Anchor.BACK_BOTTOM_RIGHT,
+}
+
+
+def _anchor_point(instance, anchor):
+    """Local point represented by one reusable-component anchor."""
+    bounds = _rectangular_bounds(instance)
+    (xmin, xmax), (ymin, ymax), (zmin, zmax) = bounds
+    xmid = midpoint(xmin, xmax)
+    ymid = midpoint(ymin, ymax)
+    zmid = midpoint(zmin, zmax)
+    points = {
+        Anchor.CENTER: (xmid, ymid, zmid),
+        Anchor.LEFT: (xmin, ymid, zmid),
+        Anchor.RIGHT: (xmax, ymid, zmid),
+        Anchor.FRONT: (xmid, ymin, zmid),
+        Anchor.BACK: (xmid, ymax, zmid),
+        Anchor.BOTTOM: (xmid, ymid, zmin),
+        Anchor.TOP: (xmid, ymid, zmax),
+        Anchor.FRONT_TOP_LEFT: (xmin, ymin, zmax),
+        Anchor.FRONT_TOP_RIGHT: (xmax, ymin, zmax),
+        Anchor.FRONT_BOTTOM_LEFT: (xmin, ymin, zmin),
+        Anchor.FRONT_BOTTOM_RIGHT: (xmax, ymin, zmin),
+        Anchor.BACK_TOP_LEFT: (xmin, ymax, zmax),
+        Anchor.BACK_TOP_RIGHT: (xmax, ymax, zmax),
+        Anchor.BACK_BOTTOM_LEFT: (xmin, ymax, zmin),
+        Anchor.BACK_BOTTOM_RIGHT: (xmax, ymax, zmin),
+    }
+    if anchor not in points:
+        raise ValueError(f"{anchor} is not a supported assembly anchor")
+    return points[anchor]
+
+
+def _face_offset(anchor, offset):
+    """Map a two-value face offset into XYZ."""
+    u, v = offset
+    if anchor in (Anchor.LEFT, Anchor.RIGHT):
+        return (0.0, u, v)
+    if anchor in (Anchor.FRONT, Anchor.BACK):
+        return (u, 0.0, v)
+    if anchor in (Anchor.TOP, Anchor.BOTTOM):
+        return (u, v, 0.0)
+    if anchor is Anchor.CENTER:
+        return (u, v, 0.0)
+    if anchor in _CORNER_ANCHORS and u == 0 and v == 0:
+        return (0.0, 0.0, 0.0)
+    raise ValueError("unsupported assembly anchor")
+
+
+def _normalize_rotation(axis, degrees):
+    """Return one validated numeric axis-angle placement."""
+    if degrees is None:
+        raise ValueError("placement rotation requires an angle in degrees")
+    if isinstance(axis, Axis):
+        axis = axis.value
+    if isinstance(axis, str):
+        named_axes = {
+            "X": (1, 0, 0),
+            "Y": (0, 1, 0),
+            "Z": (0, 0, 1),
+        }
+        try:
+            axis = named_axes[axis]
+        except KeyError as exc:
+            raise ValueError(
+                "placement rotation named axis must be X, Y or Z"
+            ) from exc
+    if not isinstance(axis, (tuple, list)) or len(axis) != 3:
+        raise ValueError(
+            "placement rotation axis must be X, Y, Z or an XYZ triple"
+        )
+    try:
+        values = tuple(float(pv(value)) for value in axis)
+        angle = float(pv(degrees))
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            "placement rotation requires numeric axis and degrees"
+        ) from exc
+    if not all(isfinite(value) for value in (*values, angle)):
+        raise ValueError("placement rotation requires finite values")
+    if sum(value * value for value in values) <= 0:
+        raise ValueError("placement rotation axis must be non-zero")
+    return values, angle
 
 
 __all__ = [

@@ -12,17 +12,25 @@ from scpf import (
     FRONT,
     LEFT,
     Parameter,
+    OvalTube,
     Polygon2D,
+    RectTube,
     Sketch,
+    Tube,
 )
 from scpf.ir import (
     BooleanIR,
+    BoxIR,
     ChamferIR,
+    CylinderIR,
     DirectionPairEdgeSetIR,
+    EllipseProfileIR,
+    ExtrudeIR,
     ExplicitEdgePicksIR,
     FaceBoundaryIR,
     FilletIR,
     ParallelEdgeSetIR,
+    ShellIR,
     PlacementIR,
     ProfileEdgeSetIR,
     SolidTransformIR,
@@ -31,6 +39,67 @@ from scpf.ir import (
 
 
 class ModifierAuthoringIRTests(unittest.TestCase):
+    def test_hollow_constructors_normalize_through_existing_shell_ir(self):
+        diameter = Parameter("tube_d", 30)
+        wall = Parameter("wall", 3)
+        tube = normalize_shape(
+            Tube(d=diameter, wall=wall, h=50, axis=Axis.X)
+        )
+        self.assertIsInstance(tube.root, ShellIR)
+        self.assertIsInstance(tube.root.base, PlacementIR)
+        self.assertIsInstance(tube.root.base.primitive, CylinderIR)
+        self.assertIs(tube.root.base.primitive.diameter, diameter)
+        self.assertIs(tube.root.thickness, wall)
+        self.assertEqual(tube.root.open_faces.faces, ("left", "right"))
+
+        rectangular = normalize_shape(RectTube(40, 20, wall, 100))
+        self.assertIsInstance(rectangular.root, ShellIR)
+        self.assertIsInstance(rectangular.root.base, PlacementIR)
+        self.assertIsInstance(rectangular.root.base.primitive, BoxIR)
+        self.assertIs(rectangular.root.thickness, wall)
+        self.assertEqual(
+            rectangular.root.open_faces.faces,
+            ("bottom", "top"),
+        )
+
+        roles = {parameter.name: parameter.roles for parameter in tube.parameters}
+        self.assertEqual(roles["tube_d"], ("length",))
+        self.assertEqual(roles["wall"], ("length",))
+
+    def test_oval_tube_normalizes_as_ellipse_extrude_then_shell(self):
+        width = Parameter("oval_width", 50)
+        depth = Parameter("oval_depth", 30)
+        wall = Parameter("oval_wall", 3)
+        height = Parameter("oval_height", 60)
+        model = normalize_shape(
+            OvalTube(
+                width,
+                depth,
+                wall,
+                height,
+                anchor=Anchor.BOTTOM,
+            )
+        )
+        self.assertIsInstance(model.root, ShellIR)
+        self.assertIs(model.root.thickness, wall)
+        self.assertEqual(model.root.open_faces.faces, ("bottom", "top"))
+        self.assertIsInstance(model.root.base, ExtrudeIR)
+        profile = model.root.base.sketch.profiles[0]
+        self.assertIsInstance(profile, EllipseProfileIR)
+        self.assertIs(profile.width, width)
+        self.assertIs(profile.depth, depth)
+        self.assertIs(model.root.base.distance, height)
+        plane_z = model.root.base.sketch.plane.origin[2]
+        self.assertEqual(plane_z.value, 0)
+        self.assertEqual(
+            [parameter.name for parameter in plane_z.parameters],
+            ["oval_height"],
+        )
+
+        roles = {parameter.name: parameter.roles for parameter in model.parameters}
+        for name in ("oval_width", "oval_depth", "oval_wall", "oval_height"):
+            self.assertEqual(roles[name], ("length",))
+
     def test_vertical_fillet_keeps_selector_and_parameter_semantics(self):
         radius = Parameter("radius", 2)
         model = normalize_shape(

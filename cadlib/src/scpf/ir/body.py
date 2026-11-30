@@ -1,6 +1,8 @@
-"""Generic body-history semantic IR.
+"""Own generic body-history semantic IR composition.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: typed semantic body nodes and operation/history references.
+Outputs: immutable typed BodyIR history.
+Lifecycle: Active semantic-IR owner for generic body composition.
 """
 from __future__ import annotations
 
@@ -8,8 +10,8 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-from ..core import Shape, _pv as pv
-from .base import BodyIR
+from ..frontend.scalars import _pv as pv
+from .base import BodyIR, BoxIR, PlacementIR
 from .operations import FaceSetIR
 
 @dataclass(frozen=True)
@@ -79,11 +81,35 @@ class BooleanIR(BodyIR):
 
 
 @dataclass(frozen=True)
-class LegacyShapeIR:
-    """Transitional wrapper for stable SolidCraft surface not migrated yet."""
+class TaperIR(BodyIR):
+    """Taper one semantic Box body from a bottom-relative Z section."""
 
-    shape: Shape
-    source_kind: str
+    base: PlacementIR
+    from_z: Any
+    inset: Any
+    source_kind: str = "taper"
+
+    def __post_init__(self):
+        if (
+            not isinstance(self.base, PlacementIR)
+            or not isinstance(self.base.primitive, BoxIR)
+        ):
+            raise ValueError("TaperIR base must be one placed BoxIR")
+        box = self.base.primitive
+        if (
+            isinstance(self.from_z, bool)
+            or not isfinite(pv(self.from_z))
+            or not 0 < pv(self.from_z) < pv(box.height)
+        ):
+            raise ValueError("TaperIR from_z must lie within the Box height")
+        if (
+            isinstance(self.inset, bool)
+            or not isfinite(pv(self.inset))
+            or not 0 < 2 * pv(self.inset) < min(pv(box.length), pv(box.width))
+        ):
+            raise ValueError("TaperIR inset must be below half the Box footprint")
 
 
-IRNode = BodyIR | LegacyShapeIR
+from .sketch import SketchIR
+
+IRNode = BodyIR | SketchIR

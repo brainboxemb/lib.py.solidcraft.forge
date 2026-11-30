@@ -1,6 +1,8 @@
-"""Hole, plastic-feature and pattern semantic IR.
+"""Own hole, plastic-feature and feature-pattern semantic IR.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: normalized body references, selectors and feature parameters.
+Outputs: immutable backend-neutral feature and pattern semantic nodes.
+Lifecycle: Active semantic-IR owner.
 """
 from __future__ import annotations
 
@@ -8,7 +10,7 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-from ..core import Parameter, _pv as pv
+from ..frontend.scalars import Parameter, _pv as pv
 from .base import BodyIR, FeaturePlacementIR
 from .configuration import FeatureRefIR
 from .operations import AxisLineIR
@@ -160,35 +162,6 @@ class HoleIR(BodyIR):
         return self.placement.point
 
 
-def _positive_feature_dimension(value, label: str, *, optional=False):
-    if value is None and optional:
-        return
-    if (
-        value is None
-        or isinstance(value, bool)
-        or not isfinite(pv(value))
-        or pv(value) <= 0
-    ):
-        raise ValueError(f"{label} must be a positive CAD dimension")
-
-
-def _fixed_feature_vector(value, label: str, *, optional=False):
-    if value is None and optional:
-        return
-    if (
-        not isinstance(value, tuple)
-        or len(value) != 3
-        or any(
-            isinstance(component, bool)
-            or not isinstance(component, (int, float))
-            or not isfinite(component)
-            for component in value
-        )
-        or all(component == 0 for component in value)
-    ):
-        raise ValueError(f"{label} must be a fixed finite non-zero XYZ vector")
-
-
 @dataclass(frozen=True)
 class LipFeatureIR:
     width: Any
@@ -315,14 +288,6 @@ class PlasticFeatureIR(BodyIR):
             )
 
 
-def _positive_pattern_count(value, label: str):
-    if isinstance(value, bool):
-        raise ValueError(f"{label} must be a positive integer or Parameter")
-    number = pv(value)
-    if not isfinite(number) or number < 1 or not float(number).is_integer():
-        raise ValueError(f"{label} must evaluate to a positive integer")
-
-
 @dataclass(frozen=True)
 class RectangularPatternIR(BodyIR):
     """Native-history rectangular repetition of semantic authored features."""
@@ -439,3 +404,40 @@ class CircularPatternIR(BodyIR):
             raise ValueError("CircularPatternIR alignment is invalid")
         if not isinstance(self.reversed, bool):
             raise ValueError("CircularPatternIR reversed must be bool")
+
+def _positive_feature_dimension(value, label: str, *, optional=False):
+    if value is None and optional:
+        return
+    if (
+        value is None
+        or isinstance(value, bool)
+        or not isfinite(pv(value))
+        or pv(value) <= 0
+    ):
+        raise ValueError(f"{label} must be a positive CAD dimension")
+
+
+def _fixed_feature_vector(value, label: str, *, optional=False):
+    if value is None and optional:
+        return
+    if (
+        not isinstance(value, tuple)
+        or len(value) != 3
+        or any(
+            isinstance(component, bool)
+            or not isinstance(component, (int, float))
+            or not isfinite(component)
+            for component in value
+        )
+        or all(component == 0 for component in value)
+    ):
+        raise ValueError(f"{label} must be a fixed finite non-zero XYZ vector")
+
+
+def _positive_pattern_count(value, label: str):
+    if isinstance(value, bool):
+        raise ValueError(f"{label} must be a positive integer or Parameter")
+    number = pv(value)
+    if not isfinite(number) or number < 1 or not float(number).is_integer():
+        raise ValueError(f"{label} must evaluate to a positive integer")
+

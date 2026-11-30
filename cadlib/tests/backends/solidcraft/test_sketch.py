@@ -9,6 +9,7 @@ from scpf.backends.solidcraft import (
 from scpf.compiler import ModelError
 from scpf.ir import (
     CircleProfileIR,
+    EllipseProfileIR,
     PlaneIR,
     PolygonProfileIR,
     RoundedRectangleProfileIR,
@@ -25,6 +26,28 @@ from scpf.ir import (
 
 
 class SolidCraftSketchGraphLoweringTests(unittest.TestCase):
+    def test_ellipse_profile_lowers_to_native_editable_ellipse(self):
+        rows = _solidcraft_profile_commands(
+            SketchIR(
+                name="Ellipse",
+                plane=PlaneIR("XY"),
+                profiles=(EllipseProfileIR(50, 30, center=(5, -2)),),
+            ),
+            EllipseProfileIR(50, 30, center=(5, -2)),
+            profile_index=1,
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["command"], "sketch.ellipse")
+        self.assertEqual(
+            rows[0]["params"],
+            {
+                "center": [5, -2],
+                "major": [30.0, -2],
+                "minor_radius": 15.0,
+                "axes": False,
+            },
+        )
+
     def test_connected_line_arc_chain_uses_native_connected_geometry(self):
         chain = SketchChainIR(
             name="Connected",

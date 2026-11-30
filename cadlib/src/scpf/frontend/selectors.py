@@ -1,4 +1,9 @@
-"""Anchors, directions, axes and topology-selection authoring."""
+"""Own anchors, directions, axes and topology-selection authoring intent.
+
+Inputs: direction/axis values and user-facing topology selector arguments.
+Outputs: typed backend-neutral selector values consumed by frontend domain objects.
+Lifecycle: Active frontend selector owner; it does not own primitive geometry math.
+"""
 
 from dataclasses import dataclass
 from enum import Enum
@@ -8,22 +13,50 @@ from typing import Any
 from .scalars import Parameter, Expression, _pv
 
 @dataclass(frozen=True)
-class _DirectionSelector:
-    """BOSL2-style cardinal selector used for faces, edges and anchors."""
+class _BoundOffset:
+    """Position relative to one named axis of the parent bounds."""
+    axis: str
+    reference: str
+    delta: Any = 0
 
-    vector: tuple[int, int, int]
+    def __add__(self, value):
+        if isinstance(value, bool):
+            return NotImplemented
+        delta = value if self.delta == 0 else self.delta + value
+        return _BoundOffset(self.axis, self.reference, delta)
 
-    def __post_init__(self):
-        if (
-            not isinstance(self.vector, (tuple, list))
-            or len(self.vector) != 3
-            or any(value not in (-1, 0, 1) for value in self.vector)
-        ):
-            raise ValueError("direction selector must contain three -1/0/1 values")
-        object.__setattr__(self, "vector", tuple(self.vector))
+    __radd__ = __add__
 
-    def __add__(self, other):
-        return _combine_direction_selectors(self, other)
+    def __sub__(self, value):
+        if isinstance(value, bool):
+            return NotImplemented
+        delta = -value if self.delta == 0 else self.delta - value
+        return _BoundOffset(self.axis, self.reference, delta)
+
+class _AxisRef(str):
+    """Axis token with MIN, CENTER and MAX parent-bound placement selectors.
+
+    Use when:
+        Public X, Y and Z tokens let feature offsets refer to a parent bound,
+        for example X.MIN + 10 or Y.MAX - 10, without hard-coding the current
+        global coordinate.
+
+    Limits:
+        These X/Y/Z tokens are bound selectors, not Axis.X/Y/Z primitive-axis
+        enum values.
+    """
+
+    @property
+    def MIN(self):
+        return _BoundOffset(str(self), "min")
+
+    @property
+    def CENTER(self):
+        return _BoundOffset(str(self), "center")
+
+    @property
+    def MAX(self):
+        return _BoundOffset(str(self), "max")
 
 class Anchor(str, Enum):
     """Select component attachment references and cardinal directions.
@@ -83,45 +116,6 @@ class Anchor(str, Enum):
 
     def __add__(self, other):
         return _combine_direction_selectors(self, other)
-
-def _direction_selector(value):
-    if isinstance(value, _DirectionSelector):
-        return value
-    if isinstance(value, Anchor):
-        return _DirectionSelector(tuple(int(v) for v in value.vector))
-    if isinstance(value, str):
-        try:
-            return _direction_selector(Anchor(value))
-        except ValueError as exc:
-            raise ValueError(f"unknown direction selector: {value!r}") from exc
-    raise TypeError("direction selector must use TOP/BOTTOM/LEFT/RIGHT/FRONT/BACK")
-
-def _combine_direction_selectors(left, right):
-    left = _direction_selector(left)
-    right = _direction_selector(right)
-    combined = []
-    for a, b in zip(left.vector, right.vector):
-        if a and b:
-            raise ValueError("direction selectors cannot specify the same axis twice")
-        combined.append(a or b)
-    return _DirectionSelector(tuple(combined))
-
-def _selector_rank(value):
-    return sum(component != 0 for component in _direction_selector(value).vector)
-
-def _selector_anchor(value):
-    """Resolve a composable cardinal selector to a standard Anchor."""
-    selector = _direction_selector(value)
-    for anchor in Anchor:
-        try:
-            vector = tuple(int(component) for component in anchor.vector)
-        except ValueError:
-            continue
-        if vector == selector.vector:
-            return anchor
-    raise ValueError(
-        f"direction selector {selector.vector!r} is not a standard assembly anchor"
-    )
 
 @dataclass(frozen=True)
 class AnchorFrame:
@@ -334,6 +328,131 @@ class Edges(Enum):
             raise ValueError("provide named profile vertices")
         return _ProfileEdgeSelection(tuple(vertex_ids), "axis", "vertices")
 
+class Faces(Enum):
+    """Select cardinal planar surfaces consistently across feature operations.
+
+    Use when:
+        Pass a Faces value to Shape.on(), Shape.shell() or Edges.from_faces()
+        so placement and modify features share one surface vocabulary.
+
+    Limits:
+        TOP/BOTTOM are +/-Z, LEFT/RIGHT are -/+X and FRONT/BACK are -/+Y.
+        Native lowering selects the largest planar face with that normal when
+        topology inspection is used. Component assembly attachment uses Anchor.
+    """
+    TOP = "top"
+    BOTTOM = "bottom"
+    LEFT = "left"
+    RIGHT = "right"
+    FRONT = "front"
+    BACK = "back"
+
+@dataclass(frozen=True)
+class AxisLine:
+    """Describe one fixed-direction native axis through an explicit XYZ origin.
+
+    Parameters:
+        direction: Axis.X/Y/Z or one non-zero fixed XYZ direction.
+        origin: XYZ point on the axis. Coordinates may be Parameter/Expression.
+
+    Use when:
+        A native feature needs a shifted/custom axis while retaining editable
+        model-parameter dependencies, for example an offset revolve or circular
+        pattern.
+
+    Limits:
+        Direction is fixed authored orientation; symbolic direction vectors are
+        not supported. Feature-specific APIs still validate whether the line is
+        geometrically valid for their sketch/profile.
+
+    Example:
+        axis = AxisLine(Axis.Y, origin=(pin_x, 0, pin_z))
+    """
+
+    direction: object
+    origin: tuple[object, object, object] = (0, 0, 0)
+
+    def __post_init__(self):
+        direction = _pattern_direction(self.direction, "AxisLine direction")
+        if not isinstance(self.origin, (tuple, list)) or len(self.origin) != 3:
+            raise ValueError("AxisLine origin must be an XYZ point")
+        origin = tuple(self.origin)
+        for coordinate in origin:
+            if isinstance(coordinate, bool) or not isfinite(_pv(coordinate)):
+                raise ValueError(
+                    "AxisLine origin must contain finite numeric CAD dimensions"
+                )
+        object.__setattr__(self, "direction", direction)
+        object.__setattr__(self, "origin", origin)
+
+X, Y, Z = _AxisRef("X"), _AxisRef("Y"), _AxisRef("Z")
+CENTER = Anchor.CENTER
+TOP = Anchor.TOP
+BOTTOM = Anchor.BOTTOM
+LEFT = Anchor.LEFT
+RIGHT = Anchor.RIGHT
+FRONT = Anchor.FRONT
+BACK = Anchor.BACK
+UP = TOP
+DOWN = BOTTOM
+
+@dataclass(frozen=True)
+class _DirectionSelector:
+    """BOSL2-style cardinal selector used for faces, edges and anchors."""
+
+    vector: tuple[int, int, int]
+
+    def __post_init__(self):
+        if (
+            not isinstance(self.vector, (tuple, list))
+            or len(self.vector) != 3
+            or any(value not in (-1, 0, 1) for value in self.vector)
+        ):
+            raise ValueError("direction selector must contain three -1/0/1 values")
+        object.__setattr__(self, "vector", tuple(self.vector))
+
+    def __add__(self, other):
+        return _combine_direction_selectors(self, other)
+
+def _direction_selector(value):
+    if isinstance(value, _DirectionSelector):
+        return value
+    if isinstance(value, Anchor):
+        return _DirectionSelector(tuple(int(v) for v in value.vector))
+    if isinstance(value, str):
+        try:
+            return _direction_selector(Anchor(value))
+        except ValueError as exc:
+            raise ValueError(f"unknown direction selector: {value!r}") from exc
+    raise TypeError("direction selector must use TOP/BOTTOM/LEFT/RIGHT/FRONT/BACK")
+
+def _combine_direction_selectors(left, right):
+    left = _direction_selector(left)
+    right = _direction_selector(right)
+    combined = []
+    for a, b in zip(left.vector, right.vector):
+        if a and b:
+            raise ValueError("direction selectors cannot specify the same axis twice")
+        combined.append(a or b)
+    return _DirectionSelector(tuple(combined))
+
+def _selector_rank(value):
+    return sum(component != 0 for component in _direction_selector(value).vector)
+
+def _selector_anchor(value):
+    """Resolve a composable cardinal selector to a standard Anchor."""
+    selector = _direction_selector(value)
+    for anchor in Anchor:
+        try:
+            vector = tuple(int(component) for component in anchor.vector)
+        except ValueError:
+            continue
+        if vector == selector.vector:
+            return anchor
+    raise ValueError(
+        f"direction selector {selector.vector!r} is not a standard assembly anchor"
+    )
+
 @dataclass(frozen=True)
 class _ProfileEdgeSelection:
     patterns: tuple[str, ...]
@@ -385,76 +504,11 @@ def _feature_edge_selection(edges, *, operation):
             _pv(coordinate)
     return edges
 
-class Faces(Enum):
-    """Select cardinal planar surfaces consistently across feature operations.
-
-    Use when:
-        Pass a Faces value to Shape.on(), Shape.shell() or Edges.from_faces()
-        so placement and modify features share one surface vocabulary.
-
-    Limits:
-        TOP/BOTTOM are +/-Z, LEFT/RIGHT are -/+X and FRONT/BACK are -/+Y.
-        Native lowering selects the largest planar face with that normal when
-        topology inspection is used. Component assembly attachment uses Anchor.
-    """
-    TOP = "top"
-    BOTTOM = "bottom"
-    LEFT = "left"
-    RIGHT = "right"
-    FRONT = "front"
-    BACK = "back"
-
 @dataclass(frozen=True)
 class _FaceBoundarySelection:
     """Internal request for native boundary edges of cardinal Faces."""
 
     faces: tuple[Faces, ...]
-
-@dataclass(frozen=True)
-class _BoundOffset:
-    """Position relative to one named axis of the parent bounds."""
-    axis: str
-    reference: str
-    delta: Any = 0
-
-    def __add__(self, value):
-        if isinstance(value, bool):
-            return NotImplemented
-        delta = value if self.delta == 0 else self.delta + value
-        return _BoundOffset(self.axis, self.reference, delta)
-
-    __radd__ = __add__
-
-    def __sub__(self, value):
-        if isinstance(value, bool):
-            return NotImplemented
-        delta = -value if self.delta == 0 else self.delta - value
-        return _BoundOffset(self.axis, self.reference, delta)
-
-class _AxisRef(str):
-    """Axis token with MIN, CENTER and MAX parent-bound placement selectors.
-
-    Use when:
-        Public X, Y and Z tokens let feature offsets refer to a parent bound,
-        for example X.MIN + 10 or Y.MAX - 10, without hard-coding the current
-        global coordinate.
-
-    Limits:
-        These X/Y/Z tokens are bound selectors, not Axis.X/Y/Z primitive-axis
-        enum values.
-    """
-
-    @property
-    def MIN(self):
-        return _BoundOffset(str(self), "min")
-
-    @property
-    def CENTER(self):
-        return _BoundOffset(str(self), "center")
-
-    @property
-    def MAX(self):
-        return _BoundOffset(str(self), "max")
 
 def _pattern_direction(value, label):
     """Convert one public pattern direction to a native XYZ vector."""
@@ -481,52 +535,3 @@ def _pattern_direction(value, label):
     if sum(component * component for component in vector) <= 0:
         raise ValueError(f"{label} must be non-zero")
     return vector
-
-@dataclass(frozen=True)
-class AxisLine:
-    """Describe one fixed-direction native axis through an explicit XYZ origin.
-
-    Parameters:
-        direction: Axis.X/Y/Z or one non-zero fixed XYZ direction.
-        origin: XYZ point on the axis. Coordinates may be Parameter/Expression.
-
-    Use when:
-        A native feature needs a shifted/custom axis while retaining editable
-        model-parameter dependencies, for example an offset revolve or circular
-        pattern.
-
-    Limits:
-        Direction is fixed authored orientation; symbolic direction vectors are
-        not supported. Feature-specific APIs still validate whether the line is
-        geometrically valid for their sketch/profile.
-
-    Example:
-        axis = AxisLine(Axis.Y, origin=(pin_x, 0, pin_z))
-    """
-
-    direction: object
-    origin: tuple[object, object, object] = (0, 0, 0)
-
-    def __post_init__(self):
-        direction = _pattern_direction(self.direction, "AxisLine direction")
-        if not isinstance(self.origin, (tuple, list)) or len(self.origin) != 3:
-            raise ValueError("AxisLine origin must be an XYZ point")
-        origin = tuple(self.origin)
-        for coordinate in origin:
-            if isinstance(coordinate, bool) or not isfinite(_pv(coordinate)):
-                raise ValueError(
-                    "AxisLine origin must contain finite numeric CAD dimensions"
-                )
-        object.__setattr__(self, "direction", direction)
-        object.__setattr__(self, "origin", origin)
-
-X, Y, Z = _AxisRef("X"), _AxisRef("Y"), _AxisRef("Z")
-CENTER = Anchor.CENTER
-TOP = Anchor.TOP
-BOTTOM = Anchor.BOTTOM
-LEFT = Anchor.LEFT
-RIGHT = Anchor.RIGHT
-FRONT = Anchor.FRONT
-BACK = Anchor.BACK
-UP = TOP
-DOWN = BOTTOM

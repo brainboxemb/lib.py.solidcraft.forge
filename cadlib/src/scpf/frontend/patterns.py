@@ -1,72 +1,117 @@
-"""Typed frontend feature-pattern authoring objects."""
+"""Own typed feature-pattern authoring objects.
+
+Inputs: authored feature references, axes/directions, counts and spacing/angles.
+Outputs: immutable rectangular and circular pattern frontend history.
+Lifecycle: Active frontend owner.
+"""
 
 from math import isfinite
 
 from .scalars import Expression, Parameter, _pv
 from .selectors import Axis, AxisLine, _pattern_direction
-from .shape import Shape, TypedShape, _shape_contains
+from .shape import Shape, _shape_contains
 
 
-class RectangularPatternShape(TypedShape):
+class RectangularPatternShape(Shape):
     def __init__(
         self,
         source,
-        features,
-        direction1,
-        count1,
-        spacing1,
-        direction2,
-        count2,
-        spacing2,
-        alignment1,
-        alignment2,
-        reversed1,
-        reversed2,
+        feature,
+        *,
+        count,
+        spacing,
+        direction=Axis.X,
+        count2=None,
+        spacing2=None,
+        direction2=Axis.Y,
+        alignment="right",
+        alignment2="right",
+        reversed=False,
+        reversed2=False,
     ):
-        features = tuple(features)
+        features = _feature_pattern_sources(
+            source,
+            feature,
+            "rectangular_pattern",
+        )
+        count1 = _pattern_count(count, "rectangular_pattern count")
+        if _pv(spacing) <= 0:
+            raise ValueError("rectangular_pattern spacing must be positive")
+        direction1 = _pattern_direction(
+            direction,
+            "rectangular_pattern direction",
+        )
+
+        second_requested = count2 is not None or spacing2 is not None
+        if second_requested and (count2 is None or spacing2 is None):
+            raise ValueError(
+                "rectangular_pattern second direction requires count2 and spacing2"
+            )
+        if second_requested:
+            count2 = _pattern_count(count2, "rectangular_pattern count2")
+            if _pv(spacing2) <= 0:
+                raise ValueError("rectangular_pattern spacing2 must be positive")
+            normalized_direction2 = _pattern_direction(
+                direction2,
+                "rectangular_pattern direction2",
+            )
+        else:
+            count2 = spacing2 = normalized_direction2 = None
+
+        if alignment not in ("left", "center", "right"):
+            raise ValueError(
+                "rectangular_pattern alignment must be left, center or right"
+            )
+        if second_requested and alignment2 not in ("left", "center", "right"):
+            raise ValueError(
+                "rectangular_pattern alignment2 must be left, center or right"
+            )
+        if not isinstance(reversed, bool) or not isinstance(reversed2, bool):
+            raise TypeError("rectangular_pattern reversed flags must be bool")
+
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "features", features)
         object.__setattr__(self, "direction1", direction1)
         object.__setattr__(self, "count1", count1)
-        object.__setattr__(self, "spacing1", spacing1)
-        object.__setattr__(self, "direction2", direction2)
+        object.__setattr__(self, "spacing1", spacing)
+        object.__setattr__(self, "direction2", normalized_direction2)
         object.__setattr__(self, "count2", count2)
         object.__setattr__(self, "spacing2", spacing2)
-        object.__setattr__(self, "alignment1", alignment1)
+        object.__setattr__(self, "alignment1", alignment)
         object.__setattr__(self, "alignment2", alignment2)
-        object.__setattr__(self, "reversed1", reversed1)
+        object.__setattr__(self, "reversed1", reversed)
         object.__setattr__(self, "reversed2", reversed2)
-        super().__init__(
-            "rectangular_pattern",
-            (
-                source,
-                features,
-                direction1,
-                count1,
-                spacing1,
-                direction2,
-                count2,
-                spacing2,
-                alignment1,
-                alignment2,
-                reversed1,
-                reversed2,
-            ),
-        )
+        super().__init__()
 
 
-class CircularPatternShape(TypedShape):
+class CircularPatternShape(Shape):
     def __init__(
         self,
         source,
-        features,
-        axis,
+        feature,
+        *,
         count,
-        angle,
-        alignment,
-        reversed,
+        axis=Axis.Z,
+        angle=None,
+        origin=None,
+        alignment="right",
+        reversed=False,
     ):
-        features = tuple(features)
+        features = _feature_pattern_sources(
+            source,
+            feature,
+            "circular_pattern",
+        )
+        count = _pattern_count(count, "circular_pattern count")
+        axis = _circular_pattern_axis(axis, origin)
+        angle = _pattern_angle(angle, "circular_pattern angle")
+        if alignment not in ("left", "center", "right"):
+            raise ValueError(
+                "circular_pattern alignment must be left, center or right"
+            )
+        if not isinstance(reversed, bool):
+            raise TypeError("circular_pattern reversed must be bool")
+
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "features", features)
         object.__setattr__(self, "axis", axis)
@@ -74,10 +119,7 @@ class CircularPatternShape(TypedShape):
         object.__setattr__(self, "angle", angle)
         object.__setattr__(self, "alignment", alignment)
         object.__setattr__(self, "reversed", reversed)
-        super().__init__(
-            "circular_pattern",
-            (source, features, axis, count, angle, alignment, reversed),
-        )
+        super().__init__()
 
 
 def _pattern_count(value, label):
@@ -158,93 +200,6 @@ def _feature_pattern_sources(root, feature, operation):
             f"{operation} source feature must already be applied to this Shape"
         )
     return sources
-
-
-def _rectangular_pattern_shape(
-    shape,
-    feature,
-    *,
-    count,
-    spacing,
-    direction=Axis.X,
-    count2=None,
-    spacing2=None,
-    direction2=Axis.Y,
-    alignment="right",
-    alignment2="right",
-    reversed=False,
-    reversed2=False,
-):
-    sources = _feature_pattern_sources(shape, feature, "rectangular_pattern")
-    count = _pattern_count(count, "rectangular_pattern count")
-    if _pv(spacing) <= 0:
-        raise ValueError("rectangular_pattern spacing must be positive")
-    dir1 = _pattern_direction(direction, "rectangular_pattern direction")
-
-    second_requested = count2 is not None or spacing2 is not None
-    if second_requested and (count2 is None or spacing2 is None):
-        raise ValueError(
-            "rectangular_pattern second direction requires count2 and spacing2"
-        )
-    if second_requested:
-        count2 = _pattern_count(count2, "rectangular_pattern count2")
-        if _pv(spacing2) <= 0:
-            raise ValueError("rectangular_pattern spacing2 must be positive")
-        dir2 = _pattern_direction(direction2, "rectangular_pattern direction2")
-    else:
-        count2 = spacing2 = dir2 = None
-
-    if alignment not in ("left", "center", "right"):
-        raise ValueError("rectangular_pattern alignment must be left, center or right")
-    if second_requested and alignment2 not in ("left", "center", "right"):
-        raise ValueError("rectangular_pattern alignment2 must be left, center or right")
-    if not isinstance(reversed, bool) or not isinstance(reversed2, bool):
-        raise TypeError("rectangular_pattern reversed flags must be bool")
-
-    return RectangularPatternShape(
-        shape,
-        sources,
-        dir1,
-        count,
-        spacing,
-        dir2,
-        count2,
-        spacing2,
-        alignment,
-        alignment2,
-        reversed,
-        reversed2,
-    )
-
-
-def _circular_pattern_shape(
-    shape,
-    feature,
-    *,
-    count,
-    axis=Axis.Z,
-    angle=None,
-    origin=None,
-    alignment="right",
-    reversed=False,
-):
-    sources = _feature_pattern_sources(shape, feature, "circular_pattern")
-    count = _pattern_count(count, "circular_pattern count")
-    axis_spec = _circular_pattern_axis(axis, origin)
-    angle = _pattern_angle(angle, "circular_pattern angle")
-    if alignment not in ("left", "center", "right"):
-        raise ValueError("circular_pattern alignment must be left, center or right")
-    if not isinstance(reversed, bool):
-        raise TypeError("circular_pattern reversed must be bool")
-    return CircularPatternShape(
-        shape,
-        sources,
-        axis_spec,
-        count,
-        angle,
-        alignment,
-        reversed,
-    )
 
 
 __all__ = ["RectangularPatternShape", "CircularPatternShape"]

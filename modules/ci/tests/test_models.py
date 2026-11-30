@@ -13,6 +13,7 @@ from cad_library_ci.models import discover_models, select_models
 
 EXPECTED_IDS = {
     "anchor-topology-mutation",
+    "anchorframe-placement-parity",
     "asymmetric-chamfer",
     "appearance-color",
     "anchored-holes",
@@ -38,7 +39,13 @@ EXPECTED_IDS = {
     "four-corner-l",
     "group-hierarchy",
     "hole-family",
+    "hollow-primitives",
+    "native-boss",
+    "native-lip",
+    "native-rest",
     "native-revolve",
+    "native-snap-fit",
+    "native-torus",
     "multi-profile-extrude",
     "parameter-scope",
     "parametric-anchor",
@@ -85,7 +92,13 @@ SCPF_ONLY_IDS = {
     "configuration-table",
     "cone-boolean",
     "exploded-views",
+    "hollow-primitives",
     "multi-profile-extrude",
+    "native-boss",
+    "native-lip",
+    "native-rest",
+    "native-snap-fit",
+    "native-torus",
     "revolute-joint",
     "rotated-sketch-cutter",
     "sheet-contour-flange",
@@ -142,13 +155,57 @@ STATE_VISUAL_STAGES = {
     "shifted-axis-revolve": ("visual-cut", "visual-suppressed"),
 }
 
+CUSTOM_SCPF_OWNER_IDS = {
+    "anchorframe-placement-parity",
+}
+
+NATIVE_GEOMETRY_VISUAL_SCPF_ONLY_IDS = {
+    "native-boss",
+    "native-lip",
+    "native-rest",
+    "native-snap-fit",
+    "native-torus",
+}
+
 STANDARD_MULTI_ENGINE_IDS = (
     EXPECTED_IDS
     - SCPF_ONLY_IDS
     - MITCAD_FOCUSED_IDS
     - MITCAD_FOCUSED_VISUAL_IDS
     - MITCAD_STATE_VISUAL_IDS
+    - CUSTOM_SCPF_OWNER_IDS
 )
+
+
+def _solidcraft_verify_pairs(model):
+    if model.id == "anchorframe-placement-parity":
+        return [("anchorframe", "native"), ("placement", "native")]
+    if model.id not in (
+        SCPF_ONLY_IDS
+        | MITCAD_FOCUSED_IDS
+        | MITCAD_FOCUSED_VISUAL_IDS
+        | MITCAD_STATE_VISUAL_IDS
+    ):
+        return [("scpf", "native"), ("scpf", "visual")]
+    if model.id == "sheet-perforate":
+        return [("scpf", "native"), ("scpf", "manufacturing-visual")]
+    if model.id in (
+        {
+            "multi-profile-extrude",
+            "asymmetric-chamfer",
+            "topology-face-boundary-xz",
+        }
+        | VISUAL_SCPF_ONLY_IDS
+        | NATIVE_GEOMETRY_VISUAL_SCPF_ONLY_IDS
+        | MITCAD_FOCUSED_VISUAL_IDS
+    ):
+        return [("scpf", "native"), ("scpf", "visual")]
+    if model.id in STATE_VISUAL_STAGES:
+        return [
+            ("scpf", "native"),
+            *(( "scpf", stage) for stage in STATE_VISUAL_STAGES[model.id]),
+        ]
+    return [("scpf", "native")]
 
 
 class ModelTests(unittest.TestCase):
@@ -170,6 +227,7 @@ class ModelTests(unittest.TestCase):
         for model_id in (
             "simple-box",
             "anchored-holes",
+            "anchorframe-placement-parity",
             "corner-anchor",
             "components",
             "sample-plate-drawing",
@@ -177,6 +235,7 @@ class ModelTests(unittest.TestCase):
             "configuration-position",
             "configuration-symbolic-math",
             "configuration-table",
+            "hollow-primitives",
             "shifted-axis-revolve",
         ):
             self.assertEqual(
@@ -193,7 +252,9 @@ class ModelTests(unittest.TestCase):
             "configuration-position",
             "configuration-symbolic-math",
             "configuration-table",
+            "hollow-primitives",
             "shifted-axis-revolve",
+            "anchorframe-placement-parity",
         }:
             self.assertEqual(
                 by_id[model_id].purposes,
@@ -309,6 +370,26 @@ class ModelTests(unittest.TestCase):
                 ("scpf",),
             )
 
+        for model_id in CUSTOM_SCPF_OWNER_IDS:
+            model = by_id[model_id]
+            self.assertEqual(
+                [impl.id for impl in model.implementations],
+                ["anchorframe", "placement"],
+            )
+            self.assertEqual(model.primary, "anchorframe")
+            self.assertEqual(
+                [stage.id for stage in model.verifications],
+                ["native"],
+            )
+            self.assertEqual(
+                [stage.runtime for stage in model.verifications],
+                ["solidcraft"],
+            )
+            self.assertEqual(
+                model.verifications[0].implementations,
+                ("anchorframe", "placement"),
+            )
+
         for model_id in SCPF_ONLY_IDS:
             model = by_id[model_id]
             expected_implementations = ["scpf"]
@@ -370,6 +451,19 @@ class ModelTests(unittest.TestCase):
                     model.verifications[2].implementations,
                     ("scpf",),
                 )
+            elif model_id in NATIVE_GEOMETRY_VISUAL_SCPF_ONLY_IDS:
+                self.assertEqual(
+                    [stage.id for stage in model.verifications],
+                    ["native", "geometry", "visual"],
+                )
+                self.assertEqual(
+                    [stage.runtime for stage in model.verifications],
+                    ["solidcraft", "reference", "solidcraft"],
+                )
+                self.assertEqual(
+                    [stage.implementations for stage in model.verifications],
+                    [("scpf",), ("scpf",), ("scpf",)],
+                )
             elif model_id == "topology-face-boundary-xz":
                 self.assertEqual(
                     [stage.id for stage in model.verifications],
@@ -420,7 +514,12 @@ class ModelTests(unittest.TestCase):
                 )
 
         for model in self.models:
-            self.assertEqual(model.primary, "scpf")
+            expected_primary = (
+                "anchorframe"
+                if model.id == "anchorframe-placement-parity"
+                else "scpf"
+            )
+            self.assertEqual(model.primary, expected_primary)
             self.assertTrue(model.needs_cadlib)
 
     def test_owner_selection_uses_paths_builder_and_library_dependencies(self):
@@ -498,9 +597,19 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(mitcad["preview_items"], [])
 
         solidcraft = manifests[1]
+        expected_solidcraft_builds = {
+            (model_id, "scpf")
+            for model_id in EXPECTED_IDS - CUSTOM_SCPF_OWNER_IDS
+        } | {
+            ("anchorframe-placement-parity", "anchorframe"),
+            ("anchorframe-placement-parity", "placement"),
+        }
         self.assertEqual(
-            [row["implementation"] for row in solidcraft["build_items"]],
-            ["scpf"] * len(EXPECTED_IDS),
+            {
+                (row["owner"], row["implementation"])
+                for row in solidcraft["build_items"]
+            },
+            expected_solidcraft_builds,
         )
         self.assertEqual(
             [
@@ -510,38 +619,7 @@ class ModelTests(unittest.TestCase):
             [
                 pair
                 for model in self.models
-                for pair in (
-                    (
-                        [("scpf", "native"), ("scpf", "manufacturing-visual")]
-                        if model.id == "sheet-perforate"
-                        else (
-                            [("scpf", "native"), ("scpf", "visual")]
-                            if model.id in {
-                                "multi-profile-extrude",
-                                "asymmetric-chamfer",
-                                "topology-face-boundary-xz",
-                            }
-                            | VISUAL_SCPF_ONLY_IDS
-                            | MITCAD_FOCUSED_VISUAL_IDS
-                            else (
-                                [
-                                    ("scpf", "native"),
-                                    *[
-                                        ("scpf", stage)
-                                        for stage in STATE_VISUAL_STAGES[model.id]
-                                    ],
-                                ]
-                                if model.id in STATE_VISUAL_STAGES
-                                else [("scpf", "native")]
-                            )
-                        )
-                    )
-                    if model.id in SCPF_ONLY_IDS
-                    or model.id in MITCAD_FOCUSED_IDS
-                    or model.id in MITCAD_FOCUSED_VISUAL_IDS
-                    or model.id in MITCAD_STATE_VISUAL_IDS
-                    else [("scpf", "native"), ("scpf", "visual")]
-                )
+                for pair in _solidcraft_verify_pairs(model)
             ],
         )
 
@@ -571,7 +649,8 @@ class ModelTests(unittest.TestCase):
         )
         self.assertEqual(
             {row["owner"] for row in reference["verify_items"]},
-            (set(EXPECTED_IDS) - set(SCPF_ONLY_IDS))
+            (set(EXPECTED_IDS) - set(SCPF_ONLY_IDS) - CUSTOM_SCPF_OWNER_IDS)
+            | NATIVE_GEOMETRY_VISUAL_SCPF_ONLY_IDS
             | {
                 "sample-plate-drawing",
                 "multi-profile-extrude",

@@ -1,25 +1,21 @@
-"""SolidCraft lowering for sketches, profiles and reference geometry."""
+"""Lower semantic sketches, profiles and reference geometry to SolidCraft.
+
+Inputs: SketchIR, profile/region IR and semantic sketch-operation nodes.
+Outputs: native SolidCraft sketch/reference commands and backend-private bindings.
+Lifecycle: Active SolidCraft backend owner.
+"""
 from __future__ import annotations
 
 from fnmatch import fnmatchcase
-from math import isfinite
+from math import cos, isfinite, radians, sin
 
-from ...compiler import (
-    ModelError,
-    _compile_shape_legacy_with_dependencies,
-)
-from ...core import (
+from ...bounds import _AxisAlignedBounds
+from ...compiler import ModelError
+from ...frontend.scalars import (
     Expression,
     Parameter,
-    _DirectionSelector,
     _dim_abs,
-    _dim_add,
     _dim_sub,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
-    _cylinder_base_from_anchor,
-    _primitive_center_from_anchor,
-    _sphere_center_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
@@ -39,6 +35,7 @@ from ...ir import (
     BoxIR,
     ChamferIR,
     CircleProfileIR,
+    EllipseProfileIR,
     CircularPatternIR,
     ConfigurationIR,
     ConeIR,
@@ -53,7 +50,6 @@ from ...ir import (
     FilletIR,
     HoleIR,
     LipFeatureIR,
-    LegacyShapeIR,
     ModelIR,
     NamedFeatureIR,
     PlacementIR,
@@ -74,6 +70,7 @@ from ...ir import (
     SketchEntityGraphIR,
     SketchEntityRefIR,
     SketchMirrorIR,
+    SketchMovePointsIR,
     SketchRectangularPatternIR,
     TextEntityIR,
     TranslationIR,
@@ -94,7 +91,7 @@ from ...ir import (
     _region_interior_point,
     resolve_feature_ref,
 )
-from ...placement import _combine
+from ...frontend.scalars import _combine
 from ...replay import replay_document
 from ...scalar_ir import (
     ScalarBinaryIR,
@@ -141,6 +138,45 @@ def _principal_plane_offset(plane: PlaneIR, *, label: str):
     return plane.origin[normal]
 
 
+def _sketch_plane_frame(plane, *, origin=None, rotation=None):
+    """Return one native world Sketch frame for explicit semantic placement."""
+    axes = {
+        "XY": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
+        "XZ": ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
+        "YZ": ((0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
+    }
+    if plane not in axes:
+        raise ModelError("Sketch frame requires an XY, XZ or YZ plane")
+
+    x_dir, y_dir = axes[plane]
+    rx, ry, rz = (
+        radians(float(value))
+        for value in (rotation or (0.0, 0.0, 0.0))
+    )
+
+    def rotate(vector):
+        x, y, z = vector
+        y, z = y * cos(rx) - z * sin(rx), y * sin(rx) + z * cos(rx)
+        x, z = x * cos(ry) + z * sin(ry), -x * sin(ry) + z * cos(ry)
+        x, y = x * cos(rz) - y * sin(rz), x * sin(rz) + y * cos(rz)
+        return tuple(
+            0.0 if abs(value) < 1e-12
+            else 1.0 if abs(value - 1.0) < 1e-12
+            else -1.0 if abs(value + 1.0) < 1e-12
+            else value
+            for value in (x, y, z)
+        )
+
+    return {
+        "origin": [
+            command_value(value)
+            for value in (origin or (0, 0, 0))
+        ],
+        "x_dir": list(rotate(x_dir)),
+        "y_dir": list(rotate(y_dir)),
+    }
+
+
 def _solidcraft_sketch_create(sketch) -> dict:
     """Create one standalone/world-frame Sketch from semantic frame intent."""
     normal = _PLANE_NORMAL_INDEX[sketch.plane.orientation]
@@ -155,7 +191,6 @@ def _solidcraft_sketch_create(sketch) -> dict:
         or any(parameters_in(value) or abs(pv(value)) > 1e-12 for value in in_plane)
     )
     if explicit_frame:
-        from ...sketches import _sketch_plane_frame
         return _command(
             "sketch.create",
             plane=_sketch_plane_frame(
@@ -204,6 +239,38 @@ def _typed_rectangular_support(node: BodyIR):
     )
 
 
+def _standalone_sketch_commands(
+    model: ModelIR,
+    sketch: SketchIR,
+) -> list[dict]:
+    """Lower one standalone semantic Sketch without a consuming body feature."""
+    if sketch.support is not None:
+        raise ModelError("standalone SketchIR cannot carry body support")
+
+    commands = [_solidcraft_sketch_create(sketch)]
+    if sketch.graph is not None:
+        commands.extend(
+            _solidcraft_sketch_graph_commands(
+                sketch.graph,
+                sketch_index=1,
+                model=model,
+            )
+        )
+    else:
+        for index, profile in enumerate(sketch.profiles, start=1):
+            commands.extend(
+                _solidcraft_profile_commands(
+                    sketch,
+                    profile,
+                    profile_index=index,
+                )
+            )
+    commands.extend(_solidcraft_relation_commands(sketch))
+    commands.append(_command("sketch.finish"))
+    return commands
+
+
+
 def _solidcraft_sketch_support_commands(
     sketch: SketchIR,
     name: str,
@@ -247,13 +314,11 @@ def _solidcraft_sketch_support_commands(
 
     placement, wall = _typed_rectangular_support(support.target)
     primitive = placement.primitive
-    corner = _box_corner_from_anchor(
+    corner = _AxisAlignedBounds.box(
         primitive.length,
         primitive.width,
         primitive.height,
-        placement.point,
-        _DirectionSelector(placement.anchor),
-    )
+    ).minimum_corner_at(placement.point, placement.anchor)
     center_x = _combine(corner[0], half(primitive.length))
     center_y = _combine(corner[1], half(primitive.width))
     if support.parent == "bottom":
@@ -458,6 +523,26 @@ def _solidcraft_profile_commands(
                     for value in shifted(profile.center)
                 ],
                 diameter=command_value(profile.diameter),
+            )
+        ]
+
+    if isinstance(profile, EllipseProfileIR):
+        _require_positive(profile.width, "ellipse width")
+        _require_positive(profile.depth, "ellipse depth")
+        if pv(profile.width) < pv(profile.depth):
+            raise ModelError("ellipse width must remain at least depth")
+        center = shifted(profile.center)
+        major = (
+            _solidcraft_dimension_sum(center[0], half(profile.width)),
+            center[1],
+        )
+        return [
+            _command(
+                "sketch.ellipse",
+                center=[command_value(value) for value in center],
+                major=[command_value(value) for value in major],
+                minor_radius=command_value(half(profile.depth)),
+                axes=False,
             )
         ]
 
@@ -775,6 +860,7 @@ def _sketch_chain_geometry_commands(
     bind_curves: bool = False,
     binding_prefix: str = "$contour_curves",
     origin_offset=(0, 0),
+    assign_ids: bool = False,
 ) -> tuple[list[dict], str | None]:
     """Lower shared semantic line/arc chain geometry without Sketch support."""
     if not isinstance(chain, SketchChainIR):
@@ -784,6 +870,7 @@ def _sketch_chain_geometry_commands(
     curve_count = 0
     previous_line_id = None
     line_count = 0
+    arc_count = 0
 
     def value(item):
         return (
@@ -821,7 +908,7 @@ def _sketch_chain_geometry_commands(
                 "points": [point(segment.start), point(segment.end)],
                 "connect": True,
             }
-            if not chain.closed:
+            if assign_ids or not chain.closed:
                 params["ids"] = [line_id]
             append_curve(_command("sketch.line", **params))
             previous_line_id = line_id
@@ -844,29 +931,31 @@ def _sketch_chain_geometry_commands(
             continue
 
         if segment.kind == "arc_three_point":
-            append_curve(
-                _command(
-                    "sketch.arc.three_point",
-                    start=point(segment.start),
-                    end=point(segment.end),
-                    through=point(segment.through),
-                    connect=True,
-                )
-            )
+            arc_count += 1
+            params = {
+                "start": point(segment.start),
+                "end": point(segment.end),
+                "through": point(segment.through),
+                "connect": True,
+            }
+            if assign_ids:
+                params["id"] = f"a{arc_count}"
+            append_curve(_command("sketch.arc.three_point", **params))
             previous_line_id = None
             continue
 
         if segment.kind == "arc_center_point":
-            append_curve(
-                _command(
-                    "sketch.arc.center_point",
-                    center=point(segment.center),
-                    start=point(segment.start),
-                    end=point(segment.end),
-                    clockwise=segment.clockwise,
-                    connect=True,
-                )
-            )
+            arc_count += 1
+            params = {
+                "center": point(segment.center),
+                "start": point(segment.start),
+                "end": point(segment.end),
+                "clockwise": segment.clockwise,
+                "connect": True,
+            }
+            if assign_ids:
+                params["id"] = f"a{arc_count}"
+            append_curve(_command("sketch.arc.center_point", **params))
             previous_line_id = None
             continue
 
@@ -900,7 +989,18 @@ def _solidcraft_sketch_graph_commands(
     referenced_entities = {
         operation.source.index
         for operation in graph.operations
-        if operation.source.kind == "entity"
+        if (
+            operation.source.kind == "entity"
+            and not isinstance(operation, SketchMovePointsIR)
+        )
+    }
+    move_point_entities = {
+        operation.source.index
+        for operation in graph.operations
+        if (
+            isinstance(operation, SketchMovePointsIR)
+            and operation.source.kind == "entity"
+        )
     }
 
     def entity_variable(index):
@@ -945,6 +1045,7 @@ def _solidcraft_sketch_graph_commands(
                 entity,
                 model=model,
                 origin_offset=origin_offset,
+                assign_ids=index in move_point_entities,
             )
         else:
             dummy = SketchIR(
@@ -980,6 +1081,8 @@ def _solidcraft_sketch_graph_commands(
         commands.extend(rows)
 
     for index, operation in enumerate(graph.operations):
+        if isinstance(operation, SketchMovePointsIR):
+            continue
         source = source_variable(operation.source)
         variable = operation_variable(index)
         if isinstance(operation, SketchRectangularPatternIR):
@@ -1027,4 +1130,91 @@ def _solidcraft_sketch_graph_commands(
             )
         commands.append(row)
 
+    return commands
+
+
+def _solidcraft_post_extrude_sketch_commands(
+    graph: SketchEntityGraphIR,
+    sketch_name: str,
+) -> list[dict]:
+    """Lower semantic Sketch edits that intentionally run after Extrude."""
+    operations = tuple(
+        operation
+        for operation in graph.operations
+        if isinstance(operation, SketchMovePointsIR)
+    )
+    if not operations:
+        return []
+    if len(operations) != len(graph.operations):
+        raise ModelError(
+            "Sketch move_points must be the only semantic Sketch operation"
+        )
+
+    def same_point(left, right):
+        return all(
+            abs(float(pv(a)) - float(b)) <= 1e-9
+            for a, b in zip(left, right)
+        )
+
+    def point_ref(chain: SketchChainIR, source):
+        endpoints = []
+        centres = []
+        line_index = 0
+        arc_index = 0
+        for segment in chain.segments:
+            if segment.kind == "line":
+                line_index += 1
+                for suffix, candidate in (
+                    ("start", segment.start),
+                    ("end", segment.end),
+                ):
+                    if same_point(candidate, source):
+                        endpoints.append(f"l{line_index}.{suffix}")
+                continue
+            if segment.kind in {"arc_three_point", "arc_center_point"}:
+                arc_index += 1
+                for suffix, candidate in (
+                    ("start", segment.start),
+                    ("end", segment.end),
+                ):
+                    if same_point(candidate, source):
+                        endpoints.append(f"a{arc_index}.{suffix}")
+                if (
+                    segment.kind == "arc_center_point"
+                    and same_point(segment.center, source)
+                ):
+                    centres.append(f"a{arc_index}.center")
+                continue
+        if endpoints:
+            return endpoints[0]
+        if len(centres) == 1:
+            return centres[0]
+        if len(centres) > 1:
+            raise ModelError(
+                "Sketch move source matches multiple semantic arc centres"
+            )
+        raise ModelError(
+            f"Sketch move source {tuple(source)!r} is not a connected-profile point"
+        )
+
+    commands = [_command("sketch.edit", sketch=sketch_name)]
+    for operation in operations:
+        entity = graph.entities[operation.source.index]
+        if not isinstance(entity, SketchChainIR) or not entity.closed:
+            raise ModelError(
+                "Sketch move_points requires one closed connected profile"
+            )
+        commands.append(
+            _command(
+                "sketch.move_points",
+                moves=[
+                    {
+                        "point": point_ref(entity, source),
+                        "to": [float(target[0]), float(target[1])],
+                    }
+                    for source, target in operation.moves
+                ],
+            )
+        )
+    commands.append(_command("sketch.finish"))
     return commands

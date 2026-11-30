@@ -1,4 +1,9 @@
-"""SolidCraft lowering for semantic feature identity and configurations."""
+"""Lower semantic feature identity and configurations to SolidCraft.
+
+Inputs: ConfigurationIR, semantic feature references and lowered command history.
+Outputs: SolidCraft configuration commands and backend-private feature bindings.
+Lifecycle: Active SolidCraft backend owner; native identity stays backend-private.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -25,6 +30,12 @@ from .common import _command
 def _body_commands(*args, **kwargs):
     from .dispatch import body_commands
     return body_commands(*args, **kwargs)
+
+
+def _row_variable(name):
+    """Return one stable logical binding for a native configuration row."""
+    digest = hashlib.sha256(name.encode("utf-8")).hexdigest()[:12]
+    return f"$config_row_{digest}"
 
 
 def _boolean_command_count(node) -> int:
@@ -173,8 +184,6 @@ def _portable_configuration_commands(
     name: str,
 ) -> list[dict]:
     """Lower the complete semantic configuration table without authoring lookup."""
-    from ...configurations import _row_variable
-
     commands = [dict(command) for command in commands]
     parameter_names = {
         command["params"]["name"]

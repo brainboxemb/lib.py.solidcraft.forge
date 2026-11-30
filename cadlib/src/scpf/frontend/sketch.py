@@ -1,19 +1,20 @@
-"""Typed frontend Sketch authoring scope.
+"""Own the typed Sketch authoring scope and sketch-derived frontend results.
 
-The scope owns editable 2D profiles. 3D operations are applied afterwards,
-so authoring a sketch remains distinct from extruding/cutting it.
+Inputs: sketch planes, profiles, entities, constraints and sketch operations.
+Outputs: editable 2D sketch state plus typed extrude/revolve/sheet-base authoring results.
+Lifecycle: Active frontend owner; 2D sketch intent remains distinct from later 3D operations.
 """
 from contextvars import ContextVar
 from math import isclose, isfinite
 
 from .selectors import Anchor, Axis, AxisLine, Depth
-from .shape import Shape, TypedShape
+from .shape import Shape
 from .scalars import command_value, parameters_in, _pv as pv
 
 _ACTIVE_SKETCH = ContextVar("scpf_active_sketch", default=None)
 
 
-class ConnectedProfileShape(TypedShape):
+class ConnectedProfileShape(Shape):
     """One closed connected line/arc profile."""
 
     def __init__(self, start, segments):
@@ -21,10 +22,10 @@ class ConnectedProfileShape(TypedShape):
         segments = tuple(segments)
         object.__setattr__(self, "start", start)
         object.__setattr__(self, "segments", segments)
-        super().__init__("connected_profile", (start, segments))
+        super().__init__()
 
 
-class OpenSketchChainShape(TypedShape):
+class OpenSketchChainShape(Shape):
     """One reusable open connected Sketch chain."""
 
     def __init__(self, sketch_name, plane, offset, start, segments):
@@ -35,13 +36,10 @@ class OpenSketchChainShape(TypedShape):
         object.__setattr__(self, "offset", offset)
         object.__setattr__(self, "start", start)
         object.__setattr__(self, "segments", segments)
-        super().__init__(
-            "sketch_open_chain",
-            (sketch_name, plane, offset, start, segments),
-        )
+        super().__init__()
 
 
-class SketchRectangularPatternShape(TypedShape):
+class SketchRectangularPatternShape(Shape):
     def __init__(
         self,
         source,
@@ -67,36 +65,21 @@ class SketchRectangularPatternShape(TypedShape):
         object.__setattr__(self, "alignment2", alignment2)
         object.__setattr__(self, "reversed", reversed1)
         object.__setattr__(self, "reversed2", reversed2)
-        super().__init__(
-            "sketch_pattern_rectangular",
-            (
-                source,
-                count,
-                spacing,
-                direction,
-                count2,
-                spacing2,
-                direction2,
-                alignment,
-                alignment2,
-                reversed1,
-                reversed2,
-            ),
-        )
+        super().__init__()
 
 
-class SketchMovePointsShape(TypedShape):
+class SketchMovePointsShape(Shape):
     def __init__(self, moves):
         moves = tuple(moves)
         object.__setattr__(self, "moves", moves)
-        super().__init__("sketch_move_points", (moves,))
+        super().__init__()
 
 
-class SketchMirrorShape(TypedShape):
+class SketchMirrorShape(Shape):
     def __init__(self, source, axis):
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "axis", axis)
-        super().__init__("sketch_mirror", (source, axis))
+        super().__init__()
 
 
 class SketchSegmentHandle:
@@ -134,7 +117,7 @@ class SketchLengthDimension:
         self.value = value
 
 
-class StandaloneSketchExtrusionShape(TypedShape):
+class StandaloneSketchExtrusionShape(Shape):
     def __init__(
         self,
         sketch_name,
@@ -168,25 +151,10 @@ class StandaloneSketchExtrusionShape(TypedShape):
         object.__setattr__(self, "rotation", rotation)
         object.__setattr__(self, "constraints", constraints)
         object.__setattr__(self, "dimensions", dimensions)
-        super().__init__(
-            "sketch_base_extrusion",
-            (
-                sketch_name,
-                plane,
-                origin,
-                offset,
-                profiles,
-                distance,
-                direction,
-                operations,
-                profile_picks,
-                exact_regions,
-                rotation,
-            ),
-        )
+        super().__init__()
 
 
-class AttachedSketchExtrusionShape(TypedShape):
+class AttachedSketchExtrusionShape(Shape):
     def __init__(
         self,
         sketch_name,
@@ -219,24 +187,10 @@ class AttachedSketchExtrusionShape(TypedShape):
         object.__setattr__(self, "exact_regions", exact_regions)
         object.__setattr__(self, "constraints", constraints)
         object.__setattr__(self, "dimensions", dimensions)
-        super().__init__(
-            "explicit_sketch_extrusion",
-            (
-                sketch_name,
-                target,
-                parent,
-                plane_info,
-                profiles,
-                distance,
-                direction,
-                operations,
-                profile_picks,
-                exact_regions,
-            ),
-        )
+        super().__init__()
 
 
-class SketchRevolveShape(TypedShape):
+class SketchRevolveShape(Shape):
     def __init__(
         self,
         sketch_name,
@@ -268,40 +222,7 @@ class SketchRevolveShape(TypedShape):
         object.__setattr__(self, "rotation", rotation)
         object.__setattr__(self, "constraints", constraints)
         object.__setattr__(self, "dimensions", dimensions)
-        super().__init__(
-            "sketch_base_revolve",
-            (
-                sketch_name,
-                plane,
-                origin,
-                offset,
-                profiles,
-                angle,
-                axis,
-                direction,
-                operations,
-                rotation,
-            ),
-        )
-
-_COORDINATE_DEFINED_PROFILE_KINDS = frozenset(
-    {
-        "polygon",
-        "connected_profile",
-        "text",
-        "slot_center_to_center",
-        "slot_overall",
-        "slot_center_point",
-        "slot_arc_three_point",
-        "slot_arc_center",
-    }
-)
-
-
-def _coordinate_defined(profile):
-    """Return whether a 2D profile owns authored sketch-local coordinates."""
-
-    return profile.kind in _COORDINATE_DEFINED_PROFILE_KINDS
+        super().__init__()
 
 
 def register_profile(profile):
@@ -315,255 +236,6 @@ def register_profile(profile):
         sketch._store_profile(profile, anchor=anchor, offset=(0, 0))
     return profile
 
-
-
-def _connected_point(value, label):
-    """Validate one authored sketch-local point without baking expressions."""
-
-    if not isinstance(value, (tuple, list)) or len(value) != 2:
-        raise ValueError(f"{label} must be an (x, y) point")
-    result = tuple(value)
-    for coordinate in result:
-        if isinstance(coordinate, bool):
-            raise ValueError(f"{label} must contain finite CAD coordinates")
-        try:
-            concrete = pv(coordinate)
-        except TypeError as exc:
-            raise ValueError(
-                f"{label} must contain finite CAD coordinates"
-            ) from exc
-        if not isfinite(concrete):
-            raise ValueError(f"{label} must contain finite CAD coordinates")
-    return result
-
-
-def _connected_point_values(point):
-    return tuple(float(pv(value)) for value in point)
-
-
-def _connected_coordinate_key(value):
-    native = command_value(value)
-    if isinstance(native, str):
-        return (
-            "expression",
-            str(native),
-            tuple(getattr(native, "parameters", ())),
-        )
-    return ("number", float(pv(value)))
-
-
-def _same_authored_point(left, right):
-    return all(
-        _connected_coordinate_key(a) == _connected_coordinate_key(b)
-        for a, b in zip(left, right)
-    )
-
-
-class _ConnectedProfileBuilder:
-    """Record one closed mixed line/arc profile inside an active Sketch."""
-
-    def __init__(self, sketch, start):
-        self._sketch = sketch
-        self._start = _connected_point(start, "connected profile start")
-        self._current = self._start
-        self._segments = []
-        self._closed = False
-        self._profile = None
-
-    def _require_active(self):
-        if self._closed:
-            raise ValueError("connected profile is already closed")
-        if (
-            self._sketch._closed
-            or self._sketch._token is None
-            or _ACTIVE_SKETCH.get() is not self._sketch
-        ):
-            raise ValueError(
-                "connected profile must be authored inside its Sketch scope"
-            )
-
-    def line_to(self, end):
-        """Add one straight segment from the current endpoint."""
-
-        self._require_active()
-        end = _connected_point(end, "connected line endpoint")
-        if _connected_point_values(end) == _connected_point_values(self._current):
-            raise ValueError("connected profile line must have non-zero length")
-        self._segments.append(("line", self._current, end))
-        self._current = end
-        return self
-
-    def arc_through_to(self, end, *, through):
-        """Add one circular three-point arc from the current endpoint."""
-
-        self._require_active()
-        end = _connected_point(end, "connected arc endpoint")
-        through = _connected_point(through, "connected arc through point")
-        start_values = _connected_point_values(self._current)
-        end_values = _connected_point_values(end)
-        through_values = _connected_point_values(through)
-        if (
-            start_values == end_values
-            or start_values == through_values
-            or end_values == through_values
-        ):
-            raise ValueError("connected three-point arc points must be distinct")
-        cross = (
-            (through_values[0] - start_values[0])
-            * (end_values[1] - start_values[1])
-            - (through_values[1] - start_values[1])
-            * (end_values[0] - start_values[0])
-        )
-        if abs(cross) <= 1e-9:
-            raise ValueError("connected three-point arc must not be collinear")
-        self._segments.append(
-            ("arc_three_point", self._current, end, through)
-        )
-        self._current = end
-        return self
-
-    def arc_center_to(self, end, *, center, clockwise=False):
-        """Add one circular center-point arc from the current endpoint."""
-
-        self._require_active()
-        if not isinstance(clockwise, bool):
-            raise TypeError("connected arc clockwise must be True or False")
-        end = _connected_point(end, "connected arc endpoint")
-        center = _connected_point(center, "connected arc center")
-        start_values = _connected_point_values(self._current)
-        end_values = _connected_point_values(end)
-        center_values = _connected_point_values(center)
-        if start_values == end_values:
-            raise ValueError("connected center-point arc endpoints must differ")
-        start_radius = (
-            (start_values[0] - center_values[0]) ** 2
-            + (start_values[1] - center_values[1]) ** 2
-        ) ** 0.5
-        end_radius = (
-            (end_values[0] - center_values[0]) ** 2
-            + (end_values[1] - center_values[1]) ** 2
-        ) ** 0.5
-        if start_radius <= 1e-9 or end_radius <= 1e-9:
-            raise ValueError("connected center-point arc radius must be positive")
-        if not isclose(
-            start_radius,
-            end_radius,
-            rel_tol=1e-9,
-            abs_tol=1e-9,
-        ):
-            raise ValueError(
-                "connected center-point arc endpoints must share one radius"
-            )
-        self._segments.append(
-            (
-                "arc_center_point",
-                self._current,
-                end,
-                center,
-                clockwise,
-            )
-        )
-        self._current = end
-        return self
-
-    def close(self):
-        """Validate authored closure and register one complete Sketch profile."""
-
-        self._require_active()
-        if len(self._segments) < 2:
-            raise ValueError(
-                "connected profile requires at least two authored segments"
-            )
-        if not _same_authored_point(self._current, self._start):
-            raise ValueError(
-                "connected profile final endpoint must match its authored start"
-            )
-        profile = ConnectedProfileShape(
-            self._start,
-            tuple(self._segments),
-        )
-        self._sketch._store_profile(
-            profile,
-            anchor=None,
-            offset=(0, 0),
-        )
-        self._closed = True
-        self._profile = profile
-        return profile
-
-
-class _ConnectedChainBuilder:
-    """Record one open connected line/tangent-arc chain in an active Sketch."""
-
-    def __init__(self, sketch, start):
-        self._sketch = sketch
-        self._start = _connected_point(start, "open chain start")
-        self._current = self._start
-        self._segments = []
-        self._finished = False
-        self._shape = None
-
-    def _require_active(self):
-        if self._finished:
-            raise ValueError("open connected chain is already finished")
-        if (
-            self._sketch._closed
-            or self._sketch._token is None
-            or _ACTIVE_SKETCH.get() is not self._sketch
-        ):
-            raise ValueError(
-                "open connected chain must be authored inside its Sketch scope"
-            )
-
-    def line_to(self, end):
-        """Add one connected straight segment."""
-
-        self._require_active()
-        end = _connected_point(end, "open chain line endpoint")
-        if _connected_point_values(end) == _connected_point_values(self._current):
-            raise ValueError("open chain line must have non-zero length")
-        self._segments.append(("line", self._current, end))
-        self._current = end
-        return self
-
-    def tangent_arc_to(self, end):
-        """Add one native tangent arc after an authored line segment."""
-
-        self._require_active()
-        if not self._segments or self._segments[-1][0] != "line":
-            raise ValueError(
-                "open chain tangent arc currently requires a preceding line"
-            )
-        end = _connected_point(end, "open chain tangent arc endpoint")
-        if any(isinstance(command_value(value), str) for value in end):
-            raise ValueError(
-                "open chain tangent arc endpoint must be fixed numeric geometry"
-            )
-        if _connected_point_values(end) == _connected_point_values(self._current):
-            raise ValueError("open chain tangent arc must have non-zero extent")
-        self._segments.append(("arc_tangent", self._current, end))
-        self._current = end
-        return self
-
-    def finish(self):
-        """Register and return one reusable open Sketch-chain Shape."""
-
-        self._require_active()
-        if not self._segments:
-            raise ValueError("open connected chain requires at least one segment")
-        if _same_authored_point(self._current, self._start):
-            raise ValueError("open connected chain must remain open")
-        shape = OpenSketchChainShape(
-            self._sketch.name,
-            self._sketch.plane,
-            self._sketch.offset,
-            self._start,
-            tuple(self._segments),
-        )
-        self._sketch._chains.append(shape)
-        self._finished = True
-        self._shape = shape
-        return shape
 
 
 class Sketch:
@@ -760,7 +432,7 @@ class Sketch:
         """Add and place a supported 2D profile in this Sketch.
 
         Parameters:
-            profile: Supported 2D Shape such as Rectangle2D, Circle2D, Polygon2D or a Slot constructor result.
+            profile: Supported 2D Shape such as Rectangle2D, Ellipse2D, Circle2D, Polygon2D or a Slot constructor result.
             anchor: Optional profile datum. Dimension-defined profiles default to Anchor.CENTER; coordinate-defined profiles keep their own coordinates.
             offset: Sketch-local (u, v) displacement in mm. Defaults to (0, 0).
 
@@ -771,8 +443,8 @@ class Sketch:
             coordinates.
 
         Limits:
-            Explicit Anchor.CENTER is supported for Circle2D, Rectangle2D and
-            RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles
+            Explicit Anchor.CENTER is supported for Circle2D, Ellipse2D, Rectangle2D
+            and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles
             define their own sketch-local coordinates; leave anchor=None for
             those profile types.
 
@@ -781,21 +453,10 @@ class Sketch:
         """
         if self._closed:
             raise ValueError("cannot add geometry after leaving the Sketch scope")
-        if not isinstance(profile, Shape) or profile.kind not in (
-            "circle",
-            "rectangle",
-            "rounded_rectangle",
-            "text",
-            "polygon",
-            "connected_profile",
-            "slot_center_to_center",
-            "slot_overall",
-            "slot_center_point",
-            "slot_arc_three_point",
-            "slot_arc_center",
-        ):
+        from .profiles import ProfileShape
+        if not isinstance(profile, (ProfileShape, ConnectedProfileShape)):
             raise ValueError(
-                "Sketch supports Circle2D, Rectangle2D, Polygon2D, "
+                "Sketch supports Circle2D, Ellipse2D, Rectangle2D, Polygon2D, "
                 "RoundedRectangle2D, connected profiles, Text2D or native "
                 "Slot profiles"
             )
@@ -816,7 +477,7 @@ class Sketch:
                 )
             if coordinate_defined:
                 raise ValueError(
-                    f"{profile.kind} profiles define their own sketch-local "
+                    f"{type(profile).__name__} profiles define their own sketch-local "
                     "coordinates; CENTER is not supported for this profile yet"
                 )
 
@@ -1503,6 +1164,282 @@ class Sketch:
             tuple(self._dimensions),
         )
 
+
+
+def _coordinate_defined(profile):
+    """Return whether a 2D profile owns authored sketch-local coordinates."""
+    from .profiles import (
+        PolygonProfileShape,
+        SlotArcCenterProfileShape,
+        SlotArcThreePointProfileShape,
+        SlotCenterPointProfileShape,
+        SlotCenterToCenterProfileShape,
+        SlotOverallProfileShape,
+        TextProfileShape,
+    )
+
+    return isinstance(
+        profile,
+        (
+            ConnectedProfileShape,
+            PolygonProfileShape,
+            TextProfileShape,
+            SlotCenterToCenterProfileShape,
+            SlotOverallProfileShape,
+            SlotCenterPointProfileShape,
+            SlotArcThreePointProfileShape,
+            SlotArcCenterProfileShape,
+        ),
+    )
+
+
+def _connected_point(value, label):
+    """Validate one authored sketch-local point without baking expressions."""
+
+    if not isinstance(value, (tuple, list)) or len(value) != 2:
+        raise ValueError(f"{label} must be an (x, y) point")
+    result = tuple(value)
+    for coordinate in result:
+        if isinstance(coordinate, bool):
+            raise ValueError(f"{label} must contain finite CAD coordinates")
+        try:
+            concrete = pv(coordinate)
+        except TypeError as exc:
+            raise ValueError(
+                f"{label} must contain finite CAD coordinates"
+            ) from exc
+        if not isfinite(concrete):
+            raise ValueError(f"{label} must contain finite CAD coordinates")
+    return result
+
+
+def _connected_point_values(point):
+    return tuple(float(pv(value)) for value in point)
+
+
+def _connected_coordinate_key(value):
+    native = command_value(value)
+    if isinstance(native, str):
+        return (
+            "expression",
+            str(native),
+            tuple(getattr(native, "parameters", ())),
+        )
+    return ("number", float(pv(value)))
+
+
+def _same_authored_point(left, right):
+    return all(
+        _connected_coordinate_key(a) == _connected_coordinate_key(b)
+        for a, b in zip(left, right)
+    )
+
+
+class _ConnectedProfileBuilder:
+    """Record one closed mixed line/arc profile inside an active Sketch."""
+
+    def __init__(self, sketch, start):
+        self._sketch = sketch
+        self._start = _connected_point(start, "connected profile start")
+        self._current = self._start
+        self._segments = []
+        self._closed = False
+        self._profile = None
+
+    def _require_active(self):
+        if self._closed:
+            raise ValueError("connected profile is already closed")
+        if (
+            self._sketch._closed
+            or self._sketch._token is None
+            or _ACTIVE_SKETCH.get() is not self._sketch
+        ):
+            raise ValueError(
+                "connected profile must be authored inside its Sketch scope"
+            )
+
+    def line_to(self, end):
+        """Add one straight segment from the current endpoint."""
+
+        self._require_active()
+        end = _connected_point(end, "connected line endpoint")
+        if _connected_point_values(end) == _connected_point_values(self._current):
+            raise ValueError("connected profile line must have non-zero length")
+        self._segments.append(("line", self._current, end))
+        self._current = end
+        return self
+
+    def arc_through_to(self, end, *, through):
+        """Add one circular three-point arc from the current endpoint."""
+
+        self._require_active()
+        end = _connected_point(end, "connected arc endpoint")
+        through = _connected_point(through, "connected arc through point")
+        start_values = _connected_point_values(self._current)
+        end_values = _connected_point_values(end)
+        through_values = _connected_point_values(through)
+        if (
+            start_values == end_values
+            or start_values == through_values
+            or end_values == through_values
+        ):
+            raise ValueError("connected three-point arc points must be distinct")
+        cross = (
+            (through_values[0] - start_values[0])
+            * (end_values[1] - start_values[1])
+            - (through_values[1] - start_values[1])
+            * (end_values[0] - start_values[0])
+        )
+        if abs(cross) <= 1e-9:
+            raise ValueError("connected three-point arc must not be collinear")
+        self._segments.append(
+            ("arc_three_point", self._current, end, through)
+        )
+        self._current = end
+        return self
+
+    def arc_center_to(self, end, *, center, clockwise=False):
+        """Add one circular center-point arc from the current endpoint."""
+
+        self._require_active()
+        if not isinstance(clockwise, bool):
+            raise TypeError("connected arc clockwise must be True or False")
+        end = _connected_point(end, "connected arc endpoint")
+        center = _connected_point(center, "connected arc center")
+        start_values = _connected_point_values(self._current)
+        end_values = _connected_point_values(end)
+        center_values = _connected_point_values(center)
+        if start_values == end_values:
+            raise ValueError("connected center-point arc endpoints must differ")
+        start_radius = (
+            (start_values[0] - center_values[0]) ** 2
+            + (start_values[1] - center_values[1]) ** 2
+        ) ** 0.5
+        end_radius = (
+            (end_values[0] - center_values[0]) ** 2
+            + (end_values[1] - center_values[1]) ** 2
+        ) ** 0.5
+        if start_radius <= 1e-9 or end_radius <= 1e-9:
+            raise ValueError("connected center-point arc radius must be positive")
+        if not isclose(
+            start_radius,
+            end_radius,
+            rel_tol=1e-9,
+            abs_tol=1e-9,
+        ):
+            raise ValueError(
+                "connected center-point arc endpoints must share one radius"
+            )
+        self._segments.append(
+            (
+                "arc_center_point",
+                self._current,
+                end,
+                center,
+                clockwise,
+            )
+        )
+        self._current = end
+        return self
+
+    def close(self):
+        """Validate authored closure and register one complete Sketch profile."""
+
+        self._require_active()
+        if len(self._segments) < 2:
+            raise ValueError(
+                "connected profile requires at least two authored segments"
+            )
+        if not _same_authored_point(self._current, self._start):
+            raise ValueError(
+                "connected profile final endpoint must match its authored start"
+            )
+        profile = ConnectedProfileShape(
+            self._start,
+            tuple(self._segments),
+        )
+        self._sketch._store_profile(
+            profile,
+            anchor=None,
+            offset=(0, 0),
+        )
+        self._closed = True
+        self._profile = profile
+        return profile
+
+
+class _ConnectedChainBuilder:
+    """Record one open connected line/tangent-arc chain in an active Sketch."""
+
+    def __init__(self, sketch, start):
+        self._sketch = sketch
+        self._start = _connected_point(start, "open chain start")
+        self._current = self._start
+        self._segments = []
+        self._finished = False
+        self._shape = None
+
+    def _require_active(self):
+        if self._finished:
+            raise ValueError("open connected chain is already finished")
+        if (
+            self._sketch._closed
+            or self._sketch._token is None
+            or _ACTIVE_SKETCH.get() is not self._sketch
+        ):
+            raise ValueError(
+                "open connected chain must be authored inside its Sketch scope"
+            )
+
+    def line_to(self, end):
+        """Add one connected straight segment."""
+
+        self._require_active()
+        end = _connected_point(end, "open chain line endpoint")
+        if _connected_point_values(end) == _connected_point_values(self._current):
+            raise ValueError("open chain line must have non-zero length")
+        self._segments.append(("line", self._current, end))
+        self._current = end
+        return self
+
+    def tangent_arc_to(self, end):
+        """Add one native tangent arc after an authored line segment."""
+
+        self._require_active()
+        if not self._segments or self._segments[-1][0] != "line":
+            raise ValueError(
+                "open chain tangent arc currently requires a preceding line"
+            )
+        end = _connected_point(end, "open chain tangent arc endpoint")
+        if any(isinstance(command_value(value), str) for value in end):
+            raise ValueError(
+                "open chain tangent arc endpoint must be fixed numeric geometry"
+            )
+        if _connected_point_values(end) == _connected_point_values(self._current):
+            raise ValueError("open chain tangent arc must have non-zero extent")
+        self._segments.append(("arc_tangent", self._current, end))
+        self._current = end
+        return self
+
+    def finish(self):
+        """Register and return one reusable open Sketch-chain Shape."""
+
+        self._require_active()
+        if not self._segments:
+            raise ValueError("open connected chain requires at least one segment")
+        if _same_authored_point(self._current, self._start):
+            raise ValueError("open connected chain must remain open")
+        shape = OpenSketchChainShape(
+            self._sketch.name,
+            self._sketch.plane,
+            self._sketch.offset,
+            self._start,
+            tuple(self._segments),
+        )
+        self._sketch._chains.append(shape)
+        self._finished = True
+        self._shape = shape
+        return shape
 
 
 __all__ = [

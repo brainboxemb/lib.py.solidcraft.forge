@@ -1,6 +1,8 @@
-"""Sketch frame, relation and entity-graph semantic IR.
+"""Own sketch frame, relation and entity-graph semantic IR.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: normalized sketch planes, entities, constraints and sketch operations.
+Outputs: immutable backend-neutral sketch semantic nodes.
+Lifecycle: Active semantic-IR owner.
 """
 from __future__ import annotations
 
@@ -8,10 +10,12 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-from ..core import Anchor, _dim_add, _pv as pv
+from ..frontend.scalars import _dim_add, _pv as pv
+from ..frontend.selectors import Anchor
 from .base import BodyIR
 from .profiles import (
     CircleProfileIR,
+    EllipseProfileIR,
     PolygonProfileIR,
     ProfileIR,
     RectangleProfileIR,
@@ -485,6 +489,45 @@ class SketchRectangularPatternIR:
 
 
 @dataclass(frozen=True)
+class SketchMovePointsIR:
+    """Move authored connected-profile points without backend curve ids."""
+
+    source: SketchEntityRefIR
+    moves: tuple[tuple[tuple[float, float], tuple[float, float]], ...]
+    source_kind: str = "sketch_move_points"
+
+    def __post_init__(self):
+        if (
+            not isinstance(self.source, SketchEntityRefIR)
+            or self.source.kind != "entity"
+        ):
+            raise ValueError(
+                "SketchMovePointsIR source must reference one Sketch entity"
+            )
+        if not isinstance(self.moves, tuple) or not self.moves:
+            raise ValueError("SketchMovePointsIR requires one or more point moves")
+        for move in self.moves:
+            if not isinstance(move, tuple) or len(move) != 2:
+                raise ValueError(
+                    "SketchMovePointsIR moves must contain source/target pairs"
+                )
+            for point in move:
+                if (
+                    not isinstance(point, tuple)
+                    or len(point) != 2
+                    or any(
+                        isinstance(value, bool)
+                        or not isinstance(value, (int, float))
+                        or not isfinite(value)
+                        for value in point
+                    )
+                ):
+                    raise ValueError(
+                        "SketchMovePointsIR points must be fixed finite 2D coordinates"
+                    )
+
+
+@dataclass(frozen=True)
 class SketchMirrorIR:
     """Mirror one semantic Sketch source over a local origin axis."""
 
@@ -499,7 +542,7 @@ class SketchMirrorIR:
             raise ValueError("SketchMirrorIR axis must be x or y")
 
 
-SketchOperationIR = SketchRectangularPatternIR | SketchMirrorIR
+SketchOperationIR = SketchRectangularPatternIR | SketchMovePointsIR | SketchMirrorIR
 
 
 @dataclass(frozen=True)
@@ -519,6 +562,7 @@ class SketchEntityGraphIR:
                     entity,
                     (
                         CircleProfileIR,
+                        EllipseProfileIR,
                         RectangleProfileIR,
                         RoundedRectangleProfileIR,
                         SlotProfileIR,
@@ -555,7 +599,11 @@ class SketchEntityGraphIR:
             or any(
                 not isinstance(
                     operation,
-                    (SketchRectangularPatternIR, SketchMirrorIR),
+                    (
+                        SketchRectangularPatternIR,
+                        SketchMovePointsIR,
+                        SketchMirrorIR,
+                    ),
                 )
                 for operation in self.operations
             )

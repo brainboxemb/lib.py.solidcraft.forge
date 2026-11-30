@@ -1,8 +1,8 @@
-"""Reusable-model decorators and reflection owned by the frontend layer.
+"""Own reusable-model decorators and frontend class reflection.
 
-This module owns the public component and assembly authoring factories and
-the reflection that turns user model classes into reusable Forge definitions.
-Script execution remains owned by scpf.runner.
+Inputs: user component/assembly classes and their authored build/configuration members.
+Outputs: reusable frontend definitions and Assembly authoring factories.
+Lifecycle: Active frontend owner; source execution remains owned by scpf.runner.
 """
 
 from dataclasses import dataclass, is_dataclass
@@ -10,17 +10,83 @@ from enum import Enum
 import functools
 import inspect
 
-from .. import core
-from ..core import (
+from .scalars import (
     Expression,
     Parameter,
-    Shape,
+    _pv as pv,
+    _track_pv_reads,
     command_value,
     parameters_in,
-    _pv as pv,
 )
+from .selectors import (
+    Anchor,
+    AnchorFrame,
+    AnchorTopology,
+    _AxisRef,
+    _BoundOffset,
+    _DirectionSelector,
+    _ProfileEdgeSelection,
+)
+from .shape import Shape
 from .model_assembly import Assembly
 from .model_components import ModelDefinition, ModelInstance, Placement
+
+def component(cls=None, *, include=()):
+    """Declare one reusable physical component definition.
+
+    Parameters:
+        cls: Model class whose build() returns one physical part. Omit when using @component(...) as a decorator factory.
+        include: Child default parameters to publish. Use names, "*", or a mapping for renamed shared parameters.
+
+    Use when:
+        Decorate a model class whose build() result represents one reusable
+        physical part. Child defaults stay fixed unless explicitly published
+        with include=. Parent Parameter/Expression inputs remain symbolic.
+
+    Limits:
+        build() must produce one Shape when reused as a component.
+
+    Example:
+        @component(include=("inside_corner_radius",))
+        class CornerBracket:
+            pass
+    """
+    def decorate(model_cls):
+        if not isinstance(model_cls, type) or not callable(
+            getattr(model_cls, "build", None)
+        ):
+            raise TypeError("component() expects a model class with build()")
+        return _model_factory(model_cls, include=include)
+
+    if cls is None:
+        return decorate
+    return decorate(cls)
+
+def assembly(cls):
+    """Declare a reusable class that composes component occurrences.
+
+    Parameters:
+        cls: Model class whose build() returns a component occurrence or Assembly.
+
+    Use when:
+        Decorate a class when the class itself represents a reusable assembly
+        or subassembly built from component occurrences and their relationships.
+
+    Limits:
+        build() must return a component occurrence or Assembly. The decorator
+        does not itself create grouping or attachment relationships; those come
+        from the objects returned by build().
+
+    Example:
+        @assembly
+        class Frame:
+            pass
+    """
+    if not isinstance(cls, type) or not callable(getattr(cls, "build", None)):
+        raise TypeError("assembly() expects a model class with build()")
+    return _assembly_factory(cls)
+
+
 
 @dataclass(frozen=True)
 class _BuiltDesign:
@@ -99,24 +165,24 @@ def _plain_reference_fields(cls):
 
 def _definition_identity_value(value, name):
     """Return one stable hashable value for a reusable component input."""
-    if isinstance(value, core._DirectionSelector):
+    if isinstance(value, _DirectionSelector):
         return (
             "direction_selector",
             tuple(value.vector),
         )
-    if isinstance(value, core._ProfileEdgeSelection):
+    if isinstance(value, _ProfileEdgeSelection):
         return (
             "profile_edge_selection",
             tuple(value.patterns),
             value.sides,
             value.kind,
         )
-    if isinstance(value, core._AxisRef):
+    if isinstance(value, _AxisRef):
         return (
             "axis_ref",
             str(value),
         )
-    if isinstance(value, core._BoundOffset):
+    if isinstance(value, _BoundOffset):
         return (
             "bound_offset",
             value.axis,
@@ -397,7 +463,7 @@ def _component_anchor_frames(instance):
         raise TypeError("component anchors must be returned as a dict")
 
     anchors = []
-    standard_names = {anchor.value for anchor in core.Anchor}
+    standard_names = {anchor.value for anchor in Anchor}
     for name, frame in value.items():
         if not isinstance(name, str) or not name.isidentifier():
             raise ValueError(
@@ -407,7 +473,7 @@ def _component_anchor_frames(instance):
             raise ValueError(
                 f"component anchor {name!r} conflicts with a standard Anchor"
             )
-        if not isinstance(frame, (core.AnchorFrame, core.AnchorTopology)):
+        if not isinstance(frame, (AnchorFrame, AnchorTopology)):
             raise TypeError(
                 f"component anchor {name!r} must be an AnchorFrame "
                 "or AnchorTopology"
@@ -443,7 +509,7 @@ def _build_object(
         if isinstance(value, Parameter):
             tracked_parameters.append(value)
 
-    with core._track_pv_reads(tracked_parameters) as pv_parameters:
+    with _track_pv_reads(tracked_parameters) as pv_parameters:
         result = build()
         anchors = _component_anchor_frames(instance)
 
@@ -477,7 +543,7 @@ def _design_object(cls, *args, **kwargs):
 def _component_feature_exports(shape):
     """Collect reusable feature identity from typed authoring state."""
     from .history import ExportedFeatureShape
-    from .shape import TypedShape, _legacy_shape_kind
+    from .shape import Shape
 
     exports = {}
 
@@ -495,7 +561,7 @@ def _component_feature_exports(shape):
             visit(node.source)
             return
 
-        if isinstance(node, TypedShape):
+        if isinstance(node, Shape):
             feature_name = getattr(node, "_feature_name", None)
             if isinstance(feature_name, str):
                 register(feature_name, node)
@@ -509,20 +575,6 @@ def _component_feature_exports(shape):
                 }:
                     continue
                 visit(item)
-            return
-
-        if type(node) is Shape:
-            if _legacy_shape_kind(node, "exported_feature"):
-                source, name = node.data
-                register(name, node)
-                visit(source)
-                return
-            if _legacy_shape_kind(node, "named_feature"):
-                source, name, _suppressed = node.data
-                register(name, node)
-                visit(source)
-                return
-            visit(node.data)
             return
 
         if isinstance(node, dict):
@@ -661,37 +713,6 @@ def _model_factory(cls, include=()):
     return factory
 
 
-def component(cls=None, *, include=()):
-    """Declare one reusable physical component definition.
-
-    Parameters:
-        cls: Model class whose build() returns one physical part. Omit when using @component(...) as a decorator factory.
-        include: Child default parameters to publish. Use names, "*", or a mapping for renamed shared parameters.
-
-    Use when:
-        Decorate a model class whose build() result represents one reusable
-        physical part. Child defaults stay fixed unless explicitly published
-        with include=. Parent Parameter/Expression inputs remain symbolic.
-
-    Limits:
-        build() must produce one Shape when reused as a component.
-
-    Example:
-        @component(include=("inside_corner_radius",))
-        class CornerBracket:
-            pass
-    """
-    def decorate(model_cls):
-        if not isinstance(model_cls, type) or not callable(
-            getattr(model_cls, "build", None)
-        ):
-            raise TypeError("component() expects a model class with build()")
-        return _model_factory(model_cls, include=include)
-
-    if cls is None:
-        return decorate
-    return decorate(cls)
-
 def _reusable_assembly_object(cls, *args, **kwargs):
     """Build an imported assembly class without exposing build_* helpers."""
     result, _, _, _, _, _, _ = _build_object(cls, *args, **kwargs)
@@ -708,32 +729,6 @@ def _assembly_factory(cls):
         return _reusable_assembly_object(cls, *args, **kwargs)
     factory._scpf_assembly_class = cls
     return factory
-
-
-def assembly(cls):
-    """Declare a reusable class that composes component occurrences.
-
-    Parameters:
-        cls: Model class whose build() returns a component occurrence or Assembly.
-
-    Use when:
-        Decorate a class when the class itself represents a reusable assembly
-        or subassembly built from component occurrences and their relationships.
-
-    Limits:
-        build() must return a component occurrence or Assembly. The decorator
-        does not itself create grouping or attachment relationships; those come
-        from the objects returned by build().
-
-    Example:
-        @assembly
-        class Frame:
-            pass
-    """
-    if not isinstance(cls, type) or not callable(getattr(cls, "build", None)):
-        raise TypeError("assembly() expects a model class with build()")
-    return _assembly_factory(cls)
-
 
 
 __all__ = ["component", "assembly"]

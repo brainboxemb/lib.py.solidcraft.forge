@@ -1,25 +1,21 @@
-"""SolidCraft lowering for primitive semantic IR."""
+"""Lower primitive semantic IR to SolidCraft native primitives.
+
+Inputs: BoxIR, SphereIR, TorusIR, CylinderIR and ConeIR with semantic placement values.
+Outputs: native SolidCraft primitive command fragments and logical result bindings.
+Lifecycle: Active SolidCraft backend owner.
+"""
 from __future__ import annotations
 
 from fnmatch import fnmatchcase
 from math import isfinite
 
-from ...compiler import (
-    ModelError,
-    _compile_shape_legacy_with_dependencies,
-)
-from ...core import (
+from ...bounds import _AxisAlignedBounds
+from ...compiler import ModelError
+from ...frontend.scalars import (
     Expression,
     Parameter,
-    _DirectionSelector,
     _dim_abs,
-    _dim_add,
     _dim_sub,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
-    _cylinder_base_from_anchor,
-    _primitive_center_from_anchor,
-    _sphere_center_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
@@ -53,7 +49,6 @@ from ...ir import (
     FilletIR,
     HoleIR,
     LipFeatureIR,
-    LegacyShapeIR,
     ModelIR,
     NamedFeatureIR,
     PlacementIR,
@@ -89,12 +84,12 @@ from ...ir import (
     SlotProfileIR,
     SnapFitFeatureIR,
     SphereIR,
+    TorusIR,
     RestFeatureIR,
     SuppressionColumnIR,
     _region_interior_point,
     resolve_feature_ref,
 )
-from ...placement import _combine
 from ...replay import replay_document
 from ...scalar_ir import (
     ScalarBinaryIR,
@@ -140,8 +135,6 @@ def _box_command(
     _require_positive(primitive.length, "box length")
     _require_positive(primitive.width, "box width")
     _require_positive(primitive.height, "box height")
-    selector = _DirectionSelector(node.anchor)
-
     params = {
         "length": command_value(primitive.length),
         "width": command_value(primitive.width),
@@ -161,13 +154,11 @@ def _box_command(
             for value in _origin_box_corner(primitive, node.anchor)
         ]
     else:
-        corner = _box_corner_from_anchor(
+        corner = _AxisAlignedBounds.box(
             primitive.length,
             primitive.width,
             primitive.height,
-            node.point,
-            selector,
-        )
+        ).minimum_corner_at(node.point, node.anchor)
         params["corner"] = [
             command_value(value)
             for value in corner
@@ -197,14 +188,11 @@ def _cylinder_command(
 
     _require_positive(primitive.height, "cylinder height")
     _require_positive(primitive.diameter, "cylinder diameter")
-    selector = _DirectionSelector(node.anchor)
-    base = _cylinder_base_from_anchor(
+    base = _AxisAlignedBounds.cylinder(
         primitive.height,
         primitive.diameter,
         primitive.axis,
-        node.point,
-        selector,
-    )
+    ).axis_base_at(node.point, node.anchor, primitive.axis)
     params = {
         "height": command_value(primitive.height),
         "diameter": command_value(primitive.diameter),
@@ -236,12 +224,10 @@ def _cone_command(
     if pv(primitive.top_diameter) < 0:
         raise ModelError("cone top diameter must be zero or positive")
 
-    base = _cone_base_from_anchor(
+    base = _AxisAlignedBounds.axial(
         primitive.height,
         primitive.axis,
-        node.point,
-        _DirectionSelector(node.anchor),
-    )
+    ).axis_base_at(node.point, node.anchor, primitive.axis)
     params = {
         "height": command_value(primitive.height),
         "diameter": command_value(primitive.diameter),
@@ -269,12 +255,9 @@ def _sphere_command(
             "SolidCraft sphere lowering requires PlacementIR(SphereIR)"
         )
     _require_positive(primitive.radius, "sphere radius")
-    selector = _DirectionSelector(node.anchor)
-    center = _sphere_center_from_anchor(
+    center = _AxisAlignedBounds.sphere(
         primitive.radius,
-        node.point,
-        selector,
-    )
+    ).center_at(node.point, node.anchor)
     params = {
         "radius": command_value(primitive.radius),
         "center": [command_value(value) for value in center],
@@ -285,6 +268,41 @@ def _sphere_command(
     else:
         params["targets"] = [name]
     return _command("solid.sphere", **params)
+
+
+def _torus_command(
+    node: PlacementIR,
+    name: str,
+    *,
+    operation: str = "new",
+) -> dict:
+    """Lower one typed TorusIR through native SolidCraft solid.torus."""
+    primitive = node.primitive
+    if not isinstance(primitive, TorusIR):
+        raise TypeError(
+            "SolidCraft torus lowering requires PlacementIR(TorusIR)"
+        )
+    _require_positive(primitive.major_radius, "torus major radius")
+    _require_positive(primitive.minor_radius, "torus minor radius")
+    if pv(primitive.minor_radius) >= pv(primitive.major_radius):
+        raise ModelError(
+            "torus minor radius must be smaller than major radius"
+        )
+    center = _AxisAlignedBounds.torus(
+        primitive.major_radius,
+        primitive.minor_radius,
+    ).center_at(node.point, node.anchor)
+    params = {
+        "major": command_value(primitive.major_radius),
+        "minor": command_value(primitive.minor_radius),
+        "center": [command_value(value) for value in center],
+        "operation": operation,
+    }
+    if operation == "new":
+        params["body_name"] = name
+    else:
+        params["targets"] = [name]
+    return _command("solid.torus", **params)
 
 
 def _csg_primitive_command(
@@ -300,6 +318,8 @@ def _csg_primitive_command(
         return _cone_command(node, name, operation=operation)
     if isinstance(node.primitive, SphereIR):
         return _sphere_command(node, name, operation=operation)
+    if isinstance(node.primitive, TorusIR):
+        return _torus_command(node, name, operation=operation)
     raise ModelError(
         "portable SolidCraft primitive CSG does not support "
         f"{type(node.primitive).__name__}"

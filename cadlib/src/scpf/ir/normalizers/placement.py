@@ -1,6 +1,8 @@
-"""Primitive placement normalization.
+"""Normalize typed primitive placement into semantic placement IR.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: typed primitive objects, anchors and placement coordinates.
+Outputs: backend-neutral primitive/PlacementIR values preserving symbolic dimensions.
+Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 
@@ -12,15 +14,16 @@ from ...frontend.placement import (
     TranslationShape,
 )
 from ...frontend.scalars import _dim_add
-from ...frontend.shape import Shape, _legacy_shape_kind
+from ...frontend.shape import Shape
 from ...frontend.primitives import (
     Primitive,
     BoxPrimitive,
     SpherePrimitive,
+    TorusPrimitive,
     CylinderPrimitive,
     ConePrimitive,
 )
-from ..base import BoxIR, ConeIR, CylinderIR, PlacementIR, SphereIR
+from ..base import BoxIR, ConeIR, CylinderIR, PlacementIR, SphereIR, TorusIR
 from ..body import IRNode
 
 
@@ -52,6 +55,14 @@ def _box_ir(primitive):
 @_primitive_ir.register(SpherePrimitive)
 def _sphere_ir(primitive):
     return SphereIR(radius=primitive.radius)
+
+
+@_primitive_ir.register(TorusPrimitive)
+def _torus_ir(primitive):
+    return TorusIR(
+        major_radius=primitive.major_radius,
+        minor_radius=primitive.minor_radius,
+    )
 
 
 @_primitive_ir.register(CylinderPrimitive)
@@ -86,36 +97,6 @@ def _typed_placement(primitive, point, anchor, *, explicit=False, source_kind="p
     )
 
 
-def _legacy_direct_placement(shape):
-    """Compatibility for callers that still construct raw Shape(kind, data)."""
-    if type(shape) is not Shape:
-        return None
-    if shape.kind == "box":
-        length, width, height, anchor = shape.data
-        primitive = BoxIR(length=length, width=width, height=height)
-    elif shape.kind == "cylinder":
-        height, diameter, axis, anchor = shape.data
-        primitive = CylinderIR(height=height, diameter=diameter, axis=axis)
-    elif shape.kind == "cone":
-        height, diameter, top_diameter, axis, anchor = shape.data
-        primitive = ConeIR(
-            height=height,
-            diameter=diameter,
-            top_diameter=top_diameter,
-            axis=axis,
-        )
-    elif shape.kind == "sphere":
-        radius, anchor = shape.data
-        primitive = SphereIR(radius=radius)
-    else:
-        return None
-    return PlacementIR(
-        primitive=primitive,
-        point=(0, 0, 0),
-        anchor=_anchor_vector(anchor),
-    )
-
-
 def _portable_placement(shape: Shape) -> PlacementIR | None:
     """Normalize typed primitive/placement authoring into semantic IR."""
     if isinstance(shape, Primitive):
@@ -129,74 +110,37 @@ def _portable_placement(shape: Shape) -> PlacementIR | None:
         box = shape.source
         x, y, z = shape.point
         anchor = shape.anchor
-    elif _legacy_shape_kind(shape, "placed_box"):
-        box, x, y, z, anchor = shape.data
     else:
         box = None
 
     if box is not None:
-        if isinstance(box, BoxPrimitive):
-            return _typed_placement(
-                box,
-                (x, y, z),
-                anchor,
-                explicit=True,
-            )
-        if box.kind != "box":
+        if not isinstance(box, BoxPrimitive):
             return None
-        length, width, height, _constructor_anchor = box.data
-        return PlacementIR(
-            primitive=BoxIR(length=length, width=width, height=height),
-            point=(x, y, z),
-            anchor=_anchor_vector(anchor),
+        return _typed_placement(
+            box,
+            (x, y, z),
+            anchor,
             explicit=True,
         )
 
     if isinstance(shape, PlacedShape):
         child = shape.source
         x, y, z = shape.point
-    elif _legacy_shape_kind(shape, "placed3d"):
-        child, x, y, z = shape.data
     else:
         child = None
 
     if child is not None:
-        if isinstance(child, (CylinderPrimitive, ConePrimitive)):
-            return _typed_placement(
-                child,
-                (x, y, z),
-                child.anchor,
-                explicit=True,
-            )
-
-        if child.kind == "cylinder":
-            height, diameter, axis, anchor = child.data
-            primitive = CylinderIR(
-                height=height,
-                diameter=diameter,
-                axis=axis,
-            )
-        elif child.kind == "cone":
-            height, diameter, top_diameter, axis, anchor = child.data
-            primitive = ConeIR(
-                height=height,
-                diameter=diameter,
-                top_diameter=top_diameter,
-                axis=axis,
-            )
-        else:
+        if not isinstance(child, (CylinderPrimitive, ConePrimitive)):
             return None
-        return PlacementIR(
-            primitive=primitive,
-            point=(x, y, z),
-            anchor=_anchor_vector(anchor),
+        return _typed_placement(
+            child,
+            (x, y, z),
+            child.anchor,
             explicit=True,
         )
 
     if isinstance(shape, TranslationShape):
         child, delta = shape.source, shape.offset
-    elif _legacy_shape_kind(shape, "translated"):
-        child, delta = shape.data
     else:
         child = None
 
@@ -212,14 +156,17 @@ def _portable_placement(shape: Shape) -> PlacementIR | None:
             source_kind="translated",
         )
 
-    return _legacy_direct_placement(shape)
+    return None
 
 
 def _portable_csg_placement(node: IRNode) -> bool:
     """Accept the already-qualified primitive PlacementIR forms inside CSG."""
     return (
         isinstance(node, PlacementIR)
-        and isinstance(node.primitive, (BoxIR, CylinderIR, ConeIR, SphereIR))
+        and isinstance(
+            node.primitive,
+            (BoxIR, CylinderIR, ConeIR, SphereIR, TorusIR),
+        )
     )
 
 

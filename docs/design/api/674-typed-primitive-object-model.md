@@ -27,16 +27,14 @@ the primitive-specific geometry needed for anchor/center placement.
 
 `Shape` continues to own generic composition and feature operations.
 
-## Compatibility boundary
+## Object-model boundary
 
-`Shape.kind` and `Shape.data` remain available as an immutable compatibility
-snapshot because legacy compiler paths still consume them. New frontend and IR
-normalization code must use typed primitive state instead of adding new
-string-kind decoding.
+Typed primitives inherit the common immutable `Shape` base and expose only
+named semantic state. `Shape` is a base/fluent API, not a generic tagged node;
+it has no `kind/data` payload and cannot be instantiated directly.
 
-Raw `Shape("box", ...)` values remain accepted at the semantic normalizer as a
-bounded compatibility path. They are not the preferred public construction
-model.
+Use the typed public constructors such as `Box(...)`, `Cylinder(...)` and the
+other documented authoring objects.
 
 ## Dependency boundary
 
@@ -55,5 +53,5 @@ typed authoring objects
 ## Completion
 
 The change is complete when typed primitive ownership, alignment/placement,
-semantic IR normalization, legacy compatibility and full Forge qualification
+semantic IR normalization and full Forge qualification
 are green without model-source changes.

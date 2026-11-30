@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "views": {
+    "iso": {
+      "baseline_payload": "baselines/iso.json"
+    }
+  },
+  "expected_views": [
+    "iso"
+  ],
+  "render": {
+    "width": 1280,
+    "height": 800
+  },
+  "regression": {
+    "width": 96,
+    "height": 60,
+    "changed_pixel_threshold": 12,
+    "max_mean_difference": 6,
+    "max_changed_fraction": 0.08
+  },
+  "baseline_provenance": {
+    "approval": "approved",
+    "source_commit": "9abcf0c4594dbe1c56474fe0d20fecddfe25c421",
+    "workflow_run": 46400677267,
+    "solidcraft_version": "0.50.0",
+    "runtime": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.8"
+  },
+  "expected_boxes": [
+    {
+      "label": "native-torus",
+      "minimum": [
+        -25,
+        -25,
+        -5
+      ],
+      "maximum": [
+        25,
+        25,
+        5
+      ]
+    }
+  ],
+  "expected_features": []
+}

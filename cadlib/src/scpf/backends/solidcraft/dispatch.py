@@ -1,25 +1,21 @@
-"""Small SolidCraft backend dispatcher over semantic IR domains."""
+"""Dispatch supported semantic IR domains to SolidCraft lowering owners.
+
+Inputs: already-normalized semantic IR roots only.
+Outputs: SolidCraft replay documents plus declared backend dependencies.
+Lifecycle: Active SolidCraft backend facade; it does not reinterpret frontend state.
+"""
 from __future__ import annotations
 
 from fnmatch import fnmatchcase
 from math import isfinite
 
-from ...compiler import (
-    ModelError,
-    _compile_shape_legacy_with_dependencies,
-)
-from ...core import (
+from ...compiler import ModelError
+from ...frontend.scalars import (
     Expression,
     Parameter,
-    _DirectionSelector,
     _dim_abs,
     _dim_add,
     _dim_sub,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
-    _cylinder_base_from_anchor,
-    _primitive_center_from_anchor,
-    _sphere_center_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
@@ -30,7 +26,10 @@ from ...core import (
     number_text,
     parameters_in,
 )
+from ...frontend.selectors import _DirectionSelector
 from ...ir import (
+    AppearanceAssignmentIR,
+    AnchoredCylinderIR,
     AxisLineIR,
     BodyIR,
     BossFeatureIR,
@@ -53,7 +52,7 @@ from ...ir import (
     FilletIR,
     HoleIR,
     LipFeatureIR,
-    LegacyShapeIR,
+    MaterialAssignmentIR,
     ModelIR,
     NamedFeatureIR,
     PlacementIR,
@@ -77,11 +76,13 @@ from ...ir import (
     SketchMirrorIR,
     SketchRectangularPatternIR,
     TextEntityIR,
+    TaperIR,
     TranslationIR,
     SheetBaseIR,
     SheetContourFlangeIR,
     SheetEdgeFlangeIR,
     SheetFoldIR,
+    SheetFeatureIR,
     SheetHemIR,
     SheetPathFlangeIR,
     SheetPerforateIR,
@@ -90,12 +91,12 @@ from ...ir import (
     SlotProfileIR,
     SnapFitFeatureIR,
     SphereIR,
+    TorusIR,
     RestFeatureIR,
     SuppressionColumnIR,
     _region_interior_point,
     resolve_feature_ref,
 )
-from ...placement import _combine
 from ...replay import replay_document
 from ...scalar_ir import (
     ScalarBinaryIR,
@@ -110,17 +111,20 @@ from ...scalar_ir import (
 from .common import _parameter_commands
 from .primitives import (
     _box_command, _cylinder_command, _cone_command, _sphere_command,
+    _torus_command,
     _csg_primitive_command,
 )
 from .features import (
-    _hole_commands, _plastic_feature_commands,
+    _anchored_cylinder_commands, _hole_commands, _plastic_feature_commands,
     _rectangular_pattern_commands, _circular_pattern_commands,
 )
 from .operations import (
     _fillet_commands, _translated_body_ir, _boolean_commands,
     _extrude_commands, _revolve_commands, _chamfer_commands, _shell_commands,
     _solid_transform_commands,
+    _taper_commands,
 )
+from .sketch import _standalone_sketch_commands
 from .sheet_metal import (
     _sheet_base_commands, _sheet_contour_commands, _sheet_fold_commands,
     _sheet_edge_flange_commands, _sheet_hem_commands,
@@ -129,10 +133,14 @@ from .sheet_metal import (
 from .configuration import (
     _portable_named_feature_commands, _portable_configuration_commands,
 )
+from .presentation import _presentation_commands
 
 
 def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
     """Lower one typed semantic body history without re-reading Shape.data."""
+    if isinstance(node, SheetFeatureIR):
+        return _body_commands(model, node.feature, name)
+
     if isinstance(node, SheetBaseIR):
         return _sheet_base_commands(model, node, name)
 
@@ -154,6 +162,9 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
     if isinstance(node, SheetPerforateIR):
         return _sheet_perforate_commands(model, node, name)
 
+    if isinstance(node, (MaterialAssignmentIR, AppearanceAssignmentIR)):
+        return _presentation_commands(model, node, name)
+
     if isinstance(node, TranslationIR):
         return _body_commands(
             model,
@@ -172,6 +183,8 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
             return [_cone_command(node, name)]
         if isinstance(node.primitive, SphereIR):
             return [_sphere_command(node, name)]
+        if isinstance(node.primitive, TorusIR):
+            return [_torus_command(node, name)]
         raise TypeError(
             f"unsupported SolidCraft placed primitive "
             f"{type(node.primitive).__name__}"
@@ -180,8 +193,14 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
     if isinstance(node, ExtrudeIR):
         return _extrude_commands(model, node, name)
 
+    if isinstance(node, TaperIR):
+        return _taper_commands(model, node, name)
+
     if isinstance(node, BooleanIR):
         return _boolean_commands(model, node, name)
+
+    if isinstance(node, AnchoredCylinderIR):
+        return _anchored_cylinder_commands(model, node, name)
 
     if isinstance(node, HoleIR):
         return _hole_commands(model, node, name)
@@ -213,16 +232,6 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
     raise TypeError(f"not a portable Forge BodyIR node: {type(node).__name__}")
 
 
-def _portable_commands(model: ModelIR, name: str) -> list[dict]:
-    node = model.root
-    if not isinstance(node, BodyIR):
-        raise TypeError(f"not a portable Forge IR node: {type(node).__name__}")
-    return [
-        *_parameter_commands(model),
-        *_body_commands(model, node, name),
-    ]
-
-
 def compile_ir_commands_with_dependencies(model: ModelIR, name: str):
     """Lower one ModelIR to a flat native command sequence.
 
@@ -235,11 +244,6 @@ def compile_ir_commands_with_dependencies(model: ModelIR, name: str):
         raise TypeError("SolidCraft backend requires Forge ModelIR")
     if not name or not name.isidentifier():
         raise ModelError("the model name must be a valid identifier")
-
-    if isinstance(model.root, LegacyShapeIR):
-        from ...compiler import _compile_model_commands
-        commands = _compile_model_commands(model.root.shape, name)
-        return commands, _native_dependencies(commands)
 
     commands = _portable_commands(model, name)
     if model.named_features:
@@ -275,6 +279,21 @@ def compile_ir_with_dependencies(model: ModelIR, name: str):
 
 def compile_ir(model: ModelIR, name: str) -> dict:
     return compile_ir_with_dependencies(model, name)[0]
+
+
+def _portable_commands(model: ModelIR, name: str) -> list[dict]:
+    node = model.root
+    if isinstance(node, SketchIR):
+        return [
+            *_parameter_commands(model),
+            *_standalone_sketch_commands(model, node),
+        ]
+    if not isinstance(node, BodyIR):
+        raise TypeError(f"not a portable Forge IR node: {type(node).__name__}")
+    return [
+        *_parameter_commands(model),
+        *_body_commands(model, node, name),
+    ]
 
 
 __all__ = [

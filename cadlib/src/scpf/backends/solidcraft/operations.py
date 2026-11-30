@@ -1,25 +1,25 @@
-"""SolidCraft lowering for body operations and modifiers."""
+"""Lower semantic body operations and modifiers to SolidCraft.
+
+Inputs: typed operation/modifier IR and logical body/topology references.
+Outputs: native SolidCraft Boolean, transform, fillet, chamfer, shell and taper commands.
+Lifecycle: Active SolidCraft backend owner.
+"""
 from __future__ import annotations
 
+from dataclasses import replace
 from fnmatch import fnmatchcase
 from math import isfinite
 
-from ...compiler import (
-    ModelError,
-    _compile_shape_legacy_with_dependencies,
-)
-from ...core import (
+from ... import cadmath
+
+from ...bounds import _AxisAlignedBounds
+from ...compiler import ModelError
+from ...frontend.scalars import (
     Expression,
     Parameter,
-    _DirectionSelector,
     _dim_abs,
     _dim_add,
     _dim_sub,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
-    _cylinder_base_from_anchor,
-    _primitive_center_from_anchor,
-    _sphere_center_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
@@ -53,7 +53,6 @@ from ...ir import (
     FilletIR,
     HoleIR,
     LipFeatureIR,
-    LegacyShapeIR,
     ModelIR,
     NamedFeatureIR,
     PlacementIR,
@@ -75,8 +74,10 @@ from ...ir import (
     SketchEntityGraphIR,
     SketchEntityRefIR,
     SketchMirrorIR,
+    SketchMovePointsIR,
     SketchRectangularPatternIR,
     TextEntityIR,
+    TaperIR,
     TranslationIR,
     SheetBaseIR,
     SheetContourFlangeIR,
@@ -95,7 +96,7 @@ from ...ir import (
     _region_interior_point,
     resolve_feature_ref,
 )
-from ...placement import _combine
+from ...frontend.scalars import _combine
 from ...replay import replay_document
 from ...scalar_ir import (
     ScalarBinaryIR,
@@ -119,6 +120,7 @@ from .sketch import (
     _solidcraft_relation_commands,
     _solidcraft_profile_commands,
     _solidcraft_sketch_graph_commands,
+    _solidcraft_post_extrude_sketch_commands,
     _solidcraft_axis,
 )
 
@@ -174,6 +176,84 @@ def _fillet_commands(model: ModelIR, node: FilletIR, name: str) -> list[dict]:
     ]
 
 
+def _taper_commands(
+    model: ModelIR,
+    node: TaperIR,
+    name: str,
+) -> list[dict]:
+    """Lower semantic Box taper to SolidCraft's native tapered Extrude.
+
+    @scpf.api Shape.taper
+    @scpf.ir TaperIR
+    @scpf.backend solidcraft
+    @scpf.strategy native
+    @scpf.command solid.extrude requires=taper
+    @scpf.reason Native tapered Extrude preserves editable taper intent; legacy Loft reconstruction is retired.
+    """
+    base = node.base
+    if (
+        not isinstance(base, PlacementIR)
+        or not isinstance(base.primitive, BoxIR)
+    ):
+        raise ModelError("SolidCraft TaperIR requires one placed BoxIR")
+
+    box = base.primitive
+    x0, y0, z0 = _AxisAlignedBounds.box(
+        box.length,
+        box.width,
+        box.height,
+    ).minimum_corner_at(base.point, base.anchor)
+    x1 = _dim_add(x0, box.length)
+    y1 = _dim_add(y0, box.width)
+    z_start = _dim_add(z0, node.from_z)
+    remaining = _dim_sub(box.height, node.from_z)
+    taper_angle = -cadmath.atan(node.inset / remaining)
+
+    def rectangle(sketch_name, offset):
+        sketch_params = {"plane": "XY", "name": sketch_name}
+        if pv(offset) != 0:
+            sketch_params["offset"] = command_value(offset)
+        return [
+            _command("sketch.create", **sketch_params),
+            _command(
+                "sketch.rectangle.two_point",
+                p0=[command_value(x0), command_value(y0)],
+                p1=[command_value(x1), command_value(y1)],
+            ),
+            _command("sketch.finish"),
+        ]
+
+    front = f"{name} footprint"
+    taper_start = f"{name} taper start"
+
+    commands = rectangle(front, z0)
+    commands.append(
+        _command(
+            "solid.extrude",
+            distance=_role_command_value(model, node.from_z, "length"),
+            body_name=name,
+        )
+    )
+    commands.extend(rectangle(taper_start, z_start))
+
+    taper_value = (
+        _role_command_value(model, taper_angle, "angle")
+        if parameters_in(taper_angle)
+        else f"{number_text(taper_angle)} deg"
+    )
+    commands.append(
+        _command(
+            "solid.extrude",
+            distance=_role_command_value(model, remaining, "length"),
+            taper=taper_value,
+            operation="join",
+            targets=[name],
+        )
+    )
+    return commands
+
+
+
 def _solid_transform_commands(
     model: ModelIR,
     node: SolidTransformIR,
@@ -220,6 +300,29 @@ def _translated_body_ir(
             anchor=node.anchor,
             explicit=True,
         )
+    if isinstance(node, ExtrudeIR):
+        if (
+            node.operation != "new_body"
+            or node.target is not None
+            or node.sketch.support is not None
+        ):
+            raise ModelError(
+                "portable SolidCraft TranslationIR supports only standalone ExtrudeIR"
+            )
+        translated_origin = tuple(
+            _dim_add(node.sketch.plane.origin[index], offset[index])
+            for index in range(3)
+        )
+        return replace(
+            node,
+            sketch=replace(
+                node.sketch,
+                plane=replace(
+                    node.sketch.plane,
+                    origin=translated_origin,
+                ),
+            ),
+        )
     if isinstance(node, BooleanIR):
         return BooleanIR(
             operation=node.operation,
@@ -227,7 +330,7 @@ def _translated_body_ir(
             tool=_translated_body_ir(node.tool, offset),
         )
     raise ModelError(
-        "portable SolidCraft TranslationIR supports primitive/Boolean CSG bodies"
+        "portable SolidCraft TranslationIR supports primitive/Boolean CSG and standalone ExtrudeIR bodies"
     )
 
 
@@ -424,7 +527,10 @@ def _extrude_commands(
             and len(sketch.profiles) == 1
             and sketch.graph is not None
             and len(sketch.graph.entities) == 1
-            and not sketch.graph.operations
+            and all(
+                isinstance(operation, SketchMovePointsIR)
+                for operation in sketch.graph.operations
+            )
         )
         if not implicit_single:
             picks = []
@@ -441,6 +547,21 @@ def _extrude_commands(
                 params["exact_regions"] = True
 
     commands.append(_command("solid.extrude", **params))
+
+    post_edits = (
+        _solidcraft_post_extrude_sketch_commands(
+            sketch.graph,
+            sketch.name,
+        )
+        if sketch.graph is not None
+        else []
+    )
+    if post_edits:
+        if operation_override is not None or node.operation != "new_body":
+            raise ModelError(
+                "Sketch move_points is qualified only for standalone new-body ExtrudeIR"
+            )
+        commands.extend(post_edits)
     return commands
 
 

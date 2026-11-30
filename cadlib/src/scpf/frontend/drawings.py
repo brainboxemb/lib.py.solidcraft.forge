@@ -1,43 +1,14 @@
-"""Drawing authoring value objects owned by the frontend layer."""
+"""Own drawing authoring value objects in the frontend layer.
+
+Inputs: drawing views, notes, dimensions, revisions and semantic model targets.
+Outputs: immutable drawing presentation values consumed by final-design normalization.
+Lifecycle: Active frontend owner.
+"""
 
 from dataclasses import dataclass
 from math import isfinite
 
-from ..core import _pv as pv
-
-def _drawing_xy(value, name):
-    """Return one finite drawing-paper XY pair."""
-
-    if isinstance(value, (str, bytes)):
-        raise ValueError(f"{name} must be an (x, y) pair")
-    try:
-        values = tuple(value)
-    except TypeError as exc:
-        raise ValueError(f"{name} must be an (x, y) pair") from exc
-    if len(values) != 2:
-        raise ValueError(f"{name} must be an (x, y) pair")
-    result = tuple(float(pv(item)) for item in values)
-    if not all(isfinite(item) for item in result):
-        raise ValueError(f"{name} must contain finite values")
-    return result
-
-
-def _drawing_xyz(value, name):
-    """Return one finite model-space XYZ pick."""
-
-    if isinstance(value, (str, bytes)):
-        raise ValueError(f"{name} must be an (x, y, z) point")
-    try:
-        values = tuple(value)
-    except TypeError as exc:
-        raise ValueError(f"{name} must be an (x, y, z) point") from exc
-    if len(values) != 3:
-        raise ValueError(f"{name} must be an (x, y, z) point")
-    result = tuple(float(pv(item)) for item in values)
-    if not all(isfinite(item) for item in result):
-        raise ValueError(f"{name} must contain finite values")
-    return result
-
+from .scalars import _pv as pv
 
 @dataclass(frozen=True)
 class DrawingView:
@@ -298,6 +269,40 @@ class ComponentDrawing:
     notes: tuple[DrawingNote, ...] = ()
     dimensions: tuple[DrawingDimension, ...] = ()
 
+
+
+def _drawing_xy(value, name):
+    """Return one finite drawing-paper XY pair."""
+
+    if isinstance(value, (str, bytes)):
+        raise ValueError(f"{name} must be an (x, y) pair")
+    try:
+        values = tuple(value)
+    except TypeError as exc:
+        raise ValueError(f"{name} must be an (x, y) pair") from exc
+    if len(values) != 2:
+        raise ValueError(f"{name} must be an (x, y) pair")
+    result = tuple(float(pv(item)) for item in values)
+    if not all(isfinite(item) for item in result):
+        raise ValueError(f"{name} must contain finite values")
+    return result
+
+
+def _drawing_xyz(value, name):
+    """Return one finite model-space XYZ pick."""
+
+    if isinstance(value, (str, bytes)):
+        raise ValueError(f"{name} must be an (x, y, z) point")
+    try:
+        values = tuple(value)
+    except TypeError as exc:
+        raise ValueError(f"{name} must be an (x, y, z) point") from exc
+    if len(values) != 3:
+        raise ValueError(f"{name} must be an (x, y, z) point")
+    result = tuple(float(pv(item)) for item in values)
+    if not all(isfinite(item) for item in result):
+        raise ValueError(f"{name} must contain finite values")
+    return result
 
 
 __all__ = [

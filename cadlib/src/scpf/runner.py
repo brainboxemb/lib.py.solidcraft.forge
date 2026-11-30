@@ -1,39 +1,23 @@
-"""Execute a trusted SCPF model and compile it through Forge semantic IR.
+"""Orchestrate trusted SCPF source execution through semantic backend compilation.
 
-A script may end with an explicit model call such as Plate(). If the file
-instead defines exactly one public class with build(), that class is used as
-the root model automatically. This lets reusable component source files run
-standalone without a launcher or duplicate model definition.
+Inputs: a trusted model source path plus the selected backend name.
+Outputs: one backend command document after source evaluation and normalize_design().
+Lifecycle: Active orchestration facade; source parsing belongs to source_loader and
+frontend/IR/backend domains retain their own semantics.
 
-Within build() or a final model function, a last geometry expression acts as
-an implicit return. No show() or main() is required.
+A script may end with an explicit model call such as Plate(). If it instead
+defines exactly one public class with build(), that class is the root model.
+Within build() or a final model function, a last geometry expression acts as an
+implicit return; no show() or main() is required.
 """
-import ast
-from dataclasses import dataclass
 from pathlib import Path
 import warnings
 
-from . import core, cadmath
-from .compiler import ModelError
-from .core import Shape
-from .model_objects import (
-    Assembly,
-    DrawingDimension,
-    DrawingNote,
-    DrawingRevision,
-    DrawingView,
-    ModelInstance,
-    Placement,
-)
-from .frontend.sketch import Sketch
-from .frontend.model_factories import (
-    _design_object,
-    _model_factory,
-    _model_function,
-    assembly,
-    component,
-)
-from .source_loader import _model_import_context, _prepare_model_source
+from .frontend.shape import Shape
+from .frontend.model_assembly import Assembly
+from .frontend.model_components import ModelInstance
+from .frontend.model_factories import assembly, component
+from .source_loader import _evaluate_script
 from .backends import get_backend
 from .ir import normalize_design
 
@@ -51,6 +35,54 @@ class ModelParameterWarning(UserWarning):
         input with a leading underscore.
     """
 
+
+def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
+    """Execute a trusted SCPF model source file and return its command document.
+
+    Parameters:
+        path: Path to the trusted Python model source file.
+        backend: Native lowering backend. Model evaluation and Forge IR
+            normalization are backend-independent. "solidcraft" is the stable
+            default; "mitcad" is experimental and intentionally incomplete.
+
+    Use when:
+        Programmatic tooling needs the same model-loading/root-selection and
+        compilation behaviour as the SCPF CLI.
+
+    Limits:
+        The source is executed as trusted Python. A file must either end in an
+        explicit root model call or define exactly one unambiguous public model
+        class with build().
+
+    Example:
+        document = run_script("models/panel/scpf/model.py")
+    """
+    backend_adapter = get_backend(backend)
+    evaluated = _evaluate_script(path)
+    result = evaluated.result
+    name = evaluated.name
+
+    if isinstance(result, Shape):
+        document, dependencies = backend_adapter.compile_design(
+            normalize_design(result),
+            name,
+        )
+    else:
+        document, dependencies = _compile_assembly_result(
+            result,
+            name,
+            backend_adapter,
+        )
+
+    if evaluated.warn_parameters:
+        _warn_missing_model_parameters(
+            evaluated.built.parameters,
+            dependencies,
+            context=name,
+            pv_parameters=evaluated.built.pv_parameters,
+            backend_name=backend_adapter.display_name,
+        )
+    return document
 
 def _warn_missing_model_parameters(
     parameters,
@@ -97,232 +129,13 @@ def _warn_missing_model_parameters(
 
 
 def _compile_assembly_result(value, name, backend_adapter):
-    """Compile one assembly through semantic IR, except presentation-only state."""
+    """Compile one assembly only through persisted semantic design IR."""
     assembly = Assembly((value,)) if isinstance(value, ModelInstance) else value
     if not isinstance(assembly, Assembly):
         raise TypeError("assembly result must contain reusable model instances")
-
-    has_presentation = bool(
-        assembly.drawings
-        or assembly.exploded_views
-        or assembly.exploded_display_set
-    )
-    if has_presentation:
-        if backend_adapter.id != "solidcraft":
-            raise ModelError(
-                f"{backend_adapter.display_name} backend does not support "
-                "Forge assembly presentation state"
-            )
-        # Presentation is the one intentional compatibility exception because
-        # drawings/exploded state is not represented in AssemblyIR yet. The
-        # compatibility facade normalizes/validates the core AssemblyIR first.
-        from .assembly import _compile_assembly_with_dependencies
-        return _compile_assembly_with_dependencies(assembly, name)
 
     return backend_adapter.compile_design(
         normalize_design(value),
         name,
     )
 
-
-def run_script(path: str | Path, *, backend: str = "solidcraft") -> dict:
-    """Execute a trusted SCPF model source file and return its command document.
-
-    Parameters:
-        path: Path to the trusted Python model source file.
-        backend: Native lowering backend. Model evaluation and Forge IR
-            normalization are backend-independent. "solidcraft" is the stable
-            default; "mitcad" is experimental and intentionally incomplete.
-
-    Use when:
-        Programmatic tooling needs the same model-loading/root-selection and
-        compilation behaviour as the SCPF CLI.
-
-    Limits:
-        The source is executed as trusted Python. A file must either end in an
-        explicit root model call or define exactly one unambiguous public model
-        class with build().
-
-    Example:
-        document = run_script("models/panel/scpf/model.py")
-    """
-    backend_adapter = get_backend(backend)
-
-    prepared = _prepare_model_source(path)
-    path = prepared.path
-    syntax = prepared.syntax
-    last = prepared.last
-    name = prepared.name
-    definition = prepared.definition
-    model_classes = prepared.model_classes
-    context = {
-        "__name__": "__scpf_model__",
-        "__file__": str(path.resolve()),
-        "dataclass": dataclass,
-        "Box": core.Box,
-        "Cylinder": core.Cylinder,
-        "Cone": core.Cone,
-        "Hole": core.Hole,
-        "CounterboreHole": core.CounterboreHole,
-        "CountersinkHole": core.CountersinkHole,
-        "ThreadedHole": core.ThreadedHole,
-        "Lip": core.Lip,
-        "SnapFit": core.SnapFit,
-        "Boss": core.Boss,
-        "Rest": core.Rest,
-        "Depth": core.Depth,
-        "Sphere": core.Sphere,
-        "Polygon2D": core.Polygon2D,
-        "Rectangle2D": core.Rectangle2D,
-        "RoundedRectangle2D": core.RoundedRectangle2D,
-        "Circle2D": core.Circle2D,
-        "SlotCenterToCenter2D": core.SlotCenterToCenter2D,
-        "SlotOverall2D": core.SlotOverall2D,
-        "SlotCenterPoint2D": core.SlotCenterPoint2D,
-        "SlotArcThreePoint2D": core.SlotArcThreePoint2D,
-        "SlotArcCenter2D": core.SlotArcCenter2D,
-        "Text2D": core.Text2D,
-        "Edges": core.Edges,
-        "Faces": core.Faces,
-        "Anchor": core.Anchor,
-        "AnchorFrame": core.AnchorFrame,
-        "AnchorTopology": core.AnchorTopology,
-        "Axis": core.Axis,
-        "AxisLine": core.AxisLine,
-        "Shape": core.Shape,
-        "Parameter": core.Parameter,
-        "cadmath": cadmath,
-        "CENTER": core.CENTER,
-        "TOP": core.TOP,
-        "BOTTOM": core.BOTTOM,
-        "LEFT": core.LEFT,
-        "RIGHT": core.RIGHT,
-        "FRONT": core.FRONT,
-        "BACK": core.BACK,
-        "Placement": Placement,
-        "DrawingView": DrawingView,
-        "DrawingNote": DrawingNote,
-        "DrawingRevision": DrawingRevision,
-        "DrawingDimension": DrawingDimension,
-        "up": core.up,
-        "down": core.down,
-        "left": core.left,
-        "right": core.right,
-        "front": core.front,
-        "back": core.back,
-        "half": core.half,
-        "midpoint": core.midpoint,
-        "pv": core.pv,
-        "X": core.X,
-        "Y": core.Y,
-        "Z": core.Z,
-        "Sketch": Sketch,
-        "feature": core.feature,
-        "component": component,
-        "assembly": assembly,
-    }
-    with _model_import_context(path):
-        exec(compile(syntax, str(path), "exec"), context)
-
-        root_object = context.get(name)
-        root_component_class = getattr(
-            root_object, "_scpf_component_class", None
-        )
-        root_assembly_class = getattr(
-            root_object, "_scpf_assembly_class", None
-        )
-        root_is_class = isinstance(root_object, type)
-        root_is_component = root_component_class is not None
-        root_is_assembly = root_assembly_class is not None
-        for class_name in model_classes:
-            if class_name == name:
-                continue
-            model_object = context[class_name]
-            if (
-                getattr(model_object, "_scpf_component_class", None) is not None
-                or getattr(model_object, "_scpf_assembly_class", None) is not None
-            ):
-                continue
-            context[class_name] = _model_factory(model_object)
-
-        if isinstance(definition, ast.FunctionDef):
-            context[name] = _model_function(context[name])
-            result = eval(
-                compile(ast.Expression(body=last.value), str(path), "eval"), context
-            )
-        elif root_is_class or root_is_component:
-            root_has_placement = any(
-                keyword.arg == "placement"
-                for keyword in last.value.keywords
-            )
-            if root_has_placement:
-                raise ModelError(
-                    "root component placement requires the identity-aware "
-                    "occurrence executor; this foundational capability is not "
-                    "qualified yet"
-                )
-            # A reusable @component source remains directly runnable as a
-            # standalone design. Compile its original model class as the root
-            # shape, while imported/nested uses keep the component factory.
-            root_class = (
-                root_object if root_is_class else root_component_class
-            )
-            constructor = ast.Call(
-                func=ast.Name(id="_scpf_design_object", ctx=ast.Load()),
-                args=[ast.Name(id="_scpf_root_class", ctx=ast.Load()), *last.value.args],
-                keywords=last.value.keywords,
-            )
-            context["_scpf_design_object"] = _design_object
-            context["_scpf_root_class"] = root_class
-            ast.fix_missing_locations(constructor)
-            built = eval(
-                compile(ast.Expression(body=constructor), str(path), "eval"),
-                context,
-            )
-            result = built.result
-        elif root_is_assembly:
-            constructor = ast.Call(
-                func=ast.Name(id="_scpf_design_object", ctx=ast.Load()),
-                args=[
-                    ast.Name(id="_scpf_root_assembly_class", ctx=ast.Load()),
-                    *last.value.args,
-                ],
-                keywords=last.value.keywords,
-            )
-            context["_scpf_design_object"] = _design_object
-            context["_scpf_root_assembly_class"] = root_assembly_class
-            ast.fix_missing_locations(constructor)
-            built = eval(
-                compile(ast.Expression(body=constructor), str(path), "eval"),
-                context,
-            )
-            result = built.result
-        else:
-            raise SyntaxError(
-                f"the last call must use a defined function/class or "
-                f"an imported model/component/assembly: {name}"
-            )
-
-    if isinstance(result, Shape):
-        document, dependencies = backend_adapter.compile_design(
-            normalize_design(result),
-            name,
-        )
-    elif isinstance(result, (ModelInstance, Assembly)):
-        document, dependencies = _compile_assembly_result(
-            result,
-            name,
-            backend_adapter,
-        )
-    else:
-        raise TypeError(f"{name}() must produce CAD geometry or an assembly")
-
-    if root_is_class or root_is_component or root_is_assembly:
-        _warn_missing_model_parameters(
-            built.parameters,
-            dependencies,
-            context=name,
-            pv_parameters=built.pv_parameters,
-            backend_name=backend_adapter.display_name,
-        )
-    return document

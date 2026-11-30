@@ -1,26 +1,28 @@
-"""Shared Mitcad lowering helpers."""
+"""Own shared Mitcad semantic-lowering helpers.
+
+Inputs: semantic IR values and Mitcad command parameters.
+Outputs: Mitcad command fragments, logical references and backend errors.
+Lifecycle: Active Mitcad backend support owner.
+"""
 from __future__ import annotations
 
 from math import isfinite
 
 from ...compiler import ModelError, _require_positive
-from ...core import (
+from ...frontend.scalars import (
     Expression,
     Parameter,
-    Shape,
-    _DirectionSelector,
     _dim_add,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
     _pv as pv,
-    _sphere_center_from_anchor,
     command_value,
     number_text,
     parameters_in,
 )
+from ...frontend.shape import Shape
+from ...frontend.selectors import _DirectionSelector
 from ...ir import (
     AxisLineIR,
     BooleanIR,
@@ -34,7 +36,6 @@ from ...ir import (
     FaceBoundaryIR,
     FeatureRefIR,
     FilletIR,
-    LegacyShapeIR,
     ModelIR,
     PlacementIR,
     PlaneIR,

@@ -9,16 +9,18 @@ from dataclasses import is_dataclass
 import json
 import unittest
 
-from scpf import Box, Cone, Cylinder, Parameter, Sphere
+from scpf import Box, Cone, Cylinder, Ellipse2D, Parameter, Sketch, Sphere, Torus
+from scpf.backends.mitcad import compile_ir as compile_mitcad_ir
 from scpf.backends.solidcraft import compile_ir as compile_solidcraft_ir
+from scpf.compiler import ModelError
 from scpf.frontend.scalars import Expression
 from scpf.ir import (
     BoxIR,
     CircleProfileIR,
     ConeIR,
     CylinderIR,
+    EllipseProfileIR,
     ExtrudeIR,
-    LegacyShapeIR,
     ModelIR,
     PlacementIR,
     PlaneIR,
@@ -29,12 +31,12 @@ from scpf.ir import (
     SketchIR,
     SketchSupportIR,
     SphereIR,
+    TorusIR,
     dumps_model_ir,
     loads_model_ir,
     normalize_model,
     serialize_model_ir,
 )
-from scpf.core import Shape
 import scpf.ir.serialization as ir_serialization
 
 from ._support import fixture_text, persisted_model
@@ -46,7 +48,6 @@ class SemanticIRSerializationTests(unittest.TestCase):
             with self.subTest(node_type=node_type):
                 self.assertIsInstance(node_type, type)
                 self.assertTrue(is_dataclass(node_type))
-                self.assertIsNot(node_type, LegacyShapeIR)
 
     def test_persisted_fixtures_round_trip_to_identical_canonical_json(self):
         for fixture in (
@@ -65,6 +66,7 @@ class SemanticIRSerializationTests(unittest.TestCase):
         cases = (
             ("box", Box(12, 10, 8), BoxIR),
             ("sphere", Sphere(6), SphereIR),
+            ("torus", Torus(major=20, minor=5), TorusIR),
             ("cylinder", Cylinder(d=8, h=14), CylinderIR),
             ("cone", Cone(d=10, top_d=4, h=16), ConeIR),
         )
@@ -79,6 +81,31 @@ class SemanticIRSerializationTests(unittest.TestCase):
                     loaded.root.primitive,
                     expected_primitive,
                 )
+
+    def test_persisted_torus_fails_closed_in_unqualified_backend(self):
+        model = loads_model_ir(
+            dumps_model_ir(normalize_model(Torus(major=20, minor=5)))
+        )
+        with self.assertRaisesRegex(
+            ModelError,
+            "does not support placed Forge IR primitive.*TorusIR",
+        ):
+            compile_mitcad_ir(model, "Torus")
+
+    def test_ellipse_profile_round_trips_through_semantic_persistence(self):
+        width = Parameter("ellipse_width", 50)
+        with Sketch(name="Ellipse", plane="XY") as sketch:
+            Ellipse2D(width, 30)
+        model = normalize_model(sketch.extrude(12))
+        canonical = dumps_model_ir(model)
+        loaded = loads_model_ir(canonical)
+
+        self.assertEqual(dumps_model_ir(loaded), canonical)
+        self.assertIsInstance(loaded.root, ExtrudeIR)
+        self.assertIsInstance(
+            loaded.root.sketch.profiles[0],
+            EllipseProfileIR,
+        )
 
     def test_symbolic_expression_persists_typed_scalar_semantics(self):
         size = Parameter("size", 40)
@@ -150,20 +177,7 @@ class SemanticIRSerializationTests(unittest.TestCase):
         ):
             loads_model_ir(json.dumps(unknown))
 
-    def test_legacy_shape_and_text_only_expression_cannot_be_serialized(self):
-        legacy = ModelIR(
-            root=LegacyShapeIR(
-                shape=Shape("legacy_test", ()),
-                source_kind="legacy_test",
-            ),
-            parameters=(),
-        )
-        with self.assertRaisesRegex(
-            SemanticIRSerializationError,
-            "LegacyShapeIR",
-        ):
-            dumps_model_ir(legacy)
-
+    def test_text_only_expression_cannot_be_serialized(self):
         size = Parameter("size", 40)
         text_only = Expression(
             20,

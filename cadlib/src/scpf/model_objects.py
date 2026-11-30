@@ -1,7 +1,8 @@
-"""Compatibility facade for reusable-model authoring objects.
+"""Provide compatibility imports for reusable-model frontend authoring objects.
 
-Implementation ownership lives under :mod:`scpf.frontend`. Existing imports
-from `scpf.model_objects` remain valid and resolve to the same class objects.
+Inputs: canonical model/assembly classes from scpf.frontend owner modules.
+Outputs: stable historical scpf.model_objects names resolving to the same objects.
+Lifecycle: Compatibility facade; implementation ownership remains under scpf.frontend.
 """
 
 from .frontend.model_components import (
@@ -12,11 +13,7 @@ from .frontend.model_components import (
     _ComponentFeatureReference,
     _CORNER_ANCHORS,
     _anchor_local_point,
-    _anchor_origin,
     _anchor_point,
-    _corner_native_x,
-    _corner_normal,
-    _corner_origin_points,
     _custom_anchor,
     _face_offset,
     _next_occurrence_id,

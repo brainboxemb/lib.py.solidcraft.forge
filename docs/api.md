@@ -94,6 +94,7 @@ Direct standard 3D primitives use CENTER as their constructor datum:
 box = Box(80, 50, 10)
 pin = Cylinder(d=8, h=20)
 ball = Sphere(12)
+ring = Torus(major=20, minor=5)
 ```
 
 The public signatures are:
@@ -103,6 +104,10 @@ Box(length, width, thickness, *, anchor=Anchor.CENTER)
 Cylinder(*, d, h, axis=Axis.Z, anchor=Anchor.CENTER)
 Cone(*, d, top_d=0, h, axis=Axis.Z, anchor=Anchor.CENTER)
 Sphere(radius, *, anchor=Anchor.CENTER)
+Torus(*, major, minor, anchor=Anchor.CENTER)
+Tube(*, d, wall, h, axis=Axis.Z, anchor=Anchor.CENTER)
+RectTube(width, depth, wall, h, *, anchor=Anchor.CENTER)
+OvalTube(width, depth, wall, h, *, anchor=Anchor.CENTER)
 ```
 
 `anchor` selects which world-cardinal primitive datum lies at model
@@ -125,16 +130,40 @@ owns:
   radii, Forge supports CENTER and the two axial end anchors only.
 - Sphere maps to native `center`; Forge derives the center from the selected
   tangent/center anchor.
+- Torus maps to native `solid.torus` with major/minor radii and a derived
+  center. The ring is always oriented around world Z, matching the native
+  command; all cardinal anchors resolve against its world bounds.
 
-The same calculation is used in direct and Boolean CSG paths. Do not add a
+`Tube`, `RectTube` and `OvalTube` are convenience constructors, not
+additional native primitive or IR families. `Tube` creates a typed Cylinder
+and opens both axial end faces with one `Shape.shell()`; `RectTube` creates
+a sharp Box and opens BOTTOM/TOP with the same semantic Shell path.
+`OvalTube` authors `Ellipse2D(width, depth)`, extrudes it along Z and opens
+BOTTOM/TOP through the same Shell path. SolidCraft therefore retains editable
+native primitive/Sketch/Extrude/Shell history instead of receiving baked
+geometry.
+
+`Tube.d` is the outer diameter; `RectTube.width/depth` are outer dimensions.
+`OvalTube.width` is the full major X-axis size and must remain at least
+`depth`, the full minor Y-axis size. Its `wall` must remain below the
+ellipse's minimum radius of curvature `depth² / (2 × width)`, which keeps the
+inward constant-distance offset well-defined. OvalTube is a true ellipse, not
+a racetrack/stadium profile. RectTube remains sharp-cornered with no radius
+option in this contract.
+
+The same primitive anchor calculation is used in direct and Boolean CSG paths. Do not add a
 corrective move merely to preserve an old constructor convention.
 
-Dimension-defined sketch profiles Rectangle2D, Circle2D and RoundedRectangle2D
-are already centered by default from change 0018. Polygon2D and Text2D keep
+Dimension-defined sketch profiles Rectangle2D, Ellipse2D, Circle2D and RoundedRectangle2D
+are centered by default from change 0018. Polygon2D and Text2D keep
 authored coordinates/insertion points.
 
 `Box.taper(from_z=..., inset=...)` is anchor-aware: `from_z` is measured
-from the actual Box bottom face regardless of the constructor anchor.
+from the actual Box bottom face regardless of the constructor anchor. Forge
+retains this as typed `TaperIR`; the SolidCraft backend uses a straight
+extrusion through `from_z` followed by native `solid.extrude(taper=...)` for
+the remaining depth. The historical Loft reconstruction is not part of the
+public contract.
 
 This is intentionally a breaking cleanup while Forge remains unstable. Models
 that require an old base/bottom datum must state it explicitly with `anchor=`.
@@ -152,6 +181,29 @@ centered = Cylinder(d=8, h=30, axis=Axis.X).at(body)
 
 `shape.at(target)` means CENTER-to-CENTER for supported direct shapes. It does
 not mean "put this on a face". Use `on()` or `Sketch(on=...)` for that intent.
+
+### `move()` versus `transform()`
+
+`move(x=..., y=..., z=...)` is geometric translation of supported authored
+shape intent. It does not create a separate native Move/Copy history feature.
+Primitive/CSG bodies retain their existing translation semantics; a standalone
+`Sketch.extrude(...)` is translated by moving its typed Sketch world frame
+before normal Sketch + Extrude lowering.
+
+```python
+with Sketch(name="Pad", plane="XY") as pad:
+    Rectangle2D(20, 10)
+
+moved = pad.extrude(5).move(x=10, z=4)
+```
+
+Parameter or Expression offsets remain symbolic. SolidCraft explicit Sketch
+frames accept parameter expressions in their origin, so the resulting Sketch
+follows later parameter edits instead of baking the current Python value.
+
+Use `transform(...)` instead when the Move/Copy operation itself is intended
+to exist as one suppressible native history feature. Forge deliberately keeps
+these two meanings separate.
 
 ### Shared face and edge topology selection
 
@@ -242,12 +294,12 @@ For `Sketch(on=target, parent=Anchor.TOP)`:
 - Forge passes authored profile coordinates directly in that native sketch frame instead of adding a reconstructed face-centre offset;
 - `project_edges=False` is explicit so the result does not depend on a session setting;
 - `anchor=None` means use the profile type's defined default;
-- for Circle2D, Rectangle2D and RoundedRectangle2D that default is CENTER;
+- for Circle2D, Ellipse2D, Rectangle2D and RoundedRectangle2D that default is CENTER;
 - explicit `anchor=CENTER` centres a dimension-defined profile on the sketch origin;
 - a numeric `offset=(u, v)` is reserved for a real design displacement.
 
 Therefore code such as `offset=(-width/2, -depth/2)` used only to emulate
-centering is a smell. Circle2D, Rectangle2D and RoundedRectangle2D use CENTER
+centering is a smell. Circle2D, Ellipse2D, Rectangle2D and RoundedRectangle2D use CENTER
 when anchor is omitted; `offset=(u, v)` is applied afterwards as a real local
 design displacement.
 

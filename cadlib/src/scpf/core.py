@@ -1,4 +1,9 @@
-"""Compatibility facade for Forge frontend authoring implementation domains."""
+"""Provide the stable compatibility facade for frontend authoring domains.
+
+Inputs: canonical objects/functions imported from their frontend owner modules.
+Outputs: historical scpf.core import names pointing at those same implementations.
+Lifecycle: Compatibility facade; it must not regain independent domain behavior.
+"""
 
 from .frontend.scalars import (
     number_text, _NativeExpression, _native_expression, _native_dependencies,
@@ -14,24 +19,16 @@ from .frontend.selectors import (
     _FaceBoundarySelection, _BoundOffset, _AxisRef, _pattern_direction, AxisLine,
     X, Y, Z, CENTER, TOP, BOTTOM, LEFT, RIGHT, FRONT, BACK, UP, DOWN,
 )
-from .frontend.shape import (
-    _shape_center, _pattern_count, _pattern_angle, _circular_pattern_axis,
-    _shape_contains, _feature_pattern_sources, _feature_history_step_count,
-    _FeatureHandle, _FeatureScope, feature, Shape, _shape,
-)
+from .frontend.shape import feature, Shape
 from .frontend.profiles import (
-    Text2D, Rectangle2D, RoundedRectangle2D,
-    _slot_point, _slot_points_equal, _slot_width,
+    Text2D, Rectangle2D, Ellipse2D, RoundedRectangle2D,
     SlotCenterToCenter2D, SlotOverall2D, SlotCenterPoint2D,
     SlotArcThreePoint2D, SlotArcCenter2D, Circle2D, Polygon2D,
 )
 from .frontend.primitives import (
-    _box_corner_from_anchor, _primitive_center_from_anchor,
-    _cylinder_base_from_anchor, _cone_base_from_anchor,
-    _sphere_center_from_anchor, Box, Sphere, Cylinder, Cone,
+    Box, Sphere, Torus, Cylinder, Cone, Tube, RectTube, OvalTube,
 )
 from .frontend.features import (
-    _hole_spec, _validate_hole_direction, _hole_feature,
     Hole, CounterboreHole, CountersinkHole, ThreadedHole,
     Lip, SnapFit, Boss, Rest,
 )

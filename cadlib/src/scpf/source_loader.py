@@ -1,8 +1,8 @@
-"""Trusted model-source parsing and local import isolation.
+"""Own trusted model-source parsing, root selection and local import isolation.
 
-This module owns source-root selection, implicit-return rewriting and the
-temporary import sandbox used while executing one trusted SCPF model file.
-Backend selection and compilation remain owned by scpf.runner.
+Inputs: one trusted SCPF Python source file and its model-local import context.
+Outputs: evaluated root authoring result plus execution metadata for scpf.runner.
+Lifecycle: Active source-loading owner; backend selection and compilation remain runner-owned.
 """
 
 import ast
@@ -10,6 +10,81 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 import sys
+
+from . import cadmath
+from .compiler import ModelError
+from .frontend.features import (
+    Boss,
+    CounterboreHole,
+    CountersinkHole,
+    Hole,
+    Lip,
+    Rest,
+    SnapFit,
+    ThreadedHole,
+)
+from .frontend.primitives import Box, Cone, Cylinder, Sphere, Torus
+from .frontend.profiles import (
+    Circle2D,
+    Polygon2D,
+    Rectangle2D,
+    RoundedRectangle2D,
+    SlotArcCenter2D,
+    SlotArcThreePoint2D,
+    SlotCenterPoint2D,
+    SlotCenterToCenter2D,
+    SlotOverall2D,
+    Text2D,
+)
+from .frontend.scalars import (
+    Parameter,
+    back,
+    down,
+    front,
+    half,
+    left,
+    midpoint,
+    pv,
+    right,
+    up,
+)
+from .frontend.selectors import (
+    Anchor,
+    AnchorFrame,
+    AnchorTopology,
+    Axis,
+    AxisLine,
+    BACK,
+    BOTTOM,
+    CENTER,
+    Depth,
+    Edges,
+    Faces,
+    FRONT,
+    LEFT,
+    RIGHT,
+    TOP,
+    X,
+    Y,
+    Z,
+)
+from .frontend.shape import Shape, feature
+from .frontend.drawings import (
+    DrawingDimension,
+    DrawingNote,
+    DrawingRevision,
+    DrawingView,
+)
+from .frontend.model_assembly import Assembly
+from .frontend.model_components import ModelInstance, Placement
+from .frontend.sketch import Sketch
+from .frontend.model_factories import (
+    _design_object,
+    _model_factory,
+    _model_function,
+    assembly,
+    component,
+)
 
 
 @dataclass(frozen=True)
@@ -198,3 +273,185 @@ def _prepare_model_source(path: str | Path) -> _PreparedModelSource:
         definition=definition,
         model_classes=model_classes,
     )
+
+
+@dataclass(frozen=True)
+class _EvaluatedScript:
+    """Trusted authored result before semantic/backend compilation."""
+
+    name: str
+    result: object
+    built: object | None
+    warn_parameters: bool
+
+
+def _evaluate_script(path: str | Path) -> _EvaluatedScript:
+    """Execute one trusted SCPF source through the normal authoring loader only."""
+    prepared = _prepare_model_source(path)
+    path = prepared.path
+    syntax = prepared.syntax
+    last = prepared.last
+    name = prepared.name
+    definition = prepared.definition
+    model_classes = prepared.model_classes
+    context = {
+        "__name__": "__scpf_model__",
+        "__file__": str(path.resolve()),
+        "dataclass": dataclass,
+        "Box": Box,
+        "Cylinder": Cylinder,
+        "Cone": Cone,
+        "Hole": Hole,
+        "CounterboreHole": CounterboreHole,
+        "CountersinkHole": CountersinkHole,
+        "ThreadedHole": ThreadedHole,
+        "Lip": Lip,
+        "SnapFit": SnapFit,
+        "Boss": Boss,
+        "Rest": Rest,
+        "Depth": Depth,
+        "Sphere": Sphere,
+        "Torus": Torus,
+        "Polygon2D": Polygon2D,
+        "Rectangle2D": Rectangle2D,
+        "RoundedRectangle2D": RoundedRectangle2D,
+        "Circle2D": Circle2D,
+        "SlotCenterToCenter2D": SlotCenterToCenter2D,
+        "SlotOverall2D": SlotOverall2D,
+        "SlotCenterPoint2D": SlotCenterPoint2D,
+        "SlotArcThreePoint2D": SlotArcThreePoint2D,
+        "SlotArcCenter2D": SlotArcCenter2D,
+        "Text2D": Text2D,
+        "Edges": Edges,
+        "Faces": Faces,
+        "Anchor": Anchor,
+        "AnchorFrame": AnchorFrame,
+        "AnchorTopology": AnchorTopology,
+        "Axis": Axis,
+        "AxisLine": AxisLine,
+        "Shape": Shape,
+        "Parameter": Parameter,
+        "cadmath": cadmath,
+        "CENTER": CENTER,
+        "TOP": TOP,
+        "BOTTOM": BOTTOM,
+        "LEFT": LEFT,
+        "RIGHT": RIGHT,
+        "FRONT": FRONT,
+        "BACK": BACK,
+        "Placement": Placement,
+        "DrawingView": DrawingView,
+        "DrawingNote": DrawingNote,
+        "DrawingRevision": DrawingRevision,
+        "DrawingDimension": DrawingDimension,
+        "up": up,
+        "down": down,
+        "left": left,
+        "right": right,
+        "front": front,
+        "back": back,
+        "half": half,
+        "midpoint": midpoint,
+        "pv": pv,
+        "X": X,
+        "Y": Y,
+        "Z": Z,
+        "Sketch": Sketch,
+        "feature": feature,
+        "component": component,
+        "assembly": assembly,
+    }
+    built = None
+    with _model_import_context(path):
+        exec(compile(syntax, str(path), "exec"), context)
+
+        root_object = context.get(name)
+        root_component_class = getattr(
+            root_object, "_scpf_component_class", None
+        )
+        root_assembly_class = getattr(
+            root_object, "_scpf_assembly_class", None
+        )
+        root_is_class = isinstance(root_object, type)
+        root_is_component = root_component_class is not None
+        root_is_assembly = root_assembly_class is not None
+        for class_name in model_classes:
+            if class_name == name:
+                continue
+            model_object = context[class_name]
+            if (
+                getattr(model_object, "_scpf_component_class", None) is not None
+                or getattr(model_object, "_scpf_assembly_class", None) is not None
+            ):
+                continue
+            context[class_name] = _model_factory(model_object)
+
+        if isinstance(definition, ast.FunctionDef):
+            context[name] = _model_function(context[name])
+            result = eval(
+                compile(ast.Expression(body=last.value), str(path), "eval"),
+                context,
+            )
+        elif root_is_class or root_is_component:
+            root_has_placement = any(
+                keyword.arg == "placement"
+                for keyword in last.value.keywords
+            )
+            if root_has_placement:
+                raise ModelError(
+                    "root component placement requires the identity-aware "
+                    "occurrence executor; this foundational capability is not "
+                    "qualified yet"
+                )
+            root_class = (
+                root_object if root_is_class else root_component_class
+            )
+            constructor = ast.Call(
+                func=ast.Name(id="_scpf_design_object", ctx=ast.Load()),
+                args=[
+                    ast.Name(id="_scpf_root_class", ctx=ast.Load()),
+                    *last.value.args,
+                ],
+                keywords=last.value.keywords,
+            )
+            context["_scpf_design_object"] = _design_object
+            context["_scpf_root_class"] = root_class
+            ast.fix_missing_locations(constructor)
+            built = eval(
+                compile(ast.Expression(body=constructor), str(path), "eval"),
+                context,
+            )
+            result = built.result
+        elif root_is_assembly:
+            constructor = ast.Call(
+                func=ast.Name(id="_scpf_design_object", ctx=ast.Load()),
+                args=[
+                    ast.Name(id="_scpf_root_assembly_class", ctx=ast.Load()),
+                    *last.value.args,
+                ],
+                keywords=last.value.keywords,
+            )
+            context["_scpf_design_object"] = _design_object
+            context["_scpf_root_assembly_class"] = root_assembly_class
+            ast.fix_missing_locations(constructor)
+            built = eval(
+                compile(ast.Expression(body=constructor), str(path), "eval"),
+                context,
+            )
+            result = built.result
+        else:
+            raise SyntaxError(
+                f"the last call must use a defined function/class or "
+                f"an imported model/component/assembly: {name}"
+            )
+
+    if not isinstance(result, (Shape, ModelInstance, Assembly)):
+        raise TypeError(f"{name}() must produce CAD geometry or an assembly")
+    return _EvaluatedScript(
+        name=name,
+        result=result,
+        built=built,
+        warn_parameters=root_is_class or root_is_component or root_is_assembly,
+    )
+
+

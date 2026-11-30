@@ -199,20 +199,11 @@
     {
       "kind": "callable",
       "name": "Shape",
-      "summary": "Store Forge geometry and feature operations before SolidCraft executes them.",
+      "summary": "Common immutable base and fluent API for Forge authoring objects.",
       "topic": "geometry",
-      "use_when": "Shape values are normally returned by constructors such as Box(), Cylinder(), Hole() and Sketch.extrude(), then transformed or combined with the supported Shape methods/operators.",
-      "limits": "Shape is only Forge's description of the model. SolidCraft owns the final BRep and feature history; users normally do not instantiate Shape(kind, data) directly.",
-      "parameters": [
-        {
-          "name": "kind",
-          "description": "Forge node type. Public constructors set this; normal model code should not invent kind values."
-        },
-        {
-          "name": "data",
-          "description": "Data stored for that node type. Public constructors and methods build this payload."
-        }
-      ]
+      "use_when": "Shape values are returned by concrete constructors such as Box(), Cylinder(), Hole() and Sketch.extrude(), then transformed or combined with the supported Shape methods/operators.",
+      "limits": "Shape is a base type, not a generic geometry constructor. Do not instantiate Shape directly; use a concrete Forge authoring constructor. SolidCraft owns the final BRep and feature history.",
+      "parameters": []
     },
     {
       "kind": "callable",
@@ -814,6 +805,46 @@
     },
     {
       "kind": "callable",
+      "name": "Shape.move",
+      "summary": "Translate supported geometry without adding a Move history feature.",
+      "topic": "geometry",
+      "use_when": "Shift primitives, supported CSG trees, or a standalone Sketch extrusion as geometric authoring intent. Parameter and Expression offsets remain symbolic.",
+      "limits": "move() is geometric translation, not a suppressible native Move/Copy history feature. Use Shape.transform() for that history intent. Feature-relative fillet, shell and pattern histories remain outside move().",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Translation along world X in mm. Defaults to 0."
+        },
+        {
+          "name": "y",
+          "description": "Translation along world Y in mm. Defaults to 0."
+        },
+        {
+          "name": "z",
+          "description": "Translation along world Z in mm. Defaults to 0."
+        }
+      ]
+    },
+    {
+      "kind": "callable",
+      "name": "Shape.taper",
+      "summary": "Keep a straight lower Box section and taper its side walls inward toward the top.",
+      "topic": "features",
+      "use_when": "Keep a straight lower Box section and taper all four side walls inward toward the top while retaining editable native CAD intent.",
+      "limits": "taper() currently requires a Box. from_z is measured from the Box bottom face independent of its anchor, and inset must remain below half of the shorter footprint dimension.",
+      "parameters": [
+        {
+          "name": "from_z",
+          "description": "Height above the Box bottom face where taper begins, in mm."
+        },
+        {
+          "name": "inset",
+          "description": "Inward offset per side at the Box top face, in mm."
+        }
+      ]
+    },
+    {
+      "kind": "callable",
       "name": "Shape.on",
       "summary": "Place a supported within-component feature on a target face.",
       "topic": "features",
@@ -1219,11 +1250,11 @@
       "summary": "Add and place a supported 2D profile in this Sketch.",
       "topic": "sketches",
       "use_when": "Add a profile explicitly or apply a deliberate sketch-local offset. Dimension-defined profiles default to semantic CENTER. Polygon2D, Text2D and native Slot profiles keep their authored coordinates.",
-      "limits": "Explicit Anchor.CENTER is supported for Circle2D, Rectangle2D and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles define their own sketch-local coordinates; leave anchor=None for those profile types.",
+      "limits": "Explicit Anchor.CENTER is supported for Circle2D, Ellipse2D, Rectangle2D and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles define their own sketch-local coordinates; leave anchor=None for those profile types.",
       "parameters": [
         {
           "name": "profile",
-          "description": "Supported 2D Shape such as Rectangle2D, Circle2D, Polygon2D or a Slot constructor result."
+          "description": "Supported 2D Shape such as Rectangle2D, Ellipse2D, Circle2D, Polygon2D or a Slot constructor result."
         },
         {
           "name": "anchor",
@@ -1378,9 +1409,31 @@
       ]
     },
     {
+      "kind": "callable",
+      "name": "Sketch.revolve",
+      "summary": "Revolve one completed closed Sketch profile around a native axis.",
+      "topic": "sketches",
+      "use_when": "Create native editable revolve history from one completed standalone Sketch profile using a world Axis or a coplanar AxisLine.",
+      "limits": "Requires exactly one closed profile on a standalone, unrotated XY/XZ/YZ Sketch. The axis must lie in the Sketch plane. AxisLine origins may retain Parameter/Expression coordinates and must remain coplanar. Attached/support-face Sketches, topology-selected axes and multiple profiles remain outside the qualified contract. angle must be positive and at most 360 degrees; sym=True splits the sweep across both sides.",
+      "parameters": [
+        {
+          "name": "axis",
+          "description": "Axis.X/Y/Z lying in the Sketch plane, or AxisLine with a coplanar origin/direction. Parameter/Expression coordinates are supported on AxisLine origins."
+        },
+        {
+          "name": "angle",
+          "description": "Positive revolve sweep angle in degrees, up to 360. May be a Parameter so the saved SolidCraft design remains editable. Defaults to 360."
+        },
+        {
+          "name": "sym",
+          "description": "When True, split the sweep equally across both sides of the profile plane. Defaults to False."
+        }
+      ]
+    },
+    {
       "kind": "group",
       "name": "geometry-constructors",
-      "summary": "Direct 3D primitives and 2D profile constructors.",
+      "summary": "Typed 3D shape and 2D profile constructors.",
       "topic": "geometry",
       "members": [
         {
@@ -1392,6 +1445,18 @@
           "summary": "Create a cylindrical solid centred around the origin by default."
         },
         {
+          "name": "Tube",
+          "summary": "Create a straight round hollow section through one native Shell feature."
+        },
+        {
+          "name": "RectTube",
+          "summary": "Create a straight sharp-corner rectangular hollow section through native Shell."
+        },
+        {
+          "name": "OvalTube",
+          "summary": "Create a true elliptical hollow section through native Ellipse, Extrude and Shell."
+        },
+        {
           "name": "Cone",
           "summary": "Create a native cone or tapered cylinder (frustum)."
         },
@@ -1400,8 +1465,16 @@
           "summary": "Create a sphere centred on the origin unless another anchor is given."
         },
         {
+          "name": "Torus",
+          "summary": "Create a native round-section ring around the world Z axis."
+        },
+        {
           "name": "Rectangle2D",
           "summary": "Create a rectangular 2D profile."
+        },
+        {
+          "name": "Ellipse2D",
+          "summary": "Create an axis-aligned native elliptical 2D profile."
         },
         {
           "name": "RoundedRectangle2D",

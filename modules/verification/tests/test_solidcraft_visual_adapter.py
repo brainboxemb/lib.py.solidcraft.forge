@@ -226,7 +226,14 @@ class SolidCraftVisualAdapterTests(unittest.TestCase):
     def test_all_migrated_visual_policies_are_approved_and_supported(self):
         repo = Path(__file__).resolve().parents[3]
         paths = sorted((repo / "models").glob("*/verification/visual*.json"))
-        self.assertEqual(len(paths), 56)
+        self.assertEqual(len(paths), 61)
+        iso_only_standard_policies = {
+            "native-boss",
+            "native-lip",
+            "native-rest",
+            "native-snap-fit",
+            "native-torus",
+        }
         state_policies = {
             ("appearance-color", "visual-color.json"): (("iso",), None, "rgb"),
             ("configuration-position", "visual-front.json"): (("right",), None, "grayscale"),
@@ -244,7 +251,12 @@ class SolidCraftVisualAdapterTests(unittest.TestCase):
             owner = path.parents[1].name
             key = (owner, path.name)
             if path.name == "visual.json":
-                self.assertEqual(tuple(policy["views"]), ("front", "right", "iso"))
+                expected_views = (
+                    ("iso",)
+                    if owner in iso_only_standard_policies
+                    else ("front", "right", "iso")
+                )
+                self.assertEqual(tuple(policy["views"]), expected_views)
                 self.assertTrue(policy["expected_views"])
                 self.assertTrue(policy["expected_boxes"])
                 if owner in {

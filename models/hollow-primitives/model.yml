@@ -1,0 +1,16 @@
+schema: 1
+purpose: [example, verification]
+section: fundamentals
+priority: 45
+title: Hollow Primitives
+tagline: Round, rectangular and true elliptical hollow stock through native Shell history
+description: >
+  Tube and RectTube reuse typed primitive plus semantic Shell history. OvalTube
+  adds a native Ellipse Sketch and Extrude, then uses the same Shell path so
+  its wall remains a true constant-distance offset.
+parameters: Tube Ø30 × 3 wall × 50 mm; RectTube 40 × 20 × 2 wall × 50 mm; OvalTube 50 × 30 × 3 wall × 50 mm
+stages:
+  - Build one bottom-anchored round Tube from Cylinder plus Shell
+  - Build one bottom-anchored RectTube from Box plus Shell
+  - Build one bottom-anchored true elliptical OvalTube from Ellipse, Extrude and Shell
+  - Place the three reusable component occurrences side by side

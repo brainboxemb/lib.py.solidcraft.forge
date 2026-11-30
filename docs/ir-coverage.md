@@ -48,7 +48,7 @@ not effort or backend parity.
 | Placement and transforms | complete | partial | partial | qualified slices | #598 adds TranslationIR for the remaining current-working translated primitive/Boolean CSG body surface; primitive PlacementIR, FeaturePlacementIR and assembly occurrence pose remain their existing semantic layers. No general Shape body-rotation/matrix API is currently exposed. |
 | Reference geometry: planes and axes | complete | partial | partial | qualified slices | #593 confirms the complete current public vocabulary is PlaneIR for principal Sketch planes/origins/offsets and AxisLineIR for principal/fixed-vector/shifted axes. Construction-/edge-/face-/topology-selected axes are not exposed public semantics. |
 | Sketch entities, constraints, dimensions | complete | partial | partial | qualified slices | #560 completes current public Sketch entity/operation semantics by reusing #554 SketchChainIR and adding Text plus Sketch-local rectangular-pattern/mirror source identity; support/consumer composition is tracked separately. |
-| 2D profiles | complete | yes | partial | qualified slices | #534 covers public Circle/Polygon/Rectangle/RoundedRectangle/Slot closed-profile constructors; text/open connected geometry remains in the broader Sketch-entity family. |
+| 2D profiles | complete | yes | partial | qualified slices | Public Circle/Ellipse/Polygon/Rectangle/RoundedRectangle/Slot closed-profile constructors have typed semantic IR; Ellipse is qualified through #60 OvalTube, while text/open connected geometry remains in the broader Sketch-entity family. |
 | Regions/profile membership | complete | yes | partial | qualified slices | #561 covers current public all-profile, exact-region and explicit Sketch-local selector intent; Mitcad support remains backend catch-up. |
 | Extrude | complete | yes | partial | qualified slices | #561 covers current public standalone/attached finite positive/negative/symmetric and through-all cut semantics over typed Sketch graphs/regions; Mitcad support remains partial. |
 | Revolve | complete | yes | partial | qualified slices | #586 reuses the complete Sketch graph for the current working standalone Revolve surface: Circle/Rectangle/RoundedRectangle/Polygon/closed connected profile, symmetric sweep and symbolic AxisLine/angle intent; Slot/Text/pattern remain outside the current Revolve compiler surface and Mitcad remains a qualified subset. |
@@ -62,14 +62,15 @@ not effort or backend parity.
 | Shell | complete | yes | unsupported | no | #532 covers the current public shell operation through ShellIR + cardinal FaceSetIR over typed body history; a legacy base is a dependency boundary, not missing Shell semantics. |
 | Plastic features: Lip, SnapFit, Boss, Rest | complete | yes | unsupported | no | #544 types all current public Lip/SnapFit/Boss/Rest feature meaning plus absolute/anchored placement; unsupported backend/anchor forms remain backend limitations, not missing feature semantics. |
 | Sheet metal | complete | yes | unsupported | no | #554 types the current public sheet rule, base/contour creation, fold, edge flange, hem, path flange and manufacturing perforation history; Mitcad remains a backend gap only. |
-| Assemblies, occurrences, relationships | complete | yes | unsupported | no | #555 types reusable definitions, occurrences/pose/grouping, assembly anchors, definition-level exported feature identity and rigid/planar/revolute/as-built relationships; drawings/exploded presentation and configuration tables remain separate families/layers. |
+| Assemblies, occurrences, relationships | complete | yes | unsupported | no | #555 types reusable definitions, occurrences/pose/grouping, assembly anchors, definition-level exported feature identity and rigid/planar/revolute/as-built relationships; #864 adds typed final-design drawing/exploded presentation on AssemblyIR while configuration remains a separate semantic layer. |
 
 ## Outside the core CAD-IR denominator
 
 | Family | Status | Reason |
 | --- | --- | --- |
-| Drawings and annotations | out-of-scope | Paper/layout/annotation presentation. |
-| Appearance and exploded presentation | out-of-scope | Display/presentation state. |
+| Drawings and annotations | typed presentation layer | Paper/layout/annotation state is persisted in semantic AssemblyIR presentation nodes rather than the core solid-geometry denominator. |
+| Appearance | out-of-scope | Display-only body appearance remains separate from the core CAD-IR denominator. |
+| Exploded presentation | typed presentation layer | Named views, semantic occurrence moves and selected presentation are persisted in AssemblyIR and lowered natively by each supporting backend. |
 | Execution API and diagnostics | out-of-scope | Compiler/runtime interface concerns. |
 
 ## Migration rule

@@ -4,7 +4,7 @@ import unittest
 from scpf import Anchor, Box, Cylinder, Faces, Parameter, Rectangle2D, Sketch, Sphere
 from scpf.ir import (
     BooleanIR,
-    LegacyShapeIR,
+    ExtrudeIR,
     PlacementIR,
     ShellIR,
     TranslationIR,
@@ -68,12 +68,30 @@ class BodyAuthoringIRTests(unittest.TestCase):
         self.assertIsInstance(model.root.body, BooleanIR)
         self.assertNotIsInstance(model.root.body, TranslationIR)
 
-    def test_translation_of_feature_body_remains_explicit_legacy_boundary(self):
+    def test_translation_of_standalone_extrude_is_typed(self):
         with Sketch(name="MovedExtrude", plane="XY") as sketch:
             Rectangle2D(20, 10)
         model = normalize_shape(sketch.extrude(5).move(x=10))
-        self.assertIsInstance(model.root, LegacyShapeIR)
-        self.assertEqual(model.root.source_kind, "translated")
+        self.assertIsInstance(model.root, TranslationIR)
+        self.assertEqual(model.root.offset, (10, 0, 0))
+        self.assertIsInstance(model.root.body, ExtrudeIR)
+        self.assertEqual(model.root.body.operation, "new_body")
+        self.assertIsNone(model.root.body.sketch.support)
+
+    def test_symbolic_move_offset_remains_a_parameter_dependency(self):
+        shift = Parameter("shift", 12)
+        with Sketch(name="ParamMovedExtrude", plane="XY") as sketch:
+            Rectangle2D(20, 10)
+        model = normalize_shape(
+            sketch.extrude(5).move(x=shift).move(y=3)
+        )
+        self.assertIsInstance(model.root, TranslationIR)
+        self.assertEqual(model.root.offset[0], shift)
+        self.assertEqual(model.root.offset[1:], (3, 0))
+        self.assertEqual(
+            [parameter.name for parameter in model.parameters],
+            ["shift"],
+        )
 
 if __name__ == "__main__":
     unittest.main()

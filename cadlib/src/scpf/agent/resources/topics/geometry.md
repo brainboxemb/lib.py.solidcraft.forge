@@ -3,7 +3,7 @@
 Forge's public geometry language describes CAD intent; the backend owns the
 final B-rep.
 
-Common primitives include `Box`, `Cylinder`, `Cone` and `Sphere`.
+Common primitives include `Box`, `Cylinder`, `Cone`, `Sphere` and `Torus`.
 Their exact current signatures come from API lookup.
 
 Coordinate intent should be explicit. Use `Anchor` for primitive/component

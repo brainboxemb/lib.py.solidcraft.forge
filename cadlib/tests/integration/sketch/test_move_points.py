@@ -1,6 +1,13 @@
 import unittest
 
 from scpf import Sketch, compile_model
+from scpf.ir import (
+    ExtrudeIR,
+    SketchMovePointsIR,
+    dumps_model_ir,
+    loads_model_ir,
+    normalize_shape,
+)
 
 
 class SketchMovePointsTests(unittest.TestCase):
@@ -36,7 +43,22 @@ class SketchMovePointsTests(unittest.TestCase):
                 ((lip, lip), target_lip),
             ])
 
-        commands = compile_model(sketch.extrude(12), "Clamp")["commands"]
+        shape = sketch.extrude(12)
+        model = normalize_shape(shape)
+        self.assertIsInstance(model.root, ExtrudeIR)
+        self.assertEqual(len(model.root.sketch.graph.operations), 1)
+        operation = model.root.sketch.graph.operations[0]
+        self.assertIsInstance(operation, SketchMovePointsIR)
+        self.assertEqual(len(operation.moves), 6)
+
+        rendered = dumps_model_ir(model)
+        self.assertEqual(loads_model_ir(rendered), model)
+        self.assertNotIn('"a1"', rendered)
+        self.assertNotIn('"a2"', rendered)
+        self.assertNotIn('"a3"', rendered)
+        self.assertNotIn('"a4"', rendered)
+
+        commands = compile_model(shape, "Clamp")["commands"]
         kinds = [command["command"] for command in commands]
         first_finish = kinds.index("sketch.finish")
         extrude = kinds.index("solid.extrude")

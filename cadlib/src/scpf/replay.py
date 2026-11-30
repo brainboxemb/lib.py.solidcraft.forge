@@ -1,8 +1,8 @@
-"""Replay helpers for SCPF command documents.
+"""Own replay and late binding for backend command documents.
 
-A replay variable stands for a value returned by SolidCraft that a later
-SolidCraft command needs. The replay file keeps the variable symbolic; the
-per-run log records the concrete value returned by SolidCraft.
+Inputs: symbolic replay documents whose logical variables refer to backend-returned values.
+Outputs: phased execution commands and per-run bindings to concrete native identities/values.
+Lifecycle: Active replay owner; it never predicts backend-assigned identity.
 """
 import hashlib
 import json
@@ -135,89 +135,6 @@ def resolve_value(value, variables):
     return value
 
 
-def _validate_binding_spec(spec, *, version, variable, index):
-    if isinstance(spec, str):
-        if not spec:
-            raise ValueError(
-                f"invalid result field for {variable} at command index {index}"
-            )
-        return
-    if not isinstance(spec, dict):
-        raise ValueError(
-            f"invalid result binding for {variable} at command index {index}"
-        )
-    allowed = {
-        "field", "where", "max", "select", "prepend", "boundary_of", "body",
-    }
-    unknown = set(spec) - allowed
-    if unknown:
-        raise ValueError(
-            f"unknown binding selector key(s) for {variable}: "
-            + ", ".join(sorted(unknown))
-        )
-    field = spec.get("field")
-    if not isinstance(field, str) or not field:
-        raise ValueError(
-            f"binding selector for {variable} needs a non-empty field"
-        )
-    where = spec.get("where", {})
-    if not isinstance(where, dict):
-        raise ValueError(
-            f"binding selector where for {variable} must be an object"
-        )
-    prepend = spec.get("prepend")
-    if prepend is not None and (
-        not isinstance(prepend, str) or not _VARIABLE.fullmatch(prepend)
-    ):
-        raise ValueError(
-            f"binding prepend for {variable} must be one replay variable"
-        )
-
-    boundary_of = spec.get("boundary_of")
-    body = spec.get("body")
-    if boundary_of is not None:
-        if (
-            not isinstance(boundary_of, str)
-            or not _VARIABLE.fullmatch(boundary_of)
-        ):
-            raise ValueError(
-                f"binding boundary_of for {variable} must be one replay variable"
-            )
-        if not isinstance(body, str) or not body:
-            raise ValueError(
-                f"binding boundary_of for {variable} needs a body name"
-            )
-        if where or spec.get("max") is not None or spec.get("select") is not None:
-            raise ValueError(
-                f"binding boundary_of for {variable} cannot use record selectors"
-            )
-    else:
-        if body is not None:
-            raise ValueError(
-                f"binding body for {variable} is only valid with boundary_of"
-            )
-        if prepend is not None:
-            if where or spec.get("max") is not None or spec.get("select") is not None:
-                raise ValueError(
-                    f"binding prepend for {variable} cannot use record selectors"
-                )
-        elif not where and spec.get("max") is None and spec.get("select") is None:
-            raise ValueError(
-                f"binding selector for {variable} does not select a result record"
-            )
-    for key in where:
-        if not isinstance(key, str) or not key:
-            raise ValueError(
-                f"binding selector where keys for {variable} must be text"
-            )
-    for key in ("max", "select"):
-        value = spec.get(key)
-        if value is not None and (not isinstance(value, str) or not value):
-            raise ValueError(
-                f"binding selector {key} for {variable} must be text"
-            )
-
-
 def validate_replay_document(document):
     """Validate native command JSON or the versioned SCPF replay extension."""
     if not isinstance(document, dict) or not isinstance(document.get("commands"), list):
@@ -324,6 +241,135 @@ def replay_chunks(commands):
     if current:
         chunks.append(current)
     return chunks
+
+
+def apply_bindings(items, results, variables):
+    """Bind replay variables from one completed native batch."""
+    if not isinstance(results, list) or len(results) != len(items):
+        raise ValueError(
+            "SolidCraft batch did not return one result per replay command"
+        )
+
+    bound_per_command = []
+    for item, result in zip(items, results):
+        bindings = {}
+        for variable, spec in item.get("bind", {}).items():
+            value = _binding_value(
+                result,
+                spec,
+                variables,
+                command=item["command"],
+                variable=variable,
+            )
+            if variable in variables:
+                raise ValueError(
+                    f"replay variable {variable} is already bound"
+                )
+            if isinstance(variables, ReplayBindings):
+                variables.bind(variable, value)
+            else:
+                variables[variable] = value
+            bindings[variable] = value
+        bound_per_command.append(bindings)
+    return bound_per_command
+
+
+def replay_log(document, variables, entries):
+    """Build the diagnostic log for one concrete replay run."""
+    return {
+        "format": "scpf-replay-log",
+        "version": 1,
+        "replay_sha256": replay_hash(document),
+        "variables": (
+            variables.snapshot()
+            if isinstance(variables, ReplayBindings)
+            else dict(variables)
+        ),
+        "commands": entries,
+        "completed": len(entries),
+    }
+
+def _validate_binding_spec(spec, *, version, variable, index):
+    if isinstance(spec, str):
+        if not spec:
+            raise ValueError(
+                f"invalid result field for {variable} at command index {index}"
+            )
+        return
+    if not isinstance(spec, dict):
+        raise ValueError(
+            f"invalid result binding for {variable} at command index {index}"
+        )
+    allowed = {
+        "field", "where", "max", "select", "prepend", "boundary_of", "body",
+    }
+    unknown = set(spec) - allowed
+    if unknown:
+        raise ValueError(
+            f"unknown binding selector key(s) for {variable}: "
+            + ", ".join(sorted(unknown))
+        )
+    field = spec.get("field")
+    if not isinstance(field, str) or not field:
+        raise ValueError(
+            f"binding selector for {variable} needs a non-empty field"
+        )
+    where = spec.get("where", {})
+    if not isinstance(where, dict):
+        raise ValueError(
+            f"binding selector where for {variable} must be an object"
+        )
+    prepend = spec.get("prepend")
+    if prepend is not None and (
+        not isinstance(prepend, str) or not _VARIABLE.fullmatch(prepend)
+    ):
+        raise ValueError(
+            f"binding prepend for {variable} must be one replay variable"
+        )
+
+    boundary_of = spec.get("boundary_of")
+    body = spec.get("body")
+    if boundary_of is not None:
+        if (
+            not isinstance(boundary_of, str)
+            or not _VARIABLE.fullmatch(boundary_of)
+        ):
+            raise ValueError(
+                f"binding boundary_of for {variable} must be one replay variable"
+            )
+        if not isinstance(body, str) or not body:
+            raise ValueError(
+                f"binding boundary_of for {variable} needs a body name"
+            )
+        if where or spec.get("max") is not None or spec.get("select") is not None:
+            raise ValueError(
+                f"binding boundary_of for {variable} cannot use record selectors"
+            )
+    else:
+        if body is not None:
+            raise ValueError(
+                f"binding body for {variable} is only valid with boundary_of"
+            )
+        if prepend is not None:
+            if where or spec.get("max") is not None or spec.get("select") is not None:
+                raise ValueError(
+                    f"binding prepend for {variable} cannot use record selectors"
+                )
+        elif not where and spec.get("max") is None and spec.get("select") is None:
+            raise ValueError(
+                f"binding selector for {variable} does not select a result record"
+            )
+    for key in where:
+        if not isinstance(key, str) or not key:
+            raise ValueError(
+                f"binding selector where keys for {variable} must be text"
+            )
+    for key in ("max", "select"):
+        value = spec.get(key)
+        if value is not None and (not isinstance(value, str) or not value):
+            raise ValueError(
+                f"binding selector {key} for {variable} must be text"
+            )
 
 
 def _selector_value_matches(actual, expected):
@@ -559,49 +605,3 @@ def _binding_value(result, spec, variables, *, command, variable):
         )
     return selected
 
-
-def apply_bindings(items, results, variables):
-    """Bind replay variables from one completed native batch."""
-    if not isinstance(results, list) or len(results) != len(items):
-        raise ValueError(
-            "SolidCraft batch did not return one result per replay command"
-        )
-
-    bound_per_command = []
-    for item, result in zip(items, results):
-        bindings = {}
-        for variable, spec in item.get("bind", {}).items():
-            value = _binding_value(
-                result,
-                spec,
-                variables,
-                command=item["command"],
-                variable=variable,
-            )
-            if variable in variables:
-                raise ValueError(
-                    f"replay variable {variable} is already bound"
-                )
-            if isinstance(variables, ReplayBindings):
-                variables.bind(variable, value)
-            else:
-                variables[variable] = value
-            bindings[variable] = value
-        bound_per_command.append(bindings)
-    return bound_per_command
-
-
-def replay_log(document, variables, entries):
-    """Build the diagnostic log for one concrete replay run."""
-    return {
-        "format": "scpf-replay-log",
-        "version": 1,
-        "replay_sha256": replay_hash(document),
-        "variables": (
-            variables.snapshot()
-            if isinstance(variables, ReplayBindings)
-            else dict(variables)
-        ),
-        "commands": entries,
-        "completed": len(entries),
-    }

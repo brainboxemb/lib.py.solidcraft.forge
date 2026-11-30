@@ -1,6 +1,8 @@
-"""Feature-reference, configuration and configured-design normalization.
+"""Normalize feature references, configurations and configured designs.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: typed frontend configuration metadata and semantic design roots.
+Outputs: ConfigurationIR and ConfiguredDesignIR with semantic feature identity.
+Lifecycle: Active semantic normalizer; backend-native feature ids are out of scope.
 """
 from __future__ import annotations
 
@@ -9,9 +11,9 @@ from ...frontend.modifiers import ChamferShape, FilletShape, ShellShape
 from ...frontend.operations import BooleanShape
 from ...frontend.placement import TranslationShape
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
-from ...frontend.shape import Shape, TypedShape, _legacy_shape_kind
+from ...frontend.shape import Shape
 from ..base import BodyIR
-from ..body import BooleanIR, IRNode, LegacyShapeIR, ShellIR, TranslationIR
+from ..body import BooleanIR, IRNode, ShellIR, TranslationIR
 from ..configuration import (
     ConfiguredDesignIR,
     ConfigurationIR,
@@ -25,7 +27,7 @@ from ..configuration import (
     SuppressionColumnIR,
 )
 from ..features import CircularPatternIR, HoleIR, PlasticFeatureIR, RectangularPatternIR
-from ..operations import ChamferIR, FilletIR, RevolveIR
+from ..operations import ChamferIR, ExtrudeIR, FilletIR, RevolveIR
 from .body import _normalize_node
 from .values import _parameter_ir
 
@@ -44,7 +46,11 @@ def resolve_feature_ref(root: IRNode, reference: FeatureRefIR) -> IRNode:
         if isinstance(node, BooleanIR) and segment in {"target", "tool"}:
             node = getattr(node, segment)
             continue
-        if isinstance(node, (HoleIR, PlasticFeatureIR)) and segment == "target":
+        if isinstance(node, (HoleIR, PlasticFeatureIR, ExtrudeIR)) and segment == "target":
+            if node.target is None:
+                raise ValueError(
+                    "FeatureRefIR target segment requires an attached feature target"
+                )
             node = node.target
             continue
         if isinstance(node, (ChamferIR, FilletIR, ShellIR)) and segment == "base":
@@ -70,6 +76,58 @@ def resolve_feature_ref(root: IRNode, reference: FeatureRefIR) -> IRNode:
     return node
 
 
+def normalize_configured_design(
+    design,
+) -> ModelIR | ConfiguredDesignIR:
+    """Normalize v0.26 final-model configuration over Shape or Assembly."""
+    from ...frontend.configuration import _Configuration
+    from ...frontend.model_assembly import Assembly
+    from ...frontend.model_components import ModelInstance
+
+    configured = getattr(design, "_configuration", None)
+    if not isinstance(configured, _Configuration):
+        raise TypeError(
+            "configured Forge IR normalization requires final-model configuration"
+        )
+
+    if isinstance(design, Shape):
+        root = _normalize_node(design)
+        configuration = _normalize_configuration(
+            configured,
+            lambda feature: _configuration_feature_ref(
+                design,
+                feature,
+                root,
+            ),
+        )
+        return ModelIR(
+            root=root,
+            parameters=_parameter_ir(design),
+            configuration=configuration,
+            named_features=_named_feature_ir(design, root),
+        )
+
+    if isinstance(design, (ModelInstance, Assembly)):
+        from ...assembly_ir import normalize_assembly
+
+        assembly_ir = normalize_assembly(design)
+        configuration = _normalize_configuration(
+            configured,
+            lambda feature: _assembly_configuration_feature_ref(
+                design,
+                assembly_ir,
+                feature,
+            ),
+        )
+        return ConfiguredDesignIR(
+            design=assembly_ir,
+            configuration=configuration,
+        )
+
+    raise TypeError(
+        "configured design target is outside current public semantics"
+    )
+
 def _pattern_authored_feature_ref(
     design: Shape,
     root: BodyIR,
@@ -88,37 +146,15 @@ def _pattern_authored_feature_ref(
             feature,
             path=path,
         )
-    if _legacy_shape_kind(design, "exported_feature", "named_feature"):
-        return _pattern_authored_feature_ref(
-            design.data[0],
-            root,
-            feature,
-            path=path,
-        )
-
-    if isinstance(root, (HoleIR, PlasticFeatureIR, BooleanIR)):
+    if isinstance(root, (HoleIR, PlasticFeatureIR, ExtrudeIR, BooleanIR)):
         if isinstance(design, BooleanShape):
             target_shape, tool_shape = design.target, design.tool
-        elif _legacy_shape_kind(
-            design,
-            "union",
-            "difference",
-            "intersection",
-        ):
-            target_shape, tool_shape = design.data
         else:
             target_shape = tool_shape = None
 
         if target_shape is not None:
-            while (
-                isinstance(tool_shape, ExportedFeatureShape)
-                or _legacy_shape_kind(tool_shape, "exported_feature")
-            ):
-                tool_shape = (
-                    tool_shape.source
-                    if isinstance(tool_shape, ExportedFeatureShape)
-                    else tool_shape.data[0]
-                )
+            while isinstance(tool_shape, ExportedFeatureShape):
+                tool_shape = tool_shape.source
             if feature is tool_shape:
                 return FeatureRefIR(path=path)
             target = root.target
@@ -134,8 +170,6 @@ def _pattern_authored_feature_ref(
     if isinstance(root, (ChamferIR, FilletIR, ShellIR)):
         if isinstance(design, (ChamferShape, FilletShape, ShellShape)):
             base_shape = design.source
-        elif _legacy_shape_kind(design, "chamfer", "fillet", "shell"):
-            base_shape = design.data[0]
         else:
             base_shape = None
         if base_shape is not None:
@@ -149,8 +183,6 @@ def _pattern_authored_feature_ref(
     if isinstance(root, RevolveIR) and root.operation == "cut":
         if isinstance(design, BooleanShape) and design.operation == "cut":
             target_shape, tool_shape = design.target, design.tool
-        elif _legacy_shape_kind(design, "difference"):
-            target_shape, tool_shape = design.data
         else:
             target_shape = tool_shape = None
         if target_shape is not None:
@@ -168,12 +200,6 @@ def _pattern_authored_feature_ref(
     if isinstance(root, (RectangularPatternIR, CircularPatternIR)):
         if isinstance(design, (RectangularPatternShape, CircularPatternShape)):
             original = design.source
-        elif _legacy_shape_kind(
-            design,
-            "rectangular_pattern",
-            "circular_pattern",
-        ):
-            original = design.data[0]
         else:
             original = None
         if original is not None:
@@ -204,23 +230,8 @@ def _boolean_authored_feature_ref(
             feature,
             path=path,
         )
-    if _legacy_shape_kind(design, "exported_feature", "named_feature"):
-        return _boolean_authored_feature_ref(
-            design.data[0],
-            root,
-            feature,
-            path=path,
-        )
-
     if isinstance(design, BooleanShape):
         target_shape, tool_shape = design.target, design.tool
-    elif _legacy_shape_kind(
-        design,
-        "union",
-        "difference",
-        "intersection",
-    ):
-        target_shape, tool_shape = design.data
     else:
         return None
 
@@ -263,8 +274,6 @@ def _configuration_feature_ref(
     if isinstance(root, TranslationIR):
         if isinstance(design, TranslationShape):
             child = design.source
-        elif _legacy_shape_kind(design, "translated"):
-            child = design.data[0]
         else:
             child = None
         if child is not None:
@@ -282,8 +291,6 @@ def _configuration_feature_ref(
     if isinstance(root, RevolveIR) and root.operation == "cut":
         if isinstance(design, BooleanShape) and design.operation == "cut":
             authored_tool = design.tool
-        elif _legacy_shape_kind(design, "difference"):
-            authored_tool = design.data[1]
         else:
             authored_tool = None
         if authored_tool is not None:
@@ -382,7 +389,8 @@ def _normalize_configuration(configured, feature_resolver) -> ConfigurationIR:
 
 def _authored_assembly(value):
     """Return one authored Assembly without importing backend assembly lowering."""
-    from ...model_objects import Assembly, ModelInstance
+    from ...frontend.model_assembly import Assembly
+    from ...frontend.model_components import ModelInstance
 
     if isinstance(value, ModelInstance):
         return Assembly((value,))
@@ -400,7 +408,7 @@ def _assembly_configuration_feature_ref(
 ):
     """Resolve assembly suppression identity to semantic definition identity."""
     from ...assembly_ir import ComponentFeatureRefIR
-    from ...model_objects import _ComponentFeatureReference
+    from ...frontend.model_components import _ComponentFeatureReference
 
     assembly = _authored_assembly(authored_design)
     definition_ids = {}
@@ -482,7 +490,7 @@ def _named_feature_ir(design: Shape, root: IRNode) -> tuple[NamedFeatureIR, ...]
                     )
                 )
 
-            if isinstance(value, TypedShape):
+            if isinstance(value, Shape):
                 for attribute, item in vars(value).items():
                     if attribute in {
                         "kind",
@@ -495,24 +503,6 @@ def _named_feature_ir(design: Shape, root: IRNode) -> tuple[NamedFeatureIR, ...]
                     visit(item)
                 return
 
-            if _legacy_shape_kind(value, "named_feature"):
-                source, legacy_name, legacy_suppressed = value.data
-                reference = _configuration_feature_ref(
-                    design,
-                    value,
-                    root,
-                )
-                found.append(
-                    NamedFeatureIR(
-                        name=legacy_name,
-                        feature=reference,
-                        suppressed=legacy_suppressed,
-                    )
-                )
-                visit(source)
-                return
-
-            visit(value.data)
             return
 
         if isinstance(value, dict):
@@ -527,58 +517,3 @@ def _named_feature_ir(design: Shape, root: IRNode) -> tuple[NamedFeatureIR, ...]
     visit(design)
     return tuple(found)
 
-
-def normalize_configured_design(
-    design,
-) -> ModelIR | ConfiguredDesignIR:
-    """Normalize v0.26 final-model configuration over Shape or Assembly."""
-    from ...frontend.configuration import _Configuration
-    from ...model_objects import Assembly, ModelInstance
-
-    configured = getattr(design, "_configuration", None)
-    if not isinstance(configured, _Configuration):
-        raise TypeError(
-            "configured Forge IR normalization requires final-model configuration"
-        )
-
-    if isinstance(design, Shape):
-        root = _normalize_node(design)
-        if isinstance(root, LegacyShapeIR):
-            raise ValueError(
-                "configured design is outside the qualified portable IR slice"
-            )
-        configuration = _normalize_configuration(
-            configured,
-            lambda feature: _configuration_feature_ref(
-                design,
-                feature,
-                root,
-            ),
-        )
-        return ModelIR(
-            root=root,
-            parameters=_parameter_ir(design),
-            configuration=configuration,
-            named_features=_named_feature_ir(design, root),
-        )
-
-    if isinstance(design, (ModelInstance, Assembly)):
-        from ...assembly_ir import normalize_assembly
-
-        assembly_ir = normalize_assembly(design)
-        configuration = _normalize_configuration(
-            configured,
-            lambda feature: _assembly_configuration_feature_ref(
-                design,
-                assembly_ir,
-                feature,
-            ),
-        )
-        return ConfiguredDesignIR(
-            design=assembly_ir,
-            configuration=configuration,
-        )
-
-    raise TypeError(
-        "configured design target is outside current public semantics"
-    )

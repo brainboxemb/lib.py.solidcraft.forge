@@ -1,13 +1,17 @@
-"""Hole, plastic feature, pattern and shell normalization.
+"""Normalize typed frontend feature history into semantic feature IR.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: Hole/plastic/pattern/shell frontend objects and normalized body history.
+Outputs: backend-neutral feature, pattern and modifier semantic nodes.
+Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 
 from math import isfinite
 
-from ...core import Depth, Faces, _BoundOffset, _hole_spec, _pv as pv, parameters_in
+from ...frontend.scalars import _pv as pv, parameters_in
+from ...frontend.selectors import Depth, Faces, _BoundOffset
 from ...frontend.features import (
+    _hole_spec,
     BossFeatureShape,
     HoleFeatureShape,
     LipFeatureShape,
@@ -16,11 +20,12 @@ from ...frontend.features import (
 )
 from ...frontend.history import ExportedFeatureShape
 from ...frontend.modifiers import ShellShape
+from ...frontend.primitives import CylinderPrimitive
 from ...frontend.placement import AnchoredFeatureShape, PlacedShape
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
-from ...frontend.shape import Shape, _legacy_shape_kind
-from ..base import BodyIR, BoundOffsetIR, FeaturePlacementIR
-from ..body import IRNode, LegacyShapeIR, ShellIR
+from ...frontend.shape import Shape
+from ..base import BodyIR, BoundOffsetIR, CylinderIR, FeaturePlacementIR
+from ..body import IRNode, ShellIR
 from ..features import (
     BossFeatureIR,
     CircularPatternIR,
@@ -32,7 +37,7 @@ from ..features import (
     RestFeatureIR,
     SnapFitFeatureIR,
 )
-from ..operations import AxisLineIR, FaceSetIR
+from ..operations import AnchoredCylinderIR, AxisLineIR, FaceSetIR
 from .body import _normalize_node
 from .configuration import _pattern_authored_feature_ref, resolve_feature_ref
 
@@ -56,8 +61,6 @@ def _anchored_feature_placement(
         parent_anchor = tool_shape.parent_anchor
         child_anchor = tool_shape.child_anchor
         offset = tool_shape.offset
-    elif _legacy_shape_kind(tool_shape, "anchored"):
-        child, authored_target, parent_anchor, child_anchor, offset = tool_shape.data
     else:
         return None
     if authored_target is not target_shape and authored_target != target_shape:
@@ -83,8 +86,6 @@ def _absolute_feature_placement(
     if isinstance(tool_shape, PlacedShape):
         feature = tool_shape.source
         x, y, z = tool_shape.point
-    elif _legacy_shape_kind(tool_shape, "placed3d"):
-        feature, x, y, z = tool_shape.data
     else:
         return None
     if not isinstance(feature, Shape):
@@ -104,10 +105,7 @@ def _hole_ir_from_feature(
     feature: Shape,
     placement: FeaturePlacementIR,
 ) -> HoleIR | None:
-    if not (
-        isinstance(feature, HoleFeatureShape)
-        or _legacy_shape_kind(feature, "hole")
-    ):
+    if not isinstance(feature, HoleFeatureShape):
         return None
     spec = _hole_spec(feature)
     direction = spec["direction"]
@@ -115,8 +113,14 @@ def _hole_ir_from_feature(
         if (
             not isinstance(direction, (tuple, list))
             or len(direction) != 3
-            or any(parameters_in(value) for value in direction)
         ):
+            return None
+        if any(parameters_in(value) for value in direction):
+            if isinstance(feature, HoleFeatureShape):
+                raise ValueError(
+                    "Hole direction currently requires one fixed XYZ vector; "
+                    "Parameter/Expression direction components are unsupported"
+                )
             return None
         try:
             semantic_direction = tuple(float(pv(value)) for value in direction)
@@ -170,6 +174,40 @@ def _hole_ir_from_feature(
         return None
 
 
+def _portable_anchored_cylinder(
+    target: IRNode,
+    target_shape: Shape,
+    tool_shape: Shape,
+    operation: str,
+) -> AnchoredCylinderIR | None:
+    """Normalize the qualified Cylinder.attach(...)+/- target CSG slice."""
+    if not isinstance(target, BodyIR) or operation not in {"join", "cut"}:
+        return None
+    anchored = _anchored_feature_placement(tool_shape, target_shape)
+    if anchored is None:
+        return None
+    child, placement = anchored
+    if isinstance(child, CylinderPrimitive):
+        cylinder = CylinderIR(
+            height=child.height,
+            diameter=child.diameter,
+            axis=child.axis.value,
+        )
+    else:
+        return None
+    if cylinder.axis != "Z":
+        return None
+    try:
+        return AnchoredCylinderIR(
+            target=target,
+            cylinder=cylinder,
+            placement=placement,
+            operation=operation,
+        )
+    except ValueError:
+        return None
+
+
 def _portable_hole(
     target: IRNode,
     target_shape: Shape,
@@ -179,14 +217,8 @@ def _portable_hole(
     if not isinstance(target, BodyIR):
         return None
 
-    while (
-        isinstance(tool_shape, ExportedFeatureShape)
-        or _legacy_shape_kind(tool_shape, "exported_feature")
-    ):
-        if isinstance(tool_shape, ExportedFeatureShape):
-            tool_shape = tool_shape.source
-        else:
-            tool_shape, _name = tool_shape.data
+    while isinstance(tool_shape, ExportedFeatureShape):
+        tool_shape = tool_shape.source
 
     absolute = _absolute_feature_placement(tool_shape)
     if absolute is not None:
@@ -197,15 +229,12 @@ def _portable_hole(
     if anchored is None:
         return None
     feature, placement = anchored
-    if not (
-        isinstance(feature, HoleFeatureShape)
-        or _legacy_shape_kind(feature, "hole")
-    ):
+    if not isinstance(feature, HoleFeatureShape):
         return None
 
     # Placement semantics are backend-neutral. Backend support for a
     # particular anchor/variant is checked during lowering, not by forcing
-    # valid authored Hole intent back through LegacyShapeIR.
+    # valid authored Hole intent outside semantic IR.
     return _hole_ir_from_feature(target, feature, placement)
 
 
@@ -234,9 +263,6 @@ def _plastic_feature_spec_ir(feature: Shape) -> PlasticFeatureSpecIR | None:
     try:
         if isinstance(feature, LipFeatureShape):
             return LipFeatureIR(width=feature.width, height=feature.height)
-        if _legacy_shape_kind(feature, "lip"):
-            width, height = feature.data
-            return LipFeatureIR(width=width, height=height)
 
         if isinstance(feature, SnapFitFeatureShape):
             length = feature.length
@@ -246,16 +272,6 @@ def _plastic_feature_spec_ir(feature: Shape) -> PlasticFeatureSpecIR | None:
             catch_length = feature.catch_length
             hook = feature.hook
             direction = feature.direction
-        elif _legacy_shape_kind(feature, "snap_fit"):
-            (
-                length,
-                thickness,
-                width,
-                catch_depth,
-                catch_length,
-                hook,
-                direction,
-            ) = feature.data
         else:
             length = None
         if length is not None:
@@ -280,8 +296,6 @@ def _plastic_feature_spec_ir(feature: Shape) -> PlasticFeatureSpecIR | None:
             height = feature.height
             hole_diameter = feature.hole_diameter
             direction = feature.direction
-        elif _legacy_shape_kind(feature, "boss"):
-            diameter, height, hole_diameter, direction = feature.data
         else:
             diameter = None
         if diameter is not None:
@@ -301,8 +315,6 @@ def _plastic_feature_spec_ir(feature: Shape) -> PlasticFeatureSpecIR | None:
             length = feature.length
             along = feature.along
             direction = feature.direction
-        elif _legacy_shape_kind(feature, "rest"):
-            width, height, length, along, direction = feature.data
         else:
             return None
         along_ir = _fixed_vector_from_shape(along)
@@ -331,14 +343,8 @@ def _portable_plastic_feature(
     if not isinstance(target, BodyIR):
         return None
 
-    while (
-        isinstance(tool_shape, ExportedFeatureShape)
-        or _legacy_shape_kind(tool_shape, "exported_feature")
-    ):
-        if isinstance(tool_shape, ExportedFeatureShape):
-            tool_shape = tool_shape.source
-        else:
-            tool_shape, _name = tool_shape.data
+    while isinstance(tool_shape, ExportedFeatureShape):
+        tool_shape = tool_shape.source
 
     placed = _absolute_feature_placement(tool_shape)
     if placed is None:
@@ -404,22 +410,6 @@ def _portable_pattern(shape: Shape) -> BodyIR | None:
         reversed1 = shape.reversed1
         reversed2 = shape.reversed2
         pattern_kind = "rectangular"
-    elif _legacy_shape_kind(shape, "rectangular_pattern"):
-        (
-            original,
-            sources,
-            direction1,
-            count1,
-            spacing1,
-            direction2,
-            count2,
-            spacing2,
-            alignment1,
-            alignment2,
-            reversed1,
-            reversed2,
-        ) = shape.data
-        pattern_kind = "rectangular"
     elif isinstance(shape, CircularPatternShape):
         original = shape.source
         sources = shape.features
@@ -428,17 +418,6 @@ def _portable_pattern(shape: Shape) -> BodyIR | None:
         angle = shape.angle
         alignment = shape.alignment
         reversed = shape.reversed
-        pattern_kind = "circular"
-    elif _legacy_shape_kind(shape, "circular_pattern"):
-        (
-            original,
-            sources,
-            axis_spec,
-            count,
-            angle,
-            alignment,
-            reversed,
-        ) = shape.data
         pattern_kind = "circular"
     else:
         return None
@@ -500,8 +479,6 @@ def _portable_shell(shape: Shape) -> ShellIR | None:
         base_shape = shape.source
         thickness = shape.thickness
         faces = shape.open_faces
-    elif _legacy_shape_kind(shape, "shell") and len(shape.data) == 3:
-        base_shape, thickness, faces = shape.data
     else:
         return None
     base = _normalize_node(base_shape)

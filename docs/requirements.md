@@ -69,6 +69,10 @@ docstrings and executable tests.
    `SheetBodyIR`. General `BodyIR` features may consume a sheet body where
    their own semantics allow it, but an ordinary solid is never reinterpreted
    as existing sheet material.
+10. When a released backend exposes a stable native feature that directly
+    represents a Forge semantic operation, lowering should use that native
+    feature rather than reconstruct equivalent geometry from unrelated feature
+    history. Any exception requires an explicit qualified backend limitation.
 
 ## Verification
 
@@ -104,3 +108,8 @@ docstrings and executable tests.
    contracts belong with their owning capability rather than in `docs/`.
 5. New user documentation should use the Hugo/Markdown direction; do not extend
    the parked legacy HTML Guide format.
+6. Code-owned implementation provenance must remain machine-verifiable:
+   public API -> semantic IR -> backend links are extracted statically from
+   implementation metadata, and backend-native command claims are validated
+   against the canonical reference selected by the repository's tested backend
+   version. Do not copy backend version/SHA provenance into every lowering.

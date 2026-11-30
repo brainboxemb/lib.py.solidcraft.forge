@@ -1,104 +1,26 @@
-"""Public primitive authoring constructors and typed primitive objects."""
+"""Own public primitive constructors and typed primitive domain objects.
 
-from dataclasses import FrozenInstanceError
+Inputs: dimensions, axes, anchors and symbolic scalar authoring values.
+Outputs: immutable primitive objects plus hollow-shape convenience history.
+Lifecycle: Active frontend owner; primitive placement math must stay typed and backend-neutral.
+"""
 
-from .selectors import Anchor, Axis, _direction_selector
-from .scalars import _dim_add, half
-from .shape import Shape, TypedShape, feature
+from math import isfinite
 
-
-def _box_corner_from_anchor(length, width, height, point, anchor):
-    """Return a Box minimum corner when one box anchor is placed at point."""
-    vector = _direction_selector(anchor).vector
-    dimensions = (length, width, height)
-    corner = []
-    for coordinate, dimension, side in zip(point, dimensions, vector):
-        if side < 0:
-            corner.append(coordinate)
-        elif side > 0:
-            corner.append(_dim_add(coordinate, -dimension))
-        else:
-            corner.append(_dim_add(coordinate, -half(dimension)))
-    return tuple(corner)
+from ..bounds import _AxisAlignedBounds
+from .scalars import _pv, half
+from .selectors import Anchor, Axis, Faces, _direction_selector
+from .shape import Shape
 
 
-def _primitive_center_from_anchor(extents, point, anchor):
-    """Resolve a primitive center from an anchor on its world XYZ bounds."""
-    vector = _direction_selector(anchor).vector
-    return tuple(
-        _dim_add(
-            coordinate,
-            half(extent) if side < 0 else -half(extent) if side > 0 else 0,
-        )
-        for coordinate, extent, side in zip(point, extents, vector)
-    )
-
-
-def _cylinder_base_from_anchor(height, diameter, axis, point, anchor):
-    """Resolve a cylinder axial base point from one world-space anchor."""
-    extents = {
-        "X": (height, diameter, diameter),
-        "Y": (diameter, height, diameter),
-        "Z": (diameter, diameter, height),
-    }[axis]
-    center = _primitive_center_from_anchor(extents, point, anchor)
-    selector = _direction_selector(anchor)
-    index = {"X": 0, "Y": 1, "Z": 2}[axis]
-    base = list(center)
-    axial_side = selector.vector[index]
-    if axial_side < 0:
-        base[index] = point[index]
-    elif axial_side > 0:
-        base[index] = _dim_add(point[index], -height)
-    else:
-        base[index] = _dim_add(point[index], -half(height))
-    return tuple(base)
-
-
-def _cone_base_from_anchor(height, axis, point, anchor):
-    """Resolve a cone/frustum base point from an unambiguous axial anchor."""
-    selector = _direction_selector(anchor)
-    index = {"X": 0, "Y": 1, "Z": 2}[axis]
-    if any(side != 0 for i, side in enumerate(selector.vector) if i != index):
-        raise ValueError(
-            "Cone anchor must be CENTER or an axial end for the selected axis"
-        )
-    base = list(point)
-    axial_side = selector.vector[index]
-    if axial_side > 0:
-        base[index] = _dim_add(base[index], -height)
-    elif axial_side == 0:
-        base[index] = _dim_add(base[index], -half(height))
-    return tuple(base)
-
-
-def _sphere_center_from_anchor(radius, point, anchor):
-    """Resolve a sphere center from one tangent/center anchor."""
-    vector = _direction_selector(anchor).vector
-    return tuple(
-        _dim_add(
-            coordinate,
-            radius if side < 0 else -radius if side > 0 else 0,
-        )
-        for coordinate, side in zip(point, vector)
-    )
-
-
-class Primitive(TypedShape):
-    """Typed reusable primitive Shape.
-
-    Named attributes and primitive methods are the frontend semantic contract.
-    Shape.kind/data remain a compatibility snapshot for legacy compiler paths.
-    """
-
-    def __setattr__(self, name, value):
-        raise FrozenInstanceError(f"cannot assign to field {name!r}")
+class Primitive(Shape):
+    """Typed reusable primitive Shape with backend-neutral bounds behavior."""
 
     def _alignment_center(self):
         return self._center_at((0, 0, 0))
 
     def _center_at(self, point):
-        raise NotImplementedError
+        return self._bounds.center_at(point, self.anchor.vector)
 
     def _with_anchor(self, anchor):
         raise NotImplementedError
@@ -113,24 +35,16 @@ class BoxPrimitive(Primitive):
         object.__setattr__(self, "length", length)
         object.__setattr__(self, "width", width)
         object.__setattr__(self, "thickness", thickness)
-        object.__setattr__(self, "anchor", selector)
-        super().__init__("box", (length, width, thickness, selector))
-
-    def _center_at(self, point):
-        return _primitive_center_from_anchor(
-            (self.length, self.width, self.thickness),
-            point,
-            self.anchor,
+        object.__setattr__(
+            self,
+            "_bounds",
+            _AxisAlignedBounds.box(length, width, thickness),
         )
+        object.__setattr__(self, "anchor", selector)
+        super().__init__()
 
     def _corner_at(self, point):
-        return _box_corner_from_anchor(
-            self.length,
-            self.width,
-            self.thickness,
-            point,
-            self.anchor,
-        )
+        return self._bounds.minimum_corner_at(point, self.anchor.vector)
 
     def _with_anchor(self, anchor):
         return BoxPrimitive(self.length, self.width, self.thickness, anchor)
@@ -145,14 +59,40 @@ class SpherePrimitive(Primitive):
     def __init__(self, radius, anchor):
         selector = _direction_selector(anchor)
         object.__setattr__(self, "radius", radius)
+        object.__setattr__(self, "_bounds", _AxisAlignedBounds.sphere(radius))
         object.__setattr__(self, "anchor", selector)
-        super().__init__("sphere", (radius, selector))
-
-    def _center_at(self, point):
-        return _sphere_center_from_anchor(self.radius, point, self.anchor)
+        super().__init__()
 
     def _with_anchor(self, anchor):
         return SpherePrimitive(self.radius, anchor)
+
+    def _place_at_coordinates(self, x, y, z, anchor):
+        placed = self._with_anchor(anchor)
+        from .placement import TranslationShape
+        return TranslationShape(placed, (x, y, z))
+
+
+class TorusPrimitive(Primitive):
+    """Typed Z-axis torus with world-cardinal anchor bounds."""
+
+    def __init__(self, *, major_radius, minor_radius, anchor):
+        selector = _direction_selector(anchor)
+        object.__setattr__(self, "major_radius", major_radius)
+        object.__setattr__(self, "minor_radius", minor_radius)
+        object.__setattr__(
+            self,
+            "_bounds",
+            _AxisAlignedBounds.torus(major_radius, minor_radius),
+        )
+        object.__setattr__(self, "anchor", selector)
+        super().__init__()
+
+    def _with_anchor(self, anchor):
+        return TorusPrimitive(
+            major_radius=self.major_radius,
+            minor_radius=self.minor_radius,
+            anchor=anchor,
+        )
 
     def _place_at_coordinates(self, x, y, z, anchor):
         placed = self._with_anchor(anchor)
@@ -172,27 +112,19 @@ class CylinderPrimitive(Primitive):
         object.__setattr__(self, "diameter", diameter)
         object.__setattr__(self, "height", height)
         object.__setattr__(self, "axis", axis)
-        object.__setattr__(self, "anchor", selector)
-        super().__init__(
-            "cylinder",
-            (height, diameter, axis.value, selector),
+        object.__setattr__(
+            self,
+            "_bounds",
+            _AxisAlignedBounds.cylinder(height, diameter, axis.value),
         )
-
-    def _center_at(self, point):
-        extents = {
-            Axis.X: (self.height, self.diameter, self.diameter),
-            Axis.Y: (self.diameter, self.height, self.diameter),
-            Axis.Z: (self.diameter, self.diameter, self.height),
-        }[self.axis]
-        return _primitive_center_from_anchor(extents, point, self.anchor)
+        object.__setattr__(self, "anchor", selector)
+        super().__init__()
 
     def _base_at(self, point):
-        return _cylinder_base_from_anchor(
-            self.height,
-            self.diameter,
-            self.axis.value,
+        return self._bounds.axis_base_at(
             point,
-            self.anchor,
+            self.anchor.vector,
+            self.axis.value,
         )
 
     def _with_anchor(self, anchor):
@@ -218,30 +150,33 @@ class ConePrimitive(Primitive):
                 "Cone axis must be Axis.X, Axis.Y or Axis.Z"
             ) from exc
         selector = _direction_selector(anchor)
-        _cone_base_from_anchor(height, axis.value, (0, 0, 0), selector)
+        index = {Axis.X: 0, Axis.Y: 1, Axis.Z: 2}[axis]
+        if any(
+            side != 0
+            for i, side in enumerate(selector.vector)
+            if i != index
+        ):
+            raise ValueError(
+                "Cone anchor must be CENTER or an axial end for the selected axis"
+            )
         object.__setattr__(self, "diameter", diameter)
         object.__setattr__(self, "top_diameter", top_diameter)
         object.__setattr__(self, "height", height)
         object.__setattr__(self, "axis", axis)
-        object.__setattr__(self, "anchor", selector)
-        super().__init__(
-            "cone",
-            (height, diameter, top_diameter, axis.value, selector),
+        object.__setattr__(
+            self,
+            "_bounds",
+            _AxisAlignedBounds.axial(height, axis.value),
         )
+        object.__setattr__(self, "anchor", selector)
+        super().__init__()
 
     def _base_at(self, point):
-        return _cone_base_from_anchor(
-            self.height,
-            self.axis.value,
+        return self._bounds.axis_base_at(
             point,
-            self.anchor,
+            self.anchor.vector,
+            self.axis.value,
         )
-
-    def _center_at(self, point):
-        base = list(self._base_at(point))
-        index = {Axis.X: 0, Axis.Y: 1, Axis.Z: 2}[self.axis]
-        base[index] = _dim_add(base[index], half(self.height))
-        return tuple(base)
 
     def _with_anchor(self, anchor):
         return ConePrimitive(
@@ -301,6 +236,29 @@ def Sphere(radius, *, anchor=Anchor.CENTER):
     return SpherePrimitive(radius, anchor)
 
 
+def Torus(*, major, minor, anchor=Anchor.CENTER):
+    """Create a native round-section ring around the world Z axis.
+
+    Parameters:
+        major: Radius from the torus center to the middle of its round section.
+        minor: Radius of the round section; must be smaller than major.
+        anchor: World-cardinal torus datum placed at the model origin before
+            later placement. Defaults to Anchor.CENTER.
+
+    The native SolidCraft torus is always oriented around Z. Use at() or move()
+    for placement; this contract intentionally exposes no invented axis option.
+    """
+    _require_positive_current(major, "Torus major radius")
+    _require_positive_current(minor, "Torus minor radius")
+    if _pv(minor) >= _pv(major):
+        raise ValueError("Torus minor radius must be smaller than major radius")
+    return TorusPrimitive(
+        major_radius=major,
+        minor_radius=minor,
+        anchor=anchor,
+    )
+
+
 def Cylinder(*, d, h, axis=Axis.Z, anchor=Anchor.CENTER):
     """Create a cylindrical solid centred around the origin by default.
 
@@ -326,6 +284,114 @@ def Cylinder(*, d, h, axis=Axis.Z, anchor=Anchor.CENTER):
         height=h,
         axis=axis,
         anchor=anchor,
+    )
+
+
+def Tube(*, d, wall, h, axis=Axis.Z, anchor=Anchor.CENTER):
+    """Create a straight round tube through one native Shell history feature.
+
+    Parameters:
+        d: Outer tube diameter in mm.
+        wall: Positive radial wall thickness in mm; must be below half d.
+        h: Tube length along the selected axis, in mm.
+        axis: Tube axis. Use Axis.X, Axis.Y or Axis.Z. Defaults to Axis.Z.
+        anchor: Outer-cylinder datum placed at the model origin before later
+            placement. Defaults to Anchor.CENTER.
+
+    The authored result is a Cylinder followed by one Shell with both axial
+    end faces open. No separate Tube IR or backend-specific primitive exists.
+    """
+    _require_positive_current(d, "Tube diameter")
+    _require_positive_current(wall, "Tube wall")
+    _require_positive_current(h, "Tube height")
+    if 2 * _pv(wall) >= _pv(d):
+        raise ValueError("Tube wall must be below half the outer diameter")
+
+    body = Cylinder(d=d, h=h, axis=axis, anchor=anchor)
+    open_faces = {
+        Axis.X: (Faces.LEFT, Faces.RIGHT),
+        Axis.Y: (Faces.FRONT, Faces.BACK),
+        Axis.Z: (Faces.BOTTOM, Faces.TOP),
+    }[body.axis]
+    return body.shell(wall, open=open_faces)
+
+
+def RectTube(width, depth, wall, h, *, anchor=Anchor.CENTER):
+    """Create a straight sharp-corner rectangular tube with native Shell.
+
+    Parameters:
+        width: Outer size along X, in mm.
+        depth: Outer size along Y, in mm.
+        wall: Positive wall thickness; must be below half width and depth.
+        h: Tube height along Z, in mm.
+        anchor: Outer-Box datum placed at the model origin before later
+            placement. Defaults to Anchor.CENTER.
+
+    This slice intentionally has no corner-radius option. The outer geometry is
+    one sharp Box and the inner geometry is owned by SolidCraft's native Shell.
+    """
+    _require_positive_current(width, "RectTube width")
+    _require_positive_current(depth, "RectTube depth")
+    _require_positive_current(wall, "RectTube wall")
+    _require_positive_current(h, "RectTube height")
+    if 2 * _pv(wall) >= _pv(width):
+        raise ValueError("RectTube wall must be below half the outer width")
+    if 2 * _pv(wall) >= _pv(depth):
+        raise ValueError("RectTube wall must be below half the outer depth")
+
+    return Box(width, depth, h, anchor=anchor).shell(
+        wall,
+        open=(Faces.BOTTOM, Faces.TOP),
+    )
+
+
+def OvalTube(width, depth, wall, h, *, anchor=Anchor.CENTER):
+    """Create a true elliptical hollow section with native Shell wall thickness.
+
+    Parameters:
+        width: Full outer major-axis size along X, in mm.
+        depth: Full outer minor-axis size along Y, in mm.
+        wall: Positive constant-distance wall thickness in mm.
+        h: Tube height along Z, in mm.
+        anchor: Outer bounding datum placed at the model origin before later
+            assembly placement. Defaults to Anchor.CENTER.
+
+    The authored result is one native ellipse Sketch, one Extrude and one Shell.
+    width must be at least depth. wall must remain below the outer ellipse's
+    minimum radius of curvature so the inward offset remains well-defined.
+    """
+    _require_positive_current(width, "OvalTube width")
+    _require_positive_current(depth, "OvalTube depth")
+    _require_positive_current(wall, "OvalTube wall")
+    _require_positive_current(h, "OvalTube height")
+    if _pv(width) < _pv(depth):
+        raise ValueError("OvalTube width must be at least depth")
+
+    min_radius = (_pv(depth) * _pv(depth)) / (2 * _pv(width))
+    if _pv(wall) >= min_radius:
+        raise ValueError(
+            "OvalTube wall must be below the ellipse minimum radius of curvature"
+        )
+
+    selector = _direction_selector(anchor)
+    center_x = -selector.vector[0] * half(width)
+    center_y = -selector.vector[1] * half(depth)
+    plane_offset = -(selector.vector[2] + 1) * half(h)
+
+    from .profiles import Ellipse2D
+    from .sketch import Sketch
+
+    with Sketch(
+        name="Oval tube profile",
+        plane="XY",
+        offset=plane_offset,
+    ) as sketch:
+        profile = Ellipse2D(width, depth)
+        sketch.add(profile, offset=(center_x, center_y))
+
+    return sketch.extrude(h).shell(
+        wall,
+        open=(Faces.BOTTOM, Faces.TOP),
     )
 
 
@@ -358,3 +424,10 @@ def Cone(*, d, top_d=0, h, axis=Axis.Z, anchor=Anchor.CENTER):
         axis=axis,
         anchor=anchor,
     )
+
+
+def _require_positive_current(value, label):
+    """Validate one authored CAD dimension without baking its symbolic value."""
+    current = _pv(value)
+    if not isfinite(current) or current <= 0:
+        raise ValueError(f"{label} must be a positive finite CAD dimension")

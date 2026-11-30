@@ -10,6 +10,7 @@ from .cheatsheet import prepare_cheatsheet
 from .documentation import prepare_documentation
 from .guides import prepare_guides
 from .homepage import prepare_homepage
+from .implementation_reference import prepare_implementation_reference
 from .landing import prepare_landing
 from .models import prepare_models
 from .verification_special import prepare_verification_special
@@ -36,6 +37,7 @@ def build(*, source_root: Path, destination: Path, base_url: str, build_scope: P
         prepare_homepage(source_root, source, context=landing)
         prepare_documentation(source_root, source)
         prepare_api_reference(source_root, source)
+        prepare_implementation_reference(source_root, source)
         prepare_guides(source_root, source)
         prepare_cheatsheet(source_root, source)
         prepare_models(source_root, source, build_scope)

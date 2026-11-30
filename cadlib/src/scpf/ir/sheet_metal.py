@@ -1,6 +1,8 @@
-"""Sheet-metal semantic IR.
+"""Own sheet-metal semantic IR and type-preserving sheet history.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: normalized sheet rules, sheet bodies and sheet-operation parameters.
+Outputs: immutable backend-neutral sheet-base and continuation semantic nodes.
+Lifecycle: Active semantic-IR owner.
 """
 from __future__ import annotations
 
@@ -8,7 +10,7 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-from ..core import _pv as pv
+from ..frontend.scalars import _pv as pv
 from .base import BodyIR
 from .sketch import SketchChainIR, SketchIR
 
@@ -44,6 +46,26 @@ class SheetRuleIR:
 
 class SheetBodyIR(BodyIR):
     """Marker for typed native sheet-metal body/history results."""
+
+
+@dataclass(frozen=True)
+class SheetFeatureIR(SheetBodyIR):
+    """General body feature that preserves native sheet material/history."""
+
+    feature: BodyIR
+    source_kind: str = "sheet_feature"
+
+    def __post_init__(self):
+        from .features import HoleIR
+
+        if not isinstance(self.feature, HoleIR):
+            raise ValueError(
+                "SheetFeatureIR currently supports qualified HoleIR history"
+            )
+        if not isinstance(self.feature.target, SheetBodyIR):
+            raise ValueError(
+                "SheetFeatureIR feature target must be SheetBodyIR"
+            )
 
 
 @dataclass(frozen=True)

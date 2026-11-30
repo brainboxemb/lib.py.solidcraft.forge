@@ -26,9 +26,11 @@ from .base import (
     PlacementIR,
     PrimitiveIR,
     SphereIR,
+    TorusIR,
 )
 from .profiles import (
     CircleProfileIR,
+    EllipseProfileIR,
     PolygonProfileIR,
     ProfileIR,
     RectangleProfileIR,
@@ -48,6 +50,7 @@ from .sketch import (
     SketchLengthDimensionIR,
     SketchLineIR,
     SketchMirrorIR,
+    SketchMovePointsIR,
     SketchOrientationConstraintIR,
     SketchPointIR,
     SketchRectangularPatternIR,
@@ -56,6 +59,7 @@ from .sketch import (
     TextEntityIR,
 )
 from .operations import (
+    AnchoredCylinderIR,
     AxisLineIR,
     ChamferIR,
     DirectionPairEdgeSetIR,
@@ -87,12 +91,14 @@ from .sheet_metal import (
     SheetContourFlangeIR,
     SheetEdgeFlangeIR,
     SheetFoldIR,
+    SheetFeatureIR,
     SheetHemIR,
     SheetPathFlangeIR,
     SheetPerforateIR,
     SheetRuleIR,
 )
-from .body import BooleanIR, IRNode, LegacyShapeIR, ShellIR, TranslationIR
+from .body import BooleanIR, IRNode, ShellIR, TaperIR, TranslationIR
+from .presentation import AppearanceAssignmentIR, MaterialAssignmentIR
 from .configuration import (
     ConfiguredDesignIR,
     ConfigurationIR,
@@ -126,6 +132,8 @@ from .serialization import (
 )
 
 __all__ = [
+    "AppearanceAssignmentIR",
+    "AnchoredCylinderIR",
     "AxisLineIR",
     "BodyIR",
     "BossFeatureIR",
@@ -134,6 +142,7 @@ __all__ = [
     "BoxIR",
     "ChamferIR",
     "CircleProfileIR",
+    "EllipseProfileIR",
     "CircularPatternIR",
     "RectangleProfileIR",
     "RoundedRectangleProfileIR",
@@ -155,7 +164,7 @@ __all__ = [
     "ParameterDriveIR",
     "SuppressionColumnIR",
     "IRNode",
-    "LegacyShapeIR",
+    "MaterialAssignmentIR",
     "ModelIR",
     "NamedFeatureIR",
     "ParameterIR",
@@ -189,14 +198,17 @@ __all__ = [
     "SketchEntityRefIR",
     "SketchGraphEntityIR",
     "SketchMirrorIR",
+    "SketchMovePointsIR",
     "SketchRectangularPatternIR",
     "TextEntityIR",
+    "TaperIR",
     "TranslationIR",
     "SheetRuleIR",
     "SheetBodyIR",
     "SheetBaseIR",
     "SheetContourFlangeIR",
     "SheetFoldIR",
+    "SheetFeatureIR",
     "SheetEdgeFlangeIR",
     "SheetHemIR",
     "SheetPathFlangeIR",
@@ -211,6 +223,7 @@ __all__ = [
     "SlotProfileIR",
     "SnapFitFeatureIR",
     "SphereIR",
+    "TorusIR",
     "RestFeatureIR",
     "_polygon_region_interior_point",
     "_region_interior_point",

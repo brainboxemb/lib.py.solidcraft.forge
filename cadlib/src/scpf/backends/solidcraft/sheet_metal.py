@@ -1,25 +1,21 @@
-"""SolidCraft lowering for sheet-metal semantic IR."""
+"""Lower semantic sheet-metal IR to SolidCraft native history.
+
+Inputs: typed sheet-metal semantic nodes and logical sheet-body references.
+Outputs: native SolidCraft sheet-base, fold, flange, hem and related commands.
+Lifecycle: Active SolidCraft backend owner.
+"""
 from __future__ import annotations
 
 from fnmatch import fnmatchcase
 from math import isfinite
 
-from ...compiler import (
-    ModelError,
-    _compile_shape_legacy_with_dependencies,
-)
-from ...core import (
+from ...compiler import ModelError
+from ...frontend.scalars import (
     Expression,
     Parameter,
-    _DirectionSelector,
     _dim_abs,
     _dim_add,
     _dim_sub,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
-    _cylinder_base_from_anchor,
-    _primitive_center_from_anchor,
-    _sphere_center_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
@@ -30,6 +26,7 @@ from ...core import (
     number_text,
     parameters_in,
 )
+from ...frontend.selectors import _DirectionSelector
 from ...ir import (
     AxisLineIR,
     BodyIR,
@@ -53,7 +50,6 @@ from ...ir import (
     FilletIR,
     HoleIR,
     LipFeatureIR,
-    LegacyShapeIR,
     ModelIR,
     NamedFeatureIR,
     PlacementIR,
@@ -95,7 +91,6 @@ from ...ir import (
     _region_interior_point,
     resolve_feature_ref,
 )
-from ...placement import _combine
 from ...replay import replay_document
 from ...scalar_ir import (
     ScalarBinaryIR,

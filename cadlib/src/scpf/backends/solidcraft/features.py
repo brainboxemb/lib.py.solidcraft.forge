@@ -1,25 +1,21 @@
-"""SolidCraft lowering for holes, plastic features and feature patterns."""
+"""Lower semantic holes, plastic features and feature patterns to SolidCraft.
+
+Inputs: typed semantic feature/pattern IR and logical body/history references.
+Outputs: native SolidCraft feature commands and backend-private bindings.
+Lifecycle: Active SolidCraft backend owner.
+"""
 from __future__ import annotations
 
 from fnmatch import fnmatchcase
 from math import isfinite
 
-from ...compiler import (
-    ModelError,
-    _compile_shape_legacy_with_dependencies,
-)
-from ...core import (
+from ...bounds import _AxisAlignedBounds
+from ...compiler import ModelError
+from ...frontend.scalars import (
     Expression,
     Parameter,
-    _DirectionSelector,
     _dim_abs,
-    _dim_add,
     _dim_sub,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
-    _cylinder_base_from_anchor,
-    _primitive_center_from_anchor,
-    _sphere_center_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
@@ -31,6 +27,7 @@ from ...core import (
     parameters_in,
 )
 from ...ir import (
+    AnchoredCylinderIR,
     AxisLineIR,
     BodyIR,
     BossFeatureIR,
@@ -53,7 +50,6 @@ from ...ir import (
     FilletIR,
     HoleIR,
     LipFeatureIR,
-    LegacyShapeIR,
     ModelIR,
     NamedFeatureIR,
     PlacementIR,
@@ -76,6 +72,7 @@ from ...ir import (
     SketchMirrorIR,
     SketchRectangularPatternIR,
     TextEntityIR,
+    TaperIR,
     TranslationIR,
     SheetBaseIR,
     SheetContourFlangeIR,
@@ -94,7 +91,7 @@ from ...ir import (
     _region_interior_point,
     resolve_feature_ref,
 )
-from ...placement import _combine
+from ...frontend.scalars import _combine
 from ...replay import replay_document
 from ...scalar_ir import (
     ScalarBinaryIR,
@@ -142,13 +139,11 @@ def _parallel_box_edge_picks(
         )
 
     primitive = node.primitive
-    corner = _box_corner_from_anchor(
+    corner = _AxisAlignedBounds.box(
         primitive.length,
         primitive.width,
         primitive.height,
-        node.point,
-        _DirectionSelector(node.anchor),
-    )
+    ).minimum_corner_at(node.point, node.anchor)
     x, y, z = (pv(value) for value in corner)
     length = pv(primitive.length)
     width = pv(primitive.width)
@@ -172,19 +167,13 @@ def _typed_rectangular_base(node: BodyIR):
     """Return stable rectangular-base semantics from typed body history."""
     if isinstance(node, PlacementIR) and isinstance(node.primitive, BoxIR):
         primitive = node.primitive
-        selector = _DirectionSelector(node.anchor)
-        corner = _box_corner_from_anchor(
+        bounds = _AxisAlignedBounds.box(
             primitive.length,
             primitive.width,
             primitive.height,
-            node.point,
-            selector,
         )
-        center = _primitive_center_from_anchor(
-            (primitive.length, primitive.width, primitive.height),
-            node.point,
-            selector,
-        )
+        corner = bounds.minimum_corner_at(node.point, node.anchor)
+        center = bounds.center_at(node.point, node.anchor)
         return (
             primitive.length,
             primitive.width,
@@ -193,7 +182,19 @@ def _typed_rectangular_base(node: BodyIR):
             primitive.height,
         )
 
+    if isinstance(node, TaperIR):
+        # Taper retains the authored Box's nominal rectangular datum. Native
+        # SolidCraft owns the tapered BRep; attached feature placement keeps
+        # the same base/top reference contract as the retired legacy path.
+        return _typed_rectangular_base(node.base)
+
     if isinstance(node, ExtrudeIR):
+        if node.operation != "new_body":
+            if isinstance(node.target, BodyIR):
+                return _typed_rectangular_base(node.target)
+            raise ModelError(
+                "attached ExtrudeIR requires typed target body semantics"
+            )
         if (
             node.sketch.plane.orientation != "XY"
             or node.sketch.plane.origin != (0, 0, 0)
@@ -227,6 +228,8 @@ def _typed_rectangular_base(node: BodyIR):
         return _typed_rectangular_base(node.base)
     if isinstance(node, HoleIR):
         return _typed_rectangular_base(node.target)
+    if isinstance(node, AnchoredCylinderIR):
+        return _typed_rectangular_base(node.target)
     if isinstance(node, PlasticFeatureIR):
         return _typed_rectangular_base(node.target)
     if isinstance(node, (RectangularPatternIR, CircularPatternIR)):
@@ -240,6 +243,12 @@ def _typed_rectangular_base(node: BodyIR):
 
 
 def _typed_shell_thickness(node: BodyIR):
+    if (
+        isinstance(node, ExtrudeIR)
+        and node.operation != "new_body"
+        and isinstance(node.target, BodyIR)
+    ):
+        return _typed_shell_thickness(node.target)
     if isinstance(node, ShellIR):
         return node.thickness
     if isinstance(node, FilletIR):
@@ -247,6 +256,8 @@ def _typed_shell_thickness(node: BodyIR):
     if isinstance(node, ChamferIR):
         return _typed_shell_thickness(node.base)
     if isinstance(node, HoleIR):
+        return _typed_shell_thickness(node.target)
+    if isinstance(node, AnchoredCylinderIR):
         return _typed_shell_thickness(node.target)
     if isinstance(node, PlasticFeatureIR):
         return _typed_shell_thickness(node.target)
@@ -423,6 +434,43 @@ def _anchored_hole_commands(node: HoleIR, name: str) -> list[dict]:
             operation="cut",
             targets=[name],
             name="Hole",
+        ),
+    ]
+
+
+def _anchored_cylinder_commands(
+    model: ModelIR,
+    node: AnchoredCylinderIR,
+    name: str,
+) -> list[dict]:
+    """Lower one qualified anchored Cylinder CSG operation."""
+    placement = node.placement
+    if placement.child_anchor != "bottom":
+        raise ModelError(
+            "anchored Cylinder currently requires child Anchor.BOTTOM"
+        )
+    if node.cylinder.axis != "Z":
+        raise ModelError("anchored Cylinder currently requires Axis.Z")
+    _require_positive(node.cylinder.height, "cylinder height")
+    _require_positive(node.cylinder.diameter, "cylinder diameter")
+    x, y, z, _thickness, _corner = _anchored_feature_position(
+        node.target,
+        placement,
+    )
+    return [
+        *_body_commands(model, node.target, name),
+        _command(
+            "solid.cylinder",
+            height=command_value(node.cylinder.height),
+            diameter=command_value(node.cylinder.diameter),
+            base=[
+                command_value(x),
+                command_value(y),
+                command_value(z),
+            ],
+            axis="Z",
+            operation=node.operation,
+            targets=[name],
         ),
     ]
 

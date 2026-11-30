@@ -1,8 +1,8 @@
-"""Send compiled CAD commands to an already running SolidCraft desktop app.
+"""Send compiled CAD commands to an already-running SolidCraft desktop app.
 
-This is a small client for SolidCraft's *existing* authenticated control
-protocol, not an MCP server. It never starts a headless CAD session.
-
+Inputs: already-lowered command documents plus authenticated SolidCraft control settings.
+Outputs: responses from SolidCraft's existing control protocol; this module never starts headless CAD.
+Lifecycle: Active live-transport adapter, not an MCP server and not a lowering owner.
 Protocol: https://docs.solidcraft.io/dev/control-protocol.html
 """
 import json
@@ -90,60 +90,6 @@ def read_launch_token(directory, port):
     return token
 
 
-def _read_reply(connection):
-    # The control protocol has one JSON object per newline. A batch can
-    # take some time in the GUI; a timeout is NOT proof that nothing happened.
-    with connection.makefile("rb") as stream:
-        line = stream.readline(16 * 1024 * 1024 + 1)
-    if not line:
-        raise LiveError("SolidCraft closed the control connection without a reply")
-    if len(line) > 16 * 1024 * 1024:
-        raise LiveError("SolidCraft response exceeded 16 MiB")
-    try:
-        answer = json.loads(line)
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise LiveError("Invalid response from SolidCraft control channel") from exc
-    if answer.get("id") != 1 or "ok" not in answer:
-        raise LiveError("Unexpected control-channel response")
-    return answer
-
-
-def _send_request(method, params, *, connect="auto", directory=None, timeout=3610):
-    """Send one authenticated request to the running SolidCraft GUI."""
-    directory = Path(directory) if directory is not None else control_directory()
-    port = parse_connect(connect, directory)
-    token = read_launch_token(directory, port)
-    request = {
-        "id": 1,
-        "method": method,
-        "token": token,
-        "params": params,
-    }
-    encoded = (json.dumps(request, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
-    if len(encoded) > 16 * 1024 * 1024:
-        raise LiveError("Control request exceeds SolidCraft protocol limit")
-    try:
-        with socket.create_connection(("127.0.0.1", port), timeout=5) as connection:
-            connection.settimeout(timeout)
-            connection.sendall(encoded)
-            answer = _read_reply(connection)
-    except (ConnectionRefusedError, ConnectionResetError, OSError) as exc:
-        if isinstance(exc, socket.timeout):
-            raise LiveError(
-                "Control channel timed out. The request MAY STILL BE RUNNING in "
-                "SolidCraft. Inspect the app; do not send it again blindly."
-            ) from exc
-        raise LiveError(
-            f"Cannot talk to the running SolidCraft GUI at 127.0.0.1:{port}: {exc}"
-        ) from exc
-
-    if not answer["ok"]:
-        raise LiveError(
-            f"SolidCraft rejected {method}: {answer.get('error', answer)}"
-        )
-    return answer.get("result")
-
-
 def new_design(*, name=None, connect="auto", directory=None, timeout=60):
     """Replace the active GUI design with a new empty SolidCraft design."""
     if name is not None and (not isinstance(name, str) or not name.strip()):
@@ -205,21 +151,6 @@ def send_commands(commands, *, connect="auto", directory=None, timeout=3610):
         raise LiveError(f"SolidCraft reported only {result.get('completed')} of {len(commands)} completed commands")
     return result
 
-
-
-def _execute(command, params, *, connect="auto", directory=None, timeout=3610):
-    """Execute one SolidCraft command and return its native result."""
-    return _send_request(
-        "engine.execute",
-        {
-            "command": command,
-            "params": params,
-            "param_check": "strict",
-        },
-        connect=connect,
-        directory=directory,
-        timeout=timeout,
-    )
 
 
 def send_document(document, *, connect="auto", directory=None, timeout=3610):
@@ -350,3 +281,72 @@ def send_document(document, *, connect="auto", directory=None, timeout=3610):
         "variables": variables.snapshot(),
         "replay_log": replay_log(document, variables, entries),
     }
+
+def _read_reply(connection):
+    # The control protocol has one JSON object per newline. A batch can
+    # take some time in the GUI; a timeout is NOT proof that nothing happened.
+    with connection.makefile("rb") as stream:
+        line = stream.readline(16 * 1024 * 1024 + 1)
+    if not line:
+        raise LiveError("SolidCraft closed the control connection without a reply")
+    if len(line) > 16 * 1024 * 1024:
+        raise LiveError("SolidCraft response exceeded 16 MiB")
+    try:
+        answer = json.loads(line)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise LiveError("Invalid response from SolidCraft control channel") from exc
+    if answer.get("id") != 1 or "ok" not in answer:
+        raise LiveError("Unexpected control-channel response")
+    return answer
+
+
+def _send_request(method, params, *, connect="auto", directory=None, timeout=3610):
+    """Send one authenticated request to the running SolidCraft GUI."""
+    directory = Path(directory) if directory is not None else control_directory()
+    port = parse_connect(connect, directory)
+    token = read_launch_token(directory, port)
+    request = {
+        "id": 1,
+        "method": method,
+        "token": token,
+        "params": params,
+    }
+    encoded = (json.dumps(request, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+    if len(encoded) > 16 * 1024 * 1024:
+        raise LiveError("Control request exceeds SolidCraft protocol limit")
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as connection:
+            connection.settimeout(timeout)
+            connection.sendall(encoded)
+            answer = _read_reply(connection)
+    except (ConnectionRefusedError, ConnectionResetError, OSError) as exc:
+        if isinstance(exc, socket.timeout):
+            raise LiveError(
+                "Control channel timed out. The request MAY STILL BE RUNNING in "
+                "SolidCraft. Inspect the app; do not send it again blindly."
+            ) from exc
+        raise LiveError(
+            f"Cannot talk to the running SolidCraft GUI at 127.0.0.1:{port}: {exc}"
+        ) from exc
+
+    if not answer["ok"]:
+        raise LiveError(
+            f"SolidCraft rejected {method}: {answer.get('error', answer)}"
+        )
+    return answer.get("result")
+
+
+def _execute(command, params, *, connect="auto", directory=None, timeout=3610):
+    """Execute one SolidCraft command and return its native result."""
+    return _send_request(
+        "engine.execute",
+        {
+            "command": command,
+            "params": params,
+            "param_check": "strict",
+        },
+        connect=connect,
+        directory=directory,
+        timeout=timeout,
+    )
+

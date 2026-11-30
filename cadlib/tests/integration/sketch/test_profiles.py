@@ -181,7 +181,7 @@ class SketchProfileTests(unittest.TestCase):
             ("bottom", (0, 0)), ("right", (10, 0)),
             ("top", (10, 8)), ("left", (0, 8)),
         ], plane="XZ", world=True)
-        points, plane, ids = profile.data
+        points, plane, ids = profile.points, profile.plane, profile.ids
         self.assertEqual(plane, "XZ")
         self.assertEqual(points, ((0, 0), (10, 0), (10, -8), (0, -8)))
         self.assertEqual(ids, ("bottom", "right", "top", "left"))
@@ -201,7 +201,6 @@ class SketchProfileTests(unittest.TestCase):
 
     def test_unpositioned_polygon_keeps_parameters_for_all_extrusion_directions(self):
         from scpf.core import Parameter, Polygon2D
-        from scpf.features import compile_features
 
         width = Parameter("opening_width", 844.0)
         trim = Parameter("glazing_wood_width", 12.0)
@@ -216,7 +215,7 @@ class SketchProfileTests(unittest.TestCase):
                         (-width / 2 + trim, trim),
                     ], plane="XZ", world=True)
                 shape = sketch.extrude(distance)
-                commands = compile_features(shape, "Strip")
+                commands = compile_model(shape, "Strip")["commands"]
                 line = next(
                     command["params"]
                     for command in commands
@@ -228,7 +227,6 @@ class SketchProfileTests(unittest.TestCase):
 
     def test_positioned_xz_polygon_keeps_parameterized_y_plane(self):
         from scpf.core import Edges, Parameter, Polygon2D
-        from scpf.features import compile_features
 
         rear = Parameter("cabinet_depth", 100.0)
         depth = Parameter("panel_wood_thickness", 9.0)
@@ -244,7 +242,7 @@ class SketchProfileTests(unittest.TestCase):
             edges=Edges.from_vertices("lower_left"),
         )
 
-        commands = compile_features(shape, "BackBoard")
+        commands = compile_model(shape, "BackBoard")["commands"]
         sketch = next(
             item["params"]
             for item in commands

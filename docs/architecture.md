@@ -61,20 +61,29 @@ Trusted Python source mechanics are separate from authoring and lowering.
 `source_loader.py` owns root-call selection, implicit build/function returns
 and temporary model-local import isolation. `runner.py` owns only execution
 orchestration: choose a backend, execute the prepared trusted source, normalize
-the resulting design and dispatch it through the semantic backend path. The
-bounded Assembly drawing/exploded compatibility exception remains explicit.
+the resulting design and dispatch it through the semantic backend path. Assembly
+drawing/exploded presentation is part of semantic AssemblyIR and follows the
+same backend boundary.
 
 The public `Shape` type is a fluent authoring facade, not the implementation
 owner for every CAD domain. Body operations, placement, patterns, modifiers,
 sheet-metal continuation, presentation and authored-history helpers live in
-their matching `scpf.frontend` modules. Typed frontend objects expose named
-immutable state; their `kind/data` payload remains only a bounded compatibility
-snapshot for historical consumers and must not drive new typed authoring
-behavior or semantic normalization.
+their matching `scpf.frontend` modules. Frontend authoring objects expose immutable named state and share one common
+`Shape` base for fluent behavior, configuration metadata and feature-scope
+registration. `Shape` is not a generic node and has no parallel tagged
+`kind/data` representation.
 
 Unsupported intent fails explicitly. Do not silently substitute Python variants,
 numeric flags, duplicated bodies or approximate geometry when that changes the
 public semantics.
+
+Primitive anchor geometry has one backend-neutral value owner in
+`scpf.bounds`. It owns symbolic-safe axis-aligned spans/half-extents and
+resolves semantic anchor vectors to centres, minimum corners and principal-axis
+base points. Frontend selectors express direction intent only; they do not
+calculate geometry. Typed frontend primitives and semantic backends may both
+consume this neutral value owner, while backend/native identity remains outside
+it.
 
 Frontend ownership follows the public authoring boundary physically:
 
@@ -82,9 +91,9 @@ Frontend ownership follows the public authoring boundary physically:
   expression helpers;
 - `scpf.frontend.selectors` owns anchors, directions, axes and topology
   selectors;
-- `scpf.frontend.shape` owns the common `Shape` / `TypedShape` base,
-  feature scopes and feature-tree helpers;
-- `scpf.frontend.primitives` owns Box, Sphere, Cylinder and Cone typed
+- `scpf.frontend.shape` owns the common immutable `Shape` base, feature
+  scopes and feature-tree helpers;
+- `scpf.frontend.primitives` owns Box, Sphere, Torus, Cylinder and Cone typed
   primitive objects;
 - `scpf.frontend.placement` owns translation, absolute placement and anchored
   feature-placement objects;
@@ -100,8 +109,9 @@ Frontend ownership follows the public authoring boundary physically:
 - `scpf.frontend.sketch` owns the Sketch scope, connected chains, sketch
   operations and typed Extrude/Revolve/Sheet-base authoring results;
 - `scpf.frontend.configuration` owns typed final-model configuration
-  authoring metadata and validation; `scpf.configurations` retains only the
-  historical lowering/compatibility path;
+  authoring metadata and validation; `scpf.configurations` is a historical
+  compatibility import facade only, while backend-specific replay identity stays
+  with the backend owner;
 - `scpf.frontend.model_components` owns reusable component definitions,
   occurrence placement/attachment, typed component bounds and `ModelInstance`;
 - `scpf.frontend.drawings` owns drawing views, notes, revisions, dimensions
@@ -112,45 +122,72 @@ Frontend ownership follows the public authoring boundary physically:
   and must not regain implementation ownership;
 - `scpf.explicit_sketch` is a compatibility facade only and must not regain
   implementation ownership;
-- typed frontend objects expose immutable named semantic state. Legacy
-  `Shape.kind/data` remains a compatibility snapshot for compiler paths not
-  yet migrated and must not be the source of new frontend or semantic-IR
-  logic;
-- `scpf.core` remains a compatibility facade for existing public and internal
-  imports and must not regain unrelated implementation ownership.
+- frontend objects expose immutable named semantic state through concrete
+  Shape subclasses; there is no second tagged Shape representation or
+  TypedShape layer;
+- `scpf.core` remains a compatibility export facade for historical/public
+  import names and must not become an internal service locator. Active semantic
+  IR plus SolidCraft/Mitcad backend owners import the actual frontend foundation
+  owner directly and are guarded against importing `scpf.core`.
+
+The normal package root `scpf.__init__` also imports those canonical frontend
+owners directly. Historical compatibility modules such as `scpf.core`,
+`scpf.model_objects`, `scpf.configurations` and `scpf.explicit_sketch`
+remain available only as explicit compatibility paths; they are not dependencies
+of normal `import scpf`.
 
 The dependency direction is scalars/selectors -> Shape base -> typed authoring
-domains -> semantic IR normalizers. Convenience methods on `Shape` use local
+domains -> semantic IR normalizers. Semantic IR and backend lowering may consume
+the existing symbolic scalar/selector foundations where their typed contracts
+require them, but those dependencies point at the owning modules rather than
+through a compatibility facade. Convenience methods on `Shape` use local
 imports to construct the appropriate typed domain object without creating eager
 module cycles.
 
+Implementation modules document the same ownership boundary at file top.
+Active frontend, semantic-IR, backend and compiler-owner modules state their
+inputs, outputs/non-responsibilities and lifecycle in the module docstring.
+General Python conventions follow the Google Python Style Guide; Forge-specific
+module ordering and documentation rules live in `coding-style.md`. Source files
+prefer public/domain definitions before loose private implementation helpers
+unless Python definition-time semantics require otherwise.
+
+Implementation documentation follows the same ownership direction. Backend
+lowering functions may carry terse `@scpf.*` provenance directives in their
+docstrings that link reviewed public API intent to semantic IR and backend-native
+commands. These directives are static documentation metadata only: Pages parses
+them through Python AST without importing Forge, and they must not introduce
+runtime decorators, registries or frontend/backend coupling. SolidCraft command
+claims are validated against the canonical command snapshot selected by
+`TESTED_SOLIDCRAFT_VERSION`; backend source therefore names commands and
+required capabilities, not copied runtime versions or SHAs.
+
 Compiler ownership follows the semantic boundary physically:
 
-- `scpf.compiler` is a stable facade with small backend-neutral dispatch,
-  validation/errors and private legacy compatibility lowering;
+- `scpf.compiler` is a stable facade with backend-neutral semantic dispatch
+  and shared validation/errors; it owns no parallel Shape command compiler;
 - `scpf.backends.solidcraft` and `scpf.backends.mitcad` are stable backend
   facades whose implementation modules own primitives, sketches, operations,
   features/configuration and other backend-specific semantic domains;
-- `scpf.backends.solidcraft.assembly` owns semantic `AssemblyIR` and
-  configured-`AssemblyIR` lowering;
+- `scpf.backends.solidcraft.assembly` owns semantic `AssemblyIR`, including
+  final-design drawing/exploded presentation, plus configured-`AssemblyIR`
+  lowering. Mechanical lowering does not mutate unrelated browser presentation
+  such as the Joints-folder visibility; SolidCraft's native/default visibility
+  remains in effect unless future explicit authored/tooling intent says otherwise;
 - `scpf.assembly` is the thin public/semantic Assembly compilation facade;
-  normal Assembly authoring is normalized and dispatched through the backend
-  adapter path, while presentation state is detected explicitly;
-- `scpf.compiler.legacy_assembly` owns the one presentation-only SolidCraft
-  compatibility lowering for drawings/exploded views and is imported lazily
-  only when that final-design presentation state exists;
-- backend dispatch modules select a domain lowering but do not reinterpret
-  frontend-private `Shape.data` in place of semantic IR.
+  all Assembly authoring is normalized and dispatched through the backend
+  adapter path;
+- backend dispatch modules select a domain lowering from typed semantic IR
+  only; `LegacyShapeIR` is retired from the active IR type system, and backends
+  never reinterpret frontend objects or re-enter a parallel Shape compiler;
 - normal product orchestration uses one path:
   `normalize_design() -> BackendAdapter.compile_design()`; compiler/runner
-  facades must not dispatch configured Shape or core Assembly directly to
-  legacy lowering;
-- assembly drawings and exploded-view presentation are the one deliberate
-  SolidCraft authoring compatibility exception because that presentation state
-  is not represented in `AssemblyIR`. The compatibility path lives only in
-  `scpf.compiler.legacy_assembly`, must first normalize/validate the same
-  AssemblyIR core through the active facade, and may not acquire new core CAD
-  semantics.
+  facades must not dispatch configured Shape, Assembly geometry or Assembly
+  presentation directly to legacy lowering;
+- drawing sheets and exploded views are typed final-design presentation nodes:
+  they refer to semantic occurrence identity in `AssemblyIR`; SolidCraft
+  replay handles and native drawing/view ids are introduced only during backend
+  lowering.
 
 Testing is layered deliberately:
 
@@ -198,7 +235,7 @@ Semantic IR has explicit physical ownership below `cadlib/src/scpf/ir/`:
   `SheetPerforateIR` require an existing `SheetBodyIR` base. Generic body
   features keep normal `BodyIR` polymorphism and may target sheet material,
   but do not make an ordinary solid a sheet-history base.
-- `body.py`: generic body-history composition and legacy boundary;
+- `body.py`: generic typed body-history composition, including taper history;
 - `configuration.py`: semantic feature identity, configurations and model IR;
 - `normalizers/`: matching values, placement, profiles, sketch, operations,
   features, sheet-metal, body-history and configuration normalization domains;

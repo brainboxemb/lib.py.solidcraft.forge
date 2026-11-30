@@ -1,4 +1,9 @@
-"""Canonical human-facing model metadata shared by Forge and CAD consumers."""
+"""Own canonical human-facing model metadata shared by Forge and CAD consumers.
+
+Inputs: model metadata documents and validated catalog-facing values.
+Outputs: normalized/validated model metadata for Forge tooling.
+Lifecycle: Active package metadata owner; CAD geometry semantics are out of scope.
+"""
 
 from __future__ import annotations
 
@@ -34,6 +39,43 @@ class ModelMetadata:
     parameters: str
     stages: tuple[str, ...]
 
+
+def validate_model_metadata(
+    data: Mapping[str, Any],
+    *,
+    label: str = "model.yml",
+) -> ModelMetadata:
+    """Validate one already-parsed canonical model.yml mapping.
+
+    YAML parsing deliberately belongs to the caller. The canonical contract is
+    exact and rejects consumer-specific extension fields.
+    """
+
+    if not isinstance(data, Mapping):
+        raise ValueError(f"{label} must contain one mapping")
+
+    unexpected = sorted(set(data) - set(MODEL_METADATA_FIELDS))
+    if unexpected:
+        raise ValueError(
+            f"{label} contains unsupported fields: " + ", ".join(unexpected)
+        )
+
+    missing = [field for field in MODEL_METADATA_FIELDS if field not in data]
+    if missing:
+        raise ValueError(
+            f"{label} is missing required fields: " + ", ".join(missing)
+        )
+
+    return ModelMetadata(
+        purpose=_purpose(data["purpose"], f"{label}.purpose"),
+        section=_text(data["section"], f"{label}.section"),
+        priority=_positive_int(data["priority"], f"{label}.priority"),
+        title=_text(data["title"], f"{label}.title"),
+        tagline=_text(data["tagline"], f"{label}.tagline"),
+        description=_text(data["description"], f"{label}.description"),
+        parameters=_text(data["parameters"], f"{label}.parameters"),
+        stages=_text_list(data["stages"], f"{label}.stages"),
+    )
 
 def _text(value: Any, label: str) -> str:
     if not isinstance(value, str) or not value.strip():
@@ -75,40 +117,3 @@ def _text_list(value: Any, label: str) -> tuple[str, ...]:
         for index, item in enumerate(value)
     )
 
-
-def validate_model_metadata(
-    data: Mapping[str, Any],
-    *,
-    label: str = "model.yml",
-) -> ModelMetadata:
-    """Validate one already-parsed canonical model.yml mapping.
-
-    YAML parsing deliberately belongs to the caller. The canonical contract is
-    exact and rejects consumer-specific extension fields.
-    """
-
-    if not isinstance(data, Mapping):
-        raise ValueError(f"{label} must contain one mapping")
-
-    unexpected = sorted(set(data) - set(MODEL_METADATA_FIELDS))
-    if unexpected:
-        raise ValueError(
-            f"{label} contains unsupported fields: " + ", ".join(unexpected)
-        )
-
-    missing = [field for field in MODEL_METADATA_FIELDS if field not in data]
-    if missing:
-        raise ValueError(
-            f"{label} is missing required fields: " + ", ".join(missing)
-        )
-
-    return ModelMetadata(
-        purpose=_purpose(data["purpose"], f"{label}.purpose"),
-        section=_text(data["section"], f"{label}.section"),
-        priority=_positive_int(data["priority"], f"{label}.priority"),
-        title=_text(data["title"], f"{label}.title"),
-        tagline=_text(data["tagline"], f"{label}.tagline"),
-        description=_text(data["description"], f"{label}.description"),
-        parameters=_text(data["parameters"], f"{label}.parameters"),
-        stages=_text_list(data["stages"], f"{label}.stages"),
-    )

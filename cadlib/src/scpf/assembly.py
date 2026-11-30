@@ -1,15 +1,32 @@
-"""Assembly compilation facade over semantic AssemblyIR.
+"""Provide the Assembly compilation facade over semantic design IR.
 
-Drawings and exploded presentation remain the one bounded legacy SolidCraft
-exception because that state is not represented in AssemblyIR.
+Inputs: authored ModelInstance/Assembly values at the public compilation boundary.
+Outputs: backend compilation results after all geometry, configuration and
+drawing/exploded presentation cross the same semantic design boundary.
+Lifecycle: Active semantic compilation facade; backend lowering owns native details.
 """
 
-from .model_objects import Assembly, ModelInstance
-from .assembly_ir import AssemblyIR, normalize_assembly
+from .frontend.model_assembly import Assembly
+from .frontend.model_components import ModelInstance
+from .assembly_ir import AssemblyIR
 from .backends.solidcraft.assembly import (
-    _validate_semantic_relationships,
     compile_ir_with_dependencies as _compile_assembly_ir_core_with_dependencies,
 )
+
+
+def compile_assembly_ir_with_dependencies(model: AssemblyIR, name: str):
+    """Compile already-normalized core AssemblyIR through SolidCraft."""
+    return _compile_assembly_ir_core_with_dependencies(model, name)
+
+
+def compile_assembly_ir(model: AssemblyIR, name: str):
+    """Compile already-normalized core AssemblyIR through SolidCraft."""
+    return compile_assembly_ir_with_dependencies(model, name)[0]
+
+
+def compile_assembly(value, name):
+    """Compile an assembly through semantic AssemblyIR to SolidCraft."""
+    return _compile_assembly_with_dependencies(value, name)[0]
 
 
 def _as_assembly(value):
@@ -36,32 +53,8 @@ def _definition_names(assembly):
     return names
 
 
-def _compile_assembly_legacy_with_dependencies(value, name):
-    """Delegate the bounded presentation exception to compiler compatibility."""
-    from .compiler.legacy_assembly import (
-        compile_assembly_presentation_with_dependencies,
-    )
-    return compile_assembly_presentation_with_dependencies(value, name)
-
-
 def _compile_assembly_with_dependencies(value, name):
-    """Compile Assembly authoring through semantic IR.
-
-    Drawings and exploded views are the one remaining presentation-only
-    compatibility exception because that state is not represented in AssemblyIR.
-    Core geometry, relationships and configuration always use semantic design IR.
-    """
-    assembly = _as_assembly(value)
-    has_presentation = bool(
-        assembly.drawings
-        or assembly.exploded_views
-        or assembly.exploded_display_set
-    )
-    if has_presentation:
-        model = normalize_assembly(assembly)
-        _validate_semantic_relationships(model)
-        return _compile_assembly_legacy_with_dependencies(value, name)
-
+    """Compile all Assembly authoring through persisted semantic design IR."""
     from .backends import get_backend
     from .ir import normalize_design
 
@@ -69,21 +62,6 @@ def _compile_assembly_with_dependencies(value, name):
         normalize_design(value),
         name,
     )
-
-
-def compile_assembly_ir_with_dependencies(model: AssemblyIR, name: str):
-    """Compile already-normalized core AssemblyIR through SolidCraft."""
-    return _compile_assembly_ir_core_with_dependencies(model, name)
-
-
-def compile_assembly_ir(model: AssemblyIR, name: str):
-    """Compile already-normalized core AssemblyIR through SolidCraft."""
-    return compile_assembly_ir_with_dependencies(model, name)[0]
-
-
-def compile_assembly(value, name):
-    """Compile an assembly through semantic AssemblyIR to SolidCraft."""
-    return _compile_assembly_with_dependencies(value, name)[0]
 
 
 __all__ = [

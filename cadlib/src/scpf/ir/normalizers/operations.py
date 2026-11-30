@@ -1,27 +1,27 @@
-"""Revolve, topology selector and modifier normalization.
+"""Normalize typed body operations, topology selectors and modifiers.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: frontend operation/history objects, selectors and normalized children.
+Outputs: backend-neutral operation and modifier semantic IR.
+Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 
 from math import isfinite
 
-from ...core import (
+from ...frontend.scalars import Expression, Parameter, _pv as pv
+from ...frontend.selectors import (
     Anchor,
     Edges,
-    Expression,
     Faces,
-    Parameter,
     _DirectionSelector,
     _FaceBoundarySelection,
     _ProfileEdgeSelection,
-    _pv as pv,
 )
 from ...frontend.modifiers import ChamferShape, FilletShape
-from ...frontend.operations import SolidTransformShape
+from ...frontend.operations import SolidTransformShape, TaperedBoxShape
 from ...frontend.sketch import SketchRevolveShape
-from ...frontend.shape import Shape, TypedShape, _legacy_shape_kind
-from ..base import BodyIR, PlacementIR
+from ...frontend.shape import Shape
+from ..base import BodyIR, BoxIR, PlacementIR
 from ..operations import (
     AxisLineIR,
     ChamferIR,
@@ -42,6 +42,7 @@ from ..profiles import (
     RegionIR,
     RoundedRectangleProfileIR,
 )
+from ..body import TaperIR
 from ..sketch import PlaneIR, SketchChainIR
 from .profiles import _region_interior_point
 from .body import _normalize_node
@@ -83,10 +84,8 @@ def _axis_line_ir(axis) -> AxisLineIR | None:
                 for actual, wanted in zip(vector, expected)
             )
         ),
-        None,
+        vector,
     )
-    if semantic_direction is None:
-        return None
 
     try:
         return AxisLineIR(
@@ -98,13 +97,15 @@ def _axis_line_ir(axis) -> AxisLineIR | None:
 
 
 def _axis_line_in_sketch_plane(axis: AxisLineIR, plane: PlaneIR) -> bool:
-    """Check semantic coplanarity for the bounded principal-plane slice."""
-    if (
-        not isinstance(plane, PlaneIR)
-        or axis.direction not in _PLANE_AXES[plane.orientation]
-    ):
+    """Check that one fixed semantic axis lies in the Sketch plane."""
+    if not isinstance(plane, PlaneIR):
         return False
     normal_index = _PLANE_NORMAL_INDEX[plane.orientation]
+    if isinstance(axis.direction, str):
+        if axis.direction not in _PLANE_AXES[plane.orientation]:
+            return False
+    elif abs(axis.direction[normal_index]) > 1e-12:
+        return False
     return _same_semantic_dimension(
         axis.origin[normal_index],
         plane.origin[normal_index],
@@ -115,14 +116,12 @@ def _contains_untyped_expression(value) -> bool:
     """Return whether authored intent contains compatibility-only expression text."""
     if isinstance(value, Expression):
         return value.scalar_ir is None
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         return any(
             _contains_untyped_expression(item)
             for name, item in vars(value).items()
             if name not in {"kind", "data", "_configuration"}
         )
-    if type(value) is Shape:
-        return _contains_untyped_expression(value.data)
     if isinstance(value, dict):
         return any(
             _contains_untyped_expression(key)
@@ -154,32 +153,22 @@ def _portable_revolve(
         rotation = shape.rotation
         constraints = shape.constraints
         dimensions = shape.dimensions
-    elif _legacy_shape_kind(shape, "sketch_base_revolve"):
-        (
-            sketch_name,
-            plane,
-            origin,
-            plane_offset,
-            profiles,
-            angle,
-            axis,
-            direction,
-            operations,
-            rotation,
-        ) = shape.data
-        constraints = ()
-        dimensions = ()
     else:
         return None
 
     if origin is not None or rotation is not None or len(profiles) != 1:
         return None
     if operations:
-        return None
+        raise ValueError(
+            "Sketch.revolve() currently requires one unpatterned supported "
+            "closed profile or connected profile"
+        )
     if _contains_untyped_expression(
         (profiles, angle, axis, plane_offset, constraints, dimensions)
     ):
-        return None
+        raise ValueError(
+            "Sketch.revolve() requires typed scalar expressions"
+        )
     if direction not in (None, "symmetric"):
         return None
     if operation not in {"new_body", "cut"}:
@@ -217,7 +206,10 @@ def _portable_revolve(
             ),
         )
     ):
-        return None
+        raise ValueError(
+            "Sketch.revolve() currently requires one unpatterned supported "
+            "closed profile or connected profile"
+        )
 
     axis_ir = _axis_line_ir(axis)
     if axis_ir is None or not _axis_line_in_sketch_plane(
@@ -318,8 +310,6 @@ def _portable_fillet(shape: Shape) -> FilletIR | None:
     """Normalize public constant-radius Fillet with shared selector semantics."""
     if isinstance(shape, FilletShape):
         base_shape, radius, edges = shape.source, shape.radius, shape.edges
-    elif _legacy_shape_kind(shape, "fillet") and len(shape.data) == 3:
-        base_shape, radius, edges = shape.data
     else:
         return None
     semantic_edges = _edge_selection_ir(edges)
@@ -351,15 +341,6 @@ def _portable_chamfer(shape: Shape) -> ChamferIR | None:
         edges = shape.edges
         distance2 = shape.distance2
         flip = shape.flip
-    elif _legacy_shape_kind(shape, "chamfer"):
-        if len(shape.data) == 3:
-            base_shape, distance, edges = shape.data
-            distance2 = None
-            flip = False
-        elif len(shape.data) == 5:
-            base_shape, distance, edges, distance2, flip = shape.data
-        else:
-            return None
     else:
         return None
 
@@ -386,6 +367,28 @@ def _portable_chamfer(shape: Shape) -> ChamferIR | None:
 
 
 
+def _portable_taper(shape: Shape) -> TaperIR | None:
+    """Normalize public Box taper intent without retaining legacy Loft detail."""
+    if not isinstance(shape, TaperedBoxShape):
+        return None
+
+    base = _normalize_node(shape.source)
+    if (
+        not isinstance(base, PlacementIR)
+        or not isinstance(base.primitive, BoxIR)
+    ):
+        return None
+    try:
+        return TaperIR(
+            base=base,
+            from_z=shape.from_z,
+            inset=shape.inset,
+        )
+    except ValueError:
+        return None
+
+
+
 def _portable_solid_transform(shape: Shape) -> SolidTransformIR | None:
     """Normalize one typed rigid-body history transform."""
     if isinstance(shape, SolidTransformShape):
@@ -394,8 +397,6 @@ def _portable_solid_transform(shape: Shape) -> SolidTransformIR | None:
         axis = shape.axis
         angle = shape.angle
         origin = shape.origin
-    elif _legacy_shape_kind(shape, "solid_transform"):
-        source, translation, axis, angle, origin = shape.data
     else:
         return None
 

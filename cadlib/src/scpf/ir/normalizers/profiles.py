@@ -1,6 +1,8 @@
-"""Profile and region normalization.
+"""Normalize typed frontend profiles and regions into semantic IR.
 
-Private normalization module behind :mod:`scpf.ir`.
+Inputs: frontend 2D profile objects and region membership intent.
+Outputs: backend-neutral profile and region semantic nodes.
+Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 
@@ -8,6 +10,7 @@ from math import hypot, isfinite
 
 from ...frontend.profiles import (
     CircleProfileShape,
+    EllipseProfileShape,
     PolygonProfileShape,
     RectangleProfileShape,
     RoundedRectangleProfileShape,
@@ -19,9 +22,10 @@ from ...frontend.profiles import (
 )
 from ...frontend.scalars import _dim_add, _pv as pv
 from ...frontend.selectors import Anchor
-from ...frontend.shape import Shape, _legacy_shape_kind
+from ...frontend.shape import Shape
 from ..profiles import (
     CircleProfileIR,
+    EllipseProfileIR,
     PolygonProfileIR,
     ProfileIR,
     RectangleProfileIR,
@@ -322,7 +326,7 @@ def _basic_profile_region_interior_point(
     profile = sketch.profiles[0]
     if isinstance(
         profile,
-        (RectangleProfileIR, RoundedRectangleProfileIR),
+        (EllipseProfileIR, RectangleProfileIR, RoundedRectangleProfileIR),
     ):
         return tuple(float(pv(value)) for value in profile.center)
     if not isinstance(profile, SlotProfileIR):
@@ -387,11 +391,13 @@ def _profile_ir_from_shape(
                 diameter=profile.diameter,
                 center=offset,
             )
-        if _legacy_shape_kind(profile, "circle"):
+
+        if isinstance(profile, EllipseProfileShape):
             if profile_anchor is not Anchor.CENTER:
                 return None
-            return CircleProfileIR(
-                diameter=profile.data[0],
+            return EllipseProfileIR(
+                width=profile.width,
+                depth=profile.depth,
                 center=offset,
             )
 
@@ -403,15 +409,6 @@ def _profile_ir_from_shape(
                 depth=profile.depth,
                 center=offset,
             )
-        if _legacy_shape_kind(profile, "rectangle"):
-            if profile_anchor is not Anchor.CENTER:
-                return None
-            width, depth = profile.data
-            return RectangleProfileIR(
-                width=width,
-                depth=depth,
-                center=offset,
-            )
 
         if isinstance(profile, RoundedRectangleProfileShape):
             if profile_anchor is not Anchor.CENTER:
@@ -420,16 +417,6 @@ def _profile_ir_from_shape(
                 width=profile.width,
                 depth=profile.depth,
                 radius=profile.radius,
-                center=offset,
-            )
-        if _legacy_shape_kind(profile, "rounded_rectangle"):
-            if profile_anchor is not Anchor.CENTER:
-                return None
-            width, depth, radius = profile.data
-            return RoundedRectangleProfileIR(
-                width=width,
-                depth=depth,
-                radius=radius,
                 center=offset,
             )
 
@@ -451,23 +438,6 @@ def _profile_ir_from_shape(
                     else None
                 ),
             )
-        if _legacy_shape_kind(profile, "polygon"):
-            if profile_anchor is not None:
-                return None
-            points, profile_plane, ids = profile.data
-            if profile_plane != plane:
-                return None
-            shifted = tuple(
-                tuple(
-                    _dim_add(value, offset[index])
-                    for index, value in enumerate(point)
-                )
-                for point in points
-            )
-            return PolygonProfileIR(
-                points=shifted,
-                segment_ids=tuple(ids) if ids is not None else None,
-            )
 
         if profile_anchor is not None:
             return None
@@ -479,14 +449,6 @@ def _profile_ir_from_shape(
                 width=profile.width,
                 offset=offset,
             )
-        if _legacy_shape_kind(profile, "slot_center_to_center"):
-            p0, p1, width = profile.data
-            return SlotProfileIR(
-                construction="center_to_center",
-                points=(tuple(p0), tuple(p1)),
-                width=width,
-                offset=offset,
-            )
 
         if isinstance(profile, SlotOverallProfileShape):
             return SlotProfileIR(
@@ -495,28 +457,12 @@ def _profile_ir_from_shape(
                 width=profile.width,
                 offset=offset,
             )
-        if _legacy_shape_kind(profile, "slot_overall"):
-            p0, p1, width = profile.data
-            return SlotProfileIR(
-                construction="overall",
-                points=(tuple(p0), tuple(p1)),
-                width=width,
-                offset=offset,
-            )
 
         if isinstance(profile, SlotCenterPointProfileShape):
             return SlotProfileIR(
                 construction="center_point",
                 points=(tuple(profile.center), tuple(profile.end)),
                 width=profile.width,
-                offset=offset,
-            )
-        if _legacy_shape_kind(profile, "slot_center_point"):
-            center, end, width = profile.data
-            return SlotProfileIR(
-                construction="center_point",
-                points=(tuple(center), tuple(end)),
-                width=width,
                 offset=offset,
             )
 
@@ -531,42 +477,30 @@ def _profile_ir_from_shape(
                 width=profile.width,
                 offset=offset,
             )
-        if _legacy_shape_kind(profile, "slot_arc_three_point"):
-            start, through, end, width = profile.data
-            return SlotProfileIR(
-                construction="arc_three_point",
-                points=(tuple(start), tuple(through), tuple(end)),
-                width=width,
-                offset=offset,
-            )
 
-        if isinstance(profile, SlotArcCenterProfileShape):
-            center = profile.center
-            start = profile.start
-            end = profile.end
-            sweep = profile.sweep
-            width = profile.width
-        elif _legacy_shape_kind(profile, "slot_arc_center"):
-            center, start, end, sweep, width = profile.data
-        else:
+        if not isinstance(profile, SlotArcCenterProfileShape):
             return None
-        if end is not None:
+
+        if profile.end is not None:
             return SlotProfileIR(
                 construction="arc_center_end",
-                points=(tuple(center), tuple(start), tuple(end)),
-                width=width,
+                points=(
+                    tuple(profile.center),
+                    tuple(profile.start),
+                    tuple(profile.end),
+                ),
+                width=profile.width,
                 offset=offset,
             )
         return SlotProfileIR(
             construction="arc_center_sweep",
-            points=(tuple(center), tuple(start)),
-            width=width,
-            sweep=float(sweep),
+            points=(tuple(profile.center), tuple(profile.start)),
+            width=profile.width,
+            sweep=float(profile.sweep),
             offset=offset,
         )
     except (TypeError, ValueError):
         return None
-
 
 def _extrude_regions(
     sketch: SketchIR,
@@ -621,8 +555,10 @@ def _extrude_regions(
                     _concentric_circle_region_from_pick(sketch, point)
                     for point in profile_picks
                 )
-            except ValueError:
-                return None
+            except ValueError as exc:
+                raise ValueError(
+                    "exact Sketch region pick does not resolve to one bounded region"
+                ) from exc
 
         # Preserve exact single-polygon membership for the older qualified
         # profile contract (normally reached above only if graph/profile
@@ -642,8 +578,10 @@ def _extrude_regions(
                         profile_picks[0],
                     ),
                 )
-            except ValueError:
-                return None
+            except ValueError as exc:
+                raise ValueError(
+                    "exact Sketch polygon pick does not resolve inside the profile"
+                ) from exc
 
         try:
             return tuple(
@@ -657,7 +595,9 @@ def _extrude_regions(
             return None
 
     if exact_regions:
-        return None
+        raise ValueError(
+            "exact_regions=True requires explicit profile pick points"
+        )
 
     if (
         sketch.graph is not None

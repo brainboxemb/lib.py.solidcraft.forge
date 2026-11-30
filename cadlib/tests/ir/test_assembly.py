@@ -1,20 +1,38 @@
 """OO reusable-component/Assembly authoring -> semantic IR contracts."""
 import unittest
 
-from scpf import Anchor, AnchorFrame, Box, Hole, Parameter, Placement, assembly, component
+from scpf import (
+    Anchor,
+    AnchorFrame,
+    Box,
+    DrawingView,
+    Hole,
+    Parameter,
+    Placement,
+    assembly,
+    component,
+)
 from scpf.assembly_ir import (
     AnchorFrameIR,
     AssemblyAnchorIR,
     AssemblyIR,
     ComponentDefinitionIR,
+    ComponentDrawingIR,
     ComponentFeatureRefIR,
     OccurrenceIR,
     OccurrencePlacementIR,
     RelationshipIR,
+    ExplodedViewIR,
     component_feature_ref,
     normalize_assembly,
 )
-from scpf.ir import BoxIR, FeatureRefIR, PlacementIR
+from scpf.ir import (
+    BoxIR,
+    FeatureRefIR,
+    PlacementIR,
+    dumps_semantic_design,
+    loads_semantic_design,
+)
 
 
 @component(include=("width",))
@@ -198,6 +216,49 @@ class AssemblyAuthoringIRTests(unittest.TestCase):
                 "occurrence_1",
                 "missing",
             )
+
+    def test_drawing_and_exploded_state_are_semantic_and_serializable(self):
+        first = IRBlock(name="first")
+        second = first.copy(
+            name="second",
+            placement=Placement(x=60),
+        )
+        assembly_value = (
+            (first + second)
+            .with_exploded_view(
+                "Service",
+                moves=[(second, (0, 25, 5))],
+            )
+            .show_exploded("Service")
+            .with_drawing(
+                second,
+                name="Second",
+                views={"iso": DrawingView(at=(210, 120), visual_style="shaded")},
+            )
+        )
+
+        model = normalize_assembly(assembly_value)
+        self.assertEqual(len(model.drawings), 1)
+        self.assertIsInstance(model.drawings[0], ComponentDrawingIR)
+        self.assertEqual(model.drawings[0].target, "occurrence_2")
+        self.assertEqual(model.drawings[0].views[0][0], "iso")
+
+        self.assertEqual(len(model.exploded_views), 1)
+        self.assertIsInstance(model.exploded_views[0], ExplodedViewIR)
+        self.assertEqual(
+            model.exploded_views[0].moves[0].occurrence,
+            "occurrence_2",
+        )
+        self.assertEqual(
+            model.exploded_views[0].moves[0].translation,
+            (0.0, 25.0, 5.0),
+        )
+        self.assertTrue(model.exploded_display_set)
+        self.assertEqual(model.exploded_display, "Service")
+        self.assertNotIn("$", repr(model))
+
+        encoded = dumps_semantic_design(model)
+        self.assertEqual(loads_semantic_design(encoded), model)
 
     def test_attachment_relationships_are_backend_neutral(self):
         parent = IRBlock(name="parent")

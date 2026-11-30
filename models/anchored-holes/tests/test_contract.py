@@ -15,7 +15,7 @@ class CommandContractTests(unittest.TestCase):
         circles = [row["params"] for row in rows if row["command"] == "sketch.circle.center"]
         self.assertEqual(len(circles), 1)
         self.assertEqual(circles[0]["diameter"], 8)
-        self.assertEqual(circles[0]["center"], ["(width / 2)", "((depth - (spacing)) / 2)"])
+        self.assertEqual(circles[0]["center"], ["width / 2", "(depth - (spacing)) / 2"])
         cuts = [row["params"] for row in rows if row["command"] == "solid.extrude" and row["params"].get("operation") == "cut"]
         self.assertEqual(len(cuts), 1)
         self.assertEqual(cuts[0]["name"], "Hole")

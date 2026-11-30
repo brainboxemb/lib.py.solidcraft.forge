@@ -1,13 +1,13 @@
-"""Top-level semantic normalization dispatch.
+"""Own top-level dispatch into semantic normalization domains.
 
-Domain normalization lives in :mod:`scpf.ir.normalizers`; this module keeps
-only the stable model/shape entry points and portability query.
+Inputs: supported typed frontend Shape/model/design authoring values.
+Outputs: ModelIR or semantic-design roots and portability diagnostics.
+Lifecycle: Active semantic boundary facade; domain normalization lives in scpf.ir.normalizers.
 """
 from __future__ import annotations
 
-from ..core import Shape
+from ..frontend.shape import Shape
 from .base import BodyIR
-from .body import LegacyShapeIR
 from .configuration import ConfiguredDesignIR, ModelIR
 from .normalizers.body import _normalize_node
 from .normalizers.configuration import _named_feature_ir, normalize_configured_design
@@ -15,7 +15,8 @@ from .normalizers.values import _parameter_ir
 
 def normalize_model(value) -> ModelIR | ConfiguredDesignIR:
     """Normalize one current Forge result into backend-independent semantic IR."""
-    from ..model_objects import Assembly, ModelInstance
+    from ..frontend.model_assembly import Assembly
+    from ..frontend.model_components import ModelInstance
 
     if isinstance(value, Shape):
         if getattr(value, "_configuration", None) is not None:
@@ -42,7 +43,8 @@ def normalize_design(value):
     if isinstance(value, Shape):
         return normalize_model(value)
 
-    from ..model_objects import Assembly, ModelInstance
+    from ..frontend.model_assembly import Assembly
+    from ..frontend.model_components import ModelInstance
     if isinstance(value, (ModelInstance, Assembly)):
         if getattr(value, "_configuration", None) is not None:
             return normalize_configured_design(value)
@@ -61,18 +63,17 @@ def normalize_shape(shape: Shape) -> ModelIR:
     return normalize_model(shape)
 
 
-def is_portable(model: ModelIR | ConfiguredDesignIR) -> bool:
-    """Return whether one semantic design no longer depends on LegacyShapeIR."""
-    if isinstance(model, ModelIR):
-        return not isinstance(model.root, LegacyShapeIR)
-    if isinstance(model, ConfiguredDesignIR):
-        from ..assembly_ir import AssemblyIR
+def is_portable(model) -> bool:
+    """Return whether one value is a fully semantic Forge design."""
+    from ..assembly_ir import AssemblyIR
 
-        if isinstance(model.design, ModelIR):
-            return is_portable(model.design)
-        if isinstance(model.design, AssemblyIR):
-            return all(
-                is_portable(definition.model)
-                for definition in model.design.definitions
-            )
+    if isinstance(model, ModelIR):
+        return True
+    if isinstance(model, AssemblyIR):
+        return all(
+            is_portable(definition.model)
+            for definition in model.definitions
+        )
+    if isinstance(model, ConfiguredDesignIR):
+        return is_portable(model.design)
     return False

@@ -4,6 +4,7 @@ import unittest
 
 from scpf import Anchor, Box, Parameter, Sketch
 from scpf.compiler import compile_model
+from scpf.ir import SketchIR, dumps_model_ir, loads_model_ir, normalize_shape
 
 
 class OpenSketchChainTests(unittest.TestCase):
@@ -17,6 +18,16 @@ class OpenSketchChainTests(unittest.TestCase):
             chain.tangent_arc_to((50, 10))
             chain.line_to((50, end_height))
             contour = chain.finish()
+
+        model = normalize_shape(contour)
+        self.assertIsInstance(model.root, SketchIR)
+        self.assertEqual(len(model.root.graph.open_chains), 1)
+        self.assertFalse(model.root.graph.open_chains[0].closed)
+        self.assertEqual(
+            [parameter.name for parameter in model.parameters],
+            ["length", "end_height"],
+        )
+        self.assertEqual(loads_model_ir(dumps_model_ir(model)), model)
 
         document = compile_model(contour, "ContourPath")
         commands = document["commands"]
@@ -65,6 +76,11 @@ class OpenSketchChainTests(unittest.TestCase):
             chain = sketch.chain(start=(0, 0))
             chain.line_to((20, 0))
             path = chain.finish()
+
+        model = normalize_shape(path)
+        self.assertIsInstance(model.root, SketchIR)
+        self.assertEqual(model.root.plane.orientation, "XZ")
+        self.assertEqual(model.root.plane.origin, (0, 12, 0))
 
         create = compile_model(path, "OffsetPath")["commands"][0]["params"]
         self.assertEqual(create["plane"], "XZ")

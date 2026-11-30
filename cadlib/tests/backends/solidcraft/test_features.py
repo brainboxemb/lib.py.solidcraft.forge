@@ -4,11 +4,29 @@ import unittest
 from scpf.backends.solidcraft import compile_ir
 from scpf.compiler import ModelError
 from scpf.ir import (
+    AnchoredCylinderIR,
+    BossFeatureIR,
     BoxIR,
+    CircleProfileIR,
+    CylinderIR,
+    ExtrudeIR,
     FeaturePlacementIR,
+    FeatureRefIR,
+    FaceSetIR,
     HoleIR,
+    LipFeatureIR,
     ModelIR,
     PlacementIR,
+    PlaneIR,
+    PlasticFeatureIR,
+    RectangularPatternIR,
+    RegionIR,
+    RestFeatureIR,
+    ShellIR,
+    SnapFitFeatureIR,
+    SketchEntityGraphIR,
+    SketchIR,
+    SketchSupportIR,
 )
 
 
@@ -17,6 +35,91 @@ def absolute(point):
 
 
 class SolidCraftHoleLoweringTests(unittest.TestCase):
+    def test_anchored_cylinder_join_uses_target_relative_base(self):
+        target = PlacementIR(
+            primitive=BoxIR(80, 50, 8),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        node = AnchoredCylinderIR(
+            target=target,
+            cylinder=CylinderIR(height=14, diameter=24, axis="Z"),
+            placement=FeaturePlacementIR(
+                mode="anchored",
+                parent_anchor="top",
+                child_anchor="bottom",
+                offset=(0, 0),
+            ),
+            operation="join",
+        )
+        document = compile_ir(
+            ModelIR(root=node, parameters=()),
+            "Plate",
+        )
+        cylinder = next(
+            row for row in document["commands"]
+            if row["command"] == "solid.cylinder"
+        )
+        self.assertEqual(cylinder["params"]["base"], [0, 0, 8])
+        self.assertEqual(cylinder["params"]["operation"], "join")
+        self.assertEqual(cylinder["params"]["targets"], ["Plate"])
+
+    def test_anchored_cylinder_after_patterned_attached_cut_keeps_base_datum(self):
+        target = PlacementIR(
+            primitive=BoxIR(80, 50, 8),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        profile = CircleProfileIR(diameter=8)
+        sketch = SketchIR(
+            name="Holes",
+            plane=PlaneIR("XY"),
+            profiles=(profile,),
+            support=SketchSupportIR(target=target, parent="top"),
+            graph=SketchEntityGraphIR(entities=(profile,)),
+        )
+        cut = ExtrudeIR(
+            sketch=sketch,
+            regions=(RegionIR(outer=0),),
+            distance=None,
+            direction="positive",
+            operation="cut",
+            target=target,
+            through_all=True,
+        )
+        patterned = RectangularPatternIR(
+            base=cut,
+            sources=(FeatureRefIR(path=("root",)),),
+            direction1=(1.0, 0.0, 0.0),
+            count1=2,
+            spacing1=56,
+        )
+        node = AnchoredCylinderIR(
+            target=patterned,
+            cylinder=CylinderIR(height=14, diameter=24, axis="Z"),
+            placement=FeaturePlacementIR(
+                mode="anchored",
+                parent_anchor="top",
+                child_anchor="bottom",
+                offset=(0, 0),
+            ),
+            operation="join",
+        )
+
+        document = compile_ir(
+            ModelIR(root=node, parameters=()),
+            "PatternedPlate",
+        )
+
+        cylinder = [
+            row for row in document["commands"]
+            if row["command"] == "solid.cylinder"
+        ][-1]
+        self.assertEqual(cylinder["params"]["base"], [0, 0, 8])
+        self.assertEqual(cylinder["params"]["operation"], "join")
+
     def test_hole_family_lowers_one_to_one_to_native_hole(self):
         body = PlacementIR(
             primitive=BoxIR(120, 40, 12),
@@ -139,6 +242,162 @@ class SolidCraftHoleLoweringTests(unittest.TestCase):
                 ][0]
                 self.assertEqual(params["thread"], "M6")
                 self.assertEqual(params.get("modeled", False), expected_modeled)
+
+
+class SolidCraftPlasticFeatureLoweringTests(unittest.TestCase):
+    def test_lip_lowers_from_semantic_ir_to_native_plastic_lip(self):
+        target = ShellIR(
+            base=PlacementIR(
+                primitive=BoxIR(50, 40, 20),
+                point=(0, 0, 0),
+                anchor=(0, 0, -1),
+                explicit=False,
+            ),
+            thickness=3,
+            open_faces=FaceSetIR(("top",)),
+        )
+        root = PlasticFeatureIR(
+            target=target,
+            placement=absolute((0, -18.5, 20)),
+            feature=LipFeatureIR(width=2, height=3),
+        )
+
+        commands = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "LipCase",
+        )["commands"]
+        lip = next(
+            row for row in commands
+            if row["command"] == "plastic.lip"
+        )
+        self.assertEqual(
+            lip["params"],
+            {
+                "face": [0, -18.5, 20],
+                "width": 2,
+                "height": 3,
+                "body": "LipCase",
+            },
+        )
+
+    def test_snap_fit_lowers_from_semantic_ir_to_native_plastic_snap_fit(self):
+        target = PlacementIR(
+            primitive=BoxIR(40, 40, 4),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        root = PlasticFeatureIR(
+            target=target,
+            placement=absolute((0, 0, 4)),
+            feature=SnapFitFeatureIR(
+                length=15,
+                thickness=1.5,
+                width=6,
+                catch_depth=1,
+                catch_length=3,
+                hook=(1, 0, 0),
+            ),
+        )
+
+        commands = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "SnapFitPlate",
+        )["commands"]
+        snap_fit = next(
+            row for row in commands
+            if row["command"] == "plastic.snap_fit"
+        )
+        self.assertEqual(
+            snap_fit["params"],
+            {
+                "position": [0, 0, 4],
+                "hook": [1, 0, 0],
+                "length": 15,
+                "thickness": 1.5,
+                "width": 6,
+                "catch_depth": 1,
+                "catch_length": 3,
+                "body": "SnapFitPlate",
+            },
+        )
+
+    def test_rest_lowers_from_semantic_ir_to_native_plastic_rest(self):
+        target = PlacementIR(
+            primitive=BoxIR(60, 60, 3),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        root = PlasticFeatureIR(
+            target=target,
+            placement=absolute((0, 0, 3)),
+            feature=RestFeatureIR(
+                width=10,
+                height=4,
+                length=20,
+                along=(1, 0, 0),
+            ),
+        )
+
+        commands = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "RestPlate",
+        )["commands"]
+        rest = next(
+            row for row in commands
+            if row["command"] == "plastic.rest"
+        )
+        self.assertEqual(
+            rest["params"],
+            {
+                "position": [0, 0, 3],
+                "width": 10,
+                "height": 4,
+                "body": "RestPlate",
+                "length": 20,
+                "along": [1, 0, 0],
+            },
+        )
+
+    def test_boss_lowers_from_semantic_ir_to_native_plastic_boss(self):
+        target = PlacementIR(
+            primitive=BoxIR(50, 40, 8),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        root = PlasticFeatureIR(
+            target=target,
+            placement=absolute((0, 0, 8)),
+            feature=BossFeatureIR(
+                diameter=10,
+                height=8,
+                hole_diameter=3,
+                direction=(0, 0, 1),
+            ),
+        )
+
+        commands = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "BossPlate",
+        )["commands"]
+        boss = next(
+            row for row in commands
+            if row["command"] == "plastic.boss"
+        )
+        self.assertEqual(
+            boss["params"],
+            {
+                "position": [0, 0, 8],
+                "diameter": 10,
+                "height": 8,
+                "body": "BossPlate",
+                "hole_diameter": 3,
+                "direction": [0, 0, 1],
+            },
+        )
+
 
 
 if __name__ == "__main__":

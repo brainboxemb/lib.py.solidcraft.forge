@@ -7,6 +7,8 @@ from scpf import (
     AxisLine,
     Boss,
     Box,
+    Sketch,
+    Circle2D,
     CounterboreHole,
     CountersinkHole,
     Cylinder,
@@ -23,16 +25,18 @@ from scpf import (
     Y,
 )
 from scpf.ir import (
+    AnchoredCylinderIR,
     AxisLineIR,
     BodyIR,
     BossFeatureIR,
     BoundOffsetIR,
     ChamferIR,
     CircularPatternIR,
+    CylinderIR,
     FeaturePlacementIR,
     FeatureRefIR,
+    ExtrudeIR,
     HoleIR,
-    LegacyShapeIR,
     LipFeatureIR,
     ParameterIR,
     PlacementIR,
@@ -47,6 +51,22 @@ from scpf.ir import (
 
 
 class FeatureAuthoringIRTests(unittest.TestCase):
+    def test_anchored_cylinder_join_is_semantic_body_history(self):
+        plate = Box(80, 50, 8, anchor=Anchor.BOTTOM)
+        boss = Cylinder(d=24, h=14).attach(
+            plate,
+            parent=Anchor.TOP,
+            child=Anchor.BOTTOM,
+        )
+        root = normalize_shape(plate + boss).root
+
+        self.assertIsInstance(root, AnchoredCylinderIR)
+        self.assertIsInstance(root.target, PlacementIR)
+        self.assertIsInstance(root.cylinder, CylinderIR)
+        self.assertEqual(root.operation, "join")
+        self.assertEqual(root.placement.parent_anchor, "top")
+        self.assertEqual(root.placement.child_anchor, "bottom")
+
     def test_anchored_hole_is_typed_feature_history(self):
         x = Parameter("hole_x", 7)
         diameter = Parameter("bore_d", 6)
@@ -221,14 +241,40 @@ class FeatureAuthoringIRTests(unittest.TestCase):
         self.assertIsInstance(cylinder_target.target, BodyIR)
 
         direction_parameter = Parameter("drill_direction", -1)
-        legacy = normalize_shape(
-            Box(30, 30, 12, anchor=Anchor.BOTTOM)
-            + Hole(
-                d=5,
-                direction=(0, 0, direction_parameter),
-            ).at(0, 0, 12)
+        with self.assertRaisesRegex(
+            ValueError,
+            "Hole direction currently requires one fixed XYZ vector",
+        ):
+            normalize_shape(
+                Box(30, 30, 12, anchor=Anchor.BOTTOM)
+                + Hole(
+                    d=5,
+                    direction=(0, 0, direction_parameter),
+                ).at(0, 0, 12)
+            )
+
+    def test_attached_extrude_cut_can_be_pattern_source(self):
+        plate = Box(80, 50, 8, anchor=Anchor.BOTTOM)
+        with Sketch(name="Hole", on=plate, parent=Anchor.TOP) as hole:
+            Circle2D(d=8)
+        source_cut = hole.extrude(Depth.THROUGH_ALL)
+        cut = plate - source_cut
+
+        patterned = normalize_shape(
+            cut.rectangular_pattern(
+                source_cut,
+                count=2,
+                spacing=30,
+                direction=Axis.X,
+            )
         ).root
-        self.assertIsInstance(legacy, LegacyShapeIR)
+
+        self.assertIsInstance(patterned, RectangularPatternIR)
+        self.assertEqual(patterned.sources, (FeatureRefIR(("root",)),))
+        resolved = resolve_feature_ref(patterned.base, patterned.sources[0])
+        self.assertIsInstance(resolved, ExtrudeIR)
+        self.assertEqual(resolved.operation, "cut")
+        self.assertTrue(resolved.through_all)
 
     def test_feature_pattern_references_and_axes_are_semantic(self):
         bolts = Parameter("bolts", 6)

@@ -1,26 +1,27 @@
-"""Mitcad lowering for primitive semantic IR."""
+"""Lower primitive semantic IR to Mitcad native primitives.
+
+Inputs: typed primitive IR and semantic placement values.
+Outputs: Mitcad primitive command arrays and logical result references.
+Lifecycle: Active Mitcad backend owner.
+"""
 from __future__ import annotations
 
 from math import isfinite
 
+from ...bounds import _AxisAlignedBounds
 from ...compiler import ModelError, _require_positive
-from ...core import (
+from ...frontend.scalars import (
     Expression,
     Parameter,
-    Shape,
-    _DirectionSelector,
-    _dim_add,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
     _pv as pv,
-    _sphere_center_from_anchor,
     command_value,
     number_text,
     parameters_in,
 )
+from ...frontend.shape import Shape
 from ...ir import (
     AxisLineIR,
     BooleanIR,
@@ -34,7 +35,6 @@ from ...ir import (
     FaceBoundaryIR,
     FeatureRefIR,
     FilletIR,
-    LegacyShapeIR,
     ModelIR,
     PlacementIR,
     PlaneIR,
@@ -125,13 +125,11 @@ def _box_command(
             "Anchor.CENTER only"
         )
 
-    corner = _box_corner_from_anchor(
+    corner = _AxisAlignedBounds.box(
         primitive.length,
         primitive.width,
         primitive.height,
-        node.point,
-        _DirectionSelector(node.anchor),
-    )
+    ).minimum_corner_at(node.point, node.anchor)
 
     definition = {
         "type": "box",
@@ -251,14 +249,11 @@ def _cone_commands(
             f"Mitcad ConeIR requires a principal axis, got {primitive.axis!r}"
         ) from exc
 
-    selector = _DirectionSelector(node.anchor)
     try:
-        base = _cone_base_from_anchor(
+        base = _AxisAlignedBounds.axial(
             primitive.height,
             primitive.axis,
-            node.point,
-            selector,
-        )
+        ).axis_base_at(node.point, node.anchor, primitive.axis)
     except ValueError as exc:
         raise ModelError(str(exc)) from exc
 
@@ -299,11 +294,9 @@ def _sphere_center(node: PlacementIR):
     if not isinstance(primitive, SphereIR):
         raise TypeError("Mitcad sphere lowering requires PlacementIR(SphereIR)")
     _require_positive(primitive.radius, "sphere radius")
-    return _sphere_center_from_anchor(
+    return _AxisAlignedBounds.sphere(
         primitive.radius,
-        node.point,
-        _DirectionSelector(node.anchor),
-    )
+    ).center_at(node.point, node.anchor)
 
 
 def _sphere_command(

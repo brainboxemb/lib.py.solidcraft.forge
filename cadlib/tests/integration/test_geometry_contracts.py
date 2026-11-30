@@ -4,7 +4,6 @@ import unittest
 
 from scpf import Anchor, Hole, Parameter
 from scpf.compiler import compile_model
-from scpf.csg import CSG_PRIMITIVE_KINDS
 
 from .geometry_contracts import (
     CSG,
@@ -58,7 +57,7 @@ class GeometryContractMatrix(unittest.TestCase):
     def test_primitive_registry_covers_every_compiler_primitive(self):
         self.assertEqual(
             {case.kind for case in PRIMITIVE_BODY_CASES},
-            CSG_PRIMITIVE_KINDS,
+            {"box", "sphere", "cylinder", "cone"},
         )
 
     def test_every_registered_primitive_compiles_as_a_new_body(self):

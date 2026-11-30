@@ -2,7 +2,6 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 from scpf import Box, Parameter, compile_model
 from scpf.ir import ModelIR, normalize_design
@@ -49,7 +48,7 @@ class UnifiedSemanticPipelineTests(unittest.TestCase):
         self.assertIsInstance(configured_ir, ModelIR)
         self.assertIsNotNone(configured_ir.configuration)
 
-    def test_configured_shape_compile_does_not_use_legacy_lowering(self):
+    def test_configured_shape_compile_uses_semantic_configuration(self):
         width = Parameter("width", 20)
         configured = Box(width, 10, 5)
         configured.configure(
@@ -58,18 +57,14 @@ class UnifiedSemanticPipelineTests(unittest.TestCase):
             rows={"A": ("20 mm",), "B": ("25 mm",)},
         )
 
-        with patch(
-            "scpf.compiler.legacy.compile_shape_legacy_with_dependencies",
-            side_effect=AssertionError("legacy Shape lowering used"),
-        ):
-            document = compile_model(configured, "ConfiguredBox")
+        document = compile_model(configured, "ConfiguredBox")
 
         self.assertTrue(any(
             row["command"] == "config.configure"
             for row in document["commands"]
         ))
 
-    def test_configured_assembly_runner_does_not_use_legacy_lowering(self):
+    def test_configured_assembly_runner_uses_semantic_configuration(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "model.py"
             path.write_text(
@@ -96,11 +91,7 @@ class UnifiedSemanticPipelineTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            with patch(
-                "scpf.assembly._compile_assembly_legacy_with_dependencies",
-                side_effect=AssertionError("legacy Assembly lowering used"),
-            ):
-                document = run_script(path)
+            document = run_script(path)
 
         self.assertTrue(any(
             row["command"] == "config.configure"

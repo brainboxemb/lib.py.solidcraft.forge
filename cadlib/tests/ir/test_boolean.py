@@ -7,7 +7,6 @@ from scpf.ir import (
     BoxIR,
     ConeIR,
     CylinderIR,
-    LegacyShapeIR,
     PlacementIR,
     SphereIR,
     normalize_shape,
@@ -90,12 +89,8 @@ class BooleanAuthoringIRTests(unittest.TestCase):
 
     def test_boolean_node_rejects_non_body_and_assigned_material_operands(self):
         placed = normalize_shape(Box(10, 10, 10)).root
-        legacy = LegacyShapeIR(
-            shape=Box(2, 2, 2).with_appearance("#112233"),
-            source_kind="appearance_assignment",
-        )
         with self.assertRaisesRegex(ValueError, "tool must be typed BodyIR"):
-            BooleanIR(operation="join", target=placed, tool=legacy)
+            BooleanIR(operation="join", target=placed, tool=object())
 
         assigned = Box(10, 10, 10).with_appearance("#112233")
         with self.assertRaisesRegex(TypeError, "cannot be combined"):

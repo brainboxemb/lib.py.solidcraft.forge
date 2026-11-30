@@ -49,6 +49,69 @@ class BackendImplementationOwnershipTests(unittest.TestCase):
             with self.subTest(implementation=implementation.__name__):
                 self.assertEqual(implementation.__module__, module)
 
+    def test_active_backends_do_not_use_primitive_compatibility_geometry_helpers(self):
+        source_root = Path(__file__).resolve().parents[2] / "src" / "scpf"
+        forbidden = (
+            "_box_corner_from_anchor",
+            "_primitive_center_from_anchor",
+            "_cylinder_base_from_anchor",
+            "_cone_base_from_anchor",
+            "_sphere_center_from_anchor",
+        )
+        violations = []
+        for backend in ("solidcraft", "mitcad"):
+            root = source_root / "backends" / backend
+            for path in sorted(root.glob("*.py")):
+                source = path.read_text(encoding="utf-8")
+                for name in forbidden:
+                    if name in source:
+                        violations.append(f"{backend}/{path.name}: {name}")
+        self.assertEqual(violations, [])
+
+    def test_solidcraft_backend_has_no_legacy_compiler_dependency(self):
+        root = (
+            Path(__file__).resolve().parents[2]
+            / "src"
+            / "scpf"
+            / "backends"
+            / "solidcraft"
+        )
+        violations = []
+        forbidden_names = {
+            "_compile_model_commands",
+            "_compile_shape_legacy_with_dependencies",
+            "compile_shape_legacy_with_dependencies",
+        }
+        for path in sorted(root.glob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    if any(
+                        alias.name.endswith("compiler.legacy")
+                        for alias in node.names
+                    ):
+                        violations.append(
+                            f"{path.name}: imports legacy compiler module"
+                        )
+                elif isinstance(node, ast.ImportFrom):
+                    module = node.module or ""
+                    names = {alias.name for alias in node.names}
+                    if module.endswith("compiler.legacy"):
+                        violations.append(
+                            f"{path.name}: imports legacy compiler module"
+                        )
+                    if module.endswith("compiler") and names & forbidden_names:
+                        violations.append(
+                            f"{path.name}: imports {sorted(names & forbidden_names)}"
+                        )
+                elif isinstance(node, ast.Name) and node.id in forbidden_names:
+                    violations.append(
+                        f"{path.name}: references {node.id}"
+                    )
+
+        self.assertEqual(violations, [])
+
+
 
 class BackendTestOwnershipTests(unittest.TestCase):
     def test_backend_tests_do_not_manufacture_input_through_frontend_or_compiler(self):

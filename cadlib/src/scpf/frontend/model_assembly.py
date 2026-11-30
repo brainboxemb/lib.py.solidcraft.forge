@@ -1,10 +1,16 @@
-"""Assembly authoring and final-design presentation state."""
+"""Own Assembly authoring and final-design presentation state.
+
+Inputs: reusable occurrences, attachment relationships, anchors and presentation values.
+Outputs: backend-neutral Assembly authoring state for semantic design normalization.
+Lifecycle: Active frontend owner.
+"""
 
 from dataclasses import dataclass, field, replace
 import re
 from math import isfinite
 
-from ..core import Anchor, AnchorFrame, AnchorTopology, _pv as pv
+from .scalars import _pv as pv
+from .selectors import Anchor, AnchorFrame, AnchorTopology
 from .drawings import (
     ComponentDrawing,
     DrawingDimension,

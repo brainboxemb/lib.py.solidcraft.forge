@@ -1,13 +1,18 @@
-"""Public 2D profile authoring constructors."""
+"""Own public 2D profile authoring objects.
+
+Inputs: symbolic dimensions, points, radii and profile construction intent.
+Outputs: immutable typed profile values consumed by sketches and semantic normalization.
+Lifecycle: Active frontend owner.
+"""
 
 from math import isfinite
 
 from .selectors import Edges
 from .scalars import Expression, Parameter, _pv, half, left, right
-from .shape import Shape, TypedShape, feature
+from .shape import Shape, feature
 
 
-class ProfileShape(TypedShape):
+class ProfileShape(Shape):
     """Base for immutable typed 2D authoring profiles."""
 
 
@@ -16,14 +21,23 @@ class TextProfileShape(ProfileShape):
         object.__setattr__(self, "text", text)
         object.__setattr__(self, "height", height)
         object.__setattr__(self, "font", font)
-        super().__init__("text", (text, height, font))
+        super().__init__()
 
 
 class RectangleProfileShape(ProfileShape):
     def __init__(self, width, depth):
         object.__setattr__(self, "width", width)
         object.__setattr__(self, "depth", depth)
-        super().__init__("rectangle", (width, depth))
+        super().__init__()
+
+
+class EllipseProfileShape(ProfileShape):
+    """Dimension-defined ellipse with its major axis along sketch X."""
+
+    def __init__(self, width, depth):
+        object.__setattr__(self, "width", width)
+        object.__setattr__(self, "depth", depth)
+        super().__init__()
 
 
 class RoundedRectangleProfileShape(ProfileShape):
@@ -31,7 +45,7 @@ class RoundedRectangleProfileShape(ProfileShape):
         object.__setattr__(self, "width", width)
         object.__setattr__(self, "depth", depth)
         object.__setattr__(self, "radius", radius)
-        super().__init__("rounded_rectangle", (width, depth, radius))
+        super().__init__()
 
 
 class SlotCenterToCenterProfileShape(ProfileShape):
@@ -40,7 +54,7 @@ class SlotCenterToCenterProfileShape(ProfileShape):
         object.__setattr__(self, "start", start)
         object.__setattr__(self, "end", end)
         object.__setattr__(self, "width", width)
-        super().__init__("slot_center_to_center", (start, end, width))
+        super().__init__()
 
 
 class SlotOverallProfileShape(ProfileShape):
@@ -49,7 +63,7 @@ class SlotOverallProfileShape(ProfileShape):
         object.__setattr__(self, "start", start)
         object.__setattr__(self, "end", end)
         object.__setattr__(self, "width", width)
-        super().__init__("slot_overall", (start, end, width))
+        super().__init__()
 
 
 class SlotCenterPointProfileShape(ProfileShape):
@@ -58,7 +72,7 @@ class SlotCenterPointProfileShape(ProfileShape):
         object.__setattr__(self, "center", center)
         object.__setattr__(self, "end", end)
         object.__setattr__(self, "width", width)
-        super().__init__("slot_center_point", (center, end, width))
+        super().__init__()
 
 
 class SlotArcThreePointProfileShape(ProfileShape):
@@ -68,7 +82,7 @@ class SlotArcThreePointProfileShape(ProfileShape):
         object.__setattr__(self, "through", through)
         object.__setattr__(self, "end", end)
         object.__setattr__(self, "width", width)
-        super().__init__("slot_arc_three_point", (start, through, end, width))
+        super().__init__()
 
 
 class SlotArcCenterProfileShape(ProfileShape):
@@ -80,13 +94,13 @@ class SlotArcCenterProfileShape(ProfileShape):
         object.__setattr__(self, "end", end)
         object.__setattr__(self, "sweep", sweep)
         object.__setattr__(self, "width", width)
-        super().__init__("slot_arc_center", (center, start, end, sweep, width))
+        super().__init__()
 
 
 class CircleProfileShape(ProfileShape):
     def __init__(self, diameter):
         object.__setattr__(self, "diameter", diameter)
-        super().__init__("circle", (diameter,))
+        super().__init__()
 
 
 class PolygonProfileShape(ProfileShape):
@@ -96,7 +110,7 @@ class PolygonProfileShape(ProfileShape):
         object.__setattr__(self, "points", points)
         object.__setattr__(self, "plane", plane)
         object.__setattr__(self, "ids", ids)
-        super().__init__("polygon", (points, plane, ids))
+        super().__init__()
 
 def Text2D(text, *, height=6.0, font="DejaVu Sans Bold"):
     """Editable sketch lettering (height is capital height, in mm)."""
@@ -130,6 +144,32 @@ def Rectangle2D(width, depth):
     from .sketch import register_profile
     return register_profile(RectangleProfileShape(width, depth))
 
+def Ellipse2D(width, depth):
+    """Create an axis-aligned elliptical 2D profile.
+
+    Parameters:
+        width: Full major-axis size along sketch X, in mm.
+        depth: Full minor-axis size along sketch Y, in mm.
+
+    Use when:
+        Author a true ellipse whose editable half-axes should remain native
+        SolidCraft sketch dimensions.
+
+    Limits:
+        width and depth must be positive and width must be at least depth.
+        Rotate the owning Sketch when a Y-major ellipse is required.
+
+    Example:
+        Ellipse2D(50, 30)
+    """
+    _profile_dimension(width, "Ellipse2D width")
+    _profile_dimension(depth, "Ellipse2D depth")
+    if _pv(width) < _pv(depth):
+        raise ValueError("Ellipse2D width must be at least depth")
+    from .sketch import register_profile
+    return register_profile(EllipseProfileShape(width, depth))
+
+
 def RoundedRectangle2D(width, depth, radius):
     """Create a native rounded-rectangle 2D profile.
 
@@ -155,45 +195,6 @@ def RoundedRectangle2D(width, depth, radius):
         raise ValueError("RoundedRectangle2D radius must be below half the shorter side")
     from .sketch import register_profile
     return register_profile(RoundedRectangleProfileShape(width, depth, radius))
-
-def _slot_point(name, value, *, allow_symbolic=False):
-    if not isinstance(value, (tuple, list)) or len(value) != 2:
-        raise ValueError(f"{name} must be an (x, y) point")
-    point = tuple(value)
-    concrete = tuple(_pv(coordinate) for coordinate in point)
-    if not all(isfinite(coordinate) for coordinate in concrete):
-        raise ValueError(f"{name} must contain finite coordinates")
-    # SolidCraft 0.45 direct Slot point fields are numeric PlainPoint values.
-    # Straight-Slot constructors may retain symbolic authored intent here so
-    # feature lowering can emit numeric seed points plus native dimensions and
-    # constraints. Arc-Slot point fields remain direct/fixed in this slice.
-    if (
-        not allow_symbolic
-        and any(
-            isinstance(coordinate, (Parameter, Expression))
-            for coordinate in point
-        )
-    ):
-        raise TypeError(f"{name} currently requires fixed numeric coordinates")
-    return point
-
-def _slot_points_equal(left, right):
-    """Compare current Slot point values without discarding symbolic intent."""
-
-    return all(_pv(a) == _pv(b) for a, b in zip(left, right))
-
-def _slot_width(width):
-    """Validate one SolidCraft 0.45 native Slot width without baking it."""
-
-    if isinstance(width, bool):
-        raise TypeError("slot width must be a numeric CAD dimension")
-    try:
-        concrete = _pv(width)
-    except TypeError as exc:
-        raise TypeError("slot width must be a numeric CAD dimension") from exc
-    if not isfinite(concrete) or concrete <= 0:
-        raise ValueError("slot width must be a positive finite number")
-    return width
 
 def SlotCenterToCenter2D(p0, p1, width):
     """Create a straight Slot from the centres of its two round ends.
@@ -426,10 +427,60 @@ def Polygon2D(points, *, plane="XY", ids=None, world=False):
     return register_profile(PolygonProfileShape(coordinates, plane, ids))
 
 
+def _profile_dimension(value, label):
+    """Validate one positive authored profile dimension without baking it."""
+    if isinstance(value, bool):
+        raise TypeError(f"{label} must be a CAD dimension")
+    current = _pv(value)
+    if not isfinite(current) or current <= 0:
+        raise ValueError(f"{label} must be a positive finite CAD dimension")
+    return value
+
+
+def _slot_point(name, value, *, allow_symbolic=False):
+    if not isinstance(value, (tuple, list)) or len(value) != 2:
+        raise ValueError(f"{name} must be an (x, y) point")
+    point = tuple(value)
+    concrete = tuple(_pv(coordinate) for coordinate in point)
+    if not all(isfinite(coordinate) for coordinate in concrete):
+        raise ValueError(f"{name} must contain finite coordinates")
+    # SolidCraft 0.45 direct Slot point fields are numeric PlainPoint values.
+    # Straight-Slot constructors may retain symbolic authored intent here so
+    # feature lowering can emit numeric seed points plus native dimensions and
+    # constraints. Arc-Slot point fields remain direct/fixed in this slice.
+    if (
+        not allow_symbolic
+        and any(
+            isinstance(coordinate, (Parameter, Expression))
+            for coordinate in point
+        )
+    ):
+        raise TypeError(f"{name} currently requires fixed numeric coordinates")
+    return point
+
+def _slot_points_equal(left, right):
+    """Compare current Slot point values without discarding symbolic intent."""
+
+    return all(_pv(a) == _pv(b) for a, b in zip(left, right))
+
+def _slot_width(width):
+    """Validate one SolidCraft 0.45 native Slot width without baking it."""
+
+    if isinstance(width, bool):
+        raise TypeError("slot width must be a numeric CAD dimension")
+    try:
+        concrete = _pv(width)
+    except TypeError as exc:
+        raise TypeError("slot width must be a numeric CAD dimension") from exc
+    if not isfinite(concrete) or concrete <= 0:
+        raise ValueError("slot width must be a positive finite number")
+    return width
+
 __all__ = [
     "ProfileShape",
     "TextProfileShape",
     "RectangleProfileShape",
+    "EllipseProfileShape",
     "RoundedRectangleProfileShape",
     "SlotCenterToCenterProfileShape",
     "SlotOverallProfileShape",
@@ -440,6 +491,7 @@ __all__ = [
     "PolygonProfileShape",
     "Text2D",
     "Rectangle2D",
+    "Ellipse2D",
     "RoundedRectangle2D",
     "SlotCenterToCenter2D",
     "SlotOverall2D",

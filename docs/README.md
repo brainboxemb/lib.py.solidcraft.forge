@@ -20,13 +20,18 @@ state and the current main plan.
 ## Active documents
 
 - `architecture.md` — Forge architecture and ownership boundaries.
+- `python-code-map.md` — concrete Python module ownership/status map, including
+  compatibility facades and remaining legacy improvement targets.
 - `requirements.md` — stable invariants; feature details belong in API docs
   and executable tests.
 - `api.md` — current cross-object public SCPF API contract.
 - `design/api/` — API proposals under active design review. A proposal is not
   automatically released API.
 - `development.md` — normal development, testing and API-probe workflow.
+- `coding-style.md` — Google Python baseline plus Forge-specific ownership,
+  module-header and public/domain-first source-order rules.
 - `release.md` — current release preparation/publication boundary.
+- `../cadlib/tests/OWNERSHIP.md` — exhaustive Python test ownership/status map.
 - `reference/` — versioned retained SolidCraft reference evidence.
 - `plan.md` / `handoff.md` — governance/session entrypoints, with
   `plan.md` canonical on main.

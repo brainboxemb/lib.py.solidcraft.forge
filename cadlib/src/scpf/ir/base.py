@@ -1,6 +1,8 @@
-"""Core semantic IR values, primitive geometry and placement.
+"""Own core semantic IR values, primitive geometry and placement nodes.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: backend-neutral normalized scalar and primitive authoring intent.
+Outputs: immutable semantic IR values behind the stable scpf.ir facade.
+Lifecycle: Active semantic-IR owner; backend/native identity is out of scope.
 """
 from __future__ import annotations
 
@@ -8,7 +10,8 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-from ..core import Anchor, _pv as pv
+from ..frontend.scalars import _pv as pv
+from ..frontend.selectors import Anchor
 
 @dataclass(frozen=True)
 class ParameterIR:
@@ -86,7 +89,16 @@ class SphereIR:
     source_kind: str = "sphere"
 
 
-PrimitiveIR = BoxIR | CylinderIR | ConeIR | SphereIR
+@dataclass(frozen=True)
+class TorusIR:
+    """Z-axis torus geometry expressed by its major and minor radii."""
+
+    major_radius: Any
+    minor_radius: Any
+    source_kind: str = "torus"
+
+
+PrimitiveIR = BoxIR | CylinderIR | ConeIR | SphereIR | TorusIR
 
 
 class BodyIR:

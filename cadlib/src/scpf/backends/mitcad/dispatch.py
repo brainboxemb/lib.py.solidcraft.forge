@@ -1,26 +1,28 @@
-"""Small Mitcad backend dispatcher over semantic IR domains."""
+"""Dispatch supported semantic IR domains to Mitcad lowering owners.
+
+Inputs: already-normalized semantic IR roots only.
+Outputs: Mitcad command documents plus declared backend dependencies.
+Lifecycle: Active Mitcad backend facade; it does not interpret frontend objects.
+"""
 from __future__ import annotations
 
 from math import isfinite
 
 from ...compiler import ModelError, _require_positive
-from ...core import (
+from ...frontend.scalars import (
     Expression,
     Parameter,
-    Shape,
-    _DirectionSelector,
     _dim_add,
-    _box_corner_from_anchor,
-    _cone_base_from_anchor,
     _native_dependencies,
     _native_expression,
     _plain_command_value,
     _pv as pv,
-    _sphere_center_from_anchor,
     command_value,
     number_text,
     parameters_in,
 )
+from ...frontend.shape import Shape
+from ...frontend.selectors import _DirectionSelector
 from ...ir import (
     AxisLineIR,
     BooleanIR,
@@ -34,7 +36,6 @@ from ...ir import (
     FaceBoundaryIR,
     FeatureRefIR,
     FilletIR,
-    LegacyShapeIR,
     ModelIR,
     PlacementIR,
     PlaneIR,
@@ -104,12 +105,6 @@ def compile_ir_with_dependencies(model: ModelIR, name: str):
             "Mitcad backend does not support Forge configurations outside "
             "the qualified single-suppression slice"
         )
-    if isinstance(node, LegacyShapeIR):
-        raise ModelError(
-            "Mitcad backend does not yet support Forge shape kind "
-            f"{node.source_kind!r}; no qualified semantic IR lowering exists"
-        )
-
     if model.configuration is not None and _contains_translation(node):
         raise ModelError(
             "Mitcad configured TranslationIR feature identity is not qualified yet"

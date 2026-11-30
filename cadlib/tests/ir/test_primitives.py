@@ -1,7 +1,7 @@
 """OO primitive authoring -> semantic IR contracts."""
 import unittest
 
-from scpf import Anchor, Axis, Box, Cone, Cylinder, Parameter, Sphere
+from scpf import Anchor, Axis, Box, Cone, Cylinder, Parameter, Sphere, Torus
 from scpf.ir import (
     BoxIR,
     ConeIR,
@@ -9,6 +9,7 @@ from scpf.ir import (
     PlacementIR,
     PlaneIR,
     SphereIR,
+    TorusIR,
     normalize_shape,
 )
 
@@ -19,6 +20,7 @@ class PrimitiveAuthoringIRTests(unittest.TestCase):
             (Box(40, 30, 10, anchor=Anchor.BOTTOM), BoxIR),
             (Cylinder(d=12, h=20), CylinderIR),
             (Sphere(20), SphereIR),
+            (Torus(major=20, minor=5), TorusIR),
             (Cone(d=18, top_d=10, h=8, anchor=Anchor.BOTTOM), ConeIR),
         )
         for shape, primitive_type in cases:
@@ -52,6 +54,16 @@ class PrimitiveAuthoringIRTests(unittest.TestCase):
         self.assertEqual(
             [parameter.name for parameter in cylinder.parameters],
             ["cylinder_height", "cylinder_diameter"],
+        )
+
+        torus_major = Parameter("torus_major", 20)
+        torus_minor = Parameter("torus_minor", 5)
+        torus = normalize_shape(
+            Torus(major=torus_major, minor=torus_minor)
+        )
+        self.assertEqual(
+            [parameter.name for parameter in torus.parameters],
+            ["torus_major", "torus_minor"],
         )
 
         cone_height = Parameter("cone_height", 8)
@@ -88,6 +100,14 @@ class PrimitiveAuthoringIRTests(unittest.TestCase):
                 (3, 4, 25),
                 (0, 0, 1),
                 SphereIR,
+            ),
+            (
+                Torus(major=20, minor=5).at(
+                    3, 4, 25, anchor=Anchor.TOP
+                ),
+                (3, 4, 25),
+                (0, 0, 1),
+                TorusIR,
             ),
             (
                 Cone(

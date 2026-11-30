@@ -1,15 +1,14 @@
-"""Versioned JSON persistence for backend-neutral Forge semantic design.
+"""Own deterministic versioned persistence of Forge semantic designs.
 
-The historical ModelIR-v1 entrypoints remain strict compatibility wrappers.
-The semantic-design envelope also persists AssemblyIR and ConfiguredDesignIR
-without frontend object identity, backend/native ids or implementation module
-paths.
-
-Frontend Parameter/Expression instances still occur as scalar leaves in the
-current in-memory IR. Persisted documents encode only semantic parameter
-identity/value and typed scalar-expression trees; deserialization rehydrates
-the existing scalar compatibility values so current backends can consume the
-round-tripped semantic design unchanged.
+Inputs: ModelIR, AssemblyIR and ConfiguredDesignIR with backend-neutral values
+only. Frontend Parameter/Expression instances may still occur as scalar leaves
+in the current in-memory IR.
+Outputs: stable JSON envelopes and decoded semantic-design objects. Persisted
+documents encode semantic parameter identity/value and typed scalar-expression
+trees without frontend object identity, backend/native ids or implementation
+module paths; decoding rehydrates current scalar compatibility values.
+Lifecycle: Active persistence owner; historical ModelIR-v1 entrypoints remain
+strict compatibility wrappers.
 """
 from __future__ import annotations
 
@@ -36,8 +35,10 @@ from .base import (
     ParameterIR,
     PlacementIR,
     SphereIR,
+    TorusIR,
 )
-from .body import BooleanIR, LegacyShapeIR, ShellIR, TranslationIR
+from .body import BooleanIR, ShellIR, TaperIR, TranslationIR
+from .presentation import AppearanceAssignmentIR, MaterialAssignmentIR
 from .configuration import (
     ConfigurationIR,
     ConfigurationRowIR,
@@ -61,6 +62,7 @@ from .features import (
     SnapFitFeatureIR,
 )
 from .operations import (
+    AnchoredCylinderIR,
     AxisLineIR,
     ChamferIR,
     DirectionPairEdgeSetIR,
@@ -76,6 +78,7 @@ from .operations import (
 )
 from .profiles import (
     CircleProfileIR,
+    EllipseProfileIR,
     PolygonProfileIR,
     RectangleProfileIR,
     RegionIR,
@@ -87,6 +90,7 @@ from .sheet_metal import (
     SheetContourFlangeIR,
     SheetEdgeFlangeIR,
     SheetFoldIR,
+    SheetFeatureIR,
     SheetHemIR,
     SheetPathFlangeIR,
     SheetPerforateIR,
@@ -103,6 +107,7 @@ from .sketch import (
     SketchLengthDimensionIR,
     SketchLineIR,
     SketchMirrorIR,
+    SketchMovePointsIR,
     SketchOrientationConstraintIR,
     SketchPointIR,
     SketchRectangularPatternIR,
@@ -135,9 +140,11 @@ _NODE_TYPES = (
     CylinderIR,
     ConeIR,
     SphereIR,
+    TorusIR,
     FeaturePlacementIR,
     PlacementIR,
     CircleProfileIR,
+    EllipseProfileIR,
     RectangleProfileIR,
     RoundedRectangleProfileIR,
     SlotProfileIR,
@@ -158,7 +165,9 @@ _NODE_TYPES = (
     SketchEntityRefIR,
     SketchRectangularPatternIR,
     SketchMirrorIR,
+    SketchMovePointsIR,
     SketchEntityGraphIR,
+    AnchoredCylinderIR,
     AxisLineIR,
     ParallelEdgeSetIR,
     DirectionPairEdgeSetIR,
@@ -183,13 +192,17 @@ _NODE_TYPES = (
     SheetBaseIR,
     SheetContourFlangeIR,
     SheetFoldIR,
+    SheetFeatureIR,
     SheetEdgeFlangeIR,
     SheetHemIR,
     SheetPathFlangeIR,
     SheetPerforateIR,
     TranslationIR,
+    TaperIR,
     BooleanIR,
     ShellIR,
+    AppearanceAssignmentIR,
+    MaterialAssignmentIR,
     FeatureRefIR,
     NamedFeatureIR,
     ParameterColumnIR,
@@ -203,6 +216,175 @@ _NODE_TYPES = (
 _TYPES_BY_TAG = {node_type.__name__: node_type for node_type in _NODE_TYPES}
 _TAG_BY_TYPE = {node_type: tag for tag, node_type in _TYPES_BY_TAG.items()}
 
+
+def serialize_model_ir(model: ModelIR) -> dict:
+    """Return one deterministic JSON-compatible document for typed ModelIR."""
+    if not isinstance(model, ModelIR):
+        raise TypeError("semantic IR serialization requires ModelIR")
+    declared = _declared_parameters(model)
+    return {
+        "format": SEMANTIC_IR_FORMAT,
+        "version": SEMANTIC_IR_VERSION,
+        "model": _encode(model, declared),
+    }
+
+
+def dumps_model_ir(model: ModelIR) -> str:
+    """Serialize ModelIR using the canonical human-reviewable JSON spelling."""
+    return (
+        json.dumps(
+            serialize_model_ir(model),
+            indent=2,
+            sort_keys=True,
+            allow_nan=False,
+        )
+        + "\n"
+    )
+
+
+def deserialize_model_ir(document: dict) -> ModelIR:
+    """Rehydrate a typed ModelIR from one canonical semantic-IR document."""
+    _require_exact_keys(
+        document,
+        {"format", "version", "model"},
+        "semantic IR document",
+    )
+    if document["format"] != SEMANTIC_IR_FORMAT:
+        raise SemanticIRSerializationError(
+            f"unsupported semantic IR format {document['format']!r}"
+        )
+    if document["version"] != SEMANTIC_IR_VERSION:
+        raise SemanticIRSerializationError(
+            f"unsupported semantic IR version {document['version']!r}"
+        )
+
+    model = document["model"]
+    if not isinstance(model, dict) or model.get("$type") != "ModelIR":
+        raise SemanticIRSerializationError(
+            "semantic IR document root must be ModelIR"
+        )
+    _require_exact_keys(model, {"$type", "fields"}, "ModelIR node")
+    payload = model["fields"]
+    expected = tuple(field.name for field in fields(ModelIR))
+    _require_exact_keys(payload, expected, "ModelIR fields")
+
+    raw_parameters = payload["parameters"]
+    if not isinstance(raw_parameters, list):
+        raise SemanticIRSerializationError(
+            "ModelIR parameters must be an array"
+        )
+    parameters = tuple(_decode(item, {}) for item in raw_parameters)
+    if any(not isinstance(item, ParameterIR) for item in parameters):
+        raise SemanticIRSerializationError(
+            "ModelIR parameters must contain ParameterIR nodes"
+        )
+    if len({item.name for item in parameters}) != len(parameters):
+        raise SemanticIRSerializationError(
+            "ModelIR parameter names must be unique"
+        )
+    rehydrated = {
+        item.name: Parameter(item.name, item.value)
+        for item in parameters
+    }
+
+    try:
+        return ModelIR(
+            root=_decode(payload["root"], rehydrated),
+            parameters=parameters,
+            configuration=_decode(payload["configuration"], rehydrated),
+            named_features=_decode(payload["named_features"], rehydrated),
+        )
+    except (TypeError, ValueError) as exc:
+        raise SemanticIRSerializationError(
+            f"invalid ModelIR semantic IR: {exc}"
+        ) from exc
+
+
+def loads_model_ir(text: str) -> ModelIR:
+    """Parse canonical JSON and rehydrate one typed ModelIR."""
+    if not isinstance(text, str):
+        raise TypeError("semantic IR JSON must be text")
+    try:
+        document = json.loads(
+            text,
+            parse_constant=_reject_json_constant,
+        )
+    except SemanticIRSerializationError:
+        raise
+    except (TypeError, ValueError) as exc:
+        raise SemanticIRSerializationError(
+            f"invalid semantic IR JSON: {exc}"
+        ) from exc
+    return deserialize_model_ir(document)
+def serialize_semantic_design(design) -> dict:
+    """Return one versioned document for ModelIR, AssemblyIR or configured IR."""
+    from ..assembly_ir import AssemblyIR
+
+    if not isinstance(design, (ModelIR, AssemblyIR, ConfiguredDesignIR)):
+        raise TypeError(
+            "semantic design serialization requires ModelIR, AssemblyIR "
+            "or ConfiguredDesignIR"
+        )
+    return {
+        "format": SEMANTIC_DESIGN_FORMAT,
+        "version": SEMANTIC_DESIGN_VERSION,
+        "design": _encode_design_value(design),
+    }
+
+
+def dumps_semantic_design(design) -> str:
+    """Serialize one backend-neutral semantic compiler input."""
+    return (
+        json.dumps(
+            serialize_semantic_design(design),
+            indent=2,
+            sort_keys=True,
+            allow_nan=False,
+        )
+        + "\n"
+    )
+
+
+def deserialize_semantic_design(document: dict):
+    """Rehydrate one versioned semantic compiler input."""
+    _require_exact_keys(
+        document,
+        {"format", "version", "design"},
+        "semantic design document",
+    )
+    if document["format"] != SEMANTIC_DESIGN_FORMAT:
+        raise SemanticIRSerializationError(
+            f"unsupported semantic design format {document['format']!r}"
+        )
+    if document["version"] != SEMANTIC_DESIGN_VERSION:
+        raise SemanticIRSerializationError(
+            f"unsupported semantic design version {document['version']!r}"
+        )
+    design = _decode_design_value(document["design"])
+    from ..assembly_ir import AssemblyIR
+    if not isinstance(design, (ModelIR, AssemblyIR, ConfiguredDesignIR)):
+        raise SemanticIRSerializationError(
+            "semantic design root must be ModelIR, AssemblyIR or ConfiguredDesignIR"
+        )
+    return design
+
+
+def loads_semantic_design(text: str):
+    """Parse canonical JSON and rehydrate one semantic compiler input."""
+    if not isinstance(text, str):
+        raise TypeError("semantic design JSON must be text")
+    try:
+        document = json.loads(
+            text,
+            parse_constant=_reject_json_constant,
+        )
+    except SemanticIRSerializationError:
+        raise
+    except (TypeError, ValueError) as exc:
+        raise SemanticIRSerializationError(
+            f"invalid semantic design JSON: {exc}"
+        ) from exc
+    return deserialize_semantic_design(document)
 
 def _declared_parameters(model: ModelIR) -> dict[str, ParameterIR]:
     found = {}
@@ -262,11 +444,6 @@ def _encode_scalar(value, declared):
 
 
 def _encode(value, declared):
-    if isinstance(value, LegacyShapeIR):
-        raise SemanticIRSerializationError(
-            "LegacyShapeIR cannot cross the canonical semantic-IR boundary"
-        )
-
     scalar = _encode_scalar(value, declared)
     if scalar is not None:
         return scalar
@@ -326,31 +503,6 @@ def _encode(value, declared):
 
     raise SemanticIRSerializationError(
         f"unsupported semantic IR value {type(value).__name__}"
-    )
-
-
-def serialize_model_ir(model: ModelIR) -> dict:
-    """Return one deterministic JSON-compatible document for typed ModelIR."""
-    if not isinstance(model, ModelIR):
-        raise TypeError("semantic IR serialization requires ModelIR")
-    declared = _declared_parameters(model)
-    return {
-        "format": SEMANTIC_IR_FORMAT,
-        "version": SEMANTIC_IR_VERSION,
-        "model": _encode(model, declared),
-    }
-
-
-def dumps_model_ir(model: ModelIR) -> str:
-    """Serialize ModelIR using the canonical human-reviewable JSON spelling."""
-    return (
-        json.dumps(
-            serialize_model_ir(model),
-            indent=2,
-            sort_keys=True,
-            allow_nan=False,
-        )
-        + "\n"
     )
 
 
@@ -465,7 +617,29 @@ def _decode_node(value, parameters):
     _require_exact_keys(value, {"$type", "fields"}, f"{tag} node")
     payload = value["fields"]
     expected = tuple(field.name for field in fields(node_type))
-    if node_type is ConfigurationIR:
+    if node_type.__name__ == "AssemblyIR":
+        optional_defaults = {
+            "drawings": (),
+            "exploded_views": (),
+            "exploded_display": None,
+            "exploded_display_set": False,
+        }
+        required = set(expected) - set(optional_defaults)
+        supplied = set(payload)
+        if not required <= supplied <= set(expected):
+            raise SemanticIRSerializationError(
+                "AssemblyIR fields must contain the core v1 assembly contract "
+                "plus optional presentation fields"
+            )
+        kwargs = {
+            field.name: (
+                optional_defaults[field.name]
+                if field.name not in payload
+                else _decode_design_value(payload[field.name])
+            )
+            for field in fields(node_type)
+        }
+    elif node_type is ConfigurationIR:
         allowed = (
             set(expected),
             set(expected) - {"drives"},
@@ -538,86 +712,12 @@ def _decode(value, parameters):
     )
 
 
-def deserialize_model_ir(document: dict) -> ModelIR:
-    """Rehydrate a typed ModelIR from one canonical semantic-IR document."""
-    _require_exact_keys(
-        document,
-        {"format", "version", "model"},
-        "semantic IR document",
-    )
-    if document["format"] != SEMANTIC_IR_FORMAT:
-        raise SemanticIRSerializationError(
-            f"unsupported semantic IR format {document['format']!r}"
-        )
-    if document["version"] != SEMANTIC_IR_VERSION:
-        raise SemanticIRSerializationError(
-            f"unsupported semantic IR version {document['version']!r}"
-        )
-
-    model = document["model"]
-    if not isinstance(model, dict) or model.get("$type") != "ModelIR":
-        raise SemanticIRSerializationError(
-            "semantic IR document root must be ModelIR"
-        )
-    _require_exact_keys(model, {"$type", "fields"}, "ModelIR node")
-    payload = model["fields"]
-    expected = tuple(field.name for field in fields(ModelIR))
-    _require_exact_keys(payload, expected, "ModelIR fields")
-
-    raw_parameters = payload["parameters"]
-    if not isinstance(raw_parameters, list):
-        raise SemanticIRSerializationError(
-            "ModelIR parameters must be an array"
-        )
-    parameters = tuple(_decode(item, {}) for item in raw_parameters)
-    if any(not isinstance(item, ParameterIR) for item in parameters):
-        raise SemanticIRSerializationError(
-            "ModelIR parameters must contain ParameterIR nodes"
-        )
-    if len({item.name for item in parameters}) != len(parameters):
-        raise SemanticIRSerializationError(
-            "ModelIR parameter names must be unique"
-        )
-    rehydrated = {
-        item.name: Parameter(item.name, item.value)
-        for item in parameters
-    }
-
-    try:
-        return ModelIR(
-            root=_decode(payload["root"], rehydrated),
-            parameters=parameters,
-            configuration=_decode(payload["configuration"], rehydrated),
-            named_features=_decode(payload["named_features"], rehydrated),
-        )
-    except (TypeError, ValueError) as exc:
-        raise SemanticIRSerializationError(
-            f"invalid ModelIR semantic IR: {exc}"
-        ) from exc
-
-
 def _reject_json_constant(value):
     raise SemanticIRSerializationError(
         f"semantic IR JSON contains non-finite value {value!r}"
     )
 
 
-def loads_model_ir(text: str) -> ModelIR:
-    """Parse canonical JSON and rehydrate one typed ModelIR."""
-    if not isinstance(text, str):
-        raise TypeError("semantic IR JSON must be text")
-    try:
-        document = json.loads(
-            text,
-            parse_constant=_reject_json_constant,
-        )
-    except SemanticIRSerializationError:
-        raise
-    except (TypeError, ValueError) as exc:
-        raise SemanticIRSerializationError(
-            f"invalid semantic IR JSON: {exc}"
-        ) from exc
-    return deserialize_model_ir(document)
 
 
 
@@ -640,6 +740,13 @@ def _design_node_types():
         OccurrenceIR,
         RelationshipIR,
         AssemblyAnchorIR,
+        DrawingViewIR,
+        DrawingNoteIR,
+        DrawingRevisionIR,
+        DrawingDimensionIR,
+        ComponentDrawingIR,
+        ExplodedMoveIR,
+        ExplodedViewIR,
         AssemblyIR,
     )
     return (
@@ -653,6 +760,13 @@ def _design_node_types():
         OccurrenceIR,
         RelationshipIR,
         AssemblyAnchorIR,
+        DrawingViewIR,
+        DrawingNoteIR,
+        DrawingRevisionIR,
+        DrawingDimensionIR,
+        ComponentDrawingIR,
+        ExplodedMoveIR,
+        ExplodedViewIR,
         AssemblyIR,
         ConfiguredDesignIR,
     )
@@ -699,11 +813,6 @@ def _encode_design_scalar(value):
 
 
 def _encode_design_value(value):
-    if isinstance(value, LegacyShapeIR):
-        raise SemanticIRSerializationError(
-            "LegacyShapeIR cannot cross the canonical semantic-design boundary"
-        )
-
     # A nested ModelIR owns its own parameter namespace. Reuse the established
     # ModelIR encoder so duplicate names in different component definitions do
     # not collide.
@@ -733,6 +842,27 @@ def _encode_design_value(value):
         }
         return {
             "$type": "ConfigurationIR",
+            "fields": payload,
+        }
+
+    from ..assembly_ir import AssemblyIR
+    if isinstance(value, AssemblyIR):
+        omitted_defaults = {
+            "drawings": (),
+            "exploded_views": (),
+            "exploded_display": None,
+            "exploded_display_set": False,
+        }
+        payload = {
+            field.name: _encode_design_value(getattr(value, field.name))
+            for field in fields(value)
+            if (
+                field.name not in omitted_defaults
+                or getattr(value, field.name) != omitted_defaults[field.name]
+            )
+        }
+        return {
+            "$type": "AssemblyIR",
             "fields": payload,
         }
 
@@ -770,35 +900,6 @@ def _encode_design_value(value):
 
     raise SemanticIRSerializationError(
         f"unsupported semantic design value {type(value).__name__}"
-    )
-
-
-def serialize_semantic_design(design) -> dict:
-    """Return one versioned document for ModelIR, AssemblyIR or configured IR."""
-    from ..assembly_ir import AssemblyIR
-
-    if not isinstance(design, (ModelIR, AssemblyIR, ConfiguredDesignIR)):
-        raise TypeError(
-            "semantic design serialization requires ModelIR, AssemblyIR "
-            "or ConfiguredDesignIR"
-        )
-    return {
-        "format": SEMANTIC_DESIGN_FORMAT,
-        "version": SEMANTIC_DESIGN_VERSION,
-        "design": _encode_design_value(design),
-    }
-
-
-def dumps_semantic_design(design) -> str:
-    """Serialize one backend-neutral semantic compiler input."""
-    return (
-        json.dumps(
-            serialize_semantic_design(design),
-            indent=2,
-            sort_keys=True,
-            allow_nan=False,
-        )
-        + "\n"
     )
 
 
@@ -921,7 +1022,30 @@ def _decode_design_node(value):
     _require_exact_keys(value, {"$type", "fields"}, f"{tag} node")
     payload = value["fields"]
     expected = tuple(field.name for field in fields(node_type))
-    if node_type is ConfigurationIR:
+    from ..assembly_ir import AssemblyIR
+    if node_type is AssemblyIR:
+        optional_defaults = {
+            "drawings": (),
+            "exploded_views": (),
+            "exploded_display": None,
+            "exploded_display_set": False,
+        }
+        required = set(expected) - set(optional_defaults)
+        supplied = set(payload)
+        if not required <= supplied <= set(expected):
+            raise SemanticIRSerializationError(
+                "AssemblyIR fields must contain the core v1 assembly contract "
+                "plus optional presentation fields"
+            )
+        kwargs = {
+            field.name: (
+                optional_defaults[field.name]
+                if field.name not in payload
+                else _decode_design_value(payload[field.name])
+            )
+            for field in fields(node_type)
+        }
+    elif node_type is ConfigurationIR:
         allowed = (
             set(expected),
             set(expected) - {"drives"},
@@ -997,47 +1121,6 @@ def _decode_design_value(value):
         f"unsupported JSON semantic design value {type(value).__name__}"
     )
 
-
-def deserialize_semantic_design(document: dict):
-    """Rehydrate one versioned semantic compiler input."""
-    _require_exact_keys(
-        document,
-        {"format", "version", "design"},
-        "semantic design document",
-    )
-    if document["format"] != SEMANTIC_DESIGN_FORMAT:
-        raise SemanticIRSerializationError(
-            f"unsupported semantic design format {document['format']!r}"
-        )
-    if document["version"] != SEMANTIC_DESIGN_VERSION:
-        raise SemanticIRSerializationError(
-            f"unsupported semantic design version {document['version']!r}"
-        )
-    design = _decode_design_value(document["design"])
-    from ..assembly_ir import AssemblyIR
-    if not isinstance(design, (ModelIR, AssemblyIR, ConfiguredDesignIR)):
-        raise SemanticIRSerializationError(
-            "semantic design root must be ModelIR, AssemblyIR or ConfiguredDesignIR"
-        )
-    return design
-
-
-def loads_semantic_design(text: str):
-    """Parse canonical JSON and rehydrate one semantic compiler input."""
-    if not isinstance(text, str):
-        raise TypeError("semantic design JSON must be text")
-    try:
-        document = json.loads(
-            text,
-            parse_constant=_reject_json_constant,
-        )
-    except SemanticIRSerializationError:
-        raise
-    except (TypeError, ValueError) as exc:
-        raise SemanticIRSerializationError(
-            f"invalid semantic design JSON: {exc}"
-        ) from exc
-    return deserialize_semantic_design(document)
 
 __all__ = [
     "SEMANTIC_IR_FORMAT",

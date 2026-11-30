@@ -1,4 +1,9 @@
-"""Typed final-model configuration authoring metadata."""
+"""Own typed final-model configuration authoring metadata.
+
+Inputs: frontend configuration columns, rows, feature references and model state.
+Outputs: backend-neutral configuration authoring values for semantic normalization.
+Lifecycle: Active frontend owner.
+"""
 
 from dataclasses import dataclass
 from math import isfinite
@@ -37,7 +42,7 @@ def _configuration_column(value):
     if isinstance(value, Parameter):
         return _ParameterColumn(value.name)
 
-    from ..model_objects import _ComponentFeatureReference
+    from .model_components import _ComponentFeatureReference
     if isinstance(value, _FeatureHandle):
         return _SuppressionColumn(value.shape)
     if isinstance(value, (Shape, _ComponentFeatureReference)):
@@ -50,7 +55,8 @@ def _configuration_column(value):
 
 def _configure_model(design, *, active, columns, rows, drives=None):
     """Attach one configuration definition to an already-built final model."""
-    from ..model_objects import Assembly, ModelInstance
+    from .model_assembly import Assembly
+    from .model_components import ModelInstance
 
     if not isinstance(design, (Shape, ModelInstance, Assembly)):
         raise TypeError(

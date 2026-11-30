@@ -38,9 +38,11 @@ from scpf.frontend.presentation import (
     MaterialAssignmentShape,
 )
 from scpf.frontend.sheet_metal import (
+    SheetContourFlangeShape,
     SheetEdgeFlangeShape,
     SheetFoldShape,
     SheetHemShape,
+    SheetPathFlangeShape,
     SheetPerforateShape,
 )
 from scpf.ir import (
@@ -56,7 +58,7 @@ from scpf.ir import (
 )
 
 
-class TypedShapeObjectTests(unittest.TestCase):
+class ShapeObjectTests(unittest.TestCase):
     def test_boolean_and_placement_methods_return_named_objects(self):
         plate = Box(80, 50, 12, anchor=Anchor.BOTTOM)
         bore = Cylinder(d=8, h=20).at(10, 0, 0)
@@ -155,6 +157,85 @@ class TypedShapeObjectTests(unittest.TestCase):
         tapered = plate.taper(from_z=4, inset=2)
         self.assertIsInstance(tapered, TaperedBoxShape)
         self.assertEqual((tapered.from_z, tapered.inset), (4, 2))
+
+    def test_typed_domain_objects_own_their_construction_invariants(self):
+        plate = Box(80, 50, 12, anchor=Anchor.BOTTOM)
+        hole = Hole(d=5).at(0, 0, 12)
+        cut = plate - hole
+
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            RectangularPatternShape(
+                cut,
+                hole,
+                count=0,
+                spacing=15,
+            )
+        with self.assertRaisesRegex(ValueError, "alignment"):
+            CircularPatternShape(
+                cut,
+                hole,
+                count=6,
+                alignment="diagonal",
+            )
+        with self.assertRaises(ValueError):
+            FilletShape(plate, 2, edges=FRONT)
+        with self.assertRaisesRegex(ValueError, "flip requires distance2"):
+            ChamferShape(plate, 1, flip=True)
+        with self.assertRaisesRegex(ValueError, "non-empty sequence"):
+            ShellShape(plate, 2, open=[])
+        with self.assertRaisesRegex(ValueError, "material name"):
+            MaterialAssignmentShape(
+                plate,
+                "",
+                density_g_cm3=1.2,
+            )
+        with self.assertRaisesRegex(ValueError, "appearance color"):
+            AppearanceAssignmentShape(plate, "red")
+        with self.assertRaisesRegex(ValueError, "public Python identifier"):
+            ExportedFeatureShape(plate, "_private")
+        with self.assertRaisesRegex(ValueError, "non-zero translation"):
+            SolidTransformShape(plate)
+        with self.assertRaisesRegex(ValueError, "requires a Box"):
+            TaperedBoxShape(
+                Cylinder(d=8, h=20),
+                from_z=4,
+                inset=1,
+            )
+        with self.assertRaisesRegex(ValueError, "finite coordinates"):
+            TranslationShape(plate, (float("nan"), 0, 0))
+
+        with Sketch(name="DirectContour", plane="XZ") as sketch:
+            chain = sketch.chain(start=(0, 0))
+            chain.line_to((20, 0))
+            contour = chain.finish()
+        with self.assertRaisesRegex(ValueError, "distance"):
+            SheetContourFlangeShape(
+                contour,
+                distance=0,
+                thickness=2,
+                bend_radius=2,
+            )
+        with Sketch(name="DirectBlank", plane="XY") as blank:
+            Rectangle2D(80, 40)
+        sheet = blank.sheet_metal(thickness=2, bend_radius=2)
+        with self.assertRaisesRegex(ValueError, "edges"):
+            SheetEdgeFlangeShape(sheet, edges=[], height=10)
+        with self.assertRaisesRegex(ValueError, "pattern"):
+            SheetPerforateShape(
+                sheet,
+                diameter=4,
+                pitch=8,
+                pattern="hex",
+            )
+        with self.assertRaisesRegex(ValueError, "finished open connected"):
+            SheetPathFlangeShape(
+                sheet,
+                edge=(40, 0, 2),
+                path=plate,
+            )
+        with self.assertRaisesRegex(ValueError, "exactly two points"):
+            SheetFoldShape(sheet, line=((0, 0),))
+
 
     def test_modifier_selector_and_taper_authoring_validation(self):
         body = Box(80, 50, 8)
@@ -340,31 +421,26 @@ class TypedShapeObjectTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exactly one straight line"):
             sheet.fold(line=fold_line)
 
-    def test_kind_data_are_compatibility_snapshots_not_the_only_state(self):
+    def test_boolean_shape_owns_named_state_without_tagged_snapshot(self):
         plate = Box(40, 30, 10)
-        cut = plate - Cylinder(d=5, h=20)
+        tool = Cylinder(d=5, h=20)
+        cut = plate - tool
 
         self.assertIsInstance(cut, BooleanShape)
-        self.assertEqual(cut.kind, "difference")
-        self.assertEqual(cut.data, (cut.target, cut.tool))
+        self.assertEqual(cut.operation, "cut")
+        self.assertIs(cut.target, plate)
+        self.assertIs(cut.tool, tool)
+        self.assertFalse(hasattr(cut, "kind"))
+        self.assertFalse(hasattr(cut, "data"))
 
-        # Prove semantic normalization reads the typed attributes first.
-        object.__setattr__(cut, "data", ("legacy-snapshot-is-not-authoritative",))
         root = normalize_shape(cut).root
         self.assertIsInstance(root, BooleanIR)
         self.assertEqual(root.operation, "cut")
 
-    def test_shape_methods_use_typed_state_after_snapshot_is_poisoned(self):
+    def test_shape_methods_construct_typed_named_state(self):
         plate = Box(80, 50, 12, anchor=Anchor.BOTTOM)
         hole = Hole(d=5).at(0, 0, 12)
         cut = plate - hole
-
-        object.__setattr__(plate, "kind", "__snapshot__")
-        object.__setattr__(plate, "data", ("unusable",))
-        object.__setattr__(hole, "kind", "__snapshot__")
-        object.__setattr__(hole, "data", ("unusable",))
-        object.__setattr__(cut, "kind", "__snapshot__")
-        object.__setattr__(cut, "data", ("unusable",))
 
         self.assertIsInstance(
             plate.transform(translate=(1, 0, 0)),
@@ -372,7 +448,10 @@ class TypedShapeObjectTests(unittest.TestCase):
         )
         self.assertIsInstance(plate.taper(from_z=4, inset=2), TaperedBoxShape)
         self.assertIsInstance(plate.fillet(2), FilletShape)
-        self.assertIsInstance(plate.with_appearance("#112233"), AppearanceAssignmentShape)
+        self.assertIsInstance(
+            plate.with_appearance("#112233"),
+            AppearanceAssignmentShape,
+        )
         self.assertIsInstance(
             cut.rectangular_pattern(hole, count=3, spacing=15),
             RectangularPatternShape,
@@ -380,16 +459,17 @@ class TypedShapeObjectTests(unittest.TestCase):
 
         with Sketch(name="FoldLine", plane="XY") as fold_sketch:
             fold_line = fold_sketch.line(start=(-20, 0), end=(20, 0))
-        object.__setattr__(fold_line, "kind", "__snapshot__")
-        object.__setattr__(fold_line, "data", ("unusable",))
-
         with Sketch(name="BlankForTypedFacade", plane="XY") as blank:
             Rectangle2D(80, 40)
         sheet = blank.sheet_metal(thickness=2, bend_radius=2)
         folded = sheet.fold(line=fold_line)
         self.assertIsInstance(folded, SheetFoldShape)
 
-    def test_typed_shape_state_is_immutable(self):
+        for authored in (plate, hole, cut, fold_line, folded):
+            self.assertFalse(hasattr(authored, "kind"))
+            self.assertFalse(hasattr(authored, "data"))
+
+    def test_shape_state_is_immutable(self):
         cut = Box(20, 20, 10) - Cylinder(d=5, h=20)
         with self.assertRaises(FrozenInstanceError):
             cut.operation = "join"

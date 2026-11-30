@@ -1,13 +1,15 @@
-"""Feature identity, configuration and model semantic IR.
+"""Own semantic feature identity, configuration and model IR.
 
-Private domain module behind the stable :mod:`scpf.ir` compatibility facade.
+Inputs: normalized feature references, configuration tables and model roots.
+Outputs: immutable configuration/model semantic nodes for persistence and backend lowering.
+Lifecycle: Active semantic-IR owner; backend-native feature ids are out of scope.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
 
-from ..core import Shape
+from ..frontend.shape import Shape
 from .base import ParameterIR
 from .body import IRNode
 

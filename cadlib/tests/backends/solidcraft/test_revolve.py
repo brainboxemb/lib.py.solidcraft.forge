@@ -31,6 +31,34 @@ def profile(name="Profile", *, plane=None, points=None):
 
 
 class SolidCraftRevolveLoweringTests(unittest.TestCase):
+    def test_fixed_vector_axis_lowers_as_native_origin_and_direction(self):
+        node = RevolveIR(
+            sketch=profile(
+                "DiagonalAxis",
+                plane=PlaneIR("XY"),
+                points=((12, -5), (16, -5), (16, 5), (12, 5)),
+            ),
+            region=RegionIR(outer=0),
+            axis=AxisLineIR(
+                direction=(1.0, 1.0, 0.0),
+                origin=(0, 0, 0),
+            ),
+            angle=90,
+        )
+        document = compile_ir(
+            ModelIR(root=node, parameters=()),
+            "DiagonalRevolve",
+        )
+        revolve = document["commands"][-1]
+        self.assertEqual(revolve["command"], "solid.revolve")
+        self.assertEqual(
+            revolve["params"]["axis"],
+            {
+                "origin": [0, 0, 0],
+                "dir": [1.0, 1.0, 0.0],
+            },
+        )
+
     def test_symmetric_revolve_uses_native_direction(self):
         document = compile_ir(
             ModelIR(

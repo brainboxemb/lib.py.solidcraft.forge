@@ -12,7 +12,6 @@ from scpf import (
 from scpf.ir import (
     AxisLineIR,
     BoxIR,
-    LegacyShapeIR,
     PlacementIR,
     PolygonProfileIR,
     RegionIR,
@@ -99,9 +98,8 @@ class IRNormalizationTests(unittest.TestCase):
             [parameter.name for parameter in model.parameters],
             ["axis_x"],
         )
-        self.assertNotIsInstance(model.root, LegacyShapeIR)
 
-    def test_non_principal_custom_axis_stays_outside_bounded_ir_slice(self):
+    def test_non_principal_fixed_axis_normalizes_to_semantic_axis_line(self):
         with Sketch(name="DiagonalAxis", plane="XY") as profile:
             Polygon2D(
                 [
@@ -113,15 +111,23 @@ class IRNormalizationTests(unittest.TestCase):
                 plane="XY",
             )
 
-        shape = profile.revolve(
-            axis=AxisLine(
-                (1, 1, 0),
+        model = normalize_shape(
+            profile.revolve(
+                axis=AxisLine(
+                    (1, 1, 0),
+                    origin=(0, 0, 0),
+                ),
+            )
+        )
+
+        self.assertIsInstance(model.root, RevolveIR)
+        self.assertEqual(
+            model.root.axis,
+            AxisLineIR(
+                direction=(1.0, 1.0, 0.0),
                 origin=(0, 0, 0),
             ),
         )
-        model = normalize_shape(shape)
-
-        self.assertIsInstance(model.root, LegacyShapeIR)
 
 
 if __name__ == "__main__":

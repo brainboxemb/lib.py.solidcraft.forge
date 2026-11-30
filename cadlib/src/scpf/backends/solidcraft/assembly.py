@@ -1,7 +1,10 @@
-"""Lower semantic AssemblyIR to SolidCraft replay documents.
+"""Lower semantic AssemblyIR into SolidCraft replay documents.
 
-This backend owner starts at persisted semantic assembly input. It deliberately
-does not import authoring Assembly/ModelInstance/Anchor objects.
+Inputs: persisted AssemblyIR or ConfiguredDesignIR whose design is AssemblyIR;
+drawing and exploded presentation are already semantic AssemblyIR state.
+Outputs: SolidCraft replay commands, logical bindings and drawing artifact metadata.
+Lifecycle: Active SolidCraft backend owner; frontend Assembly/ModelInstance/Anchor
+objects are out of scope.
 """
 from __future__ import annotations
 
@@ -53,6 +56,37 @@ _CORNER_ANCHORS = frozenset({
     "back_bottom_left",
     "back_bottom_right",
 })
+
+
+def compile_ir_with_dependencies(model: AssemblyIR, name: str):
+    """Lower one persisted semantic AssemblyIR to SolidCraft."""
+    return _compile_assembly_ir_core_with_dependencies(model, name)
+
+
+def compile_configured_ir_with_dependencies(
+    design: ConfiguredDesignIR,
+    name: str,
+):
+    """Lower persisted configured AssemblyIR without authoring reconstruction."""
+    if not isinstance(design, ConfiguredDesignIR):
+        raise TypeError("SolidCraft configured assembly backend requires ConfiguredDesignIR")
+    if not isinstance(design.design, AssemblyIR):
+        raise TypeError(
+            "SolidCraft configured assembly backend requires AssemblyIR design"
+        )
+    return _compile_assembly_ir_core_with_dependencies(
+        design.design,
+        name,
+        configuration=design.configuration,
+    )
+
+
+def compile_ir(model: AssemblyIR, name: str) -> dict:
+    return compile_ir_with_dependencies(model, name)[0]
+
+
+def compile_configured_ir(design: ConfiguredDesignIR, name: str) -> dict:
+    return compile_configured_ir_with_dependencies(design, name)[0]
 
 
 def _semantic_definition_names(model: AssemblyIR):
@@ -473,6 +507,293 @@ def _semantic_configuration_commands(
     return commands
 
 
+def _presentation_commands(
+    model: AssemblyIR,
+    occurrence_refs,
+    component_refs,
+) -> list[dict]:
+    """Lower semantic final-design presentation after core assembly history."""
+    commands = []
+    occurrence_by_id = {item.id: item for item in model.occurrences}
+
+    for view in model.exploded_views:
+        params = {"name": view.name}
+        if view.moves:
+            params["moves"] = [
+                {
+                    "occurrence": occurrence_refs[move.occurrence],
+                    "translate": list(move.translation),
+                }
+                for move in view.moves
+            ]
+        elif view.scale is not None:
+            params["scale"] = view.scale
+        commands.append(_command("explode.create", **params))
+
+    if model.exploded_display_set:
+        commands.append(_command(
+            "explode.show",
+            view=model.exploded_display,
+        ))
+
+    for drawing_number, drawing in enumerate(model.drawings, start=1):
+        target = occurrence_by_id[drawing.target]
+        component_ref = component_refs[target.definition]
+        occurrence_ref = occurrence_refs[target.id]
+        drawing_ref = f"$drawing_{drawing_number}"
+        source_ref = f"$drawing_{drawing_number}_source"
+        sheet_ref = f"$drawing_{drawing_number}_sheet"
+        orientation_ref = f"$drawing_{drawing_number}_orientation"
+        front_ref = f"$drawing_{drawing_number}_front"
+        top_ref = f"$drawing_{drawing_number}_top"
+        right_ref = f"$drawing_{drawing_number}_right"
+        iso_ref = f"$drawing_{drawing_number}_iso"
+
+        create = _command(
+            "drawing.create",
+            name=drawing.name,
+            template=drawing.template,
+            first_sheet_name=drawing.sheet_name,
+        )
+        create["bind"] = {
+            drawing_ref: "id",
+            source_ref: {
+                "field": "sources",
+                "where": {"path": None},
+                "select": "id",
+            },
+            sheet_ref: {
+                "field": "sheets",
+                "where": {"name": drawing.sheet_name},
+                "select": "id",
+            },
+        }
+        commands.append(create)
+
+        sheet_params = {
+            "sheet": sheet_ref,
+            "orientation": "landscape",
+            "documents": {
+                "source": source_ref,
+                "component": component_ref,
+            },
+        }
+        if drawing.title_block_style is not None:
+            sheet_params["title_block"] = drawing.title_block_style
+        if drawing.title_block:
+            sheet_params["title_block_overrides"] = dict(drawing.title_block)
+        commands.append(_command("drawing.sheet.set", **sheet_params))
+
+        inspect = _command("drawing.inspect")
+        inspect["bind"] = {
+            orientation_ref: {
+                "field": "sheets",
+                "where": {"name": drawing.sheet_name},
+                "select": "orientation",
+            },
+        }
+        commands.append(inspect)
+
+        if drawing.properties:
+            commands.append(_command(
+                "drawing.properties.set",
+                values=dict(drawing.properties),
+            ))
+
+        if drawing.revision is not None:
+            revision = {
+                key: value
+                for key, value in {
+                    "revision": drawing.revision.revision,
+                    "description": drawing.revision.description,
+                    "designer": drawing.revision.designer,
+                    "checker": drawing.revision.checker,
+                    "date": drawing.revision.date,
+                    "hidden": drawing.revision.hidden,
+                }.items()
+                if value is not None
+            }
+            commands.append(_command(
+                "drawing.revision.add",
+                set=revision,
+            ))
+
+        standard_params = {
+            "sheet": sheet_ref,
+            "iso": True,
+            "gap_mm": drawing.gap_mm,
+        }
+        if drawing.scale is not None:
+            standard_params["scale"] = drawing.scale
+        standard = _command("drawing.view.standard", **standard_params)
+        standard["bind"] = {
+            front_ref: "view",
+            top_ref: "top",
+            right_ref: "right",
+            iso_ref: "iso",
+        }
+        commands.append(standard)
+
+        selected_source = {
+            "occurrences": [[occurrence_ref]],
+        }
+        commands.append(_command(
+            "drawing.view.edit",
+            view=front_ref,
+            set={"source": selected_source},
+        ))
+        commands.append(_command(
+            "drawing.view.edit",
+            view=iso_ref,
+            set={"source": selected_source},
+        ))
+
+        view_refs = {
+            "front": front_ref,
+            "top": top_ref,
+            "right": right_ref,
+            "iso": iso_ref,
+        }
+        for view_name, view in drawing.views:
+            settings = {}
+            if view.at is not None:
+                settings["place"] = {"at": list(view.at)}
+            if view.scale is not None:
+                settings["scale"] = view.scale
+            if view.visual_style is not None:
+                settings["visual_style"] = view.visual_style
+            if (
+                view_name in {"top", "right"}
+                and (view.scale is not None or view.visual_style is not None)
+            ):
+                settings["linked"] = False
+            if settings:
+                commands.append(_command(
+                    "drawing.view.edit",
+                    view=view_refs[view_name],
+                    set=settings,
+                ))
+
+        def drawing_pick(point):
+            return {
+                "point": list(point),
+                "path": [occurrence_ref],
+            }
+
+        for dimension_number, dimension in enumerate(
+            drawing.dimensions,
+            start=1,
+        ):
+            if dimension.kind in {"linear", "faces"}:
+                payload = {
+                    "a": drawing_pick(dimension.a),
+                    "b": drawing_pick(dimension.b),
+                    "direction": dimension.direction,
+                }
+                kind = {dimension.kind: payload}
+            else:
+                radial = {
+                    "edge": drawing_pick(dimension.edge),
+                }
+                if dimension.diameter is not None:
+                    radial["diameter"] = dimension.diameter
+                kind = {"radial": radial}
+
+            params = {
+                "view": view_refs[dimension.view],
+                "kind": kind,
+                "decimals": dimension.decimals,
+            }
+            if dimension.line_through_mm is not None:
+                params["line_through_mm"] = list(
+                    dimension.line_through_mm
+                )
+            else:
+                params["offset_mm"] = dimension.offset_mm
+            if dimension.override_text is not None:
+                params["override_text"] = dimension.override_text
+
+            command = _command("drawing.dimension.add", **params)
+            command["bind"] = {
+                f"$drawing_{drawing_number}_dimension_{dimension_number}":
+                    "dimension",
+            }
+            commands.append(command)
+
+        for note_number, note in enumerate(drawing.notes, start=1):
+            command = _command(
+                "drawing.note.add",
+                anchor={"sheet": sheet_ref},
+                at=list(note.at),
+                content=note.content,
+                cap_mm=note.cap_mm,
+                align=note.align,
+            )
+            command["bind"] = {
+                f"$drawing_{drawing_number}_note_{note_number}": "note",
+            }
+            commands.append(command)
+
+        for view_name, view in drawing.views:
+            if view.visual_style is not None:
+                commands.append(_command(
+                    "drawing.view.inspect",
+                    view=view_refs[view_name],
+                ))
+
+        commands.append(_command("drawing.inspect"))
+        commands.append(_command("drawing.close"))
+
+    return commands
+
+
+def _drawing_artifacts(model: AssemblyIR) -> dict | None:
+    if not model.drawings:
+        return None
+
+    drawings = []
+    for index, drawing in enumerate(model.drawings, start=1):
+        expected = {
+            "orientation": "landscape",
+            "view_count": 4,
+            "dimension_count": len(drawing.dimensions),
+            "note_count": len(drawing.notes),
+            "properties": dict(drawing.properties),
+            "title_block": dict(drawing.title_block),
+            "view_styles": {
+                f"$drawing_{index}_{view_name}": view.visual_style
+                for view_name, view in drawing.views
+                if view.visual_style is not None
+            },
+        }
+        if drawing.title_block_style is not None:
+            expected["title_block_style"] = drawing.title_block_style
+        if drawing.revision is not None:
+            expected["revision"] = {
+                key: value
+                for key, value in {
+                    "revision": drawing.revision.revision,
+                    "description": drawing.revision.description,
+                    "designer": drawing.revision.designer,
+                    "checker": drawing.revision.checker,
+                    "date": drawing.revision.date,
+                    "hidden": drawing.revision.hidden,
+                }.items()
+                if value is not None
+            }
+        drawings.append({
+            "name": drawing.name,
+            "drawing": f"$drawing_{index}",
+            "sheet": f"$drawing_{index}_sheet",
+            "orientation": f"$drawing_{index}_orientation",
+            "pdf": drawing.pdf_path,
+            "png": drawing.pdf_path.removesuffix(".pdf") + ".png",
+            "inspect": drawing.pdf_path.removesuffix(".pdf") + ".json",
+            "expected": expected,
+        })
+    return {"drawings": drawings}
+
+
 def _compile_assembly_ir_core_with_dependencies(
     model: AssemblyIR,
     name: str,
@@ -491,6 +812,12 @@ def _compile_assembly_ir_core_with_dependencies(
         model,
         occurrence_labels,
     )
+    occurrence_by_id = {item.id: item for item in model.occurrences}
+    drawing_definition_ids = {
+        occurrence_by_id[drawing.target].definition
+        for drawing in model.drawings
+    }
+    component_refs = {}
     relationships = _semantic_relationship_map(model)
     commands = []
     configured_feature_columns = (
@@ -628,11 +955,16 @@ def _compile_assembly_ir_core_with_dependencies(
             grounded_occurrence_ids.add(first.id)
         if parent_name is not None:
             create_params["parent"] = parent_name
-        commands.append(_bound_command(
+        create_command = _bound_command(
             "component.create",
             occurrence_refs[first.id],
             **create_params,
-        ))
+        )
+        if definition_id in drawing_definition_ids:
+            component_ref = f"$component_{definition_number}"
+            create_command["bind"][component_ref] = "component"
+            component_refs[definition_id] = component_ref
+        commands.append(create_command)
 
         for command in geometry_commands:
             if command["command"] == "material.create":
@@ -675,7 +1007,6 @@ def _compile_assembly_ir_core_with_dependencies(
                 **params,
             ))
 
-    occurrence_by_id = {item.id: item for item in model.occurrences}
     for relationship_number, relationship in enumerate(
         model.relationships,
         start=1,
@@ -736,7 +1067,6 @@ def _compile_assembly_ir_core_with_dependencies(
             params["move_grounded"] = True
         commands.append(_command("occurrence.move", **params))
 
-    occurrence_by_id = {item.id: item for item in model.occurrences}
     for relationship_number, relationship in enumerate(
         model.relationships,
         start=1,
@@ -779,6 +1109,27 @@ def _compile_assembly_ir_core_with_dependencies(
                 parent_position,
             )
         )
+
+        if (
+            isinstance(parent_origin, dict)
+            and relationship.parent_anchor.kind == "standard"
+            and relationship.parent_anchor.value in _CORNER_ANCHORS
+            and isinstance(
+                _semantic_anchor_frame(
+                    child_definition,
+                    relationship.child_anchor,
+                ),
+                AnchorFrameIR,
+            )
+        ):
+            # The topology-backed corner already owns the parent normal.
+            # SolidCraft 0.42 still needs the remaining corner clocking explicit
+            # when the child is an AnchorFrame.
+            parent_origin["x"] = list(
+                _semantic_corner_native_x(
+                    relationship.parent_anchor.value,
+                )
+            )
 
         explicit_corner_pair = False
         if (
@@ -877,12 +1228,13 @@ def _compile_assembly_ir_core_with_dependencies(
             params["angle"] = 0.0
         commands.append(_command("joint.create", **params))
 
-    if model.relationships:
-        commands.append(_command(
-            "browser.visibility",
-            folder="joints",
-            visible=False,
-        ))
+    commands.extend(
+        _presentation_commands(
+            model,
+            occurrence_refs,
+            component_refs,
+        )
+    )
 
     if not commands:
         raise ModelError(f"{name} contains no component instances")
@@ -896,39 +1248,12 @@ def _compile_assembly_ir_core_with_dependencies(
         )
 
     dependencies = _native_dependencies(commands)
-    return _plain_command_value(replay_document(commands)), dependencies
+    document = _plain_command_value(replay_document(commands))
+    artifacts = _drawing_artifacts(model)
+    if artifacts is not None:
+        document["artifacts"] = artifacts
+    return document, dependencies
 
-
-
-def compile_ir_with_dependencies(model: AssemblyIR, name: str):
-    """Lower one persisted semantic AssemblyIR to SolidCraft."""
-    return _compile_assembly_ir_core_with_dependencies(model, name)
-
-
-def compile_configured_ir_with_dependencies(
-    design: ConfiguredDesignIR,
-    name: str,
-):
-    """Lower persisted configured AssemblyIR without authoring reconstruction."""
-    if not isinstance(design, ConfiguredDesignIR):
-        raise TypeError("SolidCraft configured assembly backend requires ConfiguredDesignIR")
-    if not isinstance(design.design, AssemblyIR):
-        raise TypeError(
-            "SolidCraft configured assembly backend requires AssemblyIR design"
-        )
-    return _compile_assembly_ir_core_with_dependencies(
-        design.design,
-        name,
-        configuration=design.configuration,
-    )
-
-
-def compile_ir(model: AssemblyIR, name: str) -> dict:
-    return compile_ir_with_dependencies(model, name)[0]
-
-
-def compile_configured_ir(design: ConfiguredDesignIR, name: str) -> dict:
-    return compile_configured_ir_with_dependencies(design, name)[0]
 
 
 __all__ = [
