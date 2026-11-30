@@ -1757,6 +1757,30 @@
         },
         {
           "kind": "callable",
+          "name": "Torus",
+          "summary": "Create a native round-section ring around the world Z axis.",
+          "use_when": "Model a torus directly as native CAD history without approximating the ring through a Sketch/Revolve sequence.",
+          "limits": "major and minor are radii; both must be positive and minor must be smaller than major. SolidCraft's native Torus is fixed around world Z, so Forge intentionally exposes no axis option. Cardinal anchors refer to world-aligned torus bounds.",
+          "parameters": [
+            {
+              "name": "major",
+              "description": "Radius from the torus center to the center of the round section, in mm."
+            },
+            {
+              "name": "minor",
+              "description": "Radius of the round section, in mm; positive and smaller than major."
+            },
+            {
+              "name": "anchor",
+              "description": "World-cardinal torus datum placed at model coordinate (0, 0, 0). Defaults to Anchor.CENTER."
+            }
+          ],
+          "example": "Torus(major=20, minor=5, anchor=Anchor.BOTTOM)",
+          "signature": "Torus(*, major, minor, anchor=<Anchor.CENTER: 'center'>)",
+          "reference": "reference/geometry-constructors/#Torus"
+        },
+        {
+          "kind": "callable",
           "name": "Rectangle2D",
           "summary": "Create a rectangular 2D profile.",
           "use_when": "Author a simple rectangle inside an explicit Sketch before extrusion.",
