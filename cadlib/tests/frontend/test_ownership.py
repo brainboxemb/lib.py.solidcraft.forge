@@ -2,6 +2,7 @@
 
 import ast
 import inspect
+from pathlib import Path
 import textwrap
 import unittest
 
@@ -60,6 +61,21 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
         for implementation, module in expected.items():
             with self.subTest(implementation=implementation):
                 self.assertEqual(implementation.__module__, module)
+
+    def test_frontend_has_one_shape_base(self):
+        frontend_root = (
+            Path(__file__).resolve().parents[2]
+            / "src"
+            / "scpf"
+            / "frontend"
+        )
+        offenders = []
+        for source_path in sorted(frontend_root.glob("*.py")):
+            source = source_path.read_text(encoding="utf-8")
+            if "TypedShape" in source:
+                offenders.append(source_path.name)
+        self.assertEqual(offenders, [])
+        self.assertFalse(hasattr(shape, "TypedShape"))
 
     def test_feature_profile_and_sketch_owners_create_no_raw_tagged_results(self):
         for module in (features, profiles, sketch):
