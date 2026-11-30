@@ -1,4 +1,4 @@
-"""Component bounds must consume typed frontend state, not compatibility tags."""
+"""Component bounds consume typed frontend state directly."""
 import unittest
 
 from scpf import Polygon2D, Sketch, component
@@ -26,15 +26,15 @@ class TypedXzBoard:
 
 
 class TypedBoundsTests(unittest.TestCase):
-    def test_xz_bounds_ignore_legacy_kind_data_snapshots(self):
+    def test_xz_bounds_use_typed_frontend_state(self):
         board = TypedXzBoard()
         wrapper = board.definition.shape
         extrusion = wrapper.source
         profile = extrusion.profiles[0][0]
 
         for value in (wrapper, extrusion, profile):
-            object.__setattr__(value, "kind", "__poisoned_compatibility_tag__")
-            object.__setattr__(value, "data", ("unusable",))
+            self.assertFalse(hasattr(value, "kind"))
+            self.assertFalse(hasattr(value, "data"))
 
         self.assertEqual(
             _rectangular_bounds(board),
