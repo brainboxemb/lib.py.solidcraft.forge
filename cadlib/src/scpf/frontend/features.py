@@ -394,9 +394,7 @@ def _hole_spec(feature):
             "modeled": feature.modeled,
             "ease_out": feature.ease_out,
         }
-    if type(feature) is not Shape or feature.kind != "hole":
-        raise TypeError("expected Hole-family feature")
-    return dict(zip(_HOLE_FIELDS, feature.data))
+    raise TypeError("expected Hole-family feature")
 
 def _validate_hole_direction(direction):
     if direction is None:
