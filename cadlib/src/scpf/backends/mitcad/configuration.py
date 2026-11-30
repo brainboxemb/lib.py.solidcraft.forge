@@ -9,11 +9,9 @@ from __future__ import annotations
 from math import isfinite
 
 from ...compiler import ModelError, _require_positive
-from ...core import (
+from ...frontend.scalars import (
     Expression,
     Parameter,
-    Shape,
-    _DirectionSelector,
     _dim_add,
     _native_dependencies,
     _native_expression,
@@ -23,6 +21,8 @@ from ...core import (
     number_text,
     parameters_in,
 )
+from ...frontend.shape import Shape
+from ...frontend.selectors import _DirectionSelector
 from ...ir import (
     AxisLineIR,
     BooleanIR,
