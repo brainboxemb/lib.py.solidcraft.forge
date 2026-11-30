@@ -174,6 +174,20 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
                 with self.subTest(module=module.__name__, name=name):
                     self.assertNotIn(f"def {name}(", source)
 
+    def test_retired_shape_domain_compatibility_facades_do_not_return(self):
+        owners = {
+            "_shape_center": placement,
+            "_pattern_count": patterns,
+            "_pattern_angle": patterns,
+            "_circular_pattern_axis": patterns,
+            "_feature_pattern_sources": patterns,
+        }
+        for name, owner in owners.items():
+            with self.subTest(name=name):
+                self.assertTrue(hasattr(owner, name))
+                self.assertFalse(hasattr(shape, name))
+                self.assertFalse(hasattr(core, name))
+
     def test_public_scpf_and_core_facades_export_same_objects(self):
         names = (
             "Parameter",
