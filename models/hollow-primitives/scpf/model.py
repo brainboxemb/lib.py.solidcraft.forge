@@ -2,6 +2,7 @@
 
 from scpf import (
     Anchor,
+    OvalTube,
     Placement,
     RectTube,
     Tube,
