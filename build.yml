@@ -1,7 +1,10 @@
 schema: 1
-branch: issue/996-retire-native-component-helpers
-modules: []
+branch: issue/963-native-lip-qualification
+modules: [pages]
 library: true
-models: []
+library_tests:
+  - ir/test_features.py
+  - backends/solidcraft/test_features.py
+models: [native-lip]
 api_probes: []
 tasks: [test]
