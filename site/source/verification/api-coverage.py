@@ -19,7 +19,7 @@ EXPORT_COVERAGE = {
     "ThreadedHole": ("Visual", "Visual", ["hole-family"], "Native M6 tapped-hole metadata and modeled-thread intent are qualified by the Hole-family fixture."),
     "Lip": ("Visual", "GAP", [], "Plastic feature needs a dedicated native fixture."),
     "SnapFit": ("Visual", "GAP", [], "Plastic feature needs a dedicated native fixture."),
-    "Boss": ("Visual", "Integration", [], "Boss.attach() retains command-level unit coverage; a dedicated native qualification case is still required."),
+    "Boss": ("Visual", "Visual", ["native-boss"], "Typed Boss lowers to native plastic.boss; native BossFeature history, measured boss shell/bore geometry and approved ISO visual regression are qualified by native-boss."),
     "Rest": ("Visual", "GAP", [], "Plastic feature needs a dedicated native fixture."),
     "Depth": ("Integration", "Visual", ["anchored-holes"], "THROUGH_ALL is exercised by the native hole fixture."),
     "Rectangle2D": ("Visual", "Visual", ["anchored-holes"], "Rectangle2D is authored inside an explicit Sketch and native-qualified through the rectangle sketch/extrude path."),

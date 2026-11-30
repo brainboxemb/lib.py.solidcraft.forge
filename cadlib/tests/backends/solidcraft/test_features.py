@@ -5,6 +5,7 @@ from scpf.backends.solidcraft import compile_ir
 from scpf.compiler import ModelError
 from scpf.ir import (
     AnchoredCylinderIR,
+    BossFeatureIR,
     BoxIR,
     CircleProfileIR,
     CylinderIR,
@@ -15,6 +16,7 @@ from scpf.ir import (
     ModelIR,
     PlacementIR,
     PlaneIR,
+    PlasticFeatureIR,
     RectangularPatternIR,
     RegionIR,
     SketchEntityGraphIR,
@@ -235,6 +237,47 @@ class SolidCraftHoleLoweringTests(unittest.TestCase):
                 ][0]
                 self.assertEqual(params["thread"], "M6")
                 self.assertEqual(params.get("modeled", False), expected_modeled)
+
+
+class SolidCraftPlasticFeatureLoweringTests(unittest.TestCase):
+    def test_boss_lowers_from_semantic_ir_to_native_plastic_boss(self):
+        target = PlacementIR(
+            primitive=BoxIR(50, 40, 8),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        root = PlasticFeatureIR(
+            target=target,
+            placement=absolute((0, 0, 8)),
+            feature=BossFeatureIR(
+                diameter=10,
+                height=8,
+                hole_diameter=3,
+                direction=(0, 0, 1),
+            ),
+        )
+
+        commands = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "BossPlate",
+        )["commands"]
+        boss = next(
+            row for row in commands
+            if row["command"] == "plastic.boss"
+        )
+        self.assertEqual(
+            boss["params"],
+            {
+                "position": [0, 0, 8],
+                "diameter": 10,
+                "height": 8,
+                "body": "BossPlate",
+                "hole_diameter": 3,
+                "direction": [0, 0, 1],
+            },
+        )
+
 
 
 if __name__ == "__main__":

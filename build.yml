@@ -1,12 +1,10 @@
 schema: 1
-branch: issue/953-typed-native-torus
+branch: issue/957-native-boss-qualification
 modules: [pages]
 library: true
 library_tests:
-  - frontend/test_primitives.py
-  - ir/test_primitives.py
-  - contracts/test_ir_serialization.py
-  - backends/solidcraft/test_primitives.py
-models: [native-torus]
+  - ir/test_features.py
+  - backends/solidcraft/test_features.py
+models: [native-boss]
 api_probes: []
 tasks: [test]
