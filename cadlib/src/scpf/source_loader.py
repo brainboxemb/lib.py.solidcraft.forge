@@ -69,15 +69,14 @@ from .frontend.selectors import (
     Z,
 )
 from .frontend.shape import Shape, feature
-from .model_objects import (
-    Assembly,
+from .frontend.drawings import (
     DrawingDimension,
     DrawingNote,
     DrawingRevision,
     DrawingView,
-    ModelInstance,
-    Placement,
 )
+from .frontend.model_assembly import Assembly
+from .frontend.model_components import ModelInstance, Placement
 from .frontend.sketch import Sketch
 from .frontend.model_factories import (
     _design_object,
