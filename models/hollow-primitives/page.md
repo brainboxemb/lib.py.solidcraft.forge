@@ -28,15 +28,17 @@ bodies.
 
 ## How Forge builds it in SolidCraft
 
-No `TubeIR`, `RectTubeIR` or custom backend primitive exists.
+No `TubeIR`, `RectTubeIR`, `OvalTubeIR` or custom backend primitive
+exists.
 
 - `Tube` authors a typed Cylinder and opens both axial end faces with
   `Shape.shell()`.
 - `RectTube` authors a sharp Box and opens TOP and BOTTOM with
   `Shape.shell()`.
-- Existing normalization produces `ShellIR`.
-- SolidCraft lowers that to the native primitive plus one `solid.shell`
-  history feature.
+- `OvalTube` authors `Ellipse2D`, lowers it to native `sketch.ellipse`,
+  extrudes the closed ellipse and opens BOTTOM/TOP through the same Shell path.
+- Existing normalization uses `EllipseProfileIR`, `ExtrudeIR` and
+  `ShellIR`; no Oval-specific semantic/backend node is required.
 
 The path-based native `solid.pipe` command is deliberately not used for these
 straight stock constructors.
