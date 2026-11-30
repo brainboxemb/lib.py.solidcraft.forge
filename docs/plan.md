@@ -209,17 +209,17 @@ The historical repository remains an archived A/B/provenance reference at
 
 Forge v0.29.0 is the released stable baseline.
 
-The compiler-boundary rewrite established the intended architecture, but the
-normal product implementation is **not yet fully migrated** to typed semantic
-IR. #776 owns the bounded completion: supported normal product/model sources
-must normalize without `LegacyShapeIR`, recognized unsupported semantics must
-fail closed, and the SolidCraft semantic backend must stop delegating a legacy
-root to `compiler/legacy.py`.
+The normal product path now uses one frontend object model and one semantic
+pipeline. #776 is complete, `LegacyShapeIR` is retired from active semantic
+IR, raw tagged `Shape(kind, data)` compatibility is removed from active
+authoring/normalization, the isolated legacy Shape compiler/CSG/sketch lowering
+stack is retired, and `Shape` is one immutable fluent authoring base with
+semantic state owned by concrete typed subclasses.
 
-The target architecture remains:
+The current architecture is:
 
 ```text
-Python OO authoring
+typed Python Shape subclasses
     -> typed semantic IR
     -> persisted semantic IR
     -> backend document with logical handles
@@ -227,17 +227,17 @@ Python OO authoring
     -> real CAD runtime verification
 ```
 
-The test structure follows those same boundaries: frontend authoring, semantic
-IR, serialization, backend lowering, replay/binding and integration/runtime
-qualification have explicit ownership. #776 completes the remaining executable
-legacy path inside those boundaries; it is not permission for another general
-architecture or test-infrastructure rewrite.
+Frontend authoring, semantic IR, serialization, backend lowering,
+replay/binding and integration/runtime qualification retain explicit ownership.
+Normal SolidCraft and Mitcad backend code do not reinterpret a parallel tagged
+Shape representation or re-enter a legacy Shape compiler.
 
-Sheet-metal continuation now requires semantic `SheetBodyIR` for fold,
-flange, hem, path-flange and perforate. Normal rotated assembly attachments
-through local `AnchorFrame` are qualified through native SolidCraft joint
-origins without a Forge matrix engine. Pages static API validation follows the
-current nested `scpf` source ownership.
+Sheet-metal continuation uses semantic `SheetBodyIR` for fold, flange, hem,
+path-flange and perforate. Drawing/exploded presentation is represented in
+semantic `AssemblyIR`. Normal rotated assembly attachments through local
+`AnchorFrame` are qualified through native SolidCraft joint origins without a
+Forge matrix engine. Active Python owners have also been audited against the
+shared public/high-level-first source-order rule.
 
 ## Next
 
@@ -245,21 +245,16 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 ### Normal `dev`
 
-1. #776 — finish semantic pipeline migration before new normal-lane CAD/API
-   growth:
-   - keep the physical SCPF owner portability gate at zero `LegacyShapeIR`;
-   - migrate remaining supported public semantics to typed IR;
-   - make recognized unsupported semantics fail closed;
-   - remove the normal SolidCraft `LegacyShapeIR -> compiler/legacy.py`
-     escape hatch once those gates are green.
-2. Keep `compiler/legacy_assembly.py` separate from #776: drawing/exploded
-   presentation remains one explicitly bounded compatibility exception until
-   presentation has its own semantic representation.
+1. #60 — re-evaluate and qualify generic hollow primitives against the current
+   typed frontend/semantic pipeline and SolidCraft 0.50.0 command surface.
+   Start with `Tube` and `RectTube`; do not add `OvalTube` until exact
+   constant-wall semantics are defined and qualified.
+2. #61 remains a bounded generic Sketch/constraint backlog. Do not add another
+   speculative constraint/workplane slice without a concrete consumer and
+   native saved-design evidence.
 3. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
    invent a Forge-local plan/log contract before the shared template contract is
    accepted.
-4. Resume the generic anchors/parametric-constraints backlog only after #776
-   has established the zero-legacy normal product gate.
 
 ### Experimental `exp`
 
@@ -300,9 +295,9 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 ## Later
 
-1. Continue the remaining migrated generic Forge CAD/API backlog (#60-#67,
-   #70-#72) through one bounded issue/qualification at a time. #61 must not grow
-   another speculative constraint slice without concrete consumer or native
-   saved-design evidence.
+1. Continue the remaining generic Forge CAD/API backlog (#63-#67, #70-#72)
+   through one bounded issue/qualification at a time after the selected #60
+   slice is complete. #61 advances only with a concrete consumer/native
+   saved-design contract.
 2. Retire duplicated historical orchestration only after all real public or
    compatibility consumers have equivalent coverage.
