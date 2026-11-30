@@ -1250,7 +1250,7 @@
       "summary": "Add and place a supported 2D profile in this Sketch.",
       "topic": "sketches",
       "use_when": "Add a profile explicitly or apply a deliberate sketch-local offset. Dimension-defined profiles default to semantic CENTER. Polygon2D, Text2D and native Slot profiles keep their authored coordinates.",
-      "limits": "Explicit Anchor.CENTER is supported for Circle2D, Rectangle2D and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles define their own sketch-local coordinates; leave anchor=None for those profile types.",
+      "limits": "Explicit Anchor.CENTER is supported for Circle2D, Ellipse2D, Rectangle2D and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles define their own sketch-local coordinates; leave anchor=None for those profile types.",
       "parameters": [
         {
           "name": "profile",
