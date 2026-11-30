@@ -33,9 +33,9 @@ class SamplePlate:
         )
         plate = plate + boss
 
-        bore = Hole(d=12, depth=Depth.THROUGH_ALL).attach(
+        bore = Hole(d=12, depth=Depth.THROUGH_ALL).on(
             plate,
-            parent=Anchor.TOP,
+            face=Faces.TOP,
         )
         return plate + bore
 
