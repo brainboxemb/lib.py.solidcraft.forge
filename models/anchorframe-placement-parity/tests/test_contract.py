@@ -29,9 +29,9 @@ class AnchorFramePlacementParityTests(unittest.TestCase):
         self.assertEqual(
             anchor_parameters,
             {
-                "opening_width": "120 mm",
-                "board_depth": "80",
-                "board_height": "60",
+                "frame_width": "120",
+                "frame_depth": "80",
+                "frame_height": "60",
             },
         )
         self.assertEqual(
