@@ -3,7 +3,7 @@
 > Documentation provenance: authored for Forge issue #953 from the current SolidCraft 0.50 `solid.torus` command contract and this owner's qualification evidence.
 
 - **Group:** `fundamentals`
-- **Saved-design required:** `false`
+- **Saved-design required:** `true`
 
 ## Goal
 
