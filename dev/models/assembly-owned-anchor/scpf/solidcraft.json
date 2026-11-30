@@ -160,13 +160,6 @@
         "name": "Attach Marker to base",
         "type": "rigid"
       }
-    },
-    {
-      "command": "browser.visibility",
-      "params": {
-        "folder": "joints",
-        "visible": false
-      }
     }
   ],
   "format": "scpf-replay",
