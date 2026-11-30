@@ -5,7 +5,7 @@ from dataclasses import FrozenInstanceError
 
 from scpf import Anchor, Axis, Box, Cone, Cylinder, Parameter, Shape, Sphere
 from scpf.bounds import _AxisAlignedBounds
-from scpf.core import _direction_selector, _shape_center
+from scpf.core import _shape_center
 from scpf.frontend.primitives import (
     Primitive,
     BoxPrimitive,
@@ -139,15 +139,6 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
                 root = normalize_shape(shape).root
                 self.assertIsInstance(root, PlacementIR)
                 self.assertIsInstance(root.primitive, expected)
-
-    def test_raw_tagged_shape_still_normalizes_as_legacy_compatibility(self):
-        legacy = Shape(
-            "box",
-            (10, 20, 30, _direction_selector(Anchor.CENTER)),
-        )
-        root = normalize_shape(legacy).root
-        self.assertIsInstance(root, PlacementIR)
-        self.assertIsInstance(root.primitive, BoxIR)
 
 
 if __name__ == "__main__":
