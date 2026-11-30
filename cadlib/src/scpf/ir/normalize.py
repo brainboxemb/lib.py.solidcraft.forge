@@ -15,7 +15,8 @@ from .normalizers.values import _parameter_ir
 
 def normalize_model(value) -> ModelIR | ConfiguredDesignIR:
     """Normalize one current Forge result into backend-independent semantic IR."""
-    from ..model_objects import Assembly, ModelInstance
+    from ..frontend.model_assembly import Assembly
+    from ..frontend.model_components import ModelInstance
 
     if isinstance(value, Shape):
         if getattr(value, "_configuration", None) is not None:
@@ -42,7 +43,8 @@ def normalize_design(value):
     if isinstance(value, Shape):
         return normalize_model(value)
 
-    from ..model_objects import Assembly, ModelInstance
+    from ..frontend.model_assembly import Assembly
+    from ..frontend.model_components import ModelInstance
     if isinstance(value, (ModelInstance, Assembly)):
         if getattr(value, "_configuration", None) is not None:
             return normalize_configured_design(value)
