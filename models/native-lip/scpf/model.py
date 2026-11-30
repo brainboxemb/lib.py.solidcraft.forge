@@ -11,11 +11,11 @@ class NativeLip:
             40,
             20,
             anchor=Anchor.BOTTOM,
-        ).shell(2, open=Faces.TOP)
+        ).shell(3, open=Faces.TOP)
         lip = Lip(
             width=self.lip_width,
             height=self.lip_height,
-        ).at(0, -19, 20)
+        ).at(0, -18.5, 20)
         return enclosure + lip
 
 
