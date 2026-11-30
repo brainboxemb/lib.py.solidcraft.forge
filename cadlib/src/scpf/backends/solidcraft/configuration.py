@@ -32,6 +32,12 @@ def _body_commands(*args, **kwargs):
     return body_commands(*args, **kwargs)
 
 
+def _row_variable(name):
+    """Return one stable logical binding for a native configuration row."""
+    digest = hashlib.sha256(name.encode("utf-8")).hexdigest()[:12]
+    return f"$config_row_{digest}"
+
+
 def _boolean_command_count(node) -> int:
     """Return SolidCraft geometry command count for one typed Boolean subtree."""
     if isinstance(node, PlacementIR):
@@ -178,8 +184,6 @@ def _portable_configuration_commands(
     name: str,
 ) -> list[dict]:
     """Lower the complete semantic configuration table without authoring lookup."""
-    from ...configurations import _row_variable
-
     commands = [dict(command) for command in commands]
     parameter_names = {
         command["params"]["name"]

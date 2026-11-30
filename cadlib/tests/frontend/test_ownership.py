@@ -9,6 +9,7 @@ import unittest
 import scpf
 import scpf.bounds as bounds
 import scpf.core as core
+import scpf.configurations as configurations
 from scpf.frontend import (
     configuration,
     features,
@@ -424,6 +425,17 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
         ):
             with self.subTest(name=name):
                 self.assertNotIn(f"def {name}(", source)
+
+    def test_configurations_facade_defines_no_implementation_objects(self):
+        owned = {
+            name
+            for name, value in vars(configurations).items()
+            if (
+                inspect.isclass(value) or inspect.isfunction(value)
+            )
+            and getattr(value, "__module__", None) == "scpf.configurations"
+        }
+        self.assertEqual(owned, set())
 
     def test_core_defines_no_frontend_implementation_objects(self):
         owned = {

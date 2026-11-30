@@ -6,7 +6,7 @@ from pathlib import Path
 from scpf import Anchor, Box, Hole, Parameter, compile_model, component
 from scpf.compiler import ModelError
 from scpf.replay import resolve_value, validate_replay_document, variables_in
-from scpf.configurations import _row_variable
+from scpf.backends.solidcraft.configuration import _row_variable
 from scpf.runner import run_script
 from scpf.ir import normalize_model
 
