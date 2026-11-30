@@ -238,7 +238,12 @@ semantic `AssemblyIR`. Generic hollow stock now covers round, rectangular and
 true elliptical sections without separate Tube/Oval IR families: typed
 authoring composes existing primitive/Sketch, Extrude and Shell semantics.
 Generated joints keep SolidCraft's native/default browser visibility rather
-than receiving an unconditional hide side effect. Active Python owners have
+than receiving an unconditional hide side effect. Retained HUB75 A/B child
+`AnchorFrame` orientation is now saved-design qualified across all eight
+standard corners against an explicit Placement parity baseline. The historical
+two-SideBoard divergence was separately reproduced as a floating mechanical
+parent-chain/grounding effect; browser groups remain hierarchy-only and
+ungrounded rather than becoming solver constraints. Active Python owners have
 also been audited against the shared public/high-level-first source-order rule.
 
 ## Next
@@ -247,13 +252,13 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 ### Normal `dev`
 
-1. #64 — rebuild the historical HUB75-like standard-corner ->
-   `AnchorFrame` boundary as a current qualification against an explicit
-   Placement baseline. Keep current grouping semantics (groups are hierarchy,
-   not mechanical constraints) and require saved-design mutation parity.
-2. Reconcile #65 only from the resulting current evidence; do not revive the
-   historical group-grounding architecture if #64 proves the simpler current
-   foundation.
+1. #66 — replace the `sheet-fold` build123d ordinary-solid
+   approximation with a real build123d Sheet Metal reference, using the first
+   suitable supported build123d API/version and requiring developed-flat-pattern
+   evidence.
+2. #67 remains a parent SOLID CREATE coverage backlog. Reconcile its inventory
+   against current Forge first, then implement only one demonstrated native
+   feature slice per child issue/qualification.
 3. #61 remains a bounded generic Sketch/constraint backlog. Do not add another
    speculative constraint/workplane slice without a concrete consumer and
    native saved-design evidence.
@@ -300,9 +305,8 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 ## Later
 
-1. Continue the remaining generic Forge CAD/API backlog (#66-#67, #70-#72)
-   through one bounded issue/qualification at a time after #64/#65 are
-   reconciled. #61 advances only with a concrete consumer/native saved-design
-   contract.
+1. Continue the remaining generic Forge CAD/API/governance backlog
+   (#67, #70-#72) through one bounded issue/qualification at a time after #66.
+   #61 advances only with a concrete consumer/native saved-design contract.
 2. Retire duplicated historical orchestration only after all real public or
    compatibility consumers have equivalent coverage.
