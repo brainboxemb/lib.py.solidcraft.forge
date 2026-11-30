@@ -1,10 +1,10 @@
 schema: 1
-branch: issue/1000-native-rest-qualification
+branch: issue/1004-native-snapfit-qualification
 modules: [pages]
 library: true
 library_tests:
   - ir/test_features.py
   - backends/solidcraft/test_features.py
-models: [native-rest]
+models: [native-snap-fit]
 api_probes: []
 tasks: [test]

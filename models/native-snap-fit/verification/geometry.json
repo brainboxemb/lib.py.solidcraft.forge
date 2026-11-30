@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "bounds_min": [-20.0, -20.0, 0.0],
+  "bounds_max": [20.0, 20.0, 19.0],
+  "bounds_tolerance_mm": 0.3,
+  "volume_mm3": 6544.0,
+  "volume_tolerance_mm3": 5.0,
+  "watertight": true,
+  "bounds_sufficient": false,
+  "surface_distance_probes": [
+    {
+      "label": "cantilever near top",
+      "point": [-0.75, 0.0, 18.5],
+      "distance_mm": 0.5,
+      "tolerance_mm": 0.15
+    },
+    {
+      "label": "triangular catch interior",
+      "point": [0.41886117, 0.0, 16.41886117],
+      "distance_mm": 0.41886117,
+      "tolerance_mm": 0.1
+    }
+  ]
+}

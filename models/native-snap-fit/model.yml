@@ -1,0 +1,16 @@
+schema: 1
+purpose: verification
+section: fundamentals
+priority: 30
+title: Native snap fit
+tagline: A typed cantilever snap fit remains one native plastic SnapFit feature
+description: >
+  A 15 mm long cantilever SnapFit with a 6 mm width, 1.5 mm thickness and
+  1 x 3 mm catch is added to the top of a simple 40 x 40 x 4 mm support plate
+  through Forge's typed SnapFit feature and saved as native SolidCraft history.
+parameters: 15 mm arm length; 1.5 mm thickness; 6 mm width; 1 mm catch depth; 3 mm catch length
+stages:
+  - Build one simple rectangular support plate
+  - Place one typed SnapFit on the top face with a fixed +X hook direction
+  - Lower directly to native plastic.snap_fit
+  - Verify native history, exact arm/catch volume and focused mesh geometry

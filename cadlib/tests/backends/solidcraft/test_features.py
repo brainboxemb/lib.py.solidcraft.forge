@@ -23,6 +23,7 @@ from scpf.ir import (
     RegionIR,
     RestFeatureIR,
     ShellIR,
+    SnapFitFeatureIR,
     SketchEntityGraphIR,
     SketchIR,
     SketchSupportIR,
@@ -276,6 +277,48 @@ class SolidCraftPlasticFeatureLoweringTests(unittest.TestCase):
                 "width": 2,
                 "height": 3,
                 "body": "LipCase",
+            },
+        )
+
+    def test_snap_fit_lowers_from_semantic_ir_to_native_plastic_snap_fit(self):
+        target = PlacementIR(
+            primitive=BoxIR(40, 40, 4),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        root = PlasticFeatureIR(
+            target=target,
+            placement=absolute((0, 0, 4)),
+            feature=SnapFitFeatureIR(
+                length=15,
+                thickness=1.5,
+                width=6,
+                catch_depth=1,
+                catch_length=3,
+                hook=(1, 0, 0),
+            ),
+        )
+
+        commands = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "SnapFitPlate",
+        )["commands"]
+        snap_fit = next(
+            row for row in commands
+            if row["command"] == "plastic.snap_fit"
+        )
+        self.assertEqual(
+            snap_fit["params"],
+            {
+                "position": [0, 0, 4],
+                "hook": [1, 0, 0],
+                "length": 15,
+                "thickness": 1.5,
+                "width": 6,
+                "catch_depth": 1,
+                "catch_length": 3,
+                "body": "SnapFitPlate",
             },
         )
 
