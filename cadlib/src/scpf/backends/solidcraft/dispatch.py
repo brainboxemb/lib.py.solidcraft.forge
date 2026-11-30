@@ -96,7 +96,6 @@ from ...ir import (
     _region_interior_point,
     resolve_feature_ref,
 )
-from ...placement import _combine
 from ...replay import replay_document
 from ...scalar_ir import (
     ScalarBinaryIR,
