@@ -6,7 +6,7 @@ Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 
-from ...frontend.shape import Shape, _legacy_shape_kind
+from ...frontend.shape import Shape
 from ...frontend.sketch import ConnectedProfileShape
 from ...frontend.sheet_metal import (
     SheetBaseShape,
@@ -51,57 +51,36 @@ def _sheet_rule_ir(
 
 
 def _portable_sheet_base(shape: Shape) -> SheetBaseIR | None:
-    if isinstance(shape, SheetBaseShape):
-        sketch_name = shape.sketch_name
-        plane = shape.plane
-        origin = shape.origin
-        plane_offset = shape.plane_offset
-        profiles = shape.profiles
-        operations = shape.operations
-        thickness = shape.thickness
-        bend_radius = shape.bend_radius
-        k_factor = shape.k_factor
-        rule_name = shape.rule_name
-    elif _legacy_shape_kind(shape, "sheet_base"):
-        (
-            sketch_name,
-            plane,
-            origin,
-            plane_offset,
-            profiles,
-            operations,
-            thickness,
-            bend_radius,
-            k_factor,
-            rule_name,
-        ) = shape.data
-    else:
+    if not isinstance(shape, SheetBaseShape):
         return None
+
     if (
-        plane != "XY"
-        or origin is not None
-        or plane_offset is not None
-        or operations
-        or len(profiles) != 1
+        shape.plane != "XY"
+        or shape.origin is not None
+        or shape.plane_offset is not None
+        or shape.operations
+        or len(shape.profiles) != 1
     ):
         return None
 
-    rule = _sheet_rule_ir(rule_name, thickness, bend_radius, k_factor)
+    rule = _sheet_rule_ir(
+        shape.rule_name,
+        shape.thickness,
+        shape.bend_radius,
+        shape.k_factor,
+    )
     if rule is None:
         return None
 
-    profile, profile_anchor, offset = profiles[0]
-    if (
-        isinstance(profile, ConnectedProfileShape)
-        or _legacy_shape_kind(profile, "connected_profile")
-    ):
+    profile, profile_anchor, offset = shape.profiles[0]
+    if isinstance(profile, ConnectedProfileShape):
         if profile_anchor is not None:
             return None
         blank = _sketch_chain_ir(
             profile,
             closed=True,
-            name=sketch_name,
-            plane=plane,
+            name=shape.sketch_name,
+            plane=shape.plane,
             offset=offset,
         )
     else:
@@ -109,12 +88,12 @@ def _portable_sheet_base(shape: Shape) -> SheetBaseIR | None:
             profile,
             profile_anchor,
             offset,
-            plane,
+            shape.plane,
         )
         if semantic is None:
             return None
         blank = SketchIR(
-            name=sketch_name,
+            name=shape.sketch_name,
             plane=PlaneIR("XY"),
             profiles=(semantic,),
         )
@@ -132,62 +111,37 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
         return base
 
     if isinstance(shape, SheetContourFlangeShape):
-        contour = shape.contour
-        distance = shape.distance
-        thickness = shape.thickness
-        bend_radius = shape.bend_radius
-        k_factor = shape.k_factor
-        rule_name = shape.rule_name
-        flip = shape.flip
-        reverse = shape.reverse
-    elif _legacy_shape_kind(shape, "sheet_contour_flange"):
-        (
-            contour, distance, thickness, bend_radius, k_factor,
-            rule_name, flip, reverse,
-        ) = shape.data
-    else:
-        contour = None
-
-    if contour is not None:
-        chain = _sketch_chain_ir(contour, closed=False)
-        rule = _sheet_rule_ir(rule_name, thickness, bend_radius, k_factor)
+        chain = _sketch_chain_ir(shape.contour, closed=False)
+        rule = _sheet_rule_ir(
+            shape.rule_name,
+            shape.thickness,
+            shape.bend_radius,
+            shape.k_factor,
+        )
         if chain is None or rule is None:
             return None
         try:
             return SheetContourFlangeIR(
                 contour=chain,
-                distance=distance,
+                distance=shape.distance,
                 rule=rule,
-                flip=flip,
-                reverse=reverse,
+                flip=shape.flip,
+                reverse=shape.reverse,
             )
         except ValueError:
             return None
 
-    typed_history = isinstance(
-        shape,
-        (
-            SheetFoldShape,
-            SheetEdgeFlangeShape,
-            SheetHemShape,
-            SheetPathFlangeShape,
-            SheetPerforateShape,
-        ),
+    history_types = (
+        SheetFoldShape,
+        SheetEdgeFlangeShape,
+        SheetHemShape,
+        SheetPathFlangeShape,
+        SheetPerforateShape,
     )
-    if typed_history:
-        original = shape.source
-    elif _legacy_shape_kind(
-        shape,
-        "sheet_fold",
-        "sheet_edge_flange",
-        "sheet_hem",
-        "sheet_path_flange",
-        "sheet_perforate",
-    ):
-        original = shape.data[0]
-    else:
+    if not isinstance(shape, history_types):
         return None
 
+    original = shape.source
     typed_base = _portable_sheet(original)
     if typed_base is None:
         normalized = _normalize_node(original)
@@ -197,109 +151,65 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
 
     try:
         if isinstance(shape, SheetFoldShape):
-            line = shape.line
-            angle = shape.angle
-            fixed = shape.fixed
-            position = shape.position
-            flip = shape.flip
-        elif _legacy_shape_kind(shape, "sheet_fold"):
-            _original, line, angle, fixed, position, flip = shape.data
-        else:
-            line = None
-        if line is not None:
-            if isinstance(line, Shape):
-                semantic_line = _sketch_chain_ir(line, closed=False)
+            if isinstance(shape.line, Shape):
+                semantic_line = _sketch_chain_ir(shape.line, closed=False)
                 if semantic_line is None:
                     return None
             else:
-                semantic_line = tuple(tuple(float(v) for v in point) for point in line)
+                semantic_line = tuple(
+                    tuple(float(value) for value in point)
+                    for point in shape.line
+                )
             return SheetFoldIR(
                 base=typed_base,
                 line=semantic_line,
-                angle=angle,
-                fixed=None if fixed is None else tuple(float(v) for v in fixed),
-                position=position,
-                flip=flip,
+                angle=shape.angle,
+                fixed=(
+                    None
+                    if shape.fixed is None
+                    else tuple(float(value) for value in shape.fixed)
+                ),
+                position=shape.position,
+                flip=shape.flip,
             )
 
         if isinstance(shape, SheetEdgeFlangeShape):
-            edges = shape.edges
-            height = shape.height
-            angle = shape.angle
-            height_from = shape.height_from
-            position = shape.position
-            flip = shape.flip
-        elif _legacy_shape_kind(shape, "sheet_edge_flange"):
-            (
-                _original, edges, height, angle,
-                height_from, position, flip,
-            ) = shape.data
-        else:
-            edges = None
-        if edges is not None:
             return SheetEdgeFlangeIR(
                 base=typed_base,
-                edges=tuple(tuple(point) for point in edges),
-                height=height,
-                angle=angle,
-                height_from=height_from,
-                position=position,
-                flip=flip,
+                edges=tuple(tuple(point) for point in shape.edges),
+                height=shape.height,
+                angle=shape.angle,
+                height_from=shape.height_from,
+                position=shape.position,
+                flip=shape.flip,
             )
 
         if isinstance(shape, SheetHemShape):
-            edges = shape.edges
-            length = shape.length
-            gap = shape.gap
-            flip = shape.flip
-        elif _legacy_shape_kind(shape, "sheet_hem"):
-            _original, edges, length, gap, flip = shape.data
-        else:
-            edges = None
-        if edges is not None:
             return SheetHemIR(
                 base=typed_base,
-                edges=tuple(tuple(point) for point in edges),
-                length=length,
-                gap=gap,
-                flip=flip,
+                edges=tuple(tuple(point) for point in shape.edges),
+                length=shape.length,
+                gap=shape.gap,
+                flip=shape.flip,
             )
 
         if isinstance(shape, SheetPathFlangeShape):
-            edge = shape.edge
-            path = shape.path
-            radius = shape.radius
-        elif _legacy_shape_kind(shape, "sheet_path_flange"):
-            _original, edge, path, radius = shape.data
-        else:
-            path = None
-        if path is not None:
-            semantic_path = _sketch_chain_ir(path, closed=False)
+            semantic_path = _sketch_chain_ir(shape.path, closed=False)
             if semantic_path is None:
                 return None
             return SheetPathFlangeIR(
                 base=typed_base,
-                edge=tuple(edge),
+                edge=tuple(shape.edge),
                 path=semantic_path,
-                radius=radius,
+                radius=shape.radius,
             )
 
-        if isinstance(shape, SheetPerforateShape):
-            diameter = shape.diameter
-            pitch = shape.pitch
-            margin = shape.margin
-            pattern = shape.pattern
-        elif _legacy_shape_kind(shape, "sheet_perforate"):
-            _original, diameter, pitch, margin, pattern = shape.data
-        else:
-            return None
         return SheetPerforateIR(
             base=typed_base,
-            diameter=diameter,
-            pitch=pitch,
-            margin=margin,
-            pattern=pattern,
+            diameter=shape.diameter,
+            pitch=shape.pitch,
+            margin=shape.margin,
+            pattern=shape.pattern,
         )
     except (TypeError, ValueError):
         return None
-
