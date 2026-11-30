@@ -8,6 +8,30 @@ by `scpf.version.TESTED_SOLIDCRAFT_VERSION`.
 
 ## [Unreleased]
 
+## [0.30.1] - 2026-11-30
+
+### Fixed
+
+- Restore the documented current-surface semantics of
+  `Hole(...).on(..., face=Faces.TOP)` and the equivalent qualified legacy
+  anchored TOP/BOTTOM form after supported joined body history. The bounded
+  simple Hole path now lowers directly to native SolidCraft `solid.hole`, so
+  `Depth.THROUGH_ALL` remains a true native through-all operation instead of
+  being reconstructed from the nominal rectangular base thickness.
+- Correct the Sample Plate Drawing central Ø12 bore so it starts on the joined
+  Ø24 × 14 boss top and crosses the complete 22 mm plate-plus-boss body.
+
+### Qualification
+
+- Strengthen the Sample Plate Drawing native contract to require the corrected
+  `34793.84037290879 mm³` volume, Z=0..22 envelope and native
+  `HoleFeature` history while retaining the two Ø8 patterned-hole history.
+- Recapture both drawing visual baselines on SolidCraft 0.50.0 at 192×136 and
+  tighten visual thresholds so the known v0.30.0 missing-bore output fails.
+- Requalify the full `dev -> main` promotion, permanent stable `main`
+  build scope and Pages against SolidCraft 0.50.0 / runtime v0.3.8.
+
+
 ## [0.30.0] - 2026-11-30
 
 ### Added

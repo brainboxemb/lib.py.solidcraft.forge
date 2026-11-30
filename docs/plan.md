@@ -11,10 +11,10 @@ maintain competing branch-local plans.
 
 ## Accepted baseline
 
-The current released public product baseline is **v0.29.0**.
+The current released public product baseline is **v0.30.0**.
 
 The accepted baseline now includes:
-- 59 physical model owners, with SCPF primary per owner and historically real
+- 67 physical model owners, with SCPF primary per owner and historically real
   reference implementations kept inside the same physical owner;
 - native, geometry, inspection and applicable visual verification with durable
   generated evidence below `build/<scope>/models/**`;
@@ -207,7 +207,7 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-Forge v0.29.0 is the released stable baseline.
+Forge v0.30.0 is the released stable baseline.
 
 The normal product path now uses one frontend object model and one semantic
 pipeline. #776 is complete, `LegacyShapeIR` is retired from active semantic
@@ -259,13 +259,17 @@ Normal `dev` and experimental `exp` work proceed independently.
    explicit Lip, #1000 explicit rectangular Rest and #1004 explicit SnapFit;
    those public paths now have current native/geometry/visual evidence. #1009
    completed the missing `Sketch.revolve()` human/agent reference and coverage
-   reporting plus the stale explicit +Z Boss coverage correction. #999
-   separately owns the still-unqualified `Lip.attach()` rim placement
-   contract; other attach variants remain truthful lower-level gaps. #1013 is
-   the current bounded child and is design/change documentation only for a
-   dimensional `solid.coil` API. No Coil API/IR/backend implementation may
-   begin until that proposal is explicitly approved. Sweep/Loft/Pipe remain
-   deferred until their reusable profile/path/section design is selected.
+   reporting plus the stale explicit +Z Boss coverage correction. Released
+   v0.30.0 exposed #1029: TOP/BOTTOM current-surface Hole placement can still
+   lower THROUGH_ALL against the nominal rectangular base after later joined
+   history, so the sample-plate central bore stops after 8 mm instead of
+   crossing its 14 mm boss. #1029 is the current bounded normal-dev priority;
+   its consumer-visible lowering correction requires explicit approval and,
+   once qualified, should ship as v0.30.1 before unrelated new API work. #1013
+   Coil remains design-only and paused behind this regression. #999 separately
+   owns the still-unqualified `Lip.attach()` rim placement contract; pattern
+   follow-ups #694/#698 remain separate. Sweep/Loft/Pipe remain deferred until
+   their reusable profile/path/section design is selected.
 2. #66 remains open but is upstream-blocked. Released build123d 0.12.0 has only
    `make_brake_formed`, which has no developed-flat-pattern contract, and
    released 0.13.0 is otherwise identical apart from its OCP upgrade. Wait for
