@@ -74,7 +74,7 @@ EXPORT_COVERAGE = {
 CAPABILITY_COVERAGE = [
     ("Primitive objects", "Box", "Visual", "Visual", ["simple-box"], "Native parameterized box baseline."),
     ("Primitive objects", "Cylinder(axis=Axis.X/Y/Z)", "Visual", "Visual", ["primitive-csg"], "Principal-axis native cylinder lowering passed native build, measurement and visual qualification."),
-    ("Primitive objects", "Tube / RectTube hollow sections", "Integration", "Integration", ["hollow-primitives"], "Straight hollow constructors reuse native primitive + Shell history; OvalTube remains outside this qualified slice."),
+    ("Primitive objects", "Tube / RectTube / OvalTube hollow sections", "Integration", "Integration", ["hollow-primitives"], "Straight hollow constructors reuse semantic Shell; OvalTube adds native Ellipse Sketch + Extrude before the same constant-distance Shell path."),
     ("Primitive objects", "Sphere", "Visual", "Visual", ["primitive-csg"], "Sphere passed native build, measurement and visual qualification."),
     ("Primitive objects", "Cone / frustum", "Integration", "Integration", [], "Public native solid.cone lowering is covered by the shared primitive matrix and pinned command contract; add a dedicated native visual qualification case for visual."),
     ("Primitive objects", "Torus", "Visual", "GAP", [], "Not yet exposed through the public Forge API."),
