@@ -255,15 +255,17 @@ Normal `dev` and experimental `exp` work proceed independently.
 1. #67 remains the SOLID CREATE coverage parent. Its active inventory is
    reconciled against the typed frontend/IR/backend rather than the migrated
    historical table. #949 completed the already-public Cone/frustum gap, #953
-   completed typed native Torus, #957 completed typed Boss and #963 completed
-   the explicit typed Lip path through `LipFeatureIR -> plastic.lip` with
-   direct backend, current SolidCraft native/geometry and approved visual
-   evidence. #999 separately owns the still-unqualified `Lip.attach()` rim
-   placement contract. #1000 is the current bounded child: qualify the
-   already-public typed Rest feature through `RestFeatureIR -> plastic.rest`
-   on a minimal rectangular support with exact native geometry evidence. Keep
-   SnapFit separate, and do not start Sweep/Loft/Pipe until their reusable
-   profile/path design is selected.
+   completed typed native Torus, #957 completed typed Boss, #963 completed the
+   explicit typed Lip path and #1000 completed explicit rectangular Rest
+   through `RestFeatureIR -> plastic.rest` with direct backend, exact current
+   SolidCraft native/geometry and approved visual evidence. #999 separately owns
+   the still-unqualified `Lip.attach()` rim placement contract; `Rest.attach()`
+   also remains unqualified. #1004 is the current bounded child: qualify the
+   already-public typed SnapFit feature through
+   `SnapFitFeatureIR -> plastic.snap_fit` on one minimal top-face support with
+   the native reference dimensions and fixed hook vector. Do not broaden that
+   slice to base-height/new-body options, and do not start Sweep/Loft/Pipe until
+   their reusable profile/path design is selected.
 2. #66 remains open but is upstream-blocked. Released build123d 0.12.0 has only
    `make_brake_formed`, which has no developed-flat-pattern contract, and
    released 0.13.0 is otherwise identical apart from its OCP upgrade. Wait for
