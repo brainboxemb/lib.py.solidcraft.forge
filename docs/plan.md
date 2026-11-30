@@ -11,10 +11,10 @@ maintain competing branch-local plans.
 
 ## Accepted baseline
 
-The current released public product baseline is **v0.29.0**.
+The current released public product baseline is **v0.30.0**.
 
 The accepted baseline now includes:
-- 59 physical model owners, with SCPF primary per owner and historically real
+- 67 physical model owners, with SCPF primary per owner and historically real
   reference implementations kept inside the same physical owner;
 - native, geometry, inspection and applicable visual verification with durable
   generated evidence below `build/<scope>/models/**`;
@@ -207,7 +207,7 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-Forge v0.29.0 is the released stable baseline.
+Forge v0.30.0 is the released stable baseline.
 
 The normal product path now uses one frontend object model and one semantic
 pipeline. #776 is complete, `LegacyShapeIR` is retired from active semantic
