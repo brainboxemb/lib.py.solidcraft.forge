@@ -13,7 +13,8 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-from .core import Anchor, AnchorFrame, AnchorTopology, parameters_in, _pv as pv
+from .frontend.scalars import _pv as pv, parameters_in
+from .frontend.selectors import Anchor, AnchorFrame, AnchorTopology
 from .frontend.history import ExportedFeatureShape
 from .ir import FeatureRefIR, ModelIR, normalize_shape
 from .model_objects import (
