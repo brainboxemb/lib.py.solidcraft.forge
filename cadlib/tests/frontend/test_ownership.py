@@ -89,6 +89,9 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
         source = inspect.getsource(shape.Shape)
         self.assertNotIn("return Shape(", source)
 
+    def test_shape_base_has_no_model_hierarchy_fallback(self):
+        self.assertNotIn("__getattr__", shape.Shape.__dict__)
+
     def test_shape_base_has_no_primitive_placement_protocol(self):
         self.assertFalse(hasattr(shape.Shape, "_alignment_center"))
         self.assertFalse(hasattr(shape.Shape, "_place_at_coordinates"))
