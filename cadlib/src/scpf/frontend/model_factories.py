@@ -534,7 +534,7 @@ def _design_object(cls, *args, **kwargs):
 def _component_feature_exports(shape):
     """Collect reusable feature identity from typed authoring state."""
     from .history import ExportedFeatureShape
-    from .shape import TypedShape, _legacy_shape_kind
+    from .shape import TypedShape
 
     exports = {}
 
@@ -566,20 +566,6 @@ def _component_feature_exports(shape):
                 }:
                     continue
                 visit(item)
-            return
-
-        if type(node) is Shape:
-            if _legacy_shape_kind(node, "exported_feature"):
-                source, name = node.data
-                register(name, node)
-                visit(source)
-                return
-            if _legacy_shape_kind(node, "named_feature"):
-                source, name, _suppressed = node.data
-                register(name, node)
-                visit(source)
-                return
-            visit(node.data)
             return
 
         if isinstance(node, dict):
