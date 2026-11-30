@@ -2,6 +2,6 @@ schema: 1
 branch: issue/1029-hole-current-surface
 modules: []
 library: true
-models: []
+models: [sample-plate-drawing]
 api_probes: []
-tasks: [test]
+tasks: [test, build]
