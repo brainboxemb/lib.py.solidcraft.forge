@@ -89,7 +89,9 @@ class TypedFeatureProfileSketchTests(unittest.TestCase):
             with self.subTest(expected=expected.__name__):
                 self.assertIsInstance(authored, expected)
                 with self.assertRaises(FrozenInstanceError):
-                    authored.kind = "changed"
+                    authored.extra_state = "changed"
+                self.assertFalse(hasattr(authored, "kind"))
+                self.assertFalse(hasattr(authored, "data"))
 
         hole = cases[0][0]
         self.assertEqual(hole.hole_type, "simple")
@@ -183,24 +185,27 @@ class TypedFeatureProfileSketchTests(unittest.TestCase):
         self.assertIsInstance(cut, AttachedSketchExtrusionShape)
         self.assertIs(cut.target, plate)
 
-    def test_ir_reads_typed_feature_state_before_compatibility_snapshot(self):
+    def test_ir_reads_named_feature_state(self):
         plate = Box(40, 30, 10, anchor=Anchor.BOTTOM)
         hole = Hole(d=5)
         placed = hole.at(0, 0, 10)
         cut = plate - placed
 
-        object.__setattr__(hole, "data", ("not-authoritative",))
+        self.assertFalse(hasattr(hole, "kind"))
+        self.assertFalse(hasattr(hole, "data"))
         root = normalize_shape(cut).root
         self.assertIsInstance(root, HoleIR)
         self.assertEqual(root.diameter, 5)
 
-    def test_ir_reads_typed_sketch_state_before_compatibility_snapshot(self):
+    def test_ir_reads_named_sketch_state(self):
         with Sketch(name="TypedProfile", plane="XY") as sketch:
             profile = Circle2D(d=10)
         extrude = sketch.extrude(6)
 
-        object.__setattr__(profile, "data", ("not-authoritative",))
-        object.__setattr__(extrude, "data", ("not-authoritative",))
+        self.assertFalse(hasattr(profile, "kind"))
+        self.assertFalse(hasattr(profile, "data"))
+        self.assertFalse(hasattr(extrude, "kind"))
+        self.assertFalse(hasattr(extrude, "data"))
         root = normalize_shape(extrude).root
 
         self.assertIsInstance(root, ExtrudeIR)
