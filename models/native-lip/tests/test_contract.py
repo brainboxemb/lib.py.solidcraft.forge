@@ -28,7 +28,7 @@ class NativeLipContractTests(unittest.TestCase):
         self.assertEqual(
             lip[0]["params"],
             {
-                "face": [0, -19, 20],
+                "face": [0, -18.5, 20],
                 "width": "lip_width",
                 "height": "lip_height",
                 "body": "NativeLip",
