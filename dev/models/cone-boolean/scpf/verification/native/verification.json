@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "f0cc8b66752c243c1c6ccfd7fded55abc2761417e446011fda39934b866f13a5",
-          "size": 1770
+          "sha256": "a813666508f487febb05d999473abd22b46116934c4e7390b06d3878dd315172",
+          "size": 1751
         }
       ],
       "error": null,
@@ -56,6 +56,74 @@
           "tolerance": 0.01,
           "unmatched_actual": [],
           "unmatched_expected": []
+        },
+        "named_bodies": [
+          {
+            "closed": {
+              "actual": true,
+              "expected": true,
+              "label": "sole body closed",
+              "pass": true
+            },
+            "face_type_counts": {
+              "actual": {
+                "cone": 1
+              },
+              "expected": {
+                "cone": 1
+              },
+              "label": "sole body face type counts",
+              "pass": true
+            },
+            "selector": "sole",
+            "volume": {
+              "actual": 40741.85831691334,
+              "delta": 0.0,
+              "expected": 40741.85831691334,
+              "kind": "scalar",
+              "label": "sole body volume",
+              "pass": true,
+              "tolerance": 0.01
+            }
+          }
+        ],
+        "timeline": {
+          "actual": [
+            {
+              "error": null,
+              "type": "BoxFeature",
+              "warning": null
+            },
+            {
+              "error": null,
+              "type": "FilletFeature",
+              "warning": null
+            },
+            {
+              "error": null,
+              "type": "ConeFeature",
+              "warning": null
+            }
+          ],
+          "expected": [
+            {
+              "error": null,
+              "type": "BoxFeature",
+              "warning": null
+            },
+            {
+              "error": null,
+              "type": "FilletFeature",
+              "warning": null
+            },
+            {
+              "error": null,
+              "type": "ConeFeature",
+              "warning": null
+            }
+          ],
+          "label": "SolidCraft timeline",
+          "pass": true
         }
       },
       "id": "baseline",
