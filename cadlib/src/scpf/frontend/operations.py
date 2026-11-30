@@ -9,7 +9,7 @@ from math import isfinite
 
 from .scalars import _pv
 from .selectors import Axis
-from .shape import TypedShape, _legacy_shape_kind, _shape
+from .shape import TypedShape, _shape
 
 
 class BooleanShape(TypedShape):
@@ -94,8 +94,6 @@ class TaperedBoxShape(TypedShape):
             width = source.length
             height = source.width
             depth = source.thickness
-        elif _legacy_shape_kind(source, "box"):
-            width, height, depth, _anchor = source.data
         else:
             raise ValueError("taper() currently requires a Box")
 
@@ -116,12 +114,7 @@ def _csg_operand(shape, other, operator):
     from .presentation import AppearanceAssignmentShape, MaterialAssignmentShape
 
     assigned = (AppearanceAssignmentShape, MaterialAssignmentShape)
-    if (
-        isinstance(shape, assigned)
-        or isinstance(other, assigned)
-        or _legacy_shape_kind(shape, "material_assignment", "appearance_assignment")
-        or _legacy_shape_kind(other, "material_assignment", "appearance_assignment")
-    ):
+    if isinstance(shape, assigned) or isinstance(other, assigned):
         raise TypeError(
             f"material/appearance-assigned Shapes cannot be combined with {operator}. "
             "Finish one physical part's Shape geometry before calling "
