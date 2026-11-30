@@ -47,7 +47,10 @@ class SolidCraftPrimitiveLoweringTests(unittest.TestCase):
         self.assertEqual(command["command"], "solid.torus")
         self.assertEqual(command["params"]["major"], "major_radius")
         self.assertEqual(command["params"]["minor"], "minor_radius")
-        self.assertEqual(command["params"]["center"], [3, 4, 0])
+        self.assertEqual(
+            command["params"]["center"],
+            [3, 4, "-(minor_radius) + 5 mm"],
+        )
         self.assertEqual(command["params"]["operation"], "new")
 
 
