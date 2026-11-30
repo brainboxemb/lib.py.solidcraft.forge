@@ -164,19 +164,17 @@ until real Mitcad qualification extends the backend.
 - `backends/_support.py` — backend-test IR fixture support.
 - package `__init__.py` files carry no product behavior.
 
-### Compiler facade and legacy guards
+### Compiler facade and semantic-path guards
 
-| Test | Status | Purpose / retirement condition |
+| Test | Status | Purpose |
 | --- | --- | --- |
-| `compiler/test_pipeline_ownership.py` | canonical architecture guard | Proves the normal product path remains semantic and compiler facades do not regain domain ownership. |
+| `compiler/test_pipeline_ownership.py` | canonical architecture guard | Proves the normal product path remains semantic, retired legacy owners stay absent and active authoring has one Shape representation. |
 | `compiler/test_semantic_dispatch.py` | canonical | Proves already-normalized semantic designs dispatch through the backend boundary. |
-| `compiler/legacy_features/test_ownership.py` | **legacy guard** | Proves legacy ordered-feature lowering remains isolated. Remove with `compiler/legacy_features/**`, not before. |
-| `compiler/legacy_features/__init__.py` | support | Package marker only. |
 | `compiler/__init__.py` | support | Package marker only. |
 
-Do not add new CAD feature acceptance to
-`compiler/legacy_features/test_ownership.py`. A new feature belongs in
-frontend/IR/backend tests.
+The old `compiler/legacy_features/**` test tree was retired with its product
+implementation. New CAD feature acceptance belongs in frontend/IR/backend
+tests; do not recreate a compiler-owned feature-lowering test layer.
 
 ### Horizontal contracts — boundary
 
