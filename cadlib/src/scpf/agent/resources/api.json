@@ -1431,6 +1431,10 @@
           "summary": "Create a straight sharp-corner rectangular hollow section through native Shell."
         },
         {
+          "name": "OvalTube",
+          "summary": "Create a true elliptical hollow section through native Ellipse, Extrude and Shell."
+        },
+        {
           "name": "Cone",
           "summary": "Create a native cone or tapered cylinder (frustum)."
         },
