@@ -7,6 +7,7 @@ from scpf.core import Parameter
 from scpf.ir import (
     BoxIR,
     ChamferIR,
+    CylinderIR,
     DirectionPairEdgeSetIR,
     ExplicitEdgePicksIR,
     ExtrudeIR,
@@ -188,6 +189,60 @@ class SolidCraftOperationLoweringTests(unittest.TestCase):
                         edges[1]["bind"]["$topology_edges_2"]["prepend"],
                         "$topology_edges_1",
                     )
+
+    def test_shell_supports_two_open_axial_faces_for_hollow_primitives(self):
+        cases = (
+            (
+                PlacementIR(
+                    primitive=CylinderIR(50, 30, "X"),
+                    point=(0, 0, 0),
+                    anchor=(0, 0, 0),
+                    explicit=False,
+                ),
+                ("left", "right"),
+                ([-1, 0, 0], [1, 0, 0]),
+            ),
+            (
+                box(),
+                ("bottom", "top"),
+                ([0, 0, -1], [0, 0, 1]),
+            ),
+        )
+        for base, faces, normals in cases:
+            with self.subTest(faces=faces):
+                document = compile_ir(
+                    ModelIR(
+                        root=ShellIR(
+                            base=base,
+                            thickness=2,
+                            open_faces=FaceSetIR(faces),
+                        ),
+                        parameters=(),
+                    ),
+                    "Hollow",
+                )
+                queries = [
+                    row for row in document["commands"]
+                    if row["command"] == "model.faces"
+                ]
+                self.assertEqual(
+                    [
+                        query["bind"][f"$topology_face_name_{index}"]["where"]["plane_normal"]
+                        for index, query in enumerate(queries, start=1)
+                    ],
+                    list(normals),
+                )
+                shell = next(
+                    row for row in document["commands"]
+                    if row["command"] == "solid.shell"
+                )
+                self.assertEqual(
+                    shell["params"]["faces"],
+                    [
+                        "$topology_face_name_1",
+                        "$topology_face_name_2",
+                    ],
+                )
 
     def test_shell_uses_same_face_query_vocabulary(self):
         document = compile_ir(

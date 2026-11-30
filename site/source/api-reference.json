@@ -1547,7 +1547,7 @@
     {
       "kind": "group",
       "name": "geometry-constructors",
-      "summary": "Direct 3D primitives and 2D profile constructors.",
+      "summary": "Typed 3D shape and 2D profile constructors.",
       "guide": "guide/geometry/#solids",
       "reference": "reference/geometry-constructors/",
       "members": [
@@ -1606,6 +1606,70 @@
           "example": "Cylinder(d=8, h=20, axis=Axis.X, anchor=Anchor.LEFT)",
           "signature": "Cylinder(*, d, h, axis=<Axis.Z: 'Z'>, anchor=<Anchor.CENTER: 'center'>)",
           "reference": "reference/geometry-constructors/#Cylinder"
+        },
+        {
+          "kind": "callable",
+          "name": "Tube",
+          "summary": "Create a straight round hollow section through one native Shell feature.",
+          "use_when": "Model straight round tube or pipe stock while keeping the outer cylinder and wall thickness editable in native CAD history.",
+          "limits": "d is the outer diameter. wall must be positive and below half d. The result is a Cylinder followed by native Shell with both axial ends open; use Sketch profiles when custom cross-sections or region history are required.",
+          "parameters": [
+            {
+              "name": "d",
+              "description": "Outer tube diameter in mm."
+            },
+            {
+              "name": "wall",
+              "description": "Radial wall thickness in mm; positive and below half d."
+            },
+            {
+              "name": "h",
+              "description": "Tube length along the selected axis, in mm."
+            },
+            {
+              "name": "axis",
+              "description": "Tube axis. Use Axis.X, Axis.Y or Axis.Z. Defaults to Axis.Z."
+            },
+            {
+              "name": "anchor",
+              "description": "Outer-cylinder datum placed at model coordinate (0, 0, 0). Defaults to Anchor.CENTER."
+            }
+          ],
+          "example": "Tube(d=30, wall=3, h=50, anchor=Anchor.BOTTOM)",
+          "signature": "Tube(*, d, wall, h, axis=<Axis.Z: 'Z'>, anchor=<Anchor.CENTER: 'center'>)",
+          "reference": "reference/geometry-constructors/#Tube"
+        },
+        {
+          "kind": "callable",
+          "name": "RectTube",
+          "summary": "Create a straight sharp-corner rectangular hollow section through native Shell.",
+          "use_when": "Model straight rectangular hollow-section stock with editable outer width/depth, height and native wall thickness.",
+          "limits": "width is X, depth is Y and h is Z. wall must be positive and below half both width and depth. This first slice has sharp outer Box geometry and no corner-radius option; SolidCraft native Shell owns the inner offset geometry.",
+          "parameters": [
+            {
+              "name": "width",
+              "description": "Outer size along X, in mm."
+            },
+            {
+              "name": "depth",
+              "description": "Outer size along Y, in mm."
+            },
+            {
+              "name": "wall",
+              "description": "Wall thickness in mm; positive and below half width and depth."
+            },
+            {
+              "name": "h",
+              "description": "Tube height along Z, in mm."
+            },
+            {
+              "name": "anchor",
+              "description": "Outer-Box datum placed at model coordinate (0, 0, 0). Defaults to Anchor.CENTER."
+            }
+          ],
+          "example": "RectTube(40, 20, 2, 100, anchor=Anchor.BOTTOM)",
+          "signature": "RectTube(width, depth, wall, h, *, anchor=<Anchor.CENTER: 'center'>)",
+          "reference": "reference/geometry-constructors/#RectTube"
         },
         {
           "kind": "callable",

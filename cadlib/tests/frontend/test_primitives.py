@@ -3,9 +3,10 @@
 import unittest
 from dataclasses import FrozenInstanceError
 
-from scpf import Anchor, Axis, Box, Cone, Cylinder, Parameter, Shape, Sphere
+from scpf import Anchor, Axis, Box, Cone, Cylinder, Parameter, RectTube, Shape, Sphere, Tube
 from scpf.bounds import _AxisAlignedBounds
 from scpf.core import _shape_center
+from scpf.frontend.modifiers import ShellShape
 from scpf.frontend.primitives import (
     Primitive,
     BoxPrimitive,
@@ -51,6 +52,51 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
         self.assertEqual(cone.top_diameter, 8)
         self.assertEqual(cone.height, 16)
         self.assertIs(cone.axis, Axis.Y)
+
+    def test_hollow_constructors_compose_typed_shell_history(self):
+        for axis, expected in (
+            (Axis.X, ("left", "right")),
+            (Axis.Y, ("front", "back")),
+            (Axis.Z, ("bottom", "top")),
+        ):
+            with self.subTest(axis=axis):
+                tube = Tube(d=30, wall=3, h=50, axis=axis)
+                self.assertIsInstance(tube, ShellShape)
+                self.assertIsInstance(tube.source, CylinderPrimitive)
+                self.assertIs(tube.source.axis, axis)
+                self.assertEqual(
+                    tuple(face.value for face in tube.open_faces),
+                    expected,
+                )
+
+        rectangular = RectTube(40, 20, 2, 100, anchor=Anchor.BOTTOM)
+        self.assertIsInstance(rectangular, ShellShape)
+        self.assertIsInstance(rectangular.source, BoxPrimitive)
+        self.assertEqual(
+            (
+                rectangular.source.length,
+                rectangular.source.width,
+                rectangular.source.thickness,
+            ),
+            (40, 20, 100),
+        )
+        self.assertEqual(
+            tuple(face.value for face in rectangular.open_faces),
+            ("bottom", "top"),
+        )
+
+    def test_hollow_constructors_validate_wall_and_outer_dimensions(self):
+        invalid = (
+            lambda: Tube(d=30, wall=0, h=50),
+            lambda: Tube(d=30, wall=15, h=50),
+            lambda: Tube(d=30, wall=3, h=0),
+            lambda: RectTube(40, 20, 0, 100),
+            lambda: RectTube(40, 20, 10, 100),
+            lambda: RectTube(4, 20, 2, 100),
+        )
+        for build in invalid:
+            with self.subTest(build=build), self.assertRaises(ValueError):
+                build()
 
     def test_cylinder_rejects_non_principal_axis(self):
         with self.assertRaisesRegex(ValueError, "Cylinder axis"):

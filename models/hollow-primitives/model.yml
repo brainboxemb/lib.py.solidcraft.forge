@@ -1,0 +1,15 @@
+schema: 1
+purpose: [example, verification]
+section: fundamentals
+priority: 45
+title: Hollow Primitives
+tagline: Round and rectangular tube stock through native Shell history
+description: >
+  Tube and RectTube reuse the typed primitive plus semantic Shell pipeline:
+  a native Cylinder or Box is created first, then SolidCraft opens both axial
+  end faces with one editable Shell feature.
+parameters: Tube Ø30 × 3 wall × 50 mm; RectTube 40 × 20 × 2 wall × 50 mm
+stages:
+  - Build one bottom-anchored round Tube from Cylinder plus Shell
+  - Build one bottom-anchored RectTube from Box plus Shell
+  - Place the two reusable component occurrences side by side

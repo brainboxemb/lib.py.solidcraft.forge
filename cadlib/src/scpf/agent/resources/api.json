@@ -1411,7 +1411,7 @@
     {
       "kind": "group",
       "name": "geometry-constructors",
-      "summary": "Direct 3D primitives and 2D profile constructors.",
+      "summary": "Typed 3D shape and 2D profile constructors.",
       "topic": "geometry",
       "members": [
         {
@@ -1421,6 +1421,14 @@
         {
           "name": "Cylinder",
           "summary": "Create a cylindrical solid centred around the origin by default."
+        },
+        {
+          "name": "Tube",
+          "summary": "Create a straight round hollow section through one native Shell feature."
+        },
+        {
+          "name": "RectTube",
+          "summary": "Create a straight sharp-corner rectangular hollow section through native Shell."
         },
         {
           "name": "Cone",

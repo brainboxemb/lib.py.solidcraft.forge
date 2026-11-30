@@ -8,6 +8,8 @@ the highest dedicated coverage currently available.
 EXPORT_COVERAGE = {
     "Box": ("Visual", "Visual", ["simple-box"], "Native primitive and parameter baseline."),
     "Cylinder": ("Visual", "Visual", ["primitive-csg"], "Native principal-axis Cylinder is qualified with explicit Axis.X in SolidCraft 0.48.1; Axis.Y/Z use the same primitive field."),
+    "Tube": ("Integration", "Integration", ["hollow-primitives"], "Round hollow-section convenience authoring is native-qualified as typed Cylinder plus one editable Shell with both axial ends open."),
+    "RectTube": ("Integration", "Integration", ["hollow-primitives"], "Sharp rectangular hollow-section convenience authoring is native-qualified as typed Box plus one editable Shell with both Z end faces open."),
     "Cone": ("Integration", "Integration", [], "Public Cone/frustum semantics, parameter preservation and CSG combinations are covered by the shared geometry contract matrix; the pinned SolidCraft 0.48.1 command snapshot proves the native solid.cone contract. A dedicated visual visual fixture remains separate capability work."),
     "Sphere": ("Visual", "Visual", ["primitive-csg"], "Primitive CSG creation is native-qualified in SolidCraft 0.48.1."),
     "Hole": ("Visual", "Visual", ["hole-family", "anchored-holes"], "Simple native Hole.at() is qualified directly by hole-family; anchored-holes separately qualifies face-relative repeated placement."),
@@ -70,6 +72,7 @@ EXPORT_COVERAGE = {
 CAPABILITY_COVERAGE = [
     ("Primitive objects", "Box", "Visual", "Visual", ["simple-box"], "Native parameterized box baseline."),
     ("Primitive objects", "Cylinder(axis=Axis.X/Y/Z)", "Visual", "Visual", ["primitive-csg"], "Principal-axis native cylinder lowering passed native build, measurement and visual qualification."),
+    ("Primitive objects", "Tube / RectTube hollow sections", "Integration", "Integration", ["hollow-primitives"], "Straight hollow constructors reuse native primitive + Shell history; OvalTube remains outside this qualified slice."),
     ("Primitive objects", "Sphere", "Visual", "Visual", ["primitive-csg"], "Sphere passed native build, measurement and visual qualification."),
     ("Primitive objects", "Cone / frustum", "Integration", "Integration", [], "Public native solid.cone lowering is covered by the shared primitive matrix and pinned command contract; add a dedicated native visual qualification case for visual."),
     ("Primitive objects", "Torus", "Visual", "GAP", [], "Not yet exposed through the public Forge API."),

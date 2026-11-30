@@ -1,0 +1,56 @@
+# Hollow Primitives
+
+## Goal
+
+Provide readable straight round and rectangular hollow-section constructors
+without introducing a second geometry engine or a parallel Forge IR family.
+
+## Forge API
+
+- `Tube(d=..., wall=..., h=..., axis=..., anchor=...)`
+- `RectTube(width, depth, wall, h, anchor=...)`
+
+`Tube` interprets `d` as the outer diameter. `RectTube` uses outer
+`width` along X, outer `depth` along Y and `h` along Z. Wall thickness
+must be positive and below half of every affected outer dimension.
+
+## Forge model
+
+The round and rectangular sections are separate reusable component
+occurrences. This keeps the qualification focused on the hollow constructors
+instead of adding an unrelated Boolean capability between already-shelled
+bodies.
+
+## How Forge builds it in SolidCraft
+
+No `TubeIR`, `RectTubeIR` or custom backend primitive exists.
+
+- `Tube` authors a typed Cylinder and opens both axial end faces with
+  `Shape.shell()`.
+- `RectTube` authors a sharp Box and opens TOP and BOTTOM with
+  `Shape.shell()`.
+- Existing normalization produces `ShellIR`.
+- SolidCraft lowers that to the native primitive plus one `solid.shell`
+  history feature.
+
+The path-based native `solid.pipe` command is deliberately not used for these
+straight stock constructors.
+
+## SolidCraft result
+
+Two valid native bodies are expected: a Ø30 × 50 mm round tube with 3 mm wall
+and a 40 × 20 × 50 mm rectangular hollow section with 2 mm wall. Both retain an
+editable native Shell feature.
+
+## Geometry evidence
+
+The two occurrences are separated in X, so their outer envelopes independently
+prove the requested outer dimensions. Runtime verification also fails closed on
+native feature errors; the command contract separately requires exactly two
+`solid.shell` operations.
+
+## Limits
+
+`RectTube` has sharp outer Box geometry and no corner-radius option in this
+slice. `OvalTube` remains out of scope until a genuine constant-distance oval
+wall contract is defined.

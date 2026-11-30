@@ -13,16 +13,21 @@ from scpf import (
     LEFT,
     Parameter,
     Polygon2D,
+    RectTube,
     Sketch,
+    Tube,
 )
 from scpf.ir import (
     BooleanIR,
+    BoxIR,
     ChamferIR,
+    CylinderIR,
     DirectionPairEdgeSetIR,
     ExplicitEdgePicksIR,
     FaceBoundaryIR,
     FilletIR,
     ParallelEdgeSetIR,
+    ShellIR,
     PlacementIR,
     ProfileEdgeSetIR,
     SolidTransformIR,
@@ -31,6 +36,33 @@ from scpf.ir import (
 
 
 class ModifierAuthoringIRTests(unittest.TestCase):
+    def test_hollow_constructors_normalize_through_existing_shell_ir(self):
+        diameter = Parameter("tube_d", 30)
+        wall = Parameter("wall", 3)
+        tube = normalize_shape(
+            Tube(d=diameter, wall=wall, h=50, axis=Axis.X)
+        )
+        self.assertIsInstance(tube.root, ShellIR)
+        self.assertIsInstance(tube.root.base, PlacementIR)
+        self.assertIsInstance(tube.root.base.primitive, CylinderIR)
+        self.assertIs(tube.root.base.primitive.diameter, diameter)
+        self.assertIs(tube.root.thickness, wall)
+        self.assertEqual(tube.root.open_faces.faces, ("left", "right"))
+
+        rectangular = normalize_shape(RectTube(40, 20, wall, 100))
+        self.assertIsInstance(rectangular.root, ShellIR)
+        self.assertIsInstance(rectangular.root.base, PlacementIR)
+        self.assertIsInstance(rectangular.root.base.primitive, BoxIR)
+        self.assertIs(rectangular.root.thickness, wall)
+        self.assertEqual(
+            rectangular.root.open_faces.faces,
+            ("bottom", "top"),
+        )
+
+        roles = {parameter.name: parameter.roles for parameter in tube.parameters}
+        self.assertEqual(roles["tube_d"], ("length",))
+        self.assertEqual(roles["wall"], ("length",))
+
     def test_vertical_fillet_keeps_selector_and_parameter_semantics(self):
         radius = Parameter("radius", 2)
         model = normalize_shape(
