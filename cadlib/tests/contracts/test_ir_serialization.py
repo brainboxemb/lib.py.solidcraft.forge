@@ -9,7 +9,7 @@ from dataclasses import is_dataclass
 import json
 import unittest
 
-from scpf import Box, Cone, Cylinder, Ellipse2D, Parameter, Sketch, Sphere
+from scpf import Box, Cone, Cylinder, Ellipse2D, Parameter, Sketch, Sphere, Torus
 from scpf.backends.solidcraft import compile_ir as compile_solidcraft_ir
 from scpf.frontend.scalars import Expression
 from scpf.ir import (
@@ -29,6 +29,7 @@ from scpf.ir import (
     SketchIR,
     SketchSupportIR,
     SphereIR,
+    TorusIR,
     dumps_model_ir,
     loads_model_ir,
     normalize_model,
@@ -63,6 +64,7 @@ class SemanticIRSerializationTests(unittest.TestCase):
         cases = (
             ("box", Box(12, 10, 8), BoxIR),
             ("sphere", Sphere(6), SphereIR),
+            ("torus", Torus(major=20, minor=5), TorusIR),
             ("cylinder", Cylinder(d=8, h=14), CylinderIR),
             ("cone", Cone(d=10, top_d=4, h=16), ConeIR),
         )

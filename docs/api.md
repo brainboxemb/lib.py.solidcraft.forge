@@ -94,6 +94,7 @@ Direct standard 3D primitives use CENTER as their constructor datum:
 box = Box(80, 50, 10)
 pin = Cylinder(d=8, h=20)
 ball = Sphere(12)
+ring = Torus(major=20, minor=5)
 ```
 
 The public signatures are:
@@ -103,6 +104,7 @@ Box(length, width, thickness, *, anchor=Anchor.CENTER)
 Cylinder(*, d, h, axis=Axis.Z, anchor=Anchor.CENTER)
 Cone(*, d, top_d=0, h, axis=Axis.Z, anchor=Anchor.CENTER)
 Sphere(radius, *, anchor=Anchor.CENTER)
+Torus(*, major, minor, anchor=Anchor.CENTER)
 Tube(*, d, wall, h, axis=Axis.Z, anchor=Anchor.CENTER)
 RectTube(width, depth, wall, h, *, anchor=Anchor.CENTER)
 OvalTube(width, depth, wall, h, *, anchor=Anchor.CENTER)
@@ -128,6 +130,9 @@ owns:
   radii, Forge supports CENTER and the two axial end anchors only.
 - Sphere maps to native `center`; Forge derives the center from the selected
   tangent/center anchor.
+- Torus maps to native `solid.torus` with major/minor radii and a derived
+  center. The ring is always oriented around world Z, matching the native
+  command; all cardinal anchors resolve against its world bounds.
 
 `Tube`, `RectTube` and `OvalTube` are convenience constructors, not
 additional native primitive or IR families. `Tube` creates a typed Cylinder

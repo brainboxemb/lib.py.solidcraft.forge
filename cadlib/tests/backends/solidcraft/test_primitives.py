@@ -11,6 +11,7 @@ from scpf.ir import (
     ParameterIR,
     PlacementIR,
     SphereIR,
+    TorusIR,
 )
 
 
@@ -30,6 +31,26 @@ def compile_primitive(primitive, *, point=(0, 0, 0), anchor=(0, 0, 0), explicit=
 
 
 class SolidCraftPrimitiveLoweringTests(unittest.TestCase):
+    def test_torus_uses_native_center_and_preserves_symbolic_radii(self):
+        major = Parameter("major_radius", 20)
+        minor = Parameter("minor_radius", 5)
+        command = compile_primitive(
+            TorusIR(major_radius=major, minor_radius=minor),
+            point=(3, 4, 5),
+            anchor=(0, 0, 1),
+            explicit=True,
+            parameters=(
+                ParameterIR("major_radius", 20),
+                ParameterIR("minor_radius", 5),
+            ),
+        )
+        self.assertEqual(command["command"], "solid.torus")
+        self.assertEqual(command["params"]["major"], "major_radius")
+        self.assertEqual(command["params"]["minor"], "minor_radius")
+        self.assertEqual(command["params"]["center"], [3, 4, 0])
+        self.assertEqual(command["params"]["operation"], "new")
+
+
     def test_cylinder_axis_and_anchor_matrix_preserves_native_base(self):
         cases = (
             ("Z", (0, 0, 0), (0, 0, 0), False, [0, 0, -10]),
