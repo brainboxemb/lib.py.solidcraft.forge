@@ -7,7 +7,7 @@ Lifecycle: Active SolidCraft backend owner.
 from __future__ import annotations
 
 from fnmatch import fnmatchcase
-from math import isfinite
+from math import cos, isfinite, radians, sin
 
 from ...bounds import _AxisAlignedBounds
 from ...compiler import ModelError
@@ -137,6 +137,45 @@ def _principal_plane_offset(plane: PlaneIR, *, label: str):
     return plane.origin[normal]
 
 
+def _sketch_plane_frame(plane, *, origin=None, rotation=None):
+    """Return one native world Sketch frame for explicit semantic placement."""
+    axes = {
+        "XY": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
+        "XZ": ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
+        "YZ": ((0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
+    }
+    if plane not in axes:
+        raise ModelError("Sketch frame requires an XY, XZ or YZ plane")
+
+    x_dir, y_dir = axes[plane]
+    rx, ry, rz = (
+        radians(float(value))
+        for value in (rotation or (0.0, 0.0, 0.0))
+    )
+
+    def rotate(vector):
+        x, y, z = vector
+        y, z = y * cos(rx) - z * sin(rx), y * sin(rx) + z * cos(rx)
+        x, z = x * cos(ry) + z * sin(ry), -x * sin(ry) + z * cos(ry)
+        x, y = x * cos(rz) - y * sin(rz), x * sin(rz) + y * cos(rz)
+        return tuple(
+            0.0 if abs(value) < 1e-12
+            else 1.0 if abs(value - 1.0) < 1e-12
+            else -1.0 if abs(value + 1.0) < 1e-12
+            else value
+            for value in (x, y, z)
+        )
+
+    return {
+        "origin": [
+            command_value(value)
+            for value in (origin or (0, 0, 0))
+        ],
+        "x_dir": list(rotate(x_dir)),
+        "y_dir": list(rotate(y_dir)),
+    }
+
+
 def _solidcraft_sketch_create(sketch) -> dict:
     """Create one standalone/world-frame Sketch from semantic frame intent."""
     normal = _PLANE_NORMAL_INDEX[sketch.plane.orientation]
@@ -151,7 +190,6 @@ def _solidcraft_sketch_create(sketch) -> dict:
         or any(parameters_in(value) or abs(pv(value)) > 1e-12 for value in in_plane)
     )
     if explicit_frame:
-        from ...sketches import _sketch_plane_frame
         return _command(
             "sketch.create",
             plane=_sketch_plane_frame(
