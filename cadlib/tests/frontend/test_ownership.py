@@ -254,6 +254,40 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
                 self.assertTrue(hasattr(owner, name))
                 self.assertFalse(hasattr(core, name))
 
+    def test_package_root_imports_canonical_owners_not_compatibility_facades(self):
+        package_root = (
+            Path(__file__).resolve().parents[2]
+            / "src"
+            / "scpf"
+            / "__init__.py"
+        )
+        tree = ast.parse(package_root.read_text(encoding="utf-8"))
+        facades = {
+            "core",
+            "model_objects",
+            "configurations",
+            "explicit_sketch",
+        }
+        violations = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name in facades or alias.name in {
+                        f"scpf.{name}" for name in facades
+                    }:
+                        violations.append(alias.name)
+            elif isinstance(node, ast.ImportFrom):
+                module = node.module or ""
+                if module in facades or module in {
+                    f"scpf.{name}" for name in facades
+                }:
+                    violations.append(module)
+                elif module in {"", "scpf"}:
+                    for alias in node.names:
+                        if alias.name in facades:
+                            violations.append(alias.name)
+        self.assertEqual(violations, [])
+
     def test_core_compatibility_facade_is_not_an_internal_dependency(self):
         source_root = (
             Path(__file__).resolve().parents[2]

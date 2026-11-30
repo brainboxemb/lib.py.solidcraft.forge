@@ -130,6 +130,12 @@ Frontend ownership follows the public authoring boundary physically:
   IR plus SolidCraft/Mitcad backend owners import the actual frontend foundation
   owner directly and are guarded against importing `scpf.core`.
 
+The normal package root `scpf.__init__` also imports those canonical frontend
+owners directly. Historical compatibility modules such as `scpf.core`,
+`scpf.model_objects`, `scpf.configurations` and `scpf.explicit_sketch`
+remain available only as explicit compatibility paths; they are not dependencies
+of normal `import scpf`.
+
 The dependency direction is scalars/selectors -> Shape base -> typed authoring
 domains -> semantic IR normalizers. Semantic IR and backend lowering may consume
 the existing symbolic scalar/selector foundations where their typed contracts
