@@ -21,7 +21,7 @@ wall must remain below the ellipse minimum radius of curvature
 
 ## Forge model
 
-The round and rectangular sections are separate reusable component
+The round, rectangular and oval sections are separate reusable component
 occurrences. This keeps the qualification focused on the hollow constructors
 instead of adding an unrelated Boolean capability between already-shelled
 bodies.
