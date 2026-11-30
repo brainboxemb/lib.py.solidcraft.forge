@@ -22,7 +22,7 @@ from ...core import (
 from ...frontend.modifiers import ChamferShape, FilletShape
 from ...frontend.operations import SolidTransformShape, TaperedBoxShape
 from ...frontend.sketch import SketchRevolveShape
-from ...frontend.shape import Shape, TypedShape, _legacy_shape_kind
+from ...frontend.shape import Shape
 from ..base import BodyIR, BoxIR, PlacementIR
 from ..operations import (
     AxisLineIR,
@@ -118,14 +118,12 @@ def _contains_untyped_expression(value) -> bool:
     """Return whether authored intent contains compatibility-only expression text."""
     if isinstance(value, Expression):
         return value.scalar_ir is None
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         return any(
             _contains_untyped_expression(item)
             for name, item in vars(value).items()
-            if name not in {"kind", "data", "_configuration"}
+            if name not in {"_configuration", "_feature_name", "_feature_suppressed"}
         )
-    if type(value) is Shape:
-        return _contains_untyped_expression(value.data)
     if isinstance(value, dict):
         return any(
             _contains_untyped_expression(key)
@@ -144,55 +142,35 @@ def _portable_revolve(
     target: PlacementIR | None = None,
 ) -> RevolveIR | None:
     """Normalize the complete current public standalone Sketch Revolve grammar."""
-    if isinstance(shape, SketchRevolveShape):
-        sketch_name = shape.sketch_name
-        plane = shape.plane
-        origin = shape.origin
-        plane_offset = shape.offset
-        profiles = shape.profiles
-        angle = shape.angle
-        axis = shape.axis
-        direction = shape.direction
-        operations = shape.operations
-        rotation = shape.rotation
-        constraints = shape.constraints
-        dimensions = shape.dimensions
-    elif _legacy_shape_kind(shape, "sketch_base_revolve"):
-        (
-            sketch_name,
-            plane,
-            origin,
-            plane_offset,
-            profiles,
-            angle,
-            axis,
-            direction,
-            operations,
-            rotation,
-        ) = shape.data
-        constraints = ()
-        dimensions = ()
-    else:
+    if not isinstance(shape, SketchRevolveShape):
         return None
+    sketch_name = shape.sketch_name
+    plane = shape.plane
+    origin = shape.origin
+    plane_offset = shape.offset
+    profiles = shape.profiles
+    angle = shape.angle
+    axis = shape.axis
+    direction = shape.direction
+    operations = shape.operations
+    rotation = shape.rotation
+    constraints = shape.constraints
+    dimensions = shape.dimensions
 
     if origin is not None or rotation is not None or len(profiles) != 1:
         return None
     if operations:
-        if isinstance(shape, SketchRevolveShape):
-            raise ValueError(
-                "Sketch.revolve() currently requires one unpatterned supported "
-                "closed profile or connected profile"
-            )
-        return None
+        raise ValueError(
+            "Sketch.revolve() currently requires one unpatterned supported "
+            "closed profile or connected profile"
+        )
     if _contains_untyped_expression(
         (profiles, angle, axis, plane_offset, constraints, dimensions)
     ):
-        if isinstance(shape, SketchRevolveShape):
-            raise ValueError(
-                "Sketch.revolve() requires typed scalar expressions; "
-                "compatibility-only Expression text is unsupported"
-            )
-        return None
+        raise ValueError(
+            "Sketch.revolve() requires typed scalar expressions; "
+            "compatibility-only Expression text is unsupported"
+        )
     if direction not in (None, "symmetric"):
         return None
     if operation not in {"new_body", "cut"}:
@@ -334,12 +312,9 @@ def _edge_selection_ir(edges) -> EdgeSelectionIR | None:
 
 def _portable_fillet(shape: Shape) -> FilletIR | None:
     """Normalize public constant-radius Fillet with shared selector semantics."""
-    if isinstance(shape, FilletShape):
-        base_shape, radius, edges = shape.source, shape.radius, shape.edges
-    elif _legacy_shape_kind(shape, "fillet") and len(shape.data) == 3:
-        base_shape, radius, edges = shape.data
-    else:
+    if not isinstance(shape, FilletShape):
         return None
+    base_shape, radius, edges = shape.source, shape.radius, shape.edges
     semantic_edges = _edge_selection_ir(edges)
     if semantic_edges is None:
         return None
@@ -363,23 +338,13 @@ def _portable_fillet(shape: Shape) -> FilletIR | None:
 
 def _portable_chamfer(shape: Shape) -> ChamferIR | None:
     """Normalize public Chamfer with the shared semantic edge vocabulary."""
-    if isinstance(shape, ChamferShape):
-        base_shape = shape.source
-        distance = shape.distance
-        edges = shape.edges
-        distance2 = shape.distance2
-        flip = shape.flip
-    elif _legacy_shape_kind(shape, "chamfer"):
-        if len(shape.data) == 3:
-            base_shape, distance, edges = shape.data
-            distance2 = None
-            flip = False
-        elif len(shape.data) == 5:
-            base_shape, distance, edges, distance2, flip = shape.data
-        else:
-            return None
-    else:
+    if not isinstance(shape, ChamferShape):
         return None
+    base_shape = shape.source
+    distance = shape.distance
+    edges = shape.edges
+    distance2 = shape.distance2
+    flip = shape.flip
 
     if not isinstance(flip, bool) or (flip and distance2 is None):
         return None
@@ -428,16 +393,13 @@ def _portable_taper(shape: Shape) -> TaperIR | None:
 
 def _portable_solid_transform(shape: Shape) -> SolidTransformIR | None:
     """Normalize one typed rigid-body history transform."""
-    if isinstance(shape, SolidTransformShape):
-        source = shape.source
-        translation = shape.translation
-        axis = shape.axis
-        angle = shape.angle
-        origin = shape.origin
-    elif _legacy_shape_kind(shape, "solid_transform"):
-        source, translation, axis, angle, origin = shape.data
-    else:
+    if not isinstance(shape, SolidTransformShape):
         return None
+    source = shape.source
+    translation = shape.translation
+    axis = shape.axis
+    angle = shape.angle
+    origin = shape.origin
 
     base = _normalize_node(source)
     if not isinstance(base, BodyIR):
