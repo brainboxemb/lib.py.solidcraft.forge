@@ -1,0 +1,14 @@
+schema: 1
+purpose: verification
+section: fundamentals
+priority: 26
+title: Native torus
+tagline: A typed round-section ring remains a native Torus feature
+description: >
+  A 20 mm major-radius ring with a 5 mm round section is created directly
+  through Forge's typed Torus primitive and saved as native SolidCraft history.
+parameters: 20 mm major radius; 5 mm minor radius
+stages:
+  - Author typed Torus major/minor radii
+  - Lower directly to native solid.torus
+  - Verify toroidal geometry and saved native history

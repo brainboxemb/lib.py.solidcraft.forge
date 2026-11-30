@@ -1,8 +1,12 @@
 schema: 1
-branch: issue/949-cone-native-visual
+branch: issue/953-typed-native-torus
 modules: [pages]
 library: true
-library_tests: [backends/solidcraft/test_primitives.py]
-models: [cone-boolean]
+library_tests:
+  - frontend/test_primitives.py
+  - ir/test_primitives.py
+  - contracts/test_ir_serialization.py
+  - backends/solidcraft/test_primitives.py
+models: [native-torus]
 api_probes: []
 tasks: [test]

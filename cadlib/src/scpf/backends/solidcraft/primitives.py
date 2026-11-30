@@ -1,6 +1,6 @@
 """Lower primitive semantic IR to SolidCraft native primitives.
 
-Inputs: BoxIR, SphereIR, CylinderIR and ConeIR with semantic placement values.
+Inputs: BoxIR, SphereIR, TorusIR, CylinderIR and ConeIR with semantic placement values.
 Outputs: native SolidCraft primitive command fragments and logical result bindings.
 Lifecycle: Active SolidCraft backend owner.
 """
@@ -84,6 +84,7 @@ from ...ir import (
     SlotProfileIR,
     SnapFitFeatureIR,
     SphereIR,
+    TorusIR,
     RestFeatureIR,
     SuppressionColumnIR,
     _region_interior_point,
@@ -269,6 +270,41 @@ def _sphere_command(
     return _command("solid.sphere", **params)
 
 
+def _torus_command(
+    node: PlacementIR,
+    name: str,
+    *,
+    operation: str = "new",
+) -> dict:
+    """Lower one typed TorusIR through native SolidCraft solid.torus."""
+    primitive = node.primitive
+    if not isinstance(primitive, TorusIR):
+        raise TypeError(
+            "SolidCraft torus lowering requires PlacementIR(TorusIR)"
+        )
+    _require_positive(primitive.major_radius, "torus major radius")
+    _require_positive(primitive.minor_radius, "torus minor radius")
+    if pv(primitive.minor_radius) >= pv(primitive.major_radius):
+        raise ModelError(
+            "torus minor radius must be smaller than major radius"
+        )
+    center = _AxisAlignedBounds.torus(
+        primitive.major_radius,
+        primitive.minor_radius,
+    ).center_at(node.point, node.anchor)
+    params = {
+        "major": command_value(primitive.major_radius),
+        "minor": command_value(primitive.minor_radius),
+        "center": [command_value(value) for value in center],
+        "operation": operation,
+    }
+    if operation == "new":
+        params["body_name"] = name
+    else:
+        params["targets"] = [name]
+    return _command("solid.torus", **params)
+
+
 def _csg_primitive_command(
     node: PlacementIR,
     name: str,
@@ -282,6 +318,8 @@ def _csg_primitive_command(
         return _cone_command(node, name, operation=operation)
     if isinstance(node.primitive, SphereIR):
         return _sphere_command(node, name, operation=operation)
+    if isinstance(node.primitive, TorusIR):
+        return _torus_command(node, name, operation=operation)
     raise ModelError(
         "portable SolidCraft primitive CSG does not support "
         f"{type(node.primitive).__name__}"

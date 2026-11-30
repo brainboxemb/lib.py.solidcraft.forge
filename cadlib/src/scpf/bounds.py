@@ -90,6 +90,15 @@ class _AxisAlignedBounds:
         )
 
     @classmethod
+    def torus(cls, major_radius, minor_radius):
+        """Return world bounds for a Z-axis torus."""
+        radial = major_radius + minor_radius
+        return cls(
+            (radial * 2, radial * 2, minor_radius * 2),
+            (radial, radial, minor_radius),
+        )
+
+    @classmethod
     def cylinder(cls, height, diameter, axis):
         axis = cls._axis_name(axis)
         spans = {

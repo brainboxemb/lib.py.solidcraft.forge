@@ -35,6 +35,7 @@ from .base import (
     ParameterIR,
     PlacementIR,
     SphereIR,
+    TorusIR,
 )
 from .body import BooleanIR, ShellIR, TaperIR, TranslationIR
 from .presentation import AppearanceAssignmentIR, MaterialAssignmentIR
@@ -139,6 +140,7 @@ _NODE_TYPES = (
     CylinderIR,
     ConeIR,
     SphereIR,
+    TorusIR,
     FeaturePlacementIR,
     PlacementIR,
     CircleProfileIR,

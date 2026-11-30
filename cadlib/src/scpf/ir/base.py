@@ -88,7 +88,16 @@ class SphereIR:
     source_kind: str = "sphere"
 
 
-PrimitiveIR = BoxIR | CylinderIR | ConeIR | SphereIR
+@dataclass(frozen=True)
+class TorusIR:
+    """Z-axis torus geometry expressed by its major and minor radii."""
+
+    major_radius: Any
+    minor_radius: Any
+    source_kind: str = "torus"
+
+
+PrimitiveIR = BoxIR | CylinderIR | ConeIR | SphereIR | TorusIR
 
 
 class BodyIR:

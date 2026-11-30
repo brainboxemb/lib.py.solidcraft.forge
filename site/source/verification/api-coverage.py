@@ -77,7 +77,7 @@ CAPABILITY_COVERAGE = [
     ("Primitive objects", "Tube / RectTube / OvalTube hollow sections", "Integration", "Integration", ["hollow-primitives"], "Straight hollow constructors reuse semantic Shell; OvalTube adds native Ellipse Sketch + Extrude before the same constant-distance Shell path."),
     ("Primitive objects", "Sphere", "Visual", "Visual", ["primitive-csg"], "Sphere passed native build, measurement and visual qualification."),
     ("Primitive objects", "Cone / frustum", "Visual", "Visual", ["cone-boolean"], "Native solid.cone join lowering is qualified by command contract, current SolidCraft timeline/conical-face evidence, measured geometry and approved front/right/isometric visual regression."),
-    ("Primitive objects", "Torus", "Visual", "GAP", [], "Not yet exposed through the public Forge API."),
+    ("Primitive objects", "Torus", "Visual", "Visual", ["native-torus"], "Typed Z-axis Torus maps to native solid.torus with major/minor radii and semantic center placement; native TorusFeature, measured geometry and approved ISO visual regression are qualified by native-torus."),
     ("Primitive CSG", "union / difference / intersection", "Visual", "Visual", ["primitive-csg"], "All three Boolean operators passed native SolidCraft qualification."),
     ("Shape transforms", "Shape.move(x,y,z)", "Visual", "Visual", ["primitive-csg"], "Translated primitive passed native SolidCraft qualification."),
     ("Shape transforms", "General arbitrary primitive rotation", "Visual", "GAP", [], "Principal Cylinder axes are native; arbitrary primitive rotation remains a separate transform capability."),

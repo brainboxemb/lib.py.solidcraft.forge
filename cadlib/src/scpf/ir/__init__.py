@@ -26,6 +26,7 @@ from .base import (
     PlacementIR,
     PrimitiveIR,
     SphereIR,
+    TorusIR,
 )
 from .profiles import (
     CircleProfileIR,
@@ -222,6 +223,7 @@ __all__ = [
     "SlotProfileIR",
     "SnapFitFeatureIR",
     "SphereIR",
+    "TorusIR",
     "RestFeatureIR",
     "_polygon_region_interior_point",
     "_region_interior_point",

@@ -3,7 +3,7 @@
 import unittest
 from dataclasses import FrozenInstanceError
 
-from scpf import Anchor, Axis, Box, Cone, Cylinder, OvalTube, Parameter, RectTube, Shape, Sphere, Tube
+from scpf import Anchor, Axis, Box, Cone, Cylinder, OvalTube, Parameter, RectTube, Shape, Sphere, Torus, Tube
 from scpf.bounds import _AxisAlignedBounds
 from scpf.core import _shape_center
 from scpf.frontend.modifiers import ShellShape
@@ -13,6 +13,7 @@ from scpf.frontend.primitives import (
     Primitive,
     BoxPrimitive,
     SpherePrimitive,
+    TorusPrimitive,
     CylinderPrimitive,
     ConePrimitive,
 )
@@ -22,6 +23,7 @@ from scpf.ir import (
     CylinderIR,
     PlacementIR,
     SphereIR,
+    TorusIR,
     normalize_shape,
 )
 
@@ -30,10 +32,11 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
     def test_public_factories_return_typed_shape_objects(self):
         box = Box(80, 50, 12, anchor=Anchor.BOTTOM)
         sphere = Sphere(6, anchor=Anchor.TOP)
+        torus = Torus(major=20, minor=5, anchor=Anchor.TOP)
         cylinder = Cylinder(d=8, h=20, axis=Axis.X, anchor=Anchor.LEFT)
         cone = Cone(d=12, top_d=8, h=16, axis=Axis.Y, anchor=Anchor.FRONT)
 
-        for value in (box, sphere, cylinder, cone):
+        for value in (box, sphere, torus, cylinder, cone):
             self.assertIsInstance(value, Primitive)
             self.assertIsInstance(value, Shape)
 
@@ -43,6 +46,10 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
 
         self.assertIsInstance(sphere, SpherePrimitive)
         self.assertEqual(sphere.radius, 6)
+
+        self.assertIsInstance(torus, TorusPrimitive)
+        self.assertEqual((torus.major_radius, torus.minor_radius), (20, 5))
+        self.assertEqual(torus.anchor.vector, (0, 0, 1))
 
         self.assertIsInstance(cylinder, CylinderPrimitive)
         self.assertEqual(cylinder.diameter, 8)
@@ -132,6 +139,16 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
             with self.subTest(build=build), self.assertRaises(ValueError):
                 build()
 
+    def test_torus_requires_ring_radii(self):
+        for build in (
+            lambda: Torus(major=0, minor=2),
+            lambda: Torus(major=10, minor=0),
+            lambda: Torus(major=10, minor=10),
+            lambda: Torus(major=10, minor=12),
+        ):
+            with self.subTest(build=build), self.assertRaises(ValueError):
+                build()
+
     def test_cylinder_rejects_non_principal_axis(self):
         with self.assertRaisesRegex(ValueError, "Cylinder axis"):
             Cylinder(d=12, h=30, axis="diagonal")
@@ -179,6 +196,12 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
             (-5, 0, 0),
         )
         self.assertEqual(
+            _shape_center(
+                Torus(major=20, minor=5, anchor=Anchor.RIGHT)
+            ),
+            (-25, 0, 0),
+        )
+        self.assertEqual(
             _shape_center(Cylinder(d=8, h=20, axis=Axis.X, anchor=Anchor.LEFT)),
             (10, 0, 0),
         )
@@ -201,7 +224,12 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
         sphere = Sphere(5).at(1, 2, 3, anchor=Anchor.RIGHT)
         self.assertIsInstance(sphere.source, SpherePrimitive)
 
-        for placed in (box, cylinder, cone, sphere):
+        torus = Torus(major=20, minor=5).at(
+            1, 2, 3, anchor=Anchor.TOP
+        )
+        self.assertIsInstance(torus.source, TorusPrimitive)
+
+        for placed in (box, cylinder, cone, sphere, torus):
             self.assertFalse(hasattr(placed, "kind"))
             self.assertFalse(hasattr(placed, "data"))
 
@@ -209,6 +237,7 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
         cases = (
             (Box(10, 20, 30), BoxIR),
             (Sphere(5), SphereIR),
+            (Torus(major=20, minor=5), TorusIR),
             (Cylinder(d=8, h=20, axis=Axis.Y), CylinderIR),
             (Cone(d=12, top_d=8, h=20, axis=Axis.X), ConeIR),
         )

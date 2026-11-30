@@ -11,7 +11,7 @@ from ...frontend.operations import BooleanShape
 from ...frontend.placement import TranslationShape
 from ...frontend.scalars import _dim_add
 from ...frontend.shape import Shape
-from ..base import BodyIR, BoxIR, ConeIR, CylinderIR, PlacementIR, SphereIR
+from ..base import BodyIR, BoxIR, ConeIR, CylinderIR, PlacementIR, SphereIR, TorusIR
 from ..body import BooleanIR, IRNode, TranslationIR
 from ..operations import ExtrudeIR
 
@@ -20,7 +20,7 @@ def _translation_compatible_body(node: IRNode) -> bool:
     if isinstance(node, PlacementIR):
         return isinstance(
             node.primitive,
-            (BoxIR, CylinderIR, ConeIR, SphereIR),
+            (BoxIR, CylinderIR, ConeIR, SphereIR, TorusIR),
         )
     if isinstance(node, TranslationIR):
         return _translation_compatible_body(node.body)
