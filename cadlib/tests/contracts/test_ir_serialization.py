@@ -10,7 +10,9 @@ import json
 import unittest
 
 from scpf import Box, Cone, Cylinder, Ellipse2D, Parameter, Sketch, Sphere, Torus
+from scpf.backends.mitcad import compile_ir as compile_mitcad_ir
 from scpf.backends.solidcraft import compile_ir as compile_solidcraft_ir
+from scpf.compiler import ModelError
 from scpf.frontend.scalars import Expression
 from scpf.ir import (
     BoxIR,
@@ -79,6 +81,16 @@ class SemanticIRSerializationTests(unittest.TestCase):
                     loaded.root.primitive,
                     expected_primitive,
                 )
+
+    def test_persisted_torus_fails_closed_in_unqualified_backend(self):
+        model = loads_model_ir(
+            dumps_model_ir(normalize_model(Torus(major=20, minor=5)))
+        )
+        with self.assertRaisesRegex(
+            ModelError,
+            "does not support placed Forge IR primitive.*TorusIR",
+        ):
+            compile_mitcad_ir(model, "Torus")
 
     def test_ellipse_profile_round_trips_through_semantic_persistence(self):
         width = Parameter("ellipse_width", 50)
