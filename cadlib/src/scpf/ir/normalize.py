@@ -17,12 +17,6 @@ def normalize_model(value) -> ModelIR | ConfiguredDesignIR:
     """Normalize one current Forge result into backend-independent semantic IR."""
     from ..model_objects import Assembly, ModelInstance
 
-    if type(value) is Shape:
-        raise TypeError(
-            "direct Shape(kind, data) construction is not supported by the "
-            "semantic pipeline; use typed Forge constructors"
-        )
-
     if isinstance(value, Shape):
         if getattr(value, "_configuration", None) is not None:
             return normalize_configured_design(value)
