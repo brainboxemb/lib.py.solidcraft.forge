@@ -1,7 +1,7 @@
 {
   "bodies": [
     {
-      "area_mm2": 11494.017521983626,
+      "area_mm2": 11795.610416728245,
       "bbox": {
         "max": [
           40.0,
@@ -11,35 +11,35 @@
         "min": [
           -40.0,
           -25.0,
-          -5.382511634968694e-33
+          -9.399402925376454e-16
         ]
       },
       "center_of_mass": [
-        -1.259332211943689e-15,
-        2.339503133719744e-15,
-        5.91515434958915
+        -1.5863463599359061e-15,
+        2.8514672426235734e-15,
+        5.501730434309553
       ],
       "closed": true,
       "density_g_cm3": 1.29,
       "edges": 36,
       "face_types": {
         "cylinder": 8,
-        "plane": 8
+        "plane": 7
       },
-      "faces": 16,
+      "faces": 15,
       "kernel": {
         "edges": 36,
-        "faces": 16,
+        "faces": 15,
         "shells": 1,
         "vertices": 24
       },
-      "mass_g": 46.926591960710276,
+      "mass_g": 44.88405408105234,
       "material": "Default",
       "measured_by": "smlib",
       "name": "SamplePlate",
       "notes": [],
       "vertices": 24,
-      "volume_mm3": 36377.20307031804
+      "volume_mm3": 34793.84037290879
     }
   ],
   "body_count": 1,
@@ -64,23 +64,13 @@
       "status": "solved",
       "visible": false,
       "wires_ok": true
-    },
-    {
-      "curves": 1,
-      "dof": 1,
-      "id": 10,
-      "name": "d1_SamplePlate__Hole",
-      "profiles": 1,
-      "status": "solved",
-      "visible": false,
-      "wires_ok": true
     }
   ],
   "timeline": [
     {
       "error": null,
       "id": 3,
-      "ms": 0.163235,
+      "ms": 0.154227,
       "name": "d1_SamplePlate__Base",
       "rolled_back": false,
       "suppressed": false,
@@ -90,7 +80,7 @@
     {
       "error": null,
       "id": 4,
-      "ms": 7.4316699999999996,
+      "ms": 6.640026000000001,
       "name": "Extrude1",
       "rolled_back": false,
       "suppressed": false,
@@ -100,7 +90,7 @@
     {
       "error": null,
       "id": 5,
-      "ms": 32.56691,
+      "ms": 25.823596000000002,
       "name": "Fillet1",
       "rolled_back": false,
       "suppressed": false,
@@ -110,7 +100,7 @@
     {
       "error": null,
       "id": 6,
-      "ms": 0.052499,
+      "ms": 0.049009,
       "name": "d1_SamplePlate__Holes",
       "rolled_back": false,
       "suppressed": false,
@@ -120,7 +110,7 @@
     {
       "error": null,
       "id": 7,
-      "ms": 50.434998,
+      "ms": 46.087582000000005,
       "name": "Holes",
       "rolled_back": false,
       "suppressed": false,
@@ -130,7 +120,7 @@
     {
       "error": null,
       "id": 8,
-      "ms": 51.008157,
+      "ms": 45.967118,
       "name": "RectangularPattern1",
       "rolled_back": false,
       "suppressed": false,
@@ -140,7 +130,7 @@
     {
       "error": null,
       "id": 9,
-      "ms": 39.044198,
+      "ms": 37.407409,
       "name": "Cylinder1",
       "rolled_back": false,
       "suppressed": false,
@@ -150,31 +140,21 @@
     {
       "error": null,
       "id": 10,
-      "ms": 0.053009,
-      "name": "d1_SamplePlate__Hole",
+      "ms": 87.746474,
+      "name": "Hole1",
       "rolled_back": false,
       "suppressed": false,
-      "type": "Sketch",
-      "warning": null
-    },
-    {
-      "error": null,
-      "id": 11,
-      "ms": 46.446403,
-      "name": "Hole",
-      "rolled_back": false,
-      "suppressed": false,
-      "type": "ExtrudeFeature",
+      "type": "HoleFeature",
       "warning": null
     }
   ],
   "total": {
-    "area_mm2": 11494.017521983626,
+    "area_mm2": 11795.610416728245,
     "edges": 36,
-    "faces": 16,
-    "mass_g": 46.926591960710276,
+    "faces": 15,
+    "mass_g": 44.88405408105234,
     "open_bodies_skipped": 0,
     "vertices": 24,
-    "volume_mm3": 36377.20307031804
+    "volume_mm3": 34793.84037290879
   }
 }

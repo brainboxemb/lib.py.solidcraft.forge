@@ -48,7 +48,7 @@
     ],
     "created_bodies": [],
     "feature": 7,
-    "ms": 50.434998,
+    "ms": 46.087582000000005,
     "name": "Holes",
     "removed_bodies": [],
     "warning": null
@@ -62,7 +62,7 @@
     ],
     "created_bodies": [],
     "feature": 8,
-    "ms": 51.008157,
+    "ms": 45.967118,
     "name": "RectangularPattern1",
     "removed_bodies": [],
     "warning": null
@@ -76,51 +76,10 @@
     ],
     "created_bodies": [],
     "feature": 9,
-    "ms": 39.044198,
+    "ms": 37.407409,
     "name": "Cylinder1",
     "removed_bodies": [],
     "warning": null
-  },
-  {
-    "attachment": "fixed",
-    "created": {
-      "constraints": [],
-      "curves": [],
-      "dimensions": [],
-      "points": []
-    },
-    "name": "d1_SamplePlate__Hole",
-    "projected": null,
-    "sketch": 10,
-    "sketching_view": 1
-  },
-  {
-    "constraints": [
-      "k1"
-    ],
-    "created": {
-      "constraints": [
-        "k1"
-      ],
-      "curves": [
-        "c1"
-      ],
-      "dimensions": [],
-      "points": [
-        "c1.center"
-      ]
-    },
-    "curves": [
-      "c1"
-    ],
-    "sketch": {
-      "dof": 1,
-      "solved": true
-    }
-  },
-  {
-    "profiles": 1,
-    "sketch": 10
   },
   {
     "bodies": [
@@ -130,9 +89,9 @@
       "SamplePlate"
     ],
     "created_bodies": [],
-    "feature": 11,
-    "ms": 46.446403,
-    "name": "Hole",
+    "feature": 10,
+    "ms": 87.746474,
+    "name": "Hole1",
     "removed_bodies": [],
     "warning": null
   },
@@ -143,7 +102,7 @@
     "font": "",
     "font_fallbacks": [],
     "font_note": null,
-    "id": "fqmy2mb99vzf3",
+    "id": "9y4py31780gw9",
     "language": "en",
     "line_group": "0.5",
     "name": "Sample Plate Drawing",
@@ -167,7 +126,7 @@
           "count": false,
           "print": false
         },
-        "id": "67f4yfmv9wd5c",
+        "id": "cpjphbmpp6g1c",
         "images": [],
         "line_group": null,
         "name": "Sheet 1",
@@ -865,7 +824,7 @@
     ],
     "sources": [
       {
-        "id": "077ng7b6mrt2s"
+        "id": "8qdtxpzfa1ysn"
       }
     ],
     "symbols": [],

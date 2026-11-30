@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "15be2baf9d6025751e8c80c6c95bea80e47637fad81b73c56bf69ab2c72558ca",
-          "size": 3649
+          "sha256": "e50588ce1c2d07531f0a773b85cac54d4e4bc6c5fd59a47a5277cbf5b5414649",
+          "size": 3259
         }
       ],
       "error": null,
@@ -17,6 +17,46 @@
           "label": "SolidCraft body count",
           "pass": true
         },
+        "body_envelopes": {
+          "actual_count": 1,
+          "expected_count": 1,
+          "kind": "body_envelopes",
+          "matched_pairs": [
+            {
+              "actual": {
+                "label": "SamplePlate",
+                "max": [
+                  40.0,
+                  25.0,
+                  22.000000000000004
+                ],
+                "min": [
+                  -40.0,
+                  -25.0,
+                  -9.399402925376454e-16
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  40.0,
+                  25.0,
+                  22.0
+                ],
+                "min": [
+                  -40.0,
+                  -25.0,
+                  0.0
+                ]
+              },
+              "max_delta": 3.552713678800501e-15
+            }
+          ],
+          "pass": true,
+          "tolerance": 0.01,
+          "unmatched_actual": [],
+          "unmatched_expected": []
+        },
         "named_bodies": [
           {
             "closed": {
@@ -25,9 +65,90 @@
               "label": "sole body closed",
               "pass": true
             },
-            "selector": "sole"
+            "selector": "sole",
+            "volume": {
+              "actual": 34793.84037290879,
+              "delta": 0.0,
+              "expected": 34793.84037290879,
+              "kind": "scalar",
+              "label": "sole body volume",
+              "pass": true,
+              "tolerance": 0.01
+            }
           }
-        ]
+        ],
+        "timeline": {
+          "actual": [
+            {
+              "type": "Sketch",
+              "warning": null
+            },
+            {
+              "type": "ExtrudeFeature",
+              "warning": null
+            },
+            {
+              "type": "FilletFeature",
+              "warning": null
+            },
+            {
+              "type": "Sketch",
+              "warning": null
+            },
+            {
+              "type": "ExtrudeFeature",
+              "warning": null
+            },
+            {
+              "type": "RectangularPatternFeature",
+              "warning": null
+            },
+            {
+              "type": "CylinderFeature",
+              "warning": null
+            },
+            {
+              "type": "HoleFeature",
+              "warning": null
+            }
+          ],
+          "expected": [
+            {
+              "type": "Sketch",
+              "warning": null
+            },
+            {
+              "type": "ExtrudeFeature",
+              "warning": null
+            },
+            {
+              "type": "FilletFeature",
+              "warning": null
+            },
+            {
+              "type": "Sketch",
+              "warning": null
+            },
+            {
+              "type": "ExtrudeFeature",
+              "warning": null
+            },
+            {
+              "type": "RectangularPatternFeature",
+              "warning": null
+            },
+            {
+              "type": "CylinderFeature",
+              "warning": null
+            },
+            {
+              "type": "HoleFeature",
+              "warning": null
+            }
+          ],
+          "label": "SolidCraft timeline",
+          "pass": true
+        }
       },
       "id": "baseline",
       "reason": null,

@@ -249,33 +249,14 @@
       }
     },
     {
-      "command": "sketch.create",
+      "command": "solid.hole",
       "params": {
-        "name": "d1_SamplePlate__Hole",
-        "plane": "XY"
-      }
-    },
-    {
-      "command": "sketch.circle.center",
-      "params": {
-        "center": [
+        "diameter": 12,
+        "position": [
           0.0,
-          0.0
+          0.0,
+          22.0
         ],
-        "diameter": 12
-      }
-    },
-    {
-      "command": "sketch.finish",
-      "params": {}
-    },
-    {
-      "command": "solid.extrude",
-      "params": {
-        "direction": "positive",
-        "distance": 8.0,
-        "name": "Hole",
-        "operation": "cut",
         "targets": [
           "SamplePlate"
         ]

@@ -5,20 +5,20 @@
         {
           "kind": "file",
           "path": "actual.png",
-          "sha256": "b5b29ab89122f879ea2bad9be5a8f4769843bcf13192f6f9bfef3a06cfcb0ed6",
-          "size": 56375
+          "sha256": "d00991d6c116fe5bf006859107f88561ef62f3736f2d6120c7e15e9e5cc91f47",
+          "size": 57519
         },
         {
           "kind": "file",
           "path": "approved-baseline.png",
-          "sha256": "6d63ae07c81e73c83acdcc1b6842ac1bfae47f2d923a78c2c81dd08592e29649",
-          "size": 2657
+          "sha256": "97ade80719fffd4d9aac7db6a1fe4eb82fcfa0315382c95d6f72bcae5e15478a",
+          "size": 7028
         },
         {
           "kind": "file",
           "path": "diff.png",
-          "sha256": "764f1d4ed414403f8fefc9de9b02637fa46c7f0df207f904087407c69ff02b13",
-          "size": 5732
+          "sha256": "8902453bbc44aaf8e181a8225ab29710e0294e401691690d3cb14ab912913845",
+          "size": 15151
         }
       ],
       "error": null,
@@ -30,11 +30,11 @@
         "goal_image": null,
         "overlay_image": null,
         "regression": {
-          "changed_pixel_fraction": 0.003523,
+          "changed_pixel_fraction": 0.0,
           "changed_pixel_threshold": 12,
-          "max_changed_fraction": 0.02,
-          "max_mean_difference": 1.5,
-          "mean_absolute_difference": 0.120404,
+          "max_changed_fraction": 0.0015,
+          "max_mean_difference": 0.08,
+          "mean_absolute_difference": 0.0,
           "pass": true
         }
       },
@@ -48,10 +48,10 @@
     "baseline_payload": "baselines/drawing-sheet.json",
     "baseline_provenance": {
       "approval": "approved",
-      "purpose": "consumer-grade engineering drawing sheet with shaded isometric",
-      "solidcraft_version": "0.49.0",
-      "source_commit": "b69f7f082af76dc95fff372c269d741411be2178",
-      "workflow_run": 45695415265
+      "purpose": "corrected through-boss bore engineering drawing",
+      "solidcraft_version": "0.50.0",
+      "source_commit": "7a855a9fee0978102091bcc2da77b16e0a9ca5f8",
+      "workflow_run": 46520801680
     },
     "kind": "image-regression"
   },
