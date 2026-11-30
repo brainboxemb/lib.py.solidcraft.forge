@@ -61,17 +61,18 @@ Trusted Python source mechanics are separate from authoring and lowering.
 `source_loader.py` owns root-call selection, implicit build/function returns
 and temporary model-local import isolation. `runner.py` owns only execution
 orchestration: choose a backend, execute the prepared trusted source, normalize
-the resulting design and dispatch it through the semantic backend path. The
-bounded Assembly drawing/exploded compatibility exception remains explicit.
+the resulting design and dispatch it through the semantic backend path. Assembly
+drawing/exploded presentation is part of semantic AssemblyIR and follows the
+same backend boundary.
 
 The public `Shape` type is a fluent authoring facade, not the implementation
 owner for every CAD domain. Body operations, placement, patterns, modifiers,
 sheet-metal continuation, presentation and authored-history helpers live in
 their matching `scpf.frontend` modules. Typed frontend objects expose named
 immutable state. Active frontend services and semantic normalizers no longer
-decode raw `Shape(kind, data)` values. The remaining snapshot on typed objects
-exists only for the isolated legacy compiler retirement tracked by #925 and is
-not part of the active semantic architecture.
+decode raw `Shape(kind, data)` values. After retirement of the legacy Shape
+compiler, the remaining snapshot fields on typed objects have no active
+consumer; their physical removal/base-class simplification is tracked by #925.
 
 Unsupported intent fails explicitly. Do not silently substitute Python variants,
 numeric flags, duplicated bodies or approximate geometry when that changes the
@@ -109,8 +110,8 @@ Frontend ownership follows the public authoring boundary physically:
 - `scpf.frontend.sketch` owns the Sketch scope, connected chains, sketch
   operations and typed Extrude/Revolve/Sheet-base authoring results;
 - `scpf.frontend.configuration` owns typed final-model configuration
-  authoring metadata and validation; `scpf.configurations` retains only the
-  historical lowering/compatibility path;
+  authoring metadata and validation; `scpf.configurations` is only a historical
+  import facade plus stable replay row-identity helper;
 - `scpf.frontend.model_components` owns reusable component definitions,
   occurrence placement/attachment, typed component bounds and `ModelInstance`;
 - `scpf.frontend.drawings` owns drawing views, notes, revisions, dimensions
@@ -123,8 +124,8 @@ Frontend ownership follows the public authoring boundary physically:
   implementation ownership;
 - typed frontend objects expose immutable named semantic state. Raw
   `Shape(kind, data)` construction is rejected by the semantic boundary;
-  the remaining snapshot fields serve only the isolated legacy compiler
-  retirement under #925 and must not regain frontend/IR ownership;
+  remaining snapshot fields have no active consumer and are temporary debt
+  pending the #925 Shape/TypedShape simplification;
 - `scpf.core` remains a compatibility facade for existing public and internal
   imports and must not regain unrelated implementation ownership.
 
@@ -153,8 +154,8 @@ required capabilities, not copied runtime versions or SHAs.
 
 Compiler ownership follows the semantic boundary physically:
 
-- `scpf.compiler` is a stable facade with small backend-neutral dispatch,
-  validation/errors and only separately justified compatibility helpers;
+- `scpf.compiler` is a stable facade with backend-neutral semantic dispatch
+  and shared validation/errors; it owns no parallel Shape command compiler;
 - `scpf.backends.solidcraft` and `scpf.backends.mitcad` are stable backend
   facades whose implementation modules own primitives, sketches, operations,
   features/configuration and other backend-specific semantic domains;
@@ -223,8 +224,7 @@ Semantic IR has explicit physical ownership below `cadlib/src/scpf/ir/`:
   `SheetPerforateIR` require an existing `SheetBodyIR` base. Generic body
   features keep normal `BodyIR` polymorphism and may target sheet material,
   but do not make an ordinary solid a sheet-history base.
-- `body.py`: generic body-history composition, including typed taper history,
-  and the bounded legacy boundary;
+- `body.py`: generic typed body-history composition, including taper history;
 - `configuration.py`: semantic feature identity, configurations and model IR;
 - `normalizers/`: matching values, placement, profiles, sketch, operations,
   features, sheet-metal, body-history and configuration normalization domains;
