@@ -282,14 +282,109 @@ def _feature_offset_value(value, size, axis: str):
     raise ModelError(f"unsupported anchored {axis} bound reference")
 
 
+def _anchored_feature_xy(target: BodyIR, placement: FeaturePlacementIR):
+    """Resolve the stable rectangular X/Y datum for anchored features."""
+    width, depth, _corner, center, _thickness = _typed_rectangular_base(target)
+    offset_x = _feature_offset_value(placement.offset[0], width, "X")
+    offset_y = _feature_offset_value(placement.offset[1], depth, "Y")
+    return _combine(center[0], offset_x), _combine(center[1], offset_y)
+
+
+def _current_top_surface_z(target: BodyIR, x, y):
+    """Resolve one bounded current TOP surface from typed body history.
+
+    This is deliberately not a generic BRep bounds engine. It follows history
+    that cannot increase Z and handles the already-qualified TOP-attached
+    Z-cylinder join used by current-surface Hole placement.
+    """
+    if isinstance(target, AnchoredCylinderIR):
+        underlying = _current_top_surface_z(target.target, x, y)
+        if target.operation != "join":
+            return underlying
+        if (
+            target.cylinder.axis != "Z"
+            or target.placement.child_anchor != "bottom"
+            or target.placement.parent_anchor not in {"top", "bottom"}
+        ):
+            raise ModelError(
+                "current-surface Hole after Cylinder join requires a qualified "
+                "TOP/BOTTOM Z-cylinder placement"
+            )
+        cylinder_x, cylinder_y, cylinder_z, _thickness, _corner = (
+            _anchored_feature_position(target.target, target.placement)
+        )
+        footprint = (
+            x,
+            y,
+            cylinder_x,
+            cylinder_y,
+            target.cylinder.diameter,
+            target.cylinder.height,
+            cylinder_z,
+            underlying,
+        )
+        if any(parameters_in(value) for value in footprint):
+            raise ModelError(
+                "current-surface Hole after joined Cylinder currently requires "
+                "fixed cylinder/offset geometry"
+            )
+        radius = pv(target.cylinder.diameter) / 2.0
+        dx = pv(x) - pv(cylinder_x)
+        dy = pv(y) - pv(cylinder_y)
+        if dx * dx + dy * dy < radius * radius:
+            cylinder_top = pv(cylinder_z) + pv(target.cylinder.height)
+            return max(pv(underlying), cylinder_top)
+        return underlying
+
+    if isinstance(target, ExtrudeIR):
+        if target.operation == "new_body":
+            _width, _depth, corner, _center, thickness = _typed_rectangular_base(
+                target
+            )
+            return _combine(corner[2], thickness)
+        if target.operation == "cut" and isinstance(target.target, BodyIR):
+            return _current_top_surface_z(target.target, x, y)
+        raise ModelError(
+            "current-surface Hole does not infer TOP across joined ExtrudeIR"
+        )
+
+    if isinstance(target, TaperIR):
+        return _current_top_surface_z(target.base, x, y)
+    if isinstance(target, FilletIR):
+        return _current_top_surface_z(target.base, x, y)
+    if isinstance(target, ChamferIR):
+        return _current_top_surface_z(target.base, x, y)
+    if isinstance(target, ShellIR):
+        return _current_top_surface_z(target.base, x, y)
+    if isinstance(target, HoleIR):
+        return _current_top_surface_z(target.target, x, y)
+    if isinstance(target, RectangularPatternIR):
+        directions = [target.direction1]
+        if target.direction2 is not None:
+            directions.append(target.direction2)
+        if any(abs(float(direction[2])) > 1e-12 for direction in directions):
+            raise ModelError(
+                "current-surface Hole after rectangular pattern requires "
+                "in-plane pattern directions"
+            )
+        return _current_top_surface_z(target.base, x, y)
+
+    if isinstance(target, PlacementIR) and isinstance(target.primitive, BoxIR):
+        _width, _depth, corner, _center, thickness = _typed_rectangular_base(
+            target
+        )
+        return _combine(corner[2], thickness)
+
+    raise ModelError(
+        "current-surface Hole target has no qualified TOP history semantics"
+    )
+
+
 def _anchored_feature_position(target: BodyIR, placement: FeaturePlacementIR):
     if placement.mode != "anchored":
         raise ModelError("anchored feature lowering requires anchored placement")
-    width, depth, corner, center, thickness = _typed_rectangular_base(target)
-    offset_x = _feature_offset_value(placement.offset[0], width, "X")
-    offset_y = _feature_offset_value(placement.offset[1], depth, "Y")
-    x = _combine(center[0], offset_x)
-    y = _combine(center[1], offset_y)
+    _width, _depth, corner, _center, thickness = _typed_rectangular_base(target)
+    x, y = _anchored_feature_xy(target, placement)
 
     if placement.parent_anchor == "top":
         z = _combine(corner[2], thickness)
@@ -396,46 +491,31 @@ def _anchored_hole_commands(node: HoleIR, name: str) -> list[dict]:
         raise ModelError("anchored HoleIR requires a diameter")
     _require_positive(node.diameter, "hole diameter")
 
-    x, y, entry_z, thickness, corner = _anchored_feature_position(
-        node.target,
-        placement,
-    )
-    if node.depth_mode == "through_all":
-        sketch_z = corner[2]
-        distance = thickness
-        direction = "positive"
-    elif node.depth_mode == "distance":
-        _require_positive(node.depth, "hole depth")
-        sketch_z = entry_z
-        distance = node.depth
-        direction = (
-            "negative"
-            if placement.parent_anchor == "top"
-            else "positive"
-        )
+    x, y = _anchored_feature_xy(node.target, placement)
+    if placement.parent_anchor == "top":
+        z = _current_top_surface_z(node.target, x, y)
     else:
+        _width, _depth, corner, _center, _thickness = _typed_rectangular_base(
+            node.target
+        )
+        z = corner[2]
+
+    params = {
+        "position": [
+            command_value(x),
+            command_value(y),
+            command_value(z),
+        ],
+        "diameter": command_value(node.diameter),
+        "targets": [name],
+    }
+    if node.depth_mode == "distance":
+        _require_positive(node.depth, "hole depth")
+        params["depth"] = command_value(node.depth)
+    elif node.depth_mode != "through_all":
         raise ModelError("portable anchored HoleIR has unsupported depth mode")
 
-    plane = {"plane": "XY", "name": "Hole"}
-    if pv(sketch_z):
-        plane["offset"] = command_value(sketch_z)
-    return [
-        _command("sketch.create", **plane),
-        _command(
-            "sketch.circle.center",
-            center=[command_value(x), command_value(y)],
-            diameter=command_value(node.diameter),
-        ),
-        _command("sketch.finish"),
-        _command(
-            "solid.extrude",
-            distance=command_value(distance),
-            direction=direction,
-            operation="cut",
-            targets=[name],
-            name="Hole",
-        ),
-    ]
+    return [_command("solid.hole", **params)]
 
 
 def _anchored_cylinder_commands(
