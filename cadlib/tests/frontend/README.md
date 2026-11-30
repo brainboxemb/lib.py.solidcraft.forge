@@ -7,7 +7,7 @@ Current Shape ownership is intentionally split by meaning:
 
 ```text
 frontend/
-  shape.py          Shape / TypedShape base + feature scope
+  shape.py          Shape base + feature scope
   primitives.py     BoxPrimitive / CylinderPrimitive / ConePrimitive / SpherePrimitive
   placement.py      translation / absolute placement / anchored feature placement
   operations.py     Boolean / rigid transform / tapered-box history
@@ -26,11 +26,11 @@ frontend/
   scalars.py        parameters / expressions
 ```
 
-Typed frontend objects expose immutable named state. Their `kind/data` fields
-are retained only as compatibility snapshots while historical compiler paths
-still exist. New frontend behavior must use a typed object/named attributes as
-its primary contract; do not add new direct `Shape("kind", tuple)` results to
-`Shape` methods.
+Typed frontend objects expose immutable named state directly on concrete
+`Shape` subclasses. `Shape` is the common fluent base, not a generic tagged
+node: there is no `TypedShape` layer and no parallel `kind/data` payload.
+New frontend behavior must add meaning to a concrete typed owner rather than
+reintroducing raw `Shape("kind", tuple)` construction.
 
 Tests here stop before semantic normalization except where one focused assertion
 proves that a typed authoring object is consumable by the IR boundary. Complete
