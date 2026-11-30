@@ -17,7 +17,7 @@ from ...frontend.primitives import (
 )
 from ...frontend.scalars import Parameter, parameters_in
 from ...frontend.selectors import Depth
-from ...frontend.shape import Shape, TypedShape
+from ...frontend.shape import Shape
 from ...frontend.sheet_metal import (
     SheetBaseShape,
     SheetContourFlangeShape,
@@ -36,16 +36,14 @@ from ..base import ParameterIR
 
 
 _TYPED_METADATA = frozenset({
-    "kind",
-    "data",
     "_configuration",
     "_feature_name",
     "_feature_suppressed",
 })
 
 
-def _typed_values(value: TypedShape):
-    """Yield named semantic state, never the legacy kind/data snapshot."""
+def _typed_values(value: Shape):
+    """Yield named semantic state from one typed authoring object."""
     return tuple(
         item
         for name, item in vars(value).items()
@@ -53,7 +51,7 @@ def _typed_values(value: TypedShape):
     )
 
 
-def _typed_parameter_values(value: TypedShape):
+def _typed_parameter_values(value: Shape):
     """Return semantic parameter-discovery order for typed authoring objects.
 
     Attribute insertion order is an implementation detail and must not change
@@ -85,13 +83,9 @@ def _collect_parameters(value, found=None):
         _collect_parameters(value.value, found)
         return found
 
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         _collect_parameters(_typed_parameter_values(value), found)
         return found
-    if type(value) is Shape:
-        _collect_parameters(value.data, found)
-        return found
-
     if isinstance(value, dict):
         for item in value.values():
             _collect_parameters(item, found)
@@ -137,68 +131,8 @@ def _count_parameter_names(value, found=None):
         _count_parameter_names(value.source, found)
         return found
 
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         _count_parameter_names(_typed_values(value), found)
-        return found
-
-    if type(value) is Shape:
-        if value.kind == "rectangular_pattern":
-            (
-                original,
-                _sources,
-                _dir1,
-                count1,
-                _spacing1,
-                _dir2,
-                count2,
-                _spacing2,
-                _alignment1,
-                _alignment2,
-                _reversed1,
-                _reversed2,
-            ) = value.data
-            found.update(
-                parameter.name
-                for parameter in parameters_in(count1, count2)
-            )
-            _count_parameter_names(original, found)
-            return found
-        if value.kind == "sketch_pattern_rectangular":
-            (
-                source,
-                count,
-                _spacing,
-                _direction,
-                count2,
-                _spacing2,
-                _direction2,
-                _alignment,
-                _alignment2,
-                _reversed,
-                _reversed2,
-            ) = value.data
-            found.update(
-                parameter.name
-                for parameter in parameters_in(count, count2)
-            )
-            _count_parameter_names(source, found)
-            return found
-        if value.kind == "circular_pattern":
-            (
-                original,
-                _sources,
-                _axis,
-                count,
-                _angle,
-                _alignment,
-                _reversed,
-            ) = value.data
-            found.update(
-                parameter.name for parameter in parameters_in(count)
-            )
-            _count_parameter_names(original, found)
-            return found
-        _count_parameter_names(value.data, found)
         return found
 
     if isinstance(value, dict):
@@ -254,59 +188,8 @@ def _angle_parameter_names(value, found=None):
         _angle_parameter_names(value.source, found)
         return found
 
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         _angle_parameter_names(_typed_values(value), found)
-        return found
-
-    if type(value) is Shape:
-        if value.kind == "hole":
-            angle = _hole_spec(value)["countersink_angle"]
-            if angle is not None:
-                found.update(
-                    parameter.name for parameter in parameters_in(angle)
-                )
-            return found
-        if value.kind == "sheet_fold":
-            original, _line, angle, _fixed, _position, _flip = value.data
-            found.update(parameter.name for parameter in parameters_in(angle))
-            _angle_parameter_names(original, found)
-            return found
-        if value.kind == "sheet_edge_flange":
-            original, _edges, _height, angle, _height_from, _position, _flip = value.data
-            found.update(parameter.name for parameter in parameters_in(angle))
-            _angle_parameter_names(original, found)
-            return found
-        if value.kind == "circular_pattern":
-            (
-                original,
-                _sources,
-                _axis,
-                _count,
-                angle,
-                _alignment,
-                _reversed,
-            ) = value.data
-            if angle is not None:
-                found.update(
-                    parameter.name for parameter in parameters_in(angle)
-                )
-            _angle_parameter_names(original, found)
-            return found
-        if value.kind == "sketch_base_revolve":
-            (
-                _sketch_name,
-                _plane,
-                _origin,
-                _plane_offset,
-                _profiles,
-                angle,
-                _axis,
-                _direction,
-                _operations,
-                _rotation,
-            ) = value.data
-            found.update(parameter.name for parameter in parameters_in(angle))
-        _angle_parameter_names(value.data, found)
         return found
 
     if isinstance(value, dict):
@@ -445,128 +328,8 @@ def _length_parameter_names(value, found=None):
         )
         return found
 
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         _length_parameter_names(_typed_values(value), found)
-        return found
-
-    if type(value) is Shape:
-        if value.kind == "hole":
-            spec = _hole_spec(value)
-            for field in (
-                "diameter",
-                "depth",
-                "counterbore_diameter",
-                "counterbore_depth",
-                "countersink_diameter",
-                "thread_depth",
-            ):
-                candidate = spec[field]
-                if candidate is not None and candidate is not Depth.THROUGH_ALL:
-                    _length_parameter_names(candidate, found)
-            ease_out = spec["ease_out"]
-            if ease_out is not None and not isinstance(ease_out, str):
-                _length_parameter_names(ease_out, found)
-            direction = spec["direction"]
-            if direction is not None:
-                _length_parameter_names(direction, found)
-            return found
-        if value.kind == "sheet_base":
-            (
-                _sketch_name, _plane, origin, plane_offset, profiles, operations,
-                thickness, bend_radius, _k_factor, _rule_name,
-            ) = value.data
-            _length_parameter_names(
-                (origin, plane_offset, profiles, operations, thickness, bend_radius),
-                found,
-            )
-            return found
-        if value.kind == "sheet_contour_flange":
-            contour, distance, thickness, bend_radius, _k_factor, _rule_name, _flip, _reverse = value.data
-            _length_parameter_names(
-                (contour, distance, thickness, bend_radius),
-                found,
-            )
-            return found
-        if value.kind == "sheet_fold":
-            original, line, _angle, fixed, _position, _flip = value.data
-            _length_parameter_names((original, line, fixed), found)
-            return found
-        if value.kind == "sheet_edge_flange":
-            original, _edges, height, _angle, _height_from, _position, _flip = value.data
-            _length_parameter_names((original, height), found)
-            return found
-        if value.kind == "sheet_hem":
-            original, _edges, length, gap, _flip = value.data
-            _length_parameter_names((original, length, gap), found)
-            return found
-        if value.kind == "sheet_path_flange":
-            original, _edge, path, radius = value.data
-            _length_parameter_names((original, path, radius), found)
-            return found
-        if value.kind == "sheet_perforate":
-            original, diameter, pitch, margin, _pattern = value.data
-            _length_parameter_names((original, diameter, pitch, margin), found)
-            return found
-        if value.kind == "rectangular_pattern":
-            (
-                original,
-                _sources,
-                _dir1,
-                _count1,
-                spacing1,
-                _dir2,
-                _count2,
-                spacing2,
-                _alignment1,
-                _alignment2,
-                _reversed1,
-                _reversed2,
-            ) = value.data
-            _length_parameter_names(original, found)
-            _length_parameter_names(spacing1, found)
-            if spacing2 is not None:
-                _length_parameter_names(spacing2, found)
-            return found
-        if value.kind == "sketch_pattern_rectangular":
-            (
-                source,
-                _count,
-                spacing,
-                _direction,
-                _count2,
-                spacing2,
-                _direction2,
-                _alignment,
-                _alignment2,
-                _reversed,
-                _reversed2,
-            ) = value.data
-            _length_parameter_names(source, found)
-            _length_parameter_names(spacing, found)
-            if spacing2 is not None:
-                _length_parameter_names(spacing2, found)
-            return found
-        if value.kind == "circular_pattern":
-            (
-                original,
-                _sources,
-                axis,
-                _count,
-                _angle,
-                _alignment,
-                _reversed,
-            ) = value.data
-            _length_parameter_names(original, found)
-            if not isinstance(axis, str):
-                origin, _direction = axis
-                _length_parameter_names(origin, found)
-            return found
-        if value.kind == "sketch_base_revolve":
-            for index, item in enumerate(value.data):
-                if index != 5:
-                    _length_parameter_names(item, found)
-            return found
-        _length_parameter_names(value.data, found)
         return found
 
     if isinstance(value, dict):
@@ -599,21 +362,8 @@ def _ratio_parameter_names(value, found=None):
         _ratio_parameter_names(value.contour, found)
         return found
 
-    if isinstance(value, TypedShape):
+    if isinstance(value, Shape):
         _ratio_parameter_names(_typed_values(value), found)
-        return found
-
-    if type(value) is Shape:
-        if value.kind == "sheet_base":
-            _sketch_name, _plane, _origin, _offset, _profiles, _operations, _thickness, _radius, k_factor, _rule = value.data
-            found.update(parameter.name for parameter in parameters_in(k_factor))
-            return found
-        if value.kind == "sheet_contour_flange":
-            contour, _distance, _thickness, _radius, k_factor, _rule, _flip, _reverse = value.data
-            found.update(parameter.name for parameter in parameters_in(k_factor))
-            _ratio_parameter_names(contour, found)
-            return found
-        _ratio_parameter_names(value.data, found)
         return found
 
     if isinstance(value, (tuple, list)):
