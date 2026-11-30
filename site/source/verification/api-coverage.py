@@ -23,6 +23,7 @@ EXPORT_COVERAGE = {
     "Rest": ("Visual", "GAP", [], "Plastic feature needs a dedicated native fixture."),
     "Depth": ("Integration", "Visual", ["anchored-holes"], "THROUGH_ALL is exercised by the native hole fixture."),
     "Rectangle2D": ("Visual", "Visual", ["anchored-holes"], "Rectangle2D is authored inside an explicit Sketch and native-qualified through the rectangle sketch/extrude path."),
+    "Ellipse2D": ("Integration", "Integration", ["hollow-primitives"], "Native sketch.ellipse lowering is qualified through the OvalTube ellipse, extrusion and shell path."),
     "RoundedRectangle2D": ("Visual", "Visual", ["rounded-rectangle-sketch"], "Explicit named Sketch lowering preserves one solved eight-curve rounded profile with four true arc corners."),
     "SlotCenterToCenter2D": ("Visual", "Visual", ["slot-family"], "Native center-to-center Slot constructor is qualified directly through sketch.slot.center_to_center."),
     "SlotOverall2D": ("Visual", "Visual", ["slot-family"], "Native overall-length Slot constructor is qualified directly through sketch.slot.overall."),
