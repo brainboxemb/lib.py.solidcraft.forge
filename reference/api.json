@@ -195,23 +195,14 @@
     {
       "kind": "callable",
       "name": "Shape",
-      "summary": "Store Forge geometry and feature operations before SolidCraft executes them.",
+      "summary": "Common immutable base and fluent API for Forge authoring objects.",
       "guide": "guide/model-objects/#shape",
       "reference": "reference/Shape/",
-      "use_when": "Shape values are normally returned by constructors such as Box(), Cylinder(), Hole() and Sketch.extrude(), then transformed or combined with the supported Shape methods/operators.",
-      "limits": "Shape is only Forge's description of the model. SolidCraft owns the final BRep and feature history; users normally do not instantiate Shape(kind, data) directly.",
-      "parameters": [
-        {
-          "name": "kind",
-          "description": "Forge node type. Public constructors set this; normal model code should not invent kind values."
-        },
-        {
-          "name": "data",
-          "description": "Data stored for that node type. Public constructors and methods build this payload."
-        }
-      ],
+      "use_when": "Shape values are returned by concrete constructors such as Box(), Cylinder(), Hole() and Sketch.extrude(), then transformed or combined with the supported Shape methods/operators.",
+      "limits": "Shape is a base type, not a generic geometry constructor. Do not instantiate Shape directly; use a concrete Forge authoring constructor. SolidCraft owns the final BRep and feature history.",
+      "parameters": [],
       "example": "body = Box(80, 50, 12)",
-      "signature": "Shape(kind: str, data: Any) -> None"
+      "signature": "Shape  # base type; not directly constructible"
     },
     {
       "kind": "callable",
@@ -881,6 +872,52 @@
     },
     {
       "kind": "callable",
+      "name": "Shape.move",
+      "summary": "Translate supported geometry without adding a Move history feature.",
+      "guide": "guide/transformations/#move",
+      "reference": "reference/Shape.move/",
+      "use_when": "Shift primitives, supported CSG trees, or a standalone Sketch extrusion as geometric authoring intent. Parameter and Expression offsets remain symbolic.",
+      "limits": "move() is geometric translation, not a suppressible native Move/Copy history feature. Use Shape.transform() for that history intent. Feature-relative fillet, shell and pattern histories remain outside move().",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Translation along world X in mm. Defaults to 0."
+        },
+        {
+          "name": "y",
+          "description": "Translation along world Y in mm. Defaults to 0."
+        },
+        {
+          "name": "z",
+          "description": "Translation along world Z in mm. Defaults to 0."
+        }
+      ],
+      "example": "moved = sketch.extrude(5).move(x=10, z=4)",
+      "signature": "Shape.move(self, x=0, y=0, z=0)"
+    },
+    {
+      "kind": "callable",
+      "name": "Shape.taper",
+      "summary": "Keep a straight lower Box section and taper its side walls inward toward the top.",
+      "guide": "guide/features/",
+      "reference": "reference/Shape.taper/",
+      "use_when": "Keep a straight lower Box section and taper all four side walls inward toward the top while retaining editable native CAD intent.",
+      "limits": "taper() currently requires a Box. from_z is measured from the Box bottom face independent of its anchor, and inset must remain below half of the shorter footprint dimension.",
+      "parameters": [
+        {
+          "name": "from_z",
+          "description": "Height above the Box bottom face where taper begins, in mm."
+        },
+        {
+          "name": "inset",
+          "description": "Inward offset per side at the Box top face, in mm."
+        }
+      ],
+      "example": "body = Box(80, 50, 30, anchor=Anchor.BOTTOM).taper(from_z=8, inset=4)",
+      "signature": "Shape.taper(self, *, from_z, inset)"
+    },
+    {
+      "kind": "callable",
       "name": "Shape.on",
       "summary": "Place a supported within-component feature on a target face.",
       "guide": "guide/features/#hole",
@@ -1332,11 +1369,11 @@
       "guide": "guide/geometry/#profiles",
       "reference": "reference/Sketch.add/",
       "use_when": "Add a profile explicitly or apply a deliberate sketch-local offset. Dimension-defined profiles default to semantic CENTER. Polygon2D, Text2D and native Slot profiles keep their authored coordinates.",
-      "limits": "Explicit Anchor.CENTER is supported for Circle2D, Rectangle2D and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles define their own sketch-local coordinates; leave anchor=None for those profile types.",
+      "limits": "Explicit Anchor.CENTER is supported for Circle2D, Ellipse2D, Rectangle2D and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles define their own sketch-local coordinates; leave anchor=None for those profile types.",
       "parameters": [
         {
           "name": "profile",
-          "description": "Supported 2D Shape such as Rectangle2D, Circle2D, Polygon2D or a Slot constructor result."
+          "description": "Supported 2D Shape such as Rectangle2D, Ellipse2D, Circle2D, Polygon2D or a Slot constructor result."
         },
         {
           "name": "anchor",
@@ -1508,9 +1545,34 @@
       "signature": "Sketch.extrude(self, distance, *, sym=False, profiles=None, exact_regions=False)"
     },
     {
+      "kind": "callable",
+      "name": "Sketch.revolve",
+      "summary": "Revolve one completed closed Sketch profile around a native axis.",
+      "guide": "guide/geometry/#solids",
+      "reference": "reference/Sketch.revolve/",
+      "use_when": "Create native editable revolve history from one completed standalone Sketch profile using a world Axis or a coplanar AxisLine.",
+      "limits": "Requires exactly one closed profile on a standalone, unrotated XY/XZ/YZ Sketch. The axis must lie in the Sketch plane. AxisLine origins may retain Parameter/Expression coordinates and must remain coplanar. Attached/support-face Sketches, topology-selected axes and multiple profiles remain outside the qualified contract. angle must be positive and at most 360 degrees; sym=True splits the sweep across both sides.",
+      "parameters": [
+        {
+          "name": "axis",
+          "description": "Axis.X/Y/Z lying in the Sketch plane, or AxisLine with a coplanar origin/direction. Parameter/Expression coordinates are supported on AxisLine origins."
+        },
+        {
+          "name": "angle",
+          "description": "Positive revolve sweep angle in degrees, up to 360. May be a Parameter so the saved SolidCraft design remains editable. Defaults to 360."
+        },
+        {
+          "name": "sym",
+          "description": "When True, split the sweep equally across both sides of the profile plane. Defaults to False."
+        }
+      ],
+      "example": "with Sketch(name=\"Rivet profile\", plane=\"XZ\") as profile:\n    Polygon2D([(0, 0), (0, 6), (2, 6), (12, 4), (12, 0)], plane=\"XZ\")\nrivet = profile.revolve(axis=Axis.X)",
+      "signature": "Sketch.revolve(self, *, axis, angle=360, sym=False)"
+    },
+    {
       "kind": "group",
       "name": "geometry-constructors",
-      "summary": "Direct 3D primitives and 2D profile constructors.",
+      "summary": "Typed 3D shape and 2D profile constructors.",
       "guide": "guide/geometry/#solids",
       "reference": "reference/geometry-constructors/",
       "members": [
@@ -1572,6 +1634,102 @@
         },
         {
           "kind": "callable",
+          "name": "Tube",
+          "summary": "Create a straight round hollow section through one native Shell feature.",
+          "use_when": "Model straight round tube or pipe stock while keeping the outer cylinder and wall thickness editable in native CAD history.",
+          "limits": "d is the outer diameter. wall must be positive and below half d. The result is a Cylinder followed by native Shell with both axial ends open; use Sketch profiles when custom cross-sections or region history are required.",
+          "parameters": [
+            {
+              "name": "d",
+              "description": "Outer tube diameter in mm."
+            },
+            {
+              "name": "wall",
+              "description": "Radial wall thickness in mm; positive and below half d."
+            },
+            {
+              "name": "h",
+              "description": "Tube length along the selected axis, in mm."
+            },
+            {
+              "name": "axis",
+              "description": "Tube axis. Use Axis.X, Axis.Y or Axis.Z. Defaults to Axis.Z."
+            },
+            {
+              "name": "anchor",
+              "description": "Outer-cylinder datum placed at model coordinate (0, 0, 0). Defaults to Anchor.CENTER."
+            }
+          ],
+          "example": "Tube(d=30, wall=3, h=50, anchor=Anchor.BOTTOM)",
+          "signature": "Tube(*, d, wall, h, axis=<Axis.Z: 'Z'>, anchor=<Anchor.CENTER: 'center'>)",
+          "reference": "reference/geometry-constructors/#Tube"
+        },
+        {
+          "kind": "callable",
+          "name": "RectTube",
+          "summary": "Create a straight sharp-corner rectangular hollow section through native Shell.",
+          "use_when": "Model straight rectangular hollow-section stock with editable outer width/depth, height and native wall thickness.",
+          "limits": "width is X, depth is Y and h is Z. wall must be positive and below half both width and depth. This first slice has sharp outer Box geometry and no corner-radius option; SolidCraft native Shell owns the inner offset geometry.",
+          "parameters": [
+            {
+              "name": "width",
+              "description": "Outer size along X, in mm."
+            },
+            {
+              "name": "depth",
+              "description": "Outer size along Y, in mm."
+            },
+            {
+              "name": "wall",
+              "description": "Wall thickness in mm; positive and below half width and depth."
+            },
+            {
+              "name": "h",
+              "description": "Tube height along Z, in mm."
+            },
+            {
+              "name": "anchor",
+              "description": "Outer-Box datum placed at model coordinate (0, 0, 0). Defaults to Anchor.CENTER."
+            }
+          ],
+          "example": "RectTube(40, 20, 2, 100, anchor=Anchor.BOTTOM)",
+          "signature": "RectTube(width, depth, wall, h, *, anchor=<Anchor.CENTER: 'center'>)",
+          "reference": "reference/geometry-constructors/#RectTube"
+        },
+        {
+          "kind": "callable",
+          "name": "OvalTube",
+          "summary": "Create a true elliptical hollow section through native Ellipse, Extrude and Shell.",
+          "use_when": "Model straight elliptical hollow stock with editable outer major/minor dimensions and a genuine constant-distance native Shell wall.",
+          "limits": "width is the full outer major-axis size along X and must be at least depth, the full outer minor-axis size along Y. wall must be positive and below the ellipse minimum radius of curvature depth^2/(2*width). This is a true ellipse, not a racetrack/stadium profile.",
+          "parameters": [
+            {
+              "name": "width",
+              "description": "Full outer major-axis size along X, in mm."
+            },
+            {
+              "name": "depth",
+              "description": "Full outer minor-axis size along Y, in mm; positive and no greater than width."
+            },
+            {
+              "name": "wall",
+              "description": "Constant-distance native Shell wall thickness in mm."
+            },
+            {
+              "name": "h",
+              "description": "Tube height along Z, in mm."
+            },
+            {
+              "name": "anchor",
+              "description": "Outer bounding datum placed at model coordinate (0, 0, 0). Defaults to Anchor.CENTER."
+            }
+          ],
+          "example": "OvalTube(50, 30, 3, 50, anchor=Anchor.BOTTOM)",
+          "signature": "OvalTube(width, depth, wall, h, *, anchor=<Anchor.CENTER: 'center'>)",
+          "reference": "reference/geometry-constructors/#OvalTube"
+        },
+        {
+          "kind": "callable",
           "name": "Cone",
           "summary": "Create a native cone or tapered cylinder (frustum).",
           "use_when": "Model a cone, tapered pin or lightly conical cylinder directly with SolidCraft's native solid.cone feature.",
@@ -1624,6 +1782,30 @@
         },
         {
           "kind": "callable",
+          "name": "Torus",
+          "summary": "Create a native round-section ring around the world Z axis.",
+          "use_when": "Model a torus directly as native CAD history without approximating the ring through a Sketch/Revolve sequence.",
+          "limits": "major and minor are radii; both must be positive and minor must be smaller than major. SolidCraft's native Torus is fixed around world Z, so Forge intentionally exposes no axis option. Cardinal anchors refer to world-aligned torus bounds.",
+          "parameters": [
+            {
+              "name": "major",
+              "description": "Radius from the torus center to the center of the round section, in mm."
+            },
+            {
+              "name": "minor",
+              "description": "Radius of the round section, in mm; positive and smaller than major."
+            },
+            {
+              "name": "anchor",
+              "description": "World-cardinal torus datum placed at model coordinate (0, 0, 0). Defaults to Anchor.CENTER."
+            }
+          ],
+          "example": "Torus(major=20, minor=5, anchor=Anchor.BOTTOM)",
+          "signature": "Torus(*, major, minor, anchor=<Anchor.CENTER: 'center'>)",
+          "reference": "reference/geometry-constructors/#Torus"
+        },
+        {
+          "kind": "callable",
           "name": "Rectangle2D",
           "summary": "Create a rectangular 2D profile.",
           "use_when": "Author a simple rectangle inside an explicit Sketch before extrusion.",
@@ -1641,6 +1823,26 @@
           "example": "Rectangle2D(80, 50)",
           "signature": "Rectangle2D(width, depth)",
           "reference": "reference/geometry-constructors/#Rectangle2D"
+        },
+        {
+          "kind": "callable",
+          "name": "Ellipse2D",
+          "summary": "Create an axis-aligned native elliptical 2D profile.",
+          "use_when": "Author a true ellipse in an explicit Sketch while keeping both half-axis dimensions editable in native SolidCraft history.",
+          "limits": "width is the full major-axis size along sketch X; depth is the full minor-axis size along sketch Y. Both must be positive and width must be at least depth. Rotate the owning Sketch when a Y-major ellipse is required.",
+          "parameters": [
+            {
+              "name": "width",
+              "description": "Full major-axis size along sketch X, in mm."
+            },
+            {
+              "name": "depth",
+              "description": "Full minor-axis size along sketch Y, in mm."
+            }
+          ],
+          "example": "Ellipse2D(50, 30)",
+          "signature": "Ellipse2D(width, depth)",
+          "reference": "reference/geometry-constructors/#Ellipse2D"
         },
         {
           "kind": "callable",
