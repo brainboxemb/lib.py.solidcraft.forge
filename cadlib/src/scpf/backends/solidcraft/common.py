@@ -10,10 +10,9 @@ from fnmatch import fnmatchcase
 from math import isfinite
 
 from ...compiler import ModelError
-from ...core import (
+from ...frontend.scalars import (
     Expression,
     Parameter,
-    _DirectionSelector,
     _dim_abs,
     _dim_add,
     _dim_sub,
@@ -27,6 +26,7 @@ from ...core import (
     number_text,
     parameters_in,
 )
+from ...frontend.selectors import _DirectionSelector
 from ...ir import (
     AxisLineIR,
     BodyIR,
