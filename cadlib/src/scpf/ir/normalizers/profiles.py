@@ -10,6 +10,7 @@ from math import hypot, isfinite
 
 from ...frontend.profiles import (
     CircleProfileShape,
+    EllipseProfileShape,
     PolygonProfileShape,
     RectangleProfileShape,
     RoundedRectangleProfileShape,
@@ -24,6 +25,7 @@ from ...frontend.selectors import Anchor
 from ...frontend.shape import Shape
 from ..profiles import (
     CircleProfileIR,
+    EllipseProfileIR,
     PolygonProfileIR,
     ProfileIR,
     RectangleProfileIR,
@@ -324,7 +326,7 @@ def _basic_profile_region_interior_point(
     profile = sketch.profiles[0]
     if isinstance(
         profile,
-        (RectangleProfileIR, RoundedRectangleProfileIR),
+        (EllipseProfileIR, RectangleProfileIR, RoundedRectangleProfileIR),
     ):
         return tuple(float(pv(value)) for value in profile.center)
     if not isinstance(profile, SlotProfileIR):
@@ -387,6 +389,15 @@ def _profile_ir_from_shape(
                 return None
             return CircleProfileIR(
                 diameter=profile.diameter,
+                center=offset,
+            )
+
+        if isinstance(profile, EllipseProfileShape):
+            if profile_anchor is not Anchor.CENTER:
+                return None
+            return EllipseProfileIR(
+                width=profile.width,
+                depth=profile.depth,
                 center=offset,
             )
 

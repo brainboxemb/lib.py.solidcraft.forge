@@ -16,7 +16,7 @@ class HollowPrimitiveCommandTests(unittest.TestCase):
 
         self.assertEqual(
             sum(row["command"] == "solid.shell" for row in commands),
-            2,
+            3,
         )
         self.assertEqual(
             sum(row["command"] == "solid.cylinder" for row in commands),
@@ -26,8 +26,31 @@ class HollowPrimitiveCommandTests(unittest.TestCase):
             sum(row["command"] == "solid.box" for row in commands),
             1,
         )
+        self.assertEqual(
+            sum(row["command"] == "sketch.ellipse" for row in commands),
+            1,
+        )
+        self.assertEqual(
+            sum(row["command"] == "solid.extrude" for row in commands),
+            1,
+        )
         self.assertFalse(
             any(row["command"] == "solid.pipe" for row in commands)
+        )
+
+        ellipse = next(
+            row["params"]
+            for row in commands
+            if row["command"] == "sketch.ellipse"
+        )
+        self.assertEqual(
+            ellipse,
+            {
+                "center": [0, 0],
+                "major": [25.0, 0],
+                "minor_radius": 15.0,
+                "axes": False,
+            },
         )
 
         face_normals = [
@@ -38,6 +61,8 @@ class HollowPrimitiveCommandTests(unittest.TestCase):
         self.assertEqual(
             face_normals,
             [
+                [0, 0, -1],
+                [0, 0, 1],
                 [0, 0, -1],
                 [0, 0, 1],
                 [0, 0, -1],

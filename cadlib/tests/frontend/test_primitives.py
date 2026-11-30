@@ -3,10 +3,12 @@
 import unittest
 from dataclasses import FrozenInstanceError
 
-from scpf import Anchor, Axis, Box, Cone, Cylinder, Parameter, RectTube, Shape, Sphere, Tube
+from scpf import Anchor, Axis, Box, Cone, Cylinder, OvalTube, Parameter, RectTube, Shape, Sphere, Tube
 from scpf.bounds import _AxisAlignedBounds
 from scpf.core import _shape_center
 from scpf.frontend.modifiers import ShellShape
+from scpf.frontend.profiles import EllipseProfileShape
+from scpf.frontend.sketch import StandaloneSketchExtrusionShape
 from scpf.frontend.primitives import (
     Primitive,
     BoxPrimitive,
@@ -85,6 +87,35 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
             ("bottom", "top"),
         )
 
+    def test_oval_tube_composes_ellipse_extrude_and_shell_with_anchor(self):
+        oval = OvalTube(
+            50,
+            30,
+            3,
+            60,
+            anchor=Anchor.BOTTOM,
+        )
+        self.assertIsInstance(oval, ShellShape)
+        self.assertEqual(
+            tuple(face.value for face in oval.open_faces),
+            ("bottom", "top"),
+        )
+        extrusion = oval.source
+        self.assertIsInstance(extrusion, StandaloneSketchExtrusionShape)
+        self.assertEqual(extrusion.offset, 0)
+        self.assertEqual(extrusion.distance, 60)
+        profile, profile_anchor, profile_offset = extrusion.profiles[0]
+        self.assertIsInstance(profile, EllipseProfileShape)
+        self.assertEqual((profile.width, profile.depth), (50, 30))
+        self.assertIs(profile_anchor, Anchor.CENTER)
+        self.assertEqual(profile_offset, (0, 0))
+
+        centered = OvalTube(50, 30, 3, 60)
+        self.assertEqual(centered.source.offset, -30.0)
+
+        right = OvalTube(50, 30, 3, 60, anchor=Anchor.RIGHT)
+        self.assertEqual(right.source.profiles[0][2], (-25.0, 0))
+
     def test_hollow_constructors_validate_wall_and_outer_dimensions(self):
         invalid = (
             lambda: Tube(d=30, wall=0, h=50),
@@ -93,6 +124,9 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
             lambda: RectTube(40, 20, 0, 100),
             lambda: RectTube(40, 20, 10, 100),
             lambda: RectTube(4, 20, 2, 100),
+            lambda: OvalTube(30, 40, 2, 100),
+            lambda: OvalTube(50, 30, 9, 100),
+            lambda: OvalTube(50, 30, 2, 0),
         )
         for build in invalid:
             with self.subTest(build=build), self.assertRaises(ValueError):

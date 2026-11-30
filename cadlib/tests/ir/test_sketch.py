@@ -6,6 +6,7 @@ from scpf import (
     AxisLine,
     Box,
     Circle2D,
+    Ellipse2D,
     Parameter,
     Polygon2D,
     Rectangle2D,
@@ -19,6 +20,7 @@ from scpf import (
 )
 from scpf.ir import (
     CircleProfileIR,
+    EllipseProfileIR,
     ExtrudeIR,
     PlaneIR,
     PolygonProfileIR,
@@ -54,6 +56,32 @@ class SketchAuthoringIRTests(unittest.TestCase):
         self.assertIs(profile.depth, depth)
         self.assertEqual(profile.center, (x, 3))
         self.assertEqual(model.root.direction, "symmetric")
+
+    def test_ellipse_profile_keeps_major_minor_dimensions_and_offset(self):
+        width = Parameter("ellipse_width", 50)
+        depth = Parameter("ellipse_depth", 30)
+        x = Parameter("ellipse_x", 7)
+        with Sketch(name="Ellipse", plane="XY") as sketch:
+            ellipse = Ellipse2D(width, depth)
+            sketch.add(ellipse, offset=(x, -3))
+
+        model = normalize_shape(sketch.extrude(12))
+        self.assertIsInstance(model.root, ExtrudeIR)
+        profile = model.root.sketch.profiles[0]
+        self.assertIsInstance(profile, EllipseProfileIR)
+        self.assertIs(profile.width, width)
+        self.assertIs(profile.depth, depth)
+        self.assertEqual(profile.center, (x, -3))
+        roles = {parameter.name: parameter.roles for parameter in model.parameters}
+        self.assertEqual(roles["ellipse_width"], ("length",))
+        self.assertEqual(roles["ellipse_depth"], ("length",))
+        self.assertEqual(roles["ellipse_x"], ("length",))
+
+    def test_ellipse_requires_positive_x_major_dimensions(self):
+        for width, depth in ((0, 20), (40, 0), (20, 40)):
+            with self.subTest(width=width, depth=depth), self.assertRaises(ValueError):
+                with Sketch(name="InvalidEllipse", plane="XY"):
+                    Ellipse2D(width, depth)
 
     def test_rounded_rectangle_and_slot_are_semantic_profiles(self):
         radius = Parameter("radius", 4)

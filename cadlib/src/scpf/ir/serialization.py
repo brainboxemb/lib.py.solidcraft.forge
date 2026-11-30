@@ -77,6 +77,7 @@ from .operations import (
 )
 from .profiles import (
     CircleProfileIR,
+    EllipseProfileIR,
     PolygonProfileIR,
     RectangleProfileIR,
     RegionIR,
@@ -141,6 +142,7 @@ _NODE_TYPES = (
     FeaturePlacementIR,
     PlacementIR,
     CircleProfileIR,
+    EllipseProfileIR,
     RectangleProfileIR,
     RoundedRectangleProfileIR,
     SlotProfileIR,

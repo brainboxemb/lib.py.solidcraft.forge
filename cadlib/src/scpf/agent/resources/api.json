@@ -1250,11 +1250,11 @@
       "summary": "Add and place a supported 2D profile in this Sketch.",
       "topic": "sketches",
       "use_when": "Add a profile explicitly or apply a deliberate sketch-local offset. Dimension-defined profiles default to semantic CENTER. Polygon2D, Text2D and native Slot profiles keep their authored coordinates.",
-      "limits": "Explicit Anchor.CENTER is supported for Circle2D, Rectangle2D and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles define their own sketch-local coordinates; leave anchor=None for those profile types.",
+      "limits": "Explicit Anchor.CENTER is supported for Circle2D, Ellipse2D, Rectangle2D and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles define their own sketch-local coordinates; leave anchor=None for those profile types.",
       "parameters": [
         {
           "name": "profile",
-          "description": "Supported 2D Shape such as Rectangle2D, Circle2D, Polygon2D or a Slot constructor result."
+          "description": "Supported 2D Shape such as Rectangle2D, Ellipse2D, Circle2D, Polygon2D or a Slot constructor result."
         },
         {
           "name": "anchor",
@@ -1431,6 +1431,10 @@
           "summary": "Create a straight sharp-corner rectangular hollow section through native Shell."
         },
         {
+          "name": "OvalTube",
+          "summary": "Create a true elliptical hollow section through native Ellipse, Extrude and Shell."
+        },
+        {
           "name": "Cone",
           "summary": "Create a native cone or tapered cylinder (frustum)."
         },
@@ -1441,6 +1445,10 @@
         {
           "name": "Rectangle2D",
           "summary": "Create a rectangular 2D profile."
+        },
+        {
+          "name": "Ellipse2D",
+          "summary": "Create an axis-aligned native elliptical 2D profile."
         },
         {
           "name": "RoundedRectangle2D",

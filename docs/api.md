@@ -105,6 +105,7 @@ Cone(*, d, top_d=0, h, axis=Axis.Z, anchor=Anchor.CENTER)
 Sphere(radius, *, anchor=Anchor.CENTER)
 Tube(*, d, wall, h, axis=Axis.Z, anchor=Anchor.CENTER)
 RectTube(width, depth, wall, h, *, anchor=Anchor.CENTER)
+OvalTube(width, depth, wall, h, *, anchor=Anchor.CENTER)
 ```
 
 `anchor` selects which world-cardinal primitive datum lies at model
@@ -128,20 +129,28 @@ owns:
 - Sphere maps to native `center`; Forge derives the center from the selected
   tangent/center anchor.
 
-`Tube` and `RectTube` are convenience constructors, not additional native
-primitive or IR families. `Tube` creates a typed Cylinder and opens both axial
-end faces with one `Shape.shell()`; `RectTube` creates a sharp Box and opens
-BOTTOM/TOP with the same semantic Shell path. SolidCraft therefore retains an
-editable native `solid.shell` history feature. `Tube.d` is the outer diameter;
-`RectTube.width/depth` are outer dimensions; `wall` must be positive and
-below half of every affected outer dimension. This first RectTube contract has
-no corner-radius option.
+`Tube`, `RectTube` and `OvalTube` are convenience constructors, not
+additional native primitive or IR families. `Tube` creates a typed Cylinder
+and opens both axial end faces with one `Shape.shell()`; `RectTube` creates
+a sharp Box and opens BOTTOM/TOP with the same semantic Shell path.
+`OvalTube` authors `Ellipse2D(width, depth)`, extrudes it along Z and opens
+BOTTOM/TOP through the same Shell path. SolidCraft therefore retains editable
+native primitive/Sketch/Extrude/Shell history instead of receiving baked
+geometry.
+
+`Tube.d` is the outer diameter; `RectTube.width/depth` are outer dimensions.
+`OvalTube.width` is the full major X-axis size and must remain at least
+`depth`, the full minor Y-axis size. Its `wall` must remain below the
+ellipse's minimum radius of curvature `depth² / (2 × width)`, which keeps the
+inward constant-distance offset well-defined. OvalTube is a true ellipse, not
+a racetrack/stadium profile. RectTube remains sharp-cornered with no radius
+option in this contract.
 
 The same primitive anchor calculation is used in direct and Boolean CSG paths. Do not add a
 corrective move merely to preserve an old constructor convention.
 
-Dimension-defined sketch profiles Rectangle2D, Circle2D and RoundedRectangle2D
-are already centered by default from change 0018. Polygon2D and Text2D keep
+Dimension-defined sketch profiles Rectangle2D, Ellipse2D, Circle2D and RoundedRectangle2D
+are centered by default from change 0018. Polygon2D and Text2D keep
 authored coordinates/insertion points.
 
 `Box.taper(from_z=..., inset=...)` is anchor-aware: `from_z` is measured
@@ -280,12 +289,12 @@ For `Sketch(on=target, parent=Anchor.TOP)`:
 - Forge passes authored profile coordinates directly in that native sketch frame instead of adding a reconstructed face-centre offset;
 - `project_edges=False` is explicit so the result does not depend on a session setting;
 - `anchor=None` means use the profile type's defined default;
-- for Circle2D, Rectangle2D and RoundedRectangle2D that default is CENTER;
+- for Circle2D, Ellipse2D, Rectangle2D and RoundedRectangle2D that default is CENTER;
 - explicit `anchor=CENTER` centres a dimension-defined profile on the sketch origin;
 - a numeric `offset=(u, v)` is reserved for a real design displacement.
 
 Therefore code such as `offset=(-width/2, -depth/2)` used only to emulate
-centering is a smell. Circle2D, Rectangle2D and RoundedRectangle2D use CENTER
+centering is a smell. Circle2D, Ellipse2D, Rectangle2D and RoundedRectangle2D use CENTER
 when anchor is omitted; `offset=(u, v)` is applied afterwards as a real local
 design displacement.
 

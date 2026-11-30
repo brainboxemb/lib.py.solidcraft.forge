@@ -8,7 +8,7 @@ Lifecycle: Active frontend owner; primitive placement math must stay typed and b
 from math import isfinite
 
 from ..bounds import _AxisAlignedBounds
-from .scalars import _pv
+from .scalars import _pv, half
 from .selectors import Anchor, Axis, Faces, _direction_selector
 from .shape import Shape
 
@@ -289,6 +289,56 @@ def RectTube(width, depth, wall, h, *, anchor=Anchor.CENTER):
         raise ValueError("RectTube wall must be below half the outer depth")
 
     return Box(width, depth, h, anchor=anchor).shell(
+        wall,
+        open=(Faces.BOTTOM, Faces.TOP),
+    )
+
+
+def OvalTube(width, depth, wall, h, *, anchor=Anchor.CENTER):
+    """Create a true elliptical hollow section with native Shell wall thickness.
+
+    Parameters:
+        width: Full outer major-axis size along X, in mm.
+        depth: Full outer minor-axis size along Y, in mm.
+        wall: Positive constant-distance wall thickness in mm.
+        h: Tube height along Z, in mm.
+        anchor: Outer bounding datum placed at the model origin before later
+            assembly placement. Defaults to Anchor.CENTER.
+
+    The authored result is one native ellipse Sketch, one Extrude and one Shell.
+    width must be at least depth. wall must remain below the outer ellipse's
+    minimum radius of curvature so the inward offset remains well-defined.
+    """
+    _require_positive_current(width, "OvalTube width")
+    _require_positive_current(depth, "OvalTube depth")
+    _require_positive_current(wall, "OvalTube wall")
+    _require_positive_current(h, "OvalTube height")
+    if _pv(width) < _pv(depth):
+        raise ValueError("OvalTube width must be at least depth")
+
+    min_radius = (_pv(depth) * _pv(depth)) / (2 * _pv(width))
+    if _pv(wall) >= min_radius:
+        raise ValueError(
+            "OvalTube wall must be below the ellipse minimum radius of curvature"
+        )
+
+    selector = _direction_selector(anchor)
+    center_x = -selector.vector[0] * half(width)
+    center_y = -selector.vector[1] * half(depth)
+    plane_offset = -(selector.vector[2] + 1) * half(h)
+
+    from .profiles import Ellipse2D
+    from .sketch import Sketch
+
+    with Sketch(
+        name="Oval tube profile",
+        plane="XY",
+        offset=plane_offset,
+    ) as sketch:
+        profile = Ellipse2D(width, depth)
+        sketch.add(profile, offset=(center_x, center_y))
+
+    return sketch.extrude(h).shell(
         wall,
         open=(Faces.BOTTOM, Faces.TOP),
     )

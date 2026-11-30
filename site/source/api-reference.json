@@ -1369,11 +1369,11 @@
       "guide": "guide/geometry/#profiles",
       "reference": "reference/Sketch.add/",
       "use_when": "Add a profile explicitly or apply a deliberate sketch-local offset. Dimension-defined profiles default to semantic CENTER. Polygon2D, Text2D and native Slot profiles keep their authored coordinates.",
-      "limits": "Explicit Anchor.CENTER is supported for Circle2D, Rectangle2D and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles define their own sketch-local coordinates; leave anchor=None for those profile types.",
+      "limits": "Explicit Anchor.CENTER is supported for Circle2D, Ellipse2D, Rectangle2D and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles define their own sketch-local coordinates; leave anchor=None for those profile types.",
       "parameters": [
         {
           "name": "profile",
-          "description": "Supported 2D Shape such as Rectangle2D, Circle2D, Polygon2D or a Slot constructor result."
+          "description": "Supported 2D Shape such as Rectangle2D, Ellipse2D, Circle2D, Polygon2D or a Slot constructor result."
         },
         {
           "name": "anchor",
@@ -1673,6 +1673,38 @@
         },
         {
           "kind": "callable",
+          "name": "OvalTube",
+          "summary": "Create a true elliptical hollow section through native Ellipse, Extrude and Shell.",
+          "use_when": "Model straight elliptical hollow stock with editable outer major/minor dimensions and a genuine constant-distance native Shell wall.",
+          "limits": "width is the full outer major-axis size along X and must be at least depth, the full outer minor-axis size along Y. wall must be positive and below the ellipse minimum radius of curvature depth^2/(2*width). This is a true ellipse, not a racetrack/stadium profile.",
+          "parameters": [
+            {
+              "name": "width",
+              "description": "Full outer major-axis size along X, in mm."
+            },
+            {
+              "name": "depth",
+              "description": "Full outer minor-axis size along Y, in mm; positive and no greater than width."
+            },
+            {
+              "name": "wall",
+              "description": "Constant-distance native Shell wall thickness in mm."
+            },
+            {
+              "name": "h",
+              "description": "Tube height along Z, in mm."
+            },
+            {
+              "name": "anchor",
+              "description": "Outer bounding datum placed at model coordinate (0, 0, 0). Defaults to Anchor.CENTER."
+            }
+          ],
+          "example": "OvalTube(50, 30, 3, 50, anchor=Anchor.BOTTOM)",
+          "signature": "OvalTube(width, depth, wall, h, *, anchor=<Anchor.CENTER: 'center'>)",
+          "reference": "reference/geometry-constructors/#OvalTube"
+        },
+        {
+          "kind": "callable",
           "name": "Cone",
           "summary": "Create a native cone or tapered cylinder (frustum).",
           "use_when": "Model a cone, tapered pin or lightly conical cylinder directly with SolidCraft's native solid.cone feature.",
@@ -1742,6 +1774,26 @@
           "example": "Rectangle2D(80, 50)",
           "signature": "Rectangle2D(width, depth)",
           "reference": "reference/geometry-constructors/#Rectangle2D"
+        },
+        {
+          "kind": "callable",
+          "name": "Ellipse2D",
+          "summary": "Create an axis-aligned native elliptical 2D profile.",
+          "use_when": "Author a true ellipse in an explicit Sketch while keeping both half-axis dimensions editable in native SolidCraft history.",
+          "limits": "width is the full major-axis size along sketch X; depth is the full minor-axis size along sketch Y. Both must be positive and width must be at least depth. Rotate the owning Sketch when a Y-major ellipse is required.",
+          "parameters": [
+            {
+              "name": "width",
+              "description": "Full major-axis size along sketch X, in mm."
+            },
+            {
+              "name": "depth",
+              "description": "Full minor-axis size along sketch Y, in mm."
+            }
+          ],
+          "example": "Ellipse2D(50, 30)",
+          "signature": "Ellipse2D(width, depth)",
+          "reference": "reference/geometry-constructors/#Ellipse2D"
         },
         {
           "kind": "callable",

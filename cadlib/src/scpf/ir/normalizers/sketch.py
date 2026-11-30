@@ -29,6 +29,7 @@ from ..body import IRNode
 from ..operations import ExtrudeIR
 from ..profiles import (
     CircleProfileIR,
+    EllipseProfileIR,
     PolygonProfileIR,
     ProfileIR,
     RectangleProfileIR,
@@ -544,6 +545,7 @@ def _sketch_ir_from_payload(
             entity,
             (
                 CircleProfileIR,
+                EllipseProfileIR,
                 RectangleProfileIR,
                 RoundedRectangleProfileIR,
                 SlotProfileIR,

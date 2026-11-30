@@ -432,7 +432,7 @@ class Sketch:
         """Add and place a supported 2D profile in this Sketch.
 
         Parameters:
-            profile: Supported 2D Shape such as Rectangle2D, Circle2D, Polygon2D or a Slot constructor result.
+            profile: Supported 2D Shape such as Rectangle2D, Ellipse2D, Circle2D, Polygon2D or a Slot constructor result.
             anchor: Optional profile datum. Dimension-defined profiles default to Anchor.CENTER; coordinate-defined profiles keep their own coordinates.
             offset: Sketch-local (u, v) displacement in mm. Defaults to (0, 0).
 
@@ -443,8 +443,8 @@ class Sketch:
             coordinates.
 
         Limits:
-            Explicit Anchor.CENTER is supported for Circle2D, Rectangle2D and
-            RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles
+            Explicit Anchor.CENTER is supported for Circle2D, Ellipse2D, Rectangle2D
+            and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles
             define their own sketch-local coordinates; leave anchor=None for
             those profile types.
 
@@ -456,7 +456,7 @@ class Sketch:
         from .profiles import ProfileShape
         if not isinstance(profile, (ProfileShape, ConnectedProfileShape)):
             raise ValueError(
-                "Sketch supports Circle2D, Rectangle2D, Polygon2D, "
+                "Sketch supports Circle2D, Ellipse2D, Rectangle2D, Polygon2D, "
                 "RoundedRectangle2D, connected profiles, Text2D or native "
                 "Slot profiles"
             )

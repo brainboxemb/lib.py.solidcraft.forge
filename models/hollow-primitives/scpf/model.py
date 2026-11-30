@@ -2,6 +2,7 @@
 
 from scpf import (
     Anchor,
+    OvalTube,
     Placement,
     RectTube,
     Tube,
@@ -33,6 +34,18 @@ class RectangularSection:
         )
 
 
+@component
+class OvalSection:
+    def build(self):
+        return OvalTube(
+            50,
+            30,
+            3,
+            50,
+            anchor=Anchor.BOTTOM,
+        )
+
+
 @assembly
 class HollowPrimitives:
     def build(self):
@@ -44,7 +57,11 @@ class HollowPrimitives:
             name="rectangular",
             placement=Placement(x=35),
         )
-        return round_section + rectangular_section
+        oval_section = OvalSection(
+            name="oval",
+            placement=Placement(x=90),
+        )
+        return round_section + rectangular_section + oval_section
 
 
 HollowPrimitives()

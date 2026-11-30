@@ -56,6 +56,41 @@ class RectangleProfileIR:
 
 
 @dataclass(frozen=True)
+class EllipseProfileIR:
+    """Axis-aligned ellipse with major width along sketch X."""
+
+    width: Any
+    depth: Any
+    center: tuple[Any, Any] = (0, 0)
+    source_kind: str = "ellipse"
+
+    def __post_init__(self):
+        if (
+            isinstance(self.width, bool)
+            or isinstance(self.depth, bool)
+            or not isfinite(pv(self.width))
+            or not isfinite(pv(self.depth))
+            or pv(self.width) <= 0
+            or pv(self.depth) <= 0
+            or pv(self.width) < pv(self.depth)
+        ):
+            raise ValueError(
+                "EllipseProfileIR requires positive width >= depth"
+            )
+        if (
+            not isinstance(self.center, tuple)
+            or len(self.center) != 2
+            or any(
+                isinstance(value, bool) or not isfinite(pv(value))
+                for value in self.center
+            )
+        ):
+            raise ValueError(
+                "EllipseProfileIR center must contain two finite CAD dimensions"
+            )
+
+
+@dataclass(frozen=True)
 class RoundedRectangleProfileIR:
     """Rectangle profile whose four corners share one circular radius."""
 
@@ -234,6 +269,7 @@ class PolygonProfileIR:
 
 ProfileIR = (
     CircleProfileIR
+    | EllipseProfileIR
     | RectangleProfileIR
     | RoundedRectangleProfileIR
     | SlotProfileIR
