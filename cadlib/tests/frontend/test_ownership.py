@@ -229,12 +229,29 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
             "_native_dependencies": scalars._native_dependencies,
             "_direction_selector": selectors._direction_selector,
             "_feature_edge_selection": selectors._feature_edge_selection,
-            "_box_corner_from_anchor": bounds._box_corner_from_anchor,
-            "_hole_spec": features._hole_spec,
         }
         for name, implementation in expected.items():
             with self.subTest(name=name):
                 self.assertIs(getattr(core, name), implementation)
+
+    def test_core_does_not_reexport_private_geometry_owner_helpers(self):
+        owners = {
+            "_slot_point": profiles,
+            "_slot_points_equal": profiles,
+            "_slot_width": profiles,
+            "_box_corner_from_anchor": bounds,
+            "_primitive_center_from_anchor": bounds,
+            "_cylinder_base_from_anchor": bounds,
+            "_cone_base_from_anchor": bounds,
+            "_sphere_center_from_anchor": bounds,
+            "_hole_spec": features,
+            "_validate_hole_direction": features,
+            "_hole_feature": features,
+        }
+        for name, owner in owners.items():
+            with self.subTest(name=name):
+                self.assertTrue(hasattr(owner, name))
+                self.assertFalse(hasattr(core, name))
 
     def test_bounds_owner_has_no_frontend_or_backend_dependency(self):
         tree = ast.parse(inspect.getsource(bounds))
