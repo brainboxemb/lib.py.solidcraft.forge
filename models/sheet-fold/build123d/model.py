@@ -1,9 +1,13 @@
-"""build123d 0.12 geometry reference for the qualified 90-degree sheet fold.
+"""build123d 0.12 geometry-only reference for the 90-degree sheet fold.
 
-build123d's make_brake_formed helper is not used here because the pinned 0.12
-implementation fails to solidify this small R2 / 2 mm fixture. The reference
-instead builds the exact folded XZ section independently and extrudes it across
-the 40 mm width.
+The released build123d 0.12 API does not provide the newer BuildSheet, bend or
+unfold sheet-metal workflow. Its legacy make_brake_formed helper is also not
+used for this small R2 / 2 mm fixture. This reference therefore compares only
+the final formed geometry by constructing the folded XZ section and extruding
+it across the 40 mm width.
+
+Issue #66 tracks replacing this fallback after build123d releases the newer
+sheet-metal API; do not present this file as sheet-metal-history evidence.
 """
 
 from math import cos, pi, sin
