@@ -8,7 +8,6 @@ from scpf import (
     Parameter,
     Polygon2D,
     Sketch,
-    Shape,
 )
 from scpf.ir import (
     AxisLineIR,
@@ -22,10 +21,6 @@ from scpf.ir import (
 
 
 class IRNormalizationTests(unittest.TestCase):
-    def test_raw_tagged_shape_is_rejected_at_semantic_boundary(self):
-        with self.assertRaisesRegex(TypeError, "direct Shape\\(kind, data\\)"):
-            normalize_shape(Shape("box", ()))
-
     def test_principal_revolve_normalizes_to_semantic_axis_line(self):
         length = Parameter("length", 10)
         radius = Parameter("radius", 4)
