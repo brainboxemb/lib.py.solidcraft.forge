@@ -1,7 +1,7 @@
 {
   "format": "scpf-replay-log",
   "version": 1,
-  "replay_sha256": "f2b2fa0902ecbeab950e68805b9ae6482f3ceecb71d7dcb8786c34d07d805de0",
+  "replay_sha256": "90e0fd886fc7c88689730b54286458494c578d4af308848089f297e7fa30e0a8",
   "variables": {
     "$sampleplate": 2,
     "$component_1": 1,
@@ -11,29 +11,29 @@
       8.0
     ],
     "$d1_SamplePlate_face_index_1": 3,
-    "$drawing_1": "9w9vyj21j34ps",
-    "$drawing_1_source": "c11gt58h9wcq1",
-    "$drawing_1_sheet": "ffbc1hbny0gpn",
+    "$drawing_1": "0p3sxk2e0h8zj",
+    "$drawing_1_source": "0ecrqh5vbs1cg",
+    "$drawing_1_sheet": "bv2zwptke2crp",
     "$drawing_1_orientation": "landscape",
-    "$drawing_1_front": "fks5ff22a0bgt",
-    "$drawing_1_top": "2pxcvmhtm97ba",
-    "$drawing_1_right": "1ywgwwx0gfjpk",
-    "$drawing_1_iso": "9w6qyxsh6e3jq",
-    "$drawing_1_dimension_1": "6ejad222pw3rr",
-    "$drawing_1_dimension_2": "c6f5yrxgw3q4r",
-    "$drawing_1_dimension_3": "00rhzwvm2qca0",
-    "$drawing_1_dimension_4": "fj85prd2as1m3",
-    "$drawing_1_dimension_5": "664j03fz35018",
-    "$drawing_1_dimension_6": "6znvadv9tpw1y",
-    "$drawing_1_note_1": "a3x71gzgcecnh",
-    "$drawing_2": "3a55vpmfdq6q9",
-    "$drawing_2_source": "6k0fsc8ve0e82",
-    "$drawing_2_sheet": "5tv508cjq8h6t",
+    "$drawing_1_front": "es8jtbsanbp7e",
+    "$drawing_1_top": "bwn2n6g6d9stx",
+    "$drawing_1_right": "99vkkbst4pgv3",
+    "$drawing_1_iso": "dyyt0q1en1rc3",
+    "$drawing_1_dimension_1": "exmrmf43t2wp2",
+    "$drawing_1_dimension_2": "584g1794wv3jp",
+    "$drawing_1_dimension_3": "ahwprws7a1mz5",
+    "$drawing_1_dimension_4": "5k35dgz5mjr64",
+    "$drawing_1_dimension_5": "2ag2kanr0tv70",
+    "$drawing_1_dimension_6": "fex2vb9a4q0m6",
+    "$drawing_1_note_1": "asgezgdv29kmf",
+    "$drawing_2": "1nf60kjk3pzpy",
+    "$drawing_2_source": "8twfzhb0avzde",
+    "$drawing_2_sheet": "3kvsj1kj8tkxz",
     "$drawing_2_orientation": "landscape",
-    "$drawing_2_front": "d2x7fg3kpcx40",
-    "$drawing_2_top": "1ey0w5waaa7x0",
-    "$drawing_2_right": "0f4r1d4cnqy16",
-    "$drawing_2_iso": "7ra8dw2sesef4"
+    "$drawing_2_front": "0q9xcsz97wrmt",
+    "$drawing_2_top": "08e03h9kmy7k3",
+    "$drawing_2_right": "c0f9g2a8rr6aq",
+    "$drawing_2_iso": "67q9qzcmkh3tx"
   },
   "commands": [
     {
@@ -213,50 +213,28 @@
     },
     {
       "index": 13,
-      "command": "sketch.create",
+      "command": "solid.hole",
       "resolved_params": {
-        "plane": "XY",
-        "name": "d1_SamplePlate__Hole"
+        "position": [
+          0.0,
+          0.0,
+          22.0
+        ],
+        "diameter": 12,
+        "targets": [
+          "SamplePlate"
+        ]
       }
     },
     {
       "index": 14,
-      "command": "sketch.circle.center",
-      "resolved_params": {
-        "center": [
-          0.0,
-          0.0
-        ],
-        "diameter": 12
-      }
-    },
-    {
-      "index": 15,
-      "command": "sketch.finish",
-      "resolved_params": {}
-    },
-    {
-      "index": 16,
-      "command": "solid.extrude",
-      "resolved_params": {
-        "distance": 8.0,
-        "direction": "positive",
-        "operation": "cut",
-        "targets": [
-          "SamplePlate"
-        ],
-        "name": "Hole"
-      }
-    },
-    {
-      "index": 17,
       "command": "component.activate",
       "resolved_params": {
         "component": "root"
       }
     },
     {
-      "index": 18,
+      "index": 15,
       "command": "drawing.create",
       "resolved_params": {
         "name": "Sample Plate Drawing",
@@ -264,19 +242,19 @@
         "first_sheet_name": "Sheet 1"
       },
       "bindings": {
-        "$drawing_1": "9w9vyj21j34ps",
-        "$drawing_1_source": "c11gt58h9wcq1",
-        "$drawing_1_sheet": "ffbc1hbny0gpn"
+        "$drawing_1": "0p3sxk2e0h8zj",
+        "$drawing_1_source": "0ecrqh5vbs1cg",
+        "$drawing_1_sheet": "bv2zwptke2crp"
       }
     },
     {
-      "index": 19,
+      "index": 16,
       "command": "drawing.sheet.set",
       "resolved_params": {
-        "sheet": "ffbc1hbny0gpn",
+        "sheet": "bv2zwptke2crp",
         "orientation": "landscape",
         "documents": {
-          "source": "c11gt58h9wcq1",
+          "source": "0ecrqh5vbs1cg",
           "component": 1
         },
         "title_block_overrides": {
@@ -290,7 +268,7 @@
       }
     },
     {
-      "index": 20,
+      "index": 17,
       "command": "drawing.inspect",
       "resolved_params": {},
       "bindings": {
@@ -298,7 +276,7 @@
       }
     },
     {
-      "index": 21,
+      "index": 18,
       "command": "drawing.properties.set",
       "resolved_params": {
         "values": {
@@ -311,7 +289,7 @@
       }
     },
     {
-      "index": 22,
+      "index": 19,
       "command": "drawing.revision.add",
       "resolved_params": {
         "set": {
@@ -325,26 +303,26 @@
       }
     },
     {
-      "index": 23,
+      "index": 20,
       "command": "drawing.view.standard",
       "resolved_params": {
-        "sheet": "ffbc1hbny0gpn",
+        "sheet": "bv2zwptke2crp",
         "iso": true,
         "gap_mm": 14.0,
         "scale": "1:1"
       },
       "bindings": {
-        "$drawing_1_front": "fks5ff22a0bgt",
-        "$drawing_1_top": "2pxcvmhtm97ba",
-        "$drawing_1_right": "1ywgwwx0gfjpk",
-        "$drawing_1_iso": "9w6qyxsh6e3jq"
+        "$drawing_1_front": "es8jtbsanbp7e",
+        "$drawing_1_top": "bwn2n6g6d9stx",
+        "$drawing_1_right": "99vkkbst4pgv3",
+        "$drawing_1_iso": "dyyt0q1en1rc3"
       }
     },
     {
-      "index": 24,
+      "index": 21,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "fks5ff22a0bgt",
+        "view": "es8jtbsanbp7e",
         "set": {
           "source": {
             "occurrences": [
@@ -357,10 +335,10 @@
       }
     },
     {
-      "index": 25,
+      "index": 22,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "9w6qyxsh6e3jq",
+        "view": "dyyt0q1en1rc3",
         "set": {
           "source": {
             "occurrences": [
@@ -373,10 +351,10 @@
       }
     },
     {
-      "index": 26,
+      "index": 23,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "fks5ff22a0bgt",
+        "view": "es8jtbsanbp7e",
         "set": {
           "place": {
             "at": [
@@ -388,10 +366,10 @@
       }
     },
     {
-      "index": 27,
+      "index": 24,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "2pxcvmhtm97ba",
+        "view": "bwn2n6g6d9stx",
         "set": {
           "place": {
             "at": [
@@ -403,10 +381,10 @@
       }
     },
     {
-      "index": 28,
+      "index": 25,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "1ywgwwx0gfjpk",
+        "view": "99vkkbst4pgv3",
         "set": {
           "place": {
             "at": [
@@ -418,10 +396,10 @@
       }
     },
     {
-      "index": 29,
+      "index": 26,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "9w6qyxsh6e3jq",
+        "view": "dyyt0q1en1rc3",
         "set": {
           "place": {
             "at": [
@@ -435,10 +413,10 @@
       }
     },
     {
-      "index": 30,
+      "index": 27,
       "command": "drawing.dimension.add",
       "resolved_params": {
-        "view": "fks5ff22a0bgt",
+        "view": "es8jtbsanbp7e",
         "kind": {
           "faces": {
             "a": {
@@ -468,14 +446,14 @@
         "offset_mm": 12.0
       },
       "bindings": {
-        "$drawing_1_dimension_1": "6ejad222pw3rr"
+        "$drawing_1_dimension_1": "exmrmf43t2wp2"
       }
     },
     {
-      "index": 31,
+      "index": 28,
       "command": "drawing.dimension.add",
       "resolved_params": {
-        "view": "fks5ff22a0bgt",
+        "view": "es8jtbsanbp7e",
         "kind": {
           "faces": {
             "a": {
@@ -505,14 +483,14 @@
         "offset_mm": 10.0
       },
       "bindings": {
-        "$drawing_1_dimension_2": "c6f5yrxgw3q4r"
+        "$drawing_1_dimension_2": "584g1794wv3jp"
       }
     },
     {
-      "index": 32,
+      "index": 29,
       "command": "drawing.dimension.add",
       "resolved_params": {
-        "view": "2pxcvmhtm97ba",
+        "view": "bwn2n6g6d9stx",
         "kind": {
           "faces": {
             "a": {
@@ -542,14 +520,14 @@
         "offset_mm": 12.0
       },
       "bindings": {
-        "$drawing_1_dimension_3": "00rhzwvm2qca0"
+        "$drawing_1_dimension_3": "ahwprws7a1mz5"
       }
     },
     {
-      "index": 33,
+      "index": 30,
       "command": "drawing.dimension.add",
       "resolved_params": {
-        "view": "2pxcvmhtm97ba",
+        "view": "bwn2n6g6d9stx",
         "kind": {
           "faces": {
             "a": {
@@ -579,14 +557,14 @@
         "offset_mm": 10.0
       },
       "bindings": {
-        "$drawing_1_dimension_4": "fj85prd2as1m3"
+        "$drawing_1_dimension_4": "5k35dgz5mjr64"
       }
     },
     {
-      "index": 34,
+      "index": 31,
       "command": "drawing.dimension.add",
       "resolved_params": {
-        "view": "2pxcvmhtm97ba",
+        "view": "bwn2n6g6d9stx",
         "kind": {
           "radial": {
             "edge": {
@@ -610,14 +588,14 @@
         "override_text": "2\u00d7 {value} THRU"
       },
       "bindings": {
-        "$drawing_1_dimension_5": "664j03fz35018"
+        "$drawing_1_dimension_5": "2ag2kanr0tv70"
       }
     },
     {
-      "index": 35,
+      "index": 32,
       "command": "drawing.dimension.add",
       "resolved_params": {
-        "view": "2pxcvmhtm97ba",
+        "view": "bwn2n6g6d9stx",
         "kind": {
           "radial": {
             "edge": {
@@ -640,15 +618,15 @@
         ]
       },
       "bindings": {
-        "$drawing_1_dimension_6": "6znvadv9tpw1y"
+        "$drawing_1_dimension_6": "fex2vb9a4q0m6"
       }
     },
     {
-      "index": 36,
+      "index": 33,
       "command": "drawing.note.add",
       "resolved_params": {
         "anchor": {
-          "sheet": "ffbc1hbny0gpn"
+          "sheet": "bv2zwptke2crp"
         },
         "at": [
           156.0,
@@ -659,28 +637,28 @@
         "align": "left"
       },
       "bindings": {
-        "$drawing_1_note_1": "a3x71gzgcecnh"
+        "$drawing_1_note_1": "asgezgdv29kmf"
       }
     },
     {
-      "index": 37,
+      "index": 34,
       "command": "drawing.view.inspect",
       "resolved_params": {
-        "view": "9w6qyxsh6e3jq"
+        "view": "dyyt0q1en1rc3"
       }
     },
     {
-      "index": 38,
+      "index": 35,
       "command": "drawing.inspect",
       "resolved_params": {}
     },
     {
-      "index": 39,
+      "index": 36,
       "command": "drawing.close",
       "resolved_params": {}
     },
     {
-      "index": 40,
+      "index": 37,
       "command": "drawing.create",
       "resolved_params": {
         "name": "Compact Sample Plate Drawing",
@@ -688,19 +666,19 @@
         "first_sheet_name": "Sheet 1"
       },
       "bindings": {
-        "$drawing_2": "3a55vpmfdq6q9",
-        "$drawing_2_source": "6k0fsc8ve0e82",
-        "$drawing_2_sheet": "5tv508cjq8h6t"
+        "$drawing_2": "1nf60kjk3pzpy",
+        "$drawing_2_source": "8twfzhb0avzde",
+        "$drawing_2_sheet": "3kvsj1kj8tkxz"
       }
     },
     {
-      "index": 41,
+      "index": 38,
       "command": "drawing.sheet.set",
       "resolved_params": {
-        "sheet": "5tv508cjq8h6t",
+        "sheet": "3kvsj1kj8tkxz",
         "orientation": "landscape",
         "documents": {
-          "source": "6k0fsc8ve0e82",
+          "source": "8twfzhb0avzde",
           "component": 1
         },
         "title_block": "compact",
@@ -711,7 +689,7 @@
       }
     },
     {
-      "index": 42,
+      "index": 39,
       "command": "drawing.inspect",
       "resolved_params": {},
       "bindings": {
@@ -719,7 +697,7 @@
       }
     },
     {
-      "index": 43,
+      "index": 40,
       "command": "drawing.properties.set",
       "resolved_params": {
         "values": {
@@ -729,26 +707,26 @@
       }
     },
     {
-      "index": 44,
+      "index": 41,
       "command": "drawing.view.standard",
       "resolved_params": {
-        "sheet": "5tv508cjq8h6t",
+        "sheet": "3kvsj1kj8tkxz",
         "iso": true,
         "gap_mm": 14.0,
         "scale": "1:1"
       },
       "bindings": {
-        "$drawing_2_front": "d2x7fg3kpcx40",
-        "$drawing_2_top": "1ey0w5waaa7x0",
-        "$drawing_2_right": "0f4r1d4cnqy16",
-        "$drawing_2_iso": "7ra8dw2sesef4"
+        "$drawing_2_front": "0q9xcsz97wrmt",
+        "$drawing_2_top": "08e03h9kmy7k3",
+        "$drawing_2_right": "c0f9g2a8rr6aq",
+        "$drawing_2_iso": "67q9qzcmkh3tx"
       }
     },
     {
-      "index": 45,
+      "index": 42,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "d2x7fg3kpcx40",
+        "view": "0q9xcsz97wrmt",
         "set": {
           "source": {
             "occurrences": [
@@ -761,10 +739,10 @@
       }
     },
     {
-      "index": 46,
+      "index": 43,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "7ra8dw2sesef4",
+        "view": "67q9qzcmkh3tx",
         "set": {
           "source": {
             "occurrences": [
@@ -777,10 +755,10 @@
       }
     },
     {
-      "index": 47,
+      "index": 44,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "d2x7fg3kpcx40",
+        "view": "0q9xcsz97wrmt",
         "set": {
           "place": {
             "at": [
@@ -792,10 +770,10 @@
       }
     },
     {
-      "index": 48,
+      "index": 45,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "1ey0w5waaa7x0",
+        "view": "08e03h9kmy7k3",
         "set": {
           "place": {
             "at": [
@@ -807,10 +785,10 @@
       }
     },
     {
-      "index": 49,
+      "index": 46,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "0f4r1d4cnqy16",
+        "view": "c0f9g2a8rr6aq",
         "set": {
           "place": {
             "at": [
@@ -822,10 +800,10 @@
       }
     },
     {
-      "index": 50,
+      "index": 47,
       "command": "drawing.view.edit",
       "resolved_params": {
-        "view": "7ra8dw2sesef4",
+        "view": "67q9qzcmkh3tx",
         "set": {
           "place": {
             "at": [
@@ -839,22 +817,22 @@
       }
     },
     {
-      "index": 51,
+      "index": 48,
       "command": "drawing.view.inspect",
       "resolved_params": {
-        "view": "7ra8dw2sesef4"
+        "view": "67q9qzcmkh3tx"
       }
     },
     {
-      "index": 52,
+      "index": 49,
       "command": "drawing.inspect",
       "resolved_params": {}
     },
     {
-      "index": 53,
+      "index": 50,
       "command": "drawing.close",
       "resolved_params": {}
     }
   ],
-  "completed": 54
+  "completed": 51
 }
