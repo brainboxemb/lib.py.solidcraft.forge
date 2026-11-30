@@ -14,6 +14,7 @@ from ..core import Anchor, _dim_add, _pv as pv
 from .base import BodyIR
 from .profiles import (
     CircleProfileIR,
+    EllipseProfileIR,
     PolygonProfileIR,
     ProfileIR,
     RectangleProfileIR,
@@ -560,6 +561,7 @@ class SketchEntityGraphIR:
                     entity,
                     (
                         CircleProfileIR,
+                        EllipseProfileIR,
                         RectangleProfileIR,
                         RoundedRectangleProfileIR,
                         SlotProfileIR,
