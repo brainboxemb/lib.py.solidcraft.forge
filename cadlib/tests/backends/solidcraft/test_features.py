@@ -21,6 +21,7 @@ from scpf.ir import (
     PlasticFeatureIR,
     RectangularPatternIR,
     RegionIR,
+    RestFeatureIR,
     ShellIR,
     SketchEntityGraphIR,
     SketchIR,
@@ -275,6 +276,44 @@ class SolidCraftPlasticFeatureLoweringTests(unittest.TestCase):
                 "width": 2,
                 "height": 3,
                 "body": "LipCase",
+            },
+        )
+
+    def test_rest_lowers_from_semantic_ir_to_native_plastic_rest(self):
+        target = PlacementIR(
+            primitive=BoxIR(60, 60, 3),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        root = PlasticFeatureIR(
+            target=target,
+            placement=absolute((0, 0, 3)),
+            feature=RestFeatureIR(
+                width=10,
+                height=4,
+                length=20,
+                along=(1, 0, 0),
+            ),
+        )
+
+        commands = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "RestPlate",
+        )["commands"]
+        rest = next(
+            row for row in commands
+            if row["command"] == "plastic.rest"
+        )
+        self.assertEqual(
+            rest["params"],
+            {
+                "position": [0, 0, 3],
+                "width": 10,
+                "height": 4,
+                "body": "RestPlate",
+                "length": 20,
+                "along": [1, 0, 0],
             },
         )
 
