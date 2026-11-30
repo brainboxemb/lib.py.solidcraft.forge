@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "bounds_min": [-30.0, -30.0, 0.0],
+  "bounds_max": [30.0, 30.0, 7.0],
+  "bounds_tolerance_mm": 0.3,
+  "volume_mm3": 11600.0,
+  "volume_tolerance_mm3": 5.0,
+  "watertight": true,
+  "bounds_sufficient": false,
+  "surface_distance_probes": [
+    {
+      "label": "rest top height",
+      "point": [0.0, 0.0, 6.5],
+      "distance_mm": 0.5,
+      "tolerance_mm": 0.25
+    },
+    {
+      "label": "rest long side",
+      "point": [9.0, 0.0, 5.0],
+      "distance_mm": 1.0,
+      "tolerance_mm": 0.25
+    }
+  ]
+}
