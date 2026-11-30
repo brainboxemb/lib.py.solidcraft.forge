@@ -657,6 +657,43 @@ def _dim_add(left, right):
         return left
     return left + right
 
+def _combine(*terms):
+    """Compose symbolic CAD dimensions without losing semantic dependencies."""
+    numeric = sum(_pv(term) for term in terms)
+    used = parameters_in(*terms)
+    if not used:
+        return numeric
+
+    symbolic = []
+    literal = 0
+    semantic_terms = []
+    for term in terms:
+        semantic = _scalar_ir_value(term)
+        if semantic is not None:
+            semantic_terms.append(semantic)
+        if isinstance(term, (Parameter, Expression)):
+            text_value = str(command_value(term))
+            symbolic.append(
+                text_value
+                if text_value.startswith("(") and text_value.endswith(")")
+                else f"({text_value})"
+            )
+        else:
+            literal += _pv(term)
+
+    expression = " + ".join(symbolic)
+    if literal:
+        expression += f" + ({number_text(literal)} mm)"
+
+    scalar_ir = None
+    if len(semantic_terms) == len(terms):
+        scalar_ir = semantic_terms[0]
+        for semantic in semantic_terms[1:]:
+            scalar_ir = ScalarBinaryIR("add", scalar_ir, semantic)
+
+    return Expression(numeric, expression, used, scalar_ir)
+
+
 def _dim_sub(left, right):
     """Subtract CAD dimensions while preserving Parameter/Expression intent."""
     if right == 0:
