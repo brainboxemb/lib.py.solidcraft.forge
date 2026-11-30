@@ -57,7 +57,7 @@ class Shape:
         body = Box(80, 50, 12)
     """
 
-    def __new__(cls):
+    def __new__(cls, *args, **kwargs):
         if cls is Shape:
             raise TypeError(
                 "Shape is an authoring base class; use a concrete Forge constructor"
