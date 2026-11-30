@@ -28,6 +28,12 @@ groups:
           with Sketch(plane='XY') as sketch:
               Rectangle2D(100, 60)
         example: anchored-holes
+      - title: "Ellipse2D(width, depth)"
+        description: "True native ellipse with major width along sketch X and minor depth along sketch Y."
+        snippet: |
+          with Sketch(plane='XY') as sketch:
+              Ellipse2D(50, 30)
+        example: hollow-primitives
       - title: "Circle2D(d=...)"
         description: "A round 2D profile authored inside a Sketch."
         snippet: |
