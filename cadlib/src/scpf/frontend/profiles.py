@@ -31,6 +31,15 @@ class RectangleProfileShape(ProfileShape):
         super().__init__()
 
 
+class EllipseProfileShape(ProfileShape):
+    """Dimension-defined ellipse with its major axis along sketch X."""
+
+    def __init__(self, width, depth):
+        object.__setattr__(self, "width", width)
+        object.__setattr__(self, "depth", depth)
+        super().__init__()
+
+
 class RoundedRectangleProfileShape(ProfileShape):
     def __init__(self, width, depth, radius):
         object.__setattr__(self, "width", width)
@@ -134,6 +143,32 @@ def Rectangle2D(width, depth):
     """
     from .sketch import register_profile
     return register_profile(RectangleProfileShape(width, depth))
+
+def Ellipse2D(width, depth):
+    """Create an axis-aligned elliptical 2D profile.
+
+    Parameters:
+        width: Full major-axis size along sketch X, in mm.
+        depth: Full minor-axis size along sketch Y, in mm.
+
+    Use when:
+        Author a true ellipse whose editable half-axes should remain native
+        SolidCraft sketch dimensions.
+
+    Limits:
+        width and depth must be positive and width must be at least depth.
+        Rotate the owning Sketch when a Y-major ellipse is required.
+
+    Example:
+        Ellipse2D(50, 30)
+    """
+    _profile_dimension(width, "Ellipse2D width")
+    _profile_dimension(depth, "Ellipse2D depth")
+    if _pv(width) < _pv(depth):
+        raise ValueError("Ellipse2D width must be at least depth")
+    from .sketch import register_profile
+    return register_profile(EllipseProfileShape(width, depth))
+
 
 def RoundedRectangle2D(width, depth, radius):
     """Create a native rounded-rectangle 2D profile.
@@ -392,6 +427,16 @@ def Polygon2D(points, *, plane="XY", ids=None, world=False):
     return register_profile(PolygonProfileShape(coordinates, plane, ids))
 
 
+def _profile_dimension(value, label):
+    """Validate one positive authored profile dimension without baking it."""
+    if isinstance(value, bool):
+        raise TypeError(f"{label} must be a CAD dimension")
+    current = _pv(value)
+    if not isfinite(current) or current <= 0:
+        raise ValueError(f"{label} must be a positive finite CAD dimension")
+    return value
+
+
 def _slot_point(name, value, *, allow_symbolic=False):
     if not isinstance(value, (tuple, list)) or len(value) != 2:
         raise ValueError(f"{name} must be an (x, y) point")
@@ -435,6 +480,7 @@ __all__ = [
     "ProfileShape",
     "TextProfileShape",
     "RectangleProfileShape",
+    "EllipseProfileShape",
     "RoundedRectangleProfileShape",
     "SlotCenterToCenterProfileShape",
     "SlotOverallProfileShape",
@@ -445,6 +491,7 @@ __all__ = [
     "PolygonProfileShape",
     "Text2D",
     "Rectangle2D",
+    "Ellipse2D",
     "RoundedRectangle2D",
     "SlotCenterToCenter2D",
     "SlotOverall2D",
