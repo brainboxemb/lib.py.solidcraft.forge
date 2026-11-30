@@ -252,20 +252,21 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 ### Normal `dev`
 
-1. #67 remains the SOLID CREATE coverage parent. Its active inventory is
-   reconciled against the typed frontend/IR/backend rather than the migrated
-   historical table. #949 completed the already-public Cone/frustum gap, #953
-   completed typed native Torus, #957 completed typed Boss, #963 completed the
-   explicit typed Lip path and #1000 completed explicit rectangular Rest
-   through `RestFeatureIR -> plastic.rest` with direct backend, exact current
-   SolidCraft native/geometry and approved visual evidence. #999 separately owns
-   the still-unqualified `Lip.attach()` rim placement contract; `Rest.attach()`
-   also remains unqualified. #1004 is the current bounded child: qualify the
-   already-public typed SnapFit feature through
-   `SnapFitFeatureIR -> plastic.snap_fit` on one minimal top-face support with
-   the native reference dimensions and fixed hook vector. Do not broaden that
-   slice to base-height/new-body options, and do not start Sweep/Loft/Pipe until
-   their reusable profile/path design is selected.
+1. #67 remains the SOLID CREATE coverage parent. #1008 reconciled its
+   active inventory against the current typed frontend/IR/backend and pinned
+   SolidCraft 0.50.0 registry after the existing plastic qualification wave.
+   #949 completed Cone/frustum, #953 typed native Torus, #957 typed Boss, #963
+   explicit Lip, #1000 explicit rectangular Rest and #1004 explicit SnapFit;
+   those public paths now have current native/geometry/visual evidence. #999
+   separately owns the still-unqualified `Lip.attach()` rim placement
+   contract; other attach variants remain truthful lower-level gaps. #1009 is
+   the current bounded child and is reporting-only: add the missing dedicated
+   `Sketch.revolve()` API/reference/coverage entry and correct the stale
+   Boss.at/directional coverage row to match existing evidence. After that,
+   dimensional `solid.coil` is the smallest self-contained future new-API
+   design candidate, but it requires a change/design document and explicit
+   approval before implementation. Sweep/Loft/Pipe remain deferred until their
+   reusable profile/path/section design is selected.
 2. #66 remains open but is upstream-blocked. Released build123d 0.12.0 has only
    `make_brake_formed`, which has no developed-flat-pattern contract, and
    released 0.13.0 is otherwise identical apart from its OCP upgrade. Wait for
