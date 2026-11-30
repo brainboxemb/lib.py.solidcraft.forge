@@ -1,0 +1,79 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "2",
+        "name": "lip_width",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "3",
+        "name": "lip_height",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "NativeLip",
+        "corner": [
+          -25.0,
+          -20.0,
+          0
+        ],
+        "height": 20,
+        "length": 50,
+        "width": 40
+      }
+    },
+    {
+      "bind": {
+        "$topology_face_name_1": {
+          "field": "faces",
+          "max": "area",
+          "select": "name",
+          "where": {
+            "plane_normal": [
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      },
+      "command": "model.faces",
+      "params": {
+        "body": "NativeLip"
+      }
+    },
+    {
+      "command": "solid.shell",
+      "params": {
+        "body": "NativeLip",
+        "faces": [
+          "$topology_face_name_1"
+        ],
+        "thickness": 3
+      }
+    },
+    {
+      "command": "plastic.lip",
+      "params": {
+        "body": "NativeLip",
+        "face": [
+          0.0,
+          -18.5,
+          20.0
+        ],
+        "height": "lip_height",
+        "width": "lip_width"
+      }
+    }
+  ],
+  "format": "scpf-replay",
+  "version": 2
+}

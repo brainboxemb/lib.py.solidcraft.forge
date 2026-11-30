@@ -1,0 +1,107 @@
+{
+  "bodies": [
+    {
+      "area_mm2": 11236.0,
+      "bbox": {
+        "max": [
+          25.0,
+          20.0,
+          23.0
+        ],
+        "min": [
+          -25.0,
+          -20.0,
+          0.0
+        ]
+      },
+      "center_of_mass": [
+        1.1119897694297947e-16,
+        -2.6164973927669753e-15,
+        8.274691358024691
+      ],
+      "closed": true,
+      "density_g_cm3": 1.29,
+      "edges": 36,
+      "face_types": {
+        "plane": 16
+      },
+      "faces": 16,
+      "kernel": {
+        "edges": 44,
+        "faces": 20,
+        "shells": 1,
+        "vertices": 28
+      },
+      "mass_g": 20.062079999999995,
+      "material": "Default",
+      "measured_by": "smlib",
+      "name": "NativeLip",
+      "notes": [],
+      "vertices": 24,
+      "volume_mm3": 15551.999999999996
+    }
+  ],
+  "body_count": 1,
+  "params": [
+    {
+      "comment": "",
+      "error": null,
+      "expression": "2",
+      "model": false,
+      "name": "lip_width",
+      "unit": "mm",
+      "value": 2.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "3",
+      "model": false,
+      "name": "lip_height",
+      "unit": "mm",
+      "value": 3.0
+    }
+  ],
+  "sketches": [],
+  "timeline": [
+    {
+      "error": null,
+      "id": 1,
+      "ms": 8.737206,
+      "name": "Box1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "BoxFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 2,
+      "ms": 63.803543000000005,
+      "name": "Shell1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "ShellFeature",
+      "warning": null
+    },
+    {
+      "error": null,
+      "id": 3,
+      "ms": 2.859393,
+      "name": "Lip1",
+      "rolled_back": false,
+      "suppressed": false,
+      "type": "LipFeature",
+      "warning": null
+    }
+  ],
+  "total": {
+    "area_mm2": 11236.0,
+    "edges": 36,
+    "faces": 16,
+    "mass_g": 20.062079999999995,
+    "open_bodies_skipped": 0,
+    "vertices": 24,
+    "volume_mm3": 15551.999999999996
+  }
+}

@@ -1,0 +1,159 @@
+[
+  {
+    "display_value": 2.0,
+    "name": "lip_width",
+    "unit": "mm",
+    "value": 2.0
+  },
+  {
+    "display_value": 3.0,
+    "name": "lip_height",
+    "unit": "mm",
+    "value": 3.0
+  },
+  {
+    "bodies": [
+      "NativeLip"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "NativeLip"
+    ],
+    "feature": 1,
+    "ms": 8.737206,
+    "name": "Box1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "body": "NativeLip",
+    "faces": [
+      {
+        "area": 2000.0,
+        "centroid": [
+          0.0,
+          0.0,
+          20.0
+        ],
+        "exact": true,
+        "index": 0,
+        "name": "F1:+z",
+        "plane_normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "point": [
+          -12.015621187164243,
+          -7.0156211871642435,
+          20.0
+        ]
+      },
+      {
+        "area": 1000.0,
+        "centroid": [
+          0.0,
+          20.0,
+          10.0
+        ],
+        "exact": true,
+        "index": 1,
+        "name": "F1:+y",
+        "plane_normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "point": [
+          16.92582403567252,
+          20.0,
+          8.07417596432748
+        ]
+      },
+      {
+        "area": 800.0,
+        "centroid": [
+          -25.0,
+          0.0,
+          10.000000000000002
+        ],
+        "exact": true,
+        "index": 2,
+        "name": "F1:-x",
+        "plane_normal": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "point": [
+          -25.0,
+          12.360679774997896,
+          7.639320225002103
+        ]
+      },
+      {
+        "area": 1000.0,
+        "centroid": [
+          0.0,
+          -20.0,
+          10.0
+        ],
+        "exact": true,
+        "index": 3,
+        "name": "F1:-y",
+        "plane_normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "point": [
+          -16.92582403567252,
+          -20.0,
+          8.07417596432748
+        ]
+      },
+      {
+        "area": 800.0,
+        "centroid": [
+          25.0,
+          0.0,
+          10.000000000000002
+        ],
+        "exact": true,
+        "index": 4,
+        "name": "F1:+x",
+        "plane_normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "point": [
+          25.0,
+          -12.360679774997896,
+          7.639320225002103
+        ]
+      },
+      {
+        "area": 2000.0,
+        "centroid": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exact": true,
+        "index": 5,
+        "name": "F1:-z",
+        "plane_normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "point": [
+          -12.015621187164243,
+          -7.0156211871642435,
+          0.0
+        ]
+      }
+    ]
+  }
+]
