@@ -1,10 +1,7 @@
 schema: 1
-branch: issue/957-native-boss-qualification
-modules: [pages]
+branch: fix/966-torus-agent-knowledge
+modules: []
 library: true
-library_tests:
-  - ir/test_features.py
-  - backends/solidcraft/test_features.py
-models: [native-boss]
+models: []
 api_probes: []
 tasks: [test]
