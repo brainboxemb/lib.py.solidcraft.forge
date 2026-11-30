@@ -1,5 +1,5 @@
 """Stable compiler facade over Forge semantic IR and native backends."""
-from ..core import Shape
+from ..frontend.shape import Shape
 from .errors import ModelError, require_positive, _require_positive
 from .dispatch import compile_model_with_dependencies, _compile_model_with_dependencies
 from .semantic import (
