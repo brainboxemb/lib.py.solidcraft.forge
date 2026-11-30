@@ -35,7 +35,6 @@ from ...ir import (
     FaceBoundaryIR,
     FeatureRefIR,
     FilletIR,
-    LegacyShapeIR,
     ModelIR,
     PlacementIR,
     PlaneIR,
