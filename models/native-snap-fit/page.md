@@ -51,8 +51,13 @@ success alone.
 
 ## Visual evidence
 
-Owner-local visual evidence is added only after native history and geometry
-qualification are green.
+The owner-local SolidCraft visual adapter renders the same saved design with its
+deterministic ISO camera. The approved baseline comes from the adapter render
+after native and geometry qualification were already green; expected-shape
+projection independently checks the full [-20, -20, 0] to [20, 20, 19] envelope.
+
+Only the explicit `SnapFit.at(...)` top-face path is qualified here.
+`SnapFit.attach(...)` remains a separate unqualified placement variant.
 
 ## Backend scope
 
