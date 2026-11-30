@@ -177,6 +177,10 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
             [-20, -15, 10],
         )
         self.assertEqual(
+            joint["a"]["z"],
+            [0.0, -1.0, 0.0],
+        )
+        self.assertEqual(
             joint["a"]["x"],
             [0.0, 0.0, -1.0],
         )
