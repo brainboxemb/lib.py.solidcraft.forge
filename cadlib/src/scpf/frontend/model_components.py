@@ -29,7 +29,6 @@ from .modifiers import ChamferShape, FilletShape, ShellShape
 from .operations import BooleanShape
 from .presentation import AppearanceAssignmentShape, MaterialAssignmentShape
 from .profiles import PolygonProfileShape
-from .shape import _legacy_shape_kind
 from .sketch import StandaloneSketchExtrusionShape
 
 
@@ -546,52 +545,21 @@ def _unwrap_rectangular_shape(shape):
         if isinstance(shape, BooleanShape):
             shape = shape.target
             continue
-        if _legacy_shape_kind(
-            shape,
-            "material_assignment",
-            "appearance_assignment",
-            "fillet",
-            "chamfer",
-            "shell",
-            "union",
-            "difference",
-        ):
-            shape = shape.data[0]
-            continue
         return shape
 
 
 def _xz_polygon_rectangle_bounds(shape):
-    """Bounds for one rectangular XZ polygon extrusion.
-
-    Typed Sketch/Profile objects are authoritative. Raw Shape(kind, data)
-    remains a bounded compatibility fallback only.
-    """
+    """Bounds for one rectangular XZ polygon extrusion."""
     shape = _unwrap_rectangular_shape(shape)
-    if isinstance(shape, StandaloneSketchExtrusionShape):
-        plane = shape.plane
-        origin = shape.origin
-        plane_offset = shape.offset
-        profiles = shape.profiles
-        distance = shape.distance
-        direction = shape.direction
-        rotation = shape.rotation
-    elif _legacy_shape_kind(shape, "sketch_base_extrusion"):
-        (
-            _name,
-            plane,
-            origin,
-            plane_offset,
-            profiles,
-            distance,
-            direction,
-            _operations,
-            _profile_picks,
-            _exact_regions,
-            rotation,
-        ) = shape.data
-    else:
+    if not isinstance(shape, StandaloneSketchExtrusionShape):
         raise ValueError("not an XZ Sketch extrusion")
+    plane = shape.plane
+    origin = shape.origin
+    plane_offset = shape.offset
+    profiles = shape.profiles
+    distance = shape.distance
+    direction = shape.direction
+    rotation = shape.rotation
 
     if plane != "XZ" or origin is not None or rotation is not None:
         raise ValueError("not a supported XZ Sketch extrusion")
@@ -599,16 +567,11 @@ def _xz_polygon_rectangle_bounds(shape):
         raise ValueError("XZ attachment rectangle requires one profile")
 
     profile, profile_anchor, profile_offset = profiles[0]
-    if isinstance(profile, PolygonProfileShape):
-        if profile.plane != "XZ":
-            raise ValueError("not an XZ polygon")
-        points = profile.points
-    elif _legacy_shape_kind(profile, "polygon"):
-        if profile.data[1] != "XZ":
-            raise ValueError("not an XZ polygon")
-        points = profile.data[0]
-    else:
+    if not isinstance(profile, PolygonProfileShape):
         raise ValueError("not an XZ polygon")
+    if profile.plane != "XZ":
+        raise ValueError("not an XZ polygon")
+    points = profile.points
 
     if profile_anchor is not None:
         raise ValueError("XZ attachment polygon uses authored coordinates")
