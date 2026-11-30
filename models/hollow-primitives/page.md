@@ -45,9 +45,11 @@ straight stock constructors.
 
 ## SolidCraft result
 
-Two valid native bodies are expected: a Ø30 × 50 mm round tube with 3 mm wall
-and a 40 × 20 × 50 mm rectangular hollow section with 2 mm wall. Both retain an
-editable native Shell feature.
+Three valid native bodies are expected: a Ø30 × 50 mm round tube with 3 mm
+wall, a 40 × 20 × 50 mm rectangular hollow section with 2 mm wall and a
+50 × 30 × 50 mm true elliptical hollow section with 3 mm wall. All retain an
+editable native Shell feature; the oval also retains its native Ellipse Sketch
+and Extrude history.
 
 ## Geometry evidence
 
