@@ -1777,6 +1777,26 @@
         },
         {
           "kind": "callable",
+          "name": "Ellipse2D",
+          "summary": "Create an axis-aligned native elliptical 2D profile.",
+          "use_when": "Author a true ellipse in an explicit Sketch while keeping both half-axis dimensions editable in native SolidCraft history.",
+          "limits": "width is the full major-axis size along sketch X; depth is the full minor-axis size along sketch Y. Both must be positive and width must be at least depth. Rotate the owning Sketch when a Y-major ellipse is required.",
+          "parameters": [
+            {
+              "name": "width",
+              "description": "Full major-axis size along sketch X, in mm."
+            },
+            {
+              "name": "depth",
+              "description": "Full minor-axis size along sketch Y, in mm."
+            }
+          ],
+          "example": "Ellipse2D(50, 30)",
+          "signature": "Ellipse2D(width, depth)",
+          "reference": "reference/geometry-constructors/#Ellipse2D"
+        },
+        {
+          "kind": "callable",
           "name": "RoundedRectangle2D",
           "summary": "Create a native rounded-rectangle 2D profile.",
           "use_when": "A sketch needs a rectangle with true circular corner arcs rather than a polygonal approximation.",
