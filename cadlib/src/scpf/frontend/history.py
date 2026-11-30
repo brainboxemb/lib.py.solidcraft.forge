@@ -5,10 +5,10 @@ Outputs: immutable exported/named feature wrappers for semantic normalization.
 Lifecycle: Active frontend owner.
 """
 
-from .shape import TypedShape
+from .shape import Shape
 
 
-class ExportedFeatureShape(TypedShape):
+class ExportedFeatureShape(Shape):
     """Expose one authored feature through a reusable component definition."""
 
     def __init__(self, source, name):
@@ -22,7 +22,7 @@ class ExportedFeatureShape(TypedShape):
             )
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "name", name)
-        super().__init__("exported_feature", (source, name))
+        super().__init__()
 
 
 __all__ = ["ExportedFeatureShape"]
