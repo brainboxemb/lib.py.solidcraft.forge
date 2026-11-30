@@ -67,8 +67,21 @@ class TaperIRContractTests(unittest.TestCase):
 
         document = compile_model(taper + hole, "TaperWithHole")
         commands = [row["command"] for row in document["commands"]]
-        self.assertIn("sketch.circle.center", commands)
-        self.assertEqual(commands.count("solid.extrude"), 3)
+        native_holes = [
+            row["params"]
+            for row in document["commands"]
+            if row["command"] == "solid.hole"
+        ]
+        self.assertEqual(
+            native_holes,
+            [{
+                "position": [0, 0, 10],
+                "diameter": 5,
+                "targets": ["TaperWithHole"],
+            }],
+        )
+        self.assertEqual(commands.count("solid.extrude"), 2)
+        self.assertNotIn("sketch.circle.center", commands)
         self.assertNotIn("solid.loft", commands)
 
     def test_parameterized_taper_preserves_native_dependencies(self):
