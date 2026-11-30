@@ -70,14 +70,6 @@ class Shape:
     def __setattr__(self, name, value):
         raise FrozenInstanceError(f"cannot assign to field {name!r}")
 
-    def _alignment_center(self):
-        """Return a typed center when this Shape owns primitive semantics."""
-        return None
-
-    def _place_at_coordinates(self, x, y, z, anchor):
-        """Allow typed primitive subclasses to own absolute placement."""
-        return None
-
     def __getattr__(self, name):
         if name == "group":
             raise AttributeError(
@@ -742,6 +734,14 @@ class Shape:
             child=child,
             offset=offset,
         )
+
+    def _alignment_center(self):
+        """Return a typed center when this Shape owns primitive semantics."""
+        return None
+
+    def _place_at_coordinates(self, x, y, z, anchor):
+        """Allow typed primitive subclasses to own absolute placement."""
+        return None
 
 def _shape_center(shape):
     """Compatibility facade for placement-owned center resolution."""
