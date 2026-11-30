@@ -1,4 +1,4 @@
-"""Command-contract parity for HUB75-like AnchorFrame qualification."""
+"""Command-contract parity for the retained HUB75-like A/B frames."""
 
 from pathlib import Path
 import unittest
@@ -48,7 +48,7 @@ class AnchorFramePlacementParityTests(unittest.TestCase):
             )
             self.assertFalse(group["grounded"])
 
-    def test_anchorframe_variant_authors_eight_fully_clocked_rigid_joints(self):
+    def test_anchorframe_variant_authors_eight_clocked_a_b_joints(self):
         anchorframe, placement = self.documents()
         joints = [
             row["params"]
@@ -63,25 +63,27 @@ class AnchorFramePlacementParityTests(unittest.TestCase):
             any(row["command"] == "joint.create" for row in placement["commands"])
         )
 
-        expected_x = {
+        expected_parent_x = {
             (0.0, 0.0, -1.0),
             (1.0, 0.0, 0.0),
             (-1.0, 0.0, 0.0),
             (0.0, 0.0, 1.0),
         }
         for joint in joints:
-            with self.subTest(name=joint["name"]):
+            name = joint["name"]
+            with self.subTest(name=name):
                 self.assertEqual(joint["type"], "rigid")
                 self.assertIn("corner", joint["a"])
-                self.assertIn("z", joint["a"])
+                self.assertNotIn("z", joint["a"])
                 self.assertIn("x", joint["a"])
-                self.assertIn(
-                    tuple(joint["a"]["z"]),
-                    {(0.0, -1.0, 0.0), (0.0, 1.0, 0.0)},
-                )
-                self.assertIn(tuple(joint["a"]["x"]), expected_x)
-                self.assertEqual(joint["b"]["z"], [0.0, 0.0, 1.0])
-                self.assertEqual(joint["b"]["x"], [1.0, 0.0, 0.0])
+                self.assertIn(tuple(joint["a"]["x"]), expected_parent_x)
+
+                if "front" in name:
+                    self.assertEqual(joint["b"]["z"], [0.0, 1.0, 0.0])
+                    self.assertEqual(joint["b"]["x"], [0.0, 0.0, -1.0])
+                else:
+                    self.assertEqual(joint["b"]["z"], [0.0, -1.0, 0.0])
+                    self.assertEqual(joint["b"]["x"], [1.0, 0.0, 0.0])
 
 
 if __name__ == "__main__":
