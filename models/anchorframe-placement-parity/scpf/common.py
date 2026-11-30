@@ -1,8 +1,9 @@
 """Shared geometry and intended corner poses for AnchorFrame parity."""
 
-from scpf import Anchor, Box, Placement, half
+from scpf import Anchor, Box, Placement, component, half
 
 
+@component
 class SideBoard:
     """One reusable 12 mm board with parametric depth and height."""
 
@@ -19,6 +20,7 @@ class SideBoard:
         )
 
 
+@component
 class Bracket:
     """Non-symmetric marker body so joint clocking changes its envelope."""
 
