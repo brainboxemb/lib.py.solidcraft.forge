@@ -8,6 +8,64 @@ by `scpf.version.TESTED_SOLIDCRAFT_VERSION`.
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-11-30
+
+### Added
+
+- Add typed native `Torus(major_radius, minor_radius, ...)` authoring with
+  semantic IR and direct SolidCraft `solid.torus` lowering.
+- Add straight hollow-section convenience primitives `Tube`, `RectTube` and
+  `OvalTube`; round/rectangular stock reuse typed primitive plus Shell history,
+  while OvalTube uses a true native `Ellipse2D` Sketch profile before Extrude
+  and Shell.
+- Add public `Ellipse2D(width, depth)` for a true axis-aligned native ellipse
+  profile inside a Sketch.
+
+### Changed
+
+- Retire the remaining normal-product `LegacyShapeIR` / legacy compiler escape
+  path so supported authoring follows the canonical
+  `public scpf API -> typed frontend objects -> semantic IR -> backend` flow.
+- Make the package root import public objects directly from their canonical
+  frontend owners instead of routing normal imports through compatibility
+  facades; legacy explicit compatibility modules remain outside the normal
+  architecture route.
+- Move frontend construction invariants into typed domain objects and remove
+  pass-through factories for patterns, modifiers, presentation, history,
+  transforms, translation and sheet-metal history while retaining genuine
+  cross-domain placement/configuration services.
+- Keep the common `Shape` base free of primitive-only placement hooks and
+  model-hierarchy diagnostics, and remove dead SolidCraft joint-origin lowering
+  helpers from the frontend component owner.
+- Restore dedicated human/agent API-reference and truthful verification coverage
+  for `Sketch.revolve()`, and report only the explicitly qualified +Z
+  directional Boss variant as Visual coverage.
+
+### Qualification
+
+- Qualify typed Torus with native `TorusFeature` history, measured geometry
+  and approved SolidCraft visual regression.
+- Qualify the existing typed Boss, Lip, rectangular Rest and SnapFit paths as
+  native SolidCraft plastic features with owner-local history, geometry and
+  approved visual evidence; explicit `Lip.attach()` rim semantics remain a
+  separate follow-up.
+- Qualify hollow primitives and retained AnchorFrame/Placement parity, including
+  saved-design parent-size mutation for the eight-corner AnchorFrame case.
+- Expand the physical verification catalog to 67 owners and the approved visual
+  policy inventory to 61 policies, including the five focused ISO-only native
+  Torus/plastic qualification owners.
+- Requalify permanent `dev`, full `dev -> main` promotion, stable `main`
+  build/publication and Pages against SolidCraft 0.50.0 / runtime v0.3.8.
+
+### Known follow-ups
+
+- Derived dimensionless pattern-count Expressions (#694), standalone
+  Sketch-extrusion feature-pattern source qualification (#698) and
+  `Lip.attach()` rim-placement semantics (#999) remain open and are not
+  claimed by this release.
+- Coil is included only as a reviewed design proposal; no public Coil
+  implementation is part of v0.30.0.
+
 ## [0.29.0] - 2026-11-29
 
 ### Added

@@ -11,8 +11,7 @@ maintain competing branch-local plans.
 
 ## Accepted baseline
 
-The Forge migration is complete and the current public product baseline is
-released as **v0.28.0**.
+The current released public product baseline is **v0.29.0**.
 
 The accepted baseline now includes:
 - 59 physical model owners, with SCPF primary per owner and historically real
@@ -208,13 +207,19 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-Forge v0.28.0 is the released stable baseline.
+Forge v0.29.0 is the released stable baseline.
 
-The compiler-boundary rewrite and its post-rewrite architecture/test cleanup are
-complete. The normal product path is now the accepted architecture:
+The normal product path now uses one frontend object model and one semantic
+pipeline. #776 is complete, `LegacyShapeIR` is retired from active semantic
+IR, raw tagged `Shape(kind, data)` compatibility is removed from active
+authoring/normalization, the isolated legacy Shape compiler/CSG/sketch lowering
+stack is retired, and `Shape` is one immutable fluent authoring base with
+semantic state owned by concrete typed subclasses.
+
+The current architecture is:
 
 ```text
-Python OO authoring
+typed Python Shape subclasses
     -> typed semantic IR
     -> persisted semantic IR
     -> backend document with logical handles
@@ -222,34 +227,101 @@ Python OO authoring
     -> real CAD runtime verification
 ```
 
-The test structure follows those same boundaries: frontend authoring, semantic
-IR, serialization, backend lowering, replay/binding and integration/runtime
-qualification have explicit ownership. Do not start another general
-architecture or test-infrastructure refactor without a newly demonstrated
-cross-boundary defect.
+Frontend authoring, semantic IR, serialization, backend lowering,
+replay/binding and integration/runtime qualification retain explicit ownership.
+Normal SolidCraft and Mitcad backend code do not reinterpret a parallel tagged
+Shape representation or re-enter a legacy Shape compiler.
 
-Sheet-metal continuation now requires semantic `SheetBodyIR` for fold,
-flange, hem, path-flange and perforate. Normal rotated assembly attachments
-through local `AnchorFrame` are qualified through native SolidCraft joint
-origins without a Forge matrix engine. Pages static API validation follows the
-current nested `scpf` source ownership.
+Sheet-metal continuation uses semantic `SheetBodyIR` for fold, flange, hem,
+path-flange and perforate. Drawing/exploded presentation is represented in
+semantic `AssemblyIR`. Generic hollow stock now covers round, rectangular and
+true elliptical sections without separate Tube/Oval IR families: typed
+authoring composes existing primitive/Sketch, Extrude and Shell semantics.
+Generated joints keep SolidCraft's native/default browser visibility rather
+than receiving an unconditional hide side effect. Retained HUB75 A/B child
+`AnchorFrame` orientation is now saved-design qualified across all eight
+standard corners against an explicit Placement parity baseline. The historical
+two-SideBoard divergence was separately reproduced as a floating mechanical
+parent-chain/grounding effect; browser groups remain hierarchy-only and
+ungrounded rather than becoming solver constraints. Active Python owners have
+also been audited against the shared public/high-level-first source-order rule.
 
 ## Next
 
-1. #59 — re-audit the migrated generic anchors/parametric-constraints backlog
-   against the current v0.28.0 API and native SolidCraft behavior. Current Forge
-   already has substantial anchor, frame, symbolic-placement and face-relative
-   capability, so first identify a concrete remaining generic contract and
-   native saved-design qualification before choosing any new public API.
-2. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
+Normal `dev` and experimental `exp` work proceed independently.
+
+### Normal `dev`
+
+1. #67 remains the SOLID CREATE coverage parent. #1008 reconciled its
+   active inventory against the current typed frontend/IR/backend and pinned
+   SolidCraft 0.50.0 registry after the existing plastic qualification wave.
+   #949 completed Cone/frustum, #953 typed native Torus, #957 typed Boss, #963
+   explicit Lip, #1000 explicit rectangular Rest and #1004 explicit SnapFit;
+   those public paths now have current native/geometry/visual evidence. #1009
+   completed the missing `Sketch.revolve()` human/agent reference and coverage
+   reporting plus the stale explicit +Z Boss coverage correction. #999
+   separately owns the still-unqualified `Lip.attach()` rim placement
+   contract; other attach variants remain truthful lower-level gaps. #1013 is
+   the current bounded child and is design/change documentation only for a
+   dimensional `solid.coil` API. No Coil API/IR/backend implementation may
+   begin until that proposal is explicitly approved. Sweep/Loft/Pipe remain
+   deferred until their reusable profile/path/section design is selected.
+2. #66 remains open but is upstream-blocked. Released build123d 0.12.0 has only
+   `make_brake_formed`, which has no developed-flat-pattern contract, and
+   released 0.13.0 is otherwise identical apart from its OCP upgrade. Wait for
+   a released build123d version containing the current `BuildSheet` /
+   `bend` / `unfold` contract; do not pin an unreleased upstream snapshot or
+   silently change the shared reference runtime.
+3. #61 remains a bounded generic Sketch/constraint backlog. Do not add another
+   speculative constraint/workplane slice without a concrete consumer and
+   native saved-design evidence.
+4. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
    invent a Forge-local plan/log contract before the shared template contract is
    accepted.
 
+### Experimental `exp`
+
+1. Continue bounded Mitcad backend parity against the already-complete semantic
+   IR; do not start another general compiler/frontend architecture rewrite.
+2. #771, #775, #782, #787, #791, #800, #804, #815, #821, #827,
+   #832, #846, #874, #880 and #888 are complete: centered/fixed-offset
+   `RectangleProfileIR` finite extrusion, bounded TOP-attached join/cut
+   semantics, the `PlacementIR(BoxIR)` target generalization, fixed attached
+   Polygon/Rectangle THROUGH_ALL cuts, fixed and parameter-driven
+   Circle/Rectangle centers, equal-distance Z-parallel Box Chamfer, and ordered
+   late topology rebinding after both Chamfer and Fillet before an attached
+   Circle THROUGH_ALL cut are qualified. Negative finite TOP cut preserves
+   authored direction with positive stored distance and native inward
+   `flip: true`; positive finite distance still follows the TOP sketch normal
+   outward. #898 also qualifies the exact pre-pattern
+   `anchored-holes` source history, where a parameter-driven standalone
+   `RectangleProfileIR` Extrude is the support target of a TOP-attached
+   parameter-driven Circle negative THROUGH_ALL cut. Mitcad end-to-end owner
+   evidence is 24 / 71 (33.8%). #894 is now the current backend slice: qualify
+   the existing `anchored-holes` consumer through Mitcad's native
+   one-direction principal-axis `RectangularPatternIR` feature pattern over
+   that replay-bound source cut. Preserve semantic `FeatureRefIR` identity
+   through a logical command-array handle to the backend-assigned source feature
+   uid; do not predict native IDs or emulate copies. Support one source, right
+   alignment, non-reversed X/Y/Z direction and no second direction. Keep
+   circular/2D/multi-source/reversed pattern forms, broader profiles/support
+   faces and configuration fail-closed until separately selected.
+3. For short-lived experimental product branches, use targeted host-side
+   `build.yml.library_tests` plus only the physical owners needed for real
+   runtime qualification. Product PRs do not edit `docs/ir-coverage.md`;
+   candidate state belongs in the issue/PR. After merge, reconcile only
+   integrated qualified coverage through docs-only CI so status text never
+   forces duplicate CAD-runtime work. Permanent `exp` remains the full
+   integration gate.
+4. Do not select `exp -> dev` integration until a separately scoped
+   stabilization checkpoint is justified.
+
 ## Later
 
-1. Continue the remaining migrated generic Forge CAD/API backlog (#60-#67,
-   #70-#72) through one bounded issue/qualification at a time. #61 must not grow
-   another speculative constraint slice without concrete consumer or native
-   saved-design evidence.
+1. Continue the remaining generic Forge CAD/API/governance backlog
+   (#67, #70-#72) through one bounded issue/qualification at a time after #953.
+   #66 resumes only after a suitable released build123d Sheet Metal/unfold
+   version exists. #61 advances only with a concrete consumer/native
+   saved-design contract.
 2. Retire duplicated historical orchestration only after all real public or
    compatibility consumers have equivalent coverage.
