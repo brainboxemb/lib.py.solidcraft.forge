@@ -1,14 +1,12 @@
-"""Own the common Shape authoring facade and feature-scope mechanics.
+"""Own the common Shape authoring base and feature-scope mechanics.
 
-Inputs: typed frontend history objects.
-Outputs: fluent Shape/TypedShape behavior and feature-tree authoring helpers.
-Lifecycle: Active frontend base owner; tagged kind/data remains only for isolated legacy compiler retirement.
+Inputs: typed frontend authoring objects.
+Outputs: shared fluent Shape behavior and feature-tree authoring helpers.
+Lifecycle: Active frontend base owner; semantic state lives on concrete subclasses.
 """
 
 from contextvars import ContextVar
-from copy import copy
-from dataclasses import FrozenInstanceError, dataclass, field
-from typing import Any
+from dataclasses import FrozenInstanceError
 
 from .selectors import Anchor, Axis, Edges, Faces
 
@@ -38,42 +36,30 @@ def feature(name, *, suppressed=False):
     """
     return _FeatureScope(name, suppressed)
 
-@dataclass(frozen=True)
 class Shape:
-    """Store Forge authoring geometry and feature intent before IR normalization.
+    """Common immutable base for Forge authoring objects.
 
-    Parameters:
-        kind: Transitional tagged snapshot retained only for isolated legacy compiler retirement.
-        data: Transitional payload paired with kind; active authoring and semantic normalization do not decode it.
+    Shape supplies fluent composition, placement, feature, configuration and
+    presentation behavior shared by concrete typed frontend objects. Semantic
+    state is owned by those subclasses through named attributes.
 
-    Use when:
-        Shape values are normally returned by constructors such as Box(),
-        Cylinder(), Hole() and Sketch.extrude(), then transformed or combined
-        with the supported Shape methods/operators.
-
-    Limits:
-        Shape is Forge's frontend authoring representation, not a native CAD
-        BRep. The runner normalizes final Shape intent into semantic ModelIR
-        before backend lowering; the selected native CAD engine owns final BRep
-        and feature history. Direct Shape(kind, data) construction is not
-        supported by the semantic pipeline; use typed Forge constructors.
-
-    Example:
-        body = Box(80, 50, 12)
+    Shape itself is not a generic tagged-node constructor. Use public typed
+    constructors such as Box(), Cylinder(), Hole() and Sketch.extrude().
     """
 
-    kind: str
-    data: Any
-    _configuration: object | None = field(
-        default=None,
-        repr=False,
-        compare=False,
-    )
+    _configuration = None
 
-    def __post_init__(self):
+    def __init__(self):
+        if type(self) is Shape:
+            raise TypeError(
+                "Shape is an authoring base; use a typed Forge constructor"
+            )
         scope = _ACTIVE_FEATURE_SCOPE.get()
         if scope is not None:
             scope._register(self)
+
+    def __setattr__(self, name, value):
+        raise FrozenInstanceError(f"cannot assign to field {name!r}")
 
     def _alignment_center(self):
         """Return a typed center when this Shape owns primitive semantics."""
@@ -748,18 +734,6 @@ class Shape:
             offset=offset,
         )
 
-class TypedShape(Shape):
-    """Immutable frontend object with named semantic state.
-
-    Typed frontend subclasses expose their authored meaning through named
-    attributes. kind/data remain a compatibility snapshot only while
-    historical compiler paths still consume tagged Shape payloads.
-    """
-
-    def __setattr__(self, name, value):
-        raise FrozenInstanceError(f"cannot assign to field {name!r}")
-
-
 def _shape_center(shape):
     """Compatibility facade for placement-owned center resolution."""
     from .placement import _shape_center as resolve
@@ -787,11 +761,9 @@ def _shape_contains(root, needle):
     """
     if root is needle:
         return True
-    if isinstance(root, TypedShape):
+    if isinstance(root, Shape):
         for name, value in vars(root).items():
             if name in {
-                "kind",
-                "data",
                 "_configuration",
                 "_feature_name",
                 "_feature_suppressed",
@@ -932,18 +904,8 @@ class _FeatureScope(_FeatureHandle):
                 "feature scope must author exactly one CAD history feature"
             )
 
-        # Preserve the typed authored operation as the named feature source.
-        # The outer terminal keeps the historical tagged snapshot for bounded
-        # compatibility consumers; semantic normalization uses typed state.
-        source = copy(terminal)
         object.__setattr__(terminal, "_feature_name", self.name)
         object.__setattr__(terminal, "_feature_suppressed", self.suppressed)
-        object.__setattr__(terminal, "kind", "named_feature")
-        object.__setattr__(
-            terminal,
-            "data",
-            (source, self.name, self.suppressed),
-        )
         self._shape = terminal
         return False
 
