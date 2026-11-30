@@ -19,10 +19,7 @@ from .frontend.selectors import (
     _FaceBoundarySelection, _BoundOffset, _AxisRef, _pattern_direction, AxisLine,
     X, Y, Z, CENTER, TOP, BOTTOM, LEFT, RIGHT, FRONT, BACK, UP, DOWN,
 )
-from .frontend.shape import (
-    _shape_contains, _feature_history_step_count,
-    _FeatureHandle, _FeatureScope, feature, Shape, _shape,
-)
+from .frontend.shape import feature, Shape
 from .frontend.profiles import (
     Text2D, Rectangle2D, Ellipse2D, RoundedRectangle2D,
     _slot_point, _slot_points_equal, _slot_width,
