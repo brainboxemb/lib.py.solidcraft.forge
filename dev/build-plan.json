@@ -31,6 +31,7 @@
     "multi-profile-extrude",
     "native-boss",
     "native-lip",
+    "native-rest",
     "native-revolve",
     "native-torus",
     "parameter-scope",
@@ -468,6 +469,16 @@
     },
     {
       "id": "native-lip",
+      "implementations": [
+        "scpf"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
+      "id": "native-rest",
       "implementations": [
         "scpf"
       ],
@@ -940,6 +951,7 @@
     "multi-profile-extrude",
     "native-boss",
     "native-lip",
+    "native-rest",
     "native-revolve",
     "native-torus",
     "parameter-scope",
@@ -975,5 +987,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "fed0d4f40aaa08659b2eb4a5dbb340661a8c98c3"
+  "source_sha": "413d2b50816a6487de58ab632b28e7c4dce914a1"
 }

@@ -1,0 +1,134 @@
+{
+  "checks": [
+    {
+      "artifacts": [
+        {
+          "kind": "file",
+          "path": "baseline/measurements.json",
+          "sha256": "f560599d0ce81abf3a1f42e18b23ee507623ef735a597c813553aceb0c5e0b2f",
+          "size": 1961
+        }
+      ],
+      "error": null,
+      "evidence": {
+        "body_count": {
+          "actual": 1,
+          "expected": 1,
+          "label": "SolidCraft body count",
+          "pass": true
+        },
+        "body_envelopes": {
+          "actual_count": 1,
+          "expected_count": 1,
+          "kind": "body_envelopes",
+          "matched_pairs": [
+            {
+              "actual": {
+                "label": "NativeRest",
+                "max": [
+                  30.0,
+                  30.0,
+                  7.0
+                ],
+                "min": [
+                  -30.0,
+                  -30.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  30.0,
+                  30.0,
+                  7.0
+                ],
+                "min": [
+                  -30.0,
+                  -30.0,
+                  0.0
+                ]
+              },
+              "max_delta": 0.0
+            }
+          ],
+          "pass": true,
+          "tolerance": 0.01,
+          "unmatched_actual": [],
+          "unmatched_expected": []
+        },
+        "named_bodies": [
+          {
+            "closed": {
+              "actual": true,
+              "expected": true,
+              "label": "sole body closed",
+              "pass": true
+            },
+            "selector": "sole",
+            "volume": {
+              "actual": 11600.0,
+              "delta": 0.0,
+              "expected": 11600.0,
+              "kind": "scalar",
+              "label": "sole body volume",
+              "pass": true,
+              "tolerance": 0.01
+            }
+          }
+        ],
+        "parameters": {
+          "actual": {
+            "rest_height": 4.0,
+            "rest_length": 20.0,
+            "rest_width": 10.0
+          },
+          "expected": {
+            "rest_height": 4.0,
+            "rest_length": 20.0,
+            "rest_width": 10.0
+          },
+          "label": "SolidCraft parameters",
+          "pass": true
+        },
+        "timeline": {
+          "actual": [
+            {
+              "error": null,
+              "type": "BoxFeature",
+              "warning": null
+            },
+            {
+              "error": null,
+              "type": "RestFeature",
+              "warning": null
+            }
+          ],
+          "expected": [
+            {
+              "error": null,
+              "type": "BoxFeature",
+              "warning": null
+            },
+            {
+              "error": null,
+              "type": "RestFeature",
+              "warning": null
+            }
+          ],
+          "label": "SolidCraft timeline",
+          "pass": true
+        }
+      },
+      "id": "baseline",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/native-rest/scpf/model.sc",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "native-rest"
+}
