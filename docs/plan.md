@@ -234,10 +234,12 @@ Shape representation or re-enter a legacy Shape compiler.
 
 Sheet-metal continuation uses semantic `SheetBodyIR` for fold, flange, hem,
 path-flange and perforate. Drawing/exploded presentation is represented in
-semantic `AssemblyIR`. Normal rotated assembly attachments through local
-`AnchorFrame` are qualified through native SolidCraft joint origins without a
-Forge matrix engine. Active Python owners have also been audited against the
-shared public/high-level-first source-order rule.
+semantic `AssemblyIR`. Generic hollow stock now covers round, rectangular and
+true elliptical sections without separate Tube/Oval IR families: typed
+authoring composes existing primitive/Sketch, Extrude and Shell semantics.
+Generated joints keep SolidCraft's native/default browser visibility rather
+than receiving an unconditional hide side effect. Active Python owners have
+also been audited against the shared public/high-level-first source-order rule.
 
 ## Next
 
@@ -245,14 +247,17 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 ### Normal `dev`
 
-1. #60 — re-evaluate and qualify generic hollow primitives against the current
-   typed frontend/semantic pipeline and SolidCraft 0.50.0 command surface.
-   Start with `Tube` and `RectTube`; do not add `OvalTube` until exact
-   constant-wall semantics are defined and qualified.
-2. #61 remains a bounded generic Sketch/constraint backlog. Do not add another
+1. #64 — rebuild the historical HUB75-like standard-corner ->
+   `AnchorFrame` boundary as a current qualification against an explicit
+   Placement baseline. Keep current grouping semantics (groups are hierarchy,
+   not mechanical constraints) and require saved-design mutation parity.
+2. Reconcile #65 only from the resulting current evidence; do not revive the
+   historical group-grounding architecture if #64 proves the simpler current
+   foundation.
+3. #61 remains a bounded generic Sketch/constraint backlog. Do not add another
    speculative constraint/workplane slice without a concrete consumer and
    native saved-design evidence.
-3. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
+4. #610 remains blocked on `brainboxemb/template.cad.library#119`; do not
    invent a Forge-local plan/log contract before the shared template contract is
    accepted.
 
@@ -295,9 +300,9 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 ## Later
 
-1. Continue the remaining generic Forge CAD/API backlog (#63-#67, #70-#72)
-   through one bounded issue/qualification at a time after the selected #60
-   slice is complete. #61 advances only with a concrete consumer/native
-   saved-design contract.
+1. Continue the remaining generic Forge CAD/API backlog (#66-#67, #70-#72)
+   through one bounded issue/qualification at a time after #64/#65 are
+   reconciled. #61 advances only with a concrete consumer/native saved-design
+   contract.
 2. Retire duplicated historical orchestration only after all real public or
    compatibility consumers have equivalent coverage.
