@@ -93,7 +93,7 @@ Frontend ownership follows the public authoring boundary physically:
   selectors;
 - `scpf.frontend.shape` owns the common immutable `Shape` base, feature
   scopes and feature-tree helpers;
-- `scpf.frontend.primitives` owns Box, Sphere, Cylinder and Cone typed
+- `scpf.frontend.primitives` owns Box, Sphere, Torus, Cylinder and Cone typed
   primitive objects;
 - `scpf.frontend.placement` owns translation, absolute placement and anchored
   feature-placement objects;
