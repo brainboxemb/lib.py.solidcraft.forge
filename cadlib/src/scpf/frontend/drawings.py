@@ -8,7 +8,7 @@ Lifecycle: Active frontend owner.
 from dataclasses import dataclass
 from math import isfinite
 
-from ..core import _pv as pv
+from .scalars import _pv as pv
 
 @dataclass(frozen=True)
 class DrawingView:
