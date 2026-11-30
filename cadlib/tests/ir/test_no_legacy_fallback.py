@@ -10,10 +10,10 @@ from scpf.ir import normalize_shape
 
 
 class NoLegacyNormalizationFallbackTests(unittest.TestCase):
-    def test_unknown_shape_fails_closed(self):
+    def test_raw_tagged_shape_fails_at_semantic_boundary(self):
         with self.assertRaisesRegex(
-            ValueError,
-            "unsupported Forge semantic shape 'unqualified_test_shape'",
+            TypeError,
+            r"direct Shape\(kind, data\) construction is not supported",
         ):
             normalize_shape(Shape("unqualified_test_shape", ()))
 

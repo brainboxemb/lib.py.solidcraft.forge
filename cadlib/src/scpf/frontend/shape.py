@@ -1,8 +1,8 @@
 """Own the common Shape authoring facade and feature-scope mechanics.
 
-Inputs: typed frontend history objects and compatibility construction state.
+Inputs: typed frontend history objects.
 Outputs: fluent Shape/TypedShape behavior and feature-tree authoring helpers.
-Lifecycle: Active frontend base owner; kind/data is compatibility state, not new semantics.
+Lifecycle: Active frontend base owner; tagged kind/data remains only for isolated legacy compiler retirement.
 """
 
 from contextvars import ContextVar
@@ -13,18 +13,6 @@ from typing import Any
 from .selectors import Anchor, Axis, Edges, Faces
 
 _ACTIVE_FEATURE_SCOPE = ContextVar("scpf_active_feature_scope", default=None)
-_FEATURE_TRANSPARENT_KINDS = frozenset({
-    "translated", "placed3d", "anchored", "labeled",
-    "material_assignment", "appearance_assignment", "exported_feature",
-    "named_feature",
-})
-_FEATURE_HISTORY_CHAIN_KINDS = frozenset({
-    "union", "difference", "intersection", "fillet", "chamfer", "shell",
-    "rectangular_pattern", "circular_pattern", "sheet_fold",
-    "sheet_edge_flange", "sheet_hem", "sheet_path_flange", "sheet_perforate",
-    "solid_transform",
-})
-
 
 def feature(name, *, suppressed=False):
     """Author and name exactly one suppressible CAD history feature.
@@ -55,8 +43,8 @@ class Shape:
     """Store Forge authoring geometry and feature intent before IR normalization.
 
     Parameters:
-        kind: Forge node type. Public constructors set this; normal model code should not invent kind values.
-        data: Data stored for that node type. Public constructors and methods build this payload.
+        kind: Transitional tagged snapshot retained only for isolated legacy compiler retirement.
+        data: Transitional payload paired with kind; active authoring and semantic normalization do not decode it.
 
     Use when:
         Shape values are normally returned by constructors such as Box(),
@@ -67,8 +55,8 @@ class Shape:
         Shape is Forge's frontend authoring representation, not a native CAD
         BRep. The runner normalizes final Shape intent into semantic ModelIR
         before backend lowering; the selected native CAD engine owns final BRep
-        and feature history. Users normally do not instantiate Shape(kind, data)
-        directly.
+        and feature history. Direct Shape(kind, data) construction is not
+        supported by the semantic pipeline; use typed Forge constructors.
 
     Example:
         body = Box(80, 50, 12)
@@ -795,8 +783,7 @@ def _circular_pattern_axis(axis, origin):
 def _shape_contains(root, needle):
     """Return whether the exact source Shape is already in a feature tree.
 
-    Typed authoring objects are traversed through named attributes. Raw
-    Shape(kind, data) remains the bounded compatibility fallback.
+    Typed authoring objects are traversed through named attributes only.
     """
     if root is needle:
         return True
@@ -813,8 +800,6 @@ def _shape_contains(root, needle):
             if _shape_contains(value, needle):
                 return True
         return False
-    if type(root) is Shape:
-        return _shape_contains(root.data, needle)
     if isinstance(root, dict):
         return any(_shape_contains(item, needle) for item in root.values())
     if isinstance(root, (tuple, list)):
@@ -876,15 +861,6 @@ def _feature_history_step_count(node, created_ids):
             (1 if id(node) in created_ids else 0)
             + _feature_history_step_count(parent, created_ids)
         )
-
-    if type(node) is Shape:
-        if node.kind in _FEATURE_TRANSPARENT_KINDS:
-            return _feature_history_step_count(node.data[0], created_ids)
-        if node.kind in _FEATURE_HISTORY_CHAIN_KINDS:
-            return (
-                (1 if id(node) in created_ids else 0)
-                + _feature_history_step_count(node.data[0], created_ids)
-            )
 
     return 1 if id(node) in created_ids else 0
 
@@ -970,16 +946,6 @@ class _FeatureScope(_FeatureHandle):
         )
         self._shape = terminal
         return False
-
-def _legacy_shape_kind(value, *kinds):
-    """Match only the bounded raw Shape compatibility representation.
-
-    Typed frontend subclasses own semantic identity through their class and
-    named attributes. Their kind/data fields are snapshots for legacy
-    consumers and must not drive new OO -> IR normalization.
-    """
-    return type(value) is Shape and value.kind in kinds
-
 
 def _shape(value):
     if not isinstance(value, Shape):

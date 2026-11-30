@@ -68,9 +68,10 @@ The public `Shape` type is a fluent authoring facade, not the implementation
 owner for every CAD domain. Body operations, placement, patterns, modifiers,
 sheet-metal continuation, presentation and authored-history helpers live in
 their matching `scpf.frontend` modules. Typed frontend objects expose named
-immutable state. The remaining `kind/data` snapshot is transitional frontend
-compatibility tracked by #925; active semantic IR and backend lowering do not
-carry or interpret that duplicate representation.
+immutable state. Active frontend services and semantic normalizers no longer
+decode raw `Shape(kind, data)` values. The remaining snapshot on typed objects
+exists only for the isolated legacy compiler retirement tracked by #925 and is
+not part of the active semantic architecture.
 
 Unsupported intent fails explicitly. Do not silently substitute Python variants,
 numeric flags, duplicated bodies or approximate geometry when that changes the
@@ -120,9 +121,10 @@ Frontend ownership follows the public authoring boundary physically:
   and must not regain implementation ownership;
 - `scpf.explicit_sketch` is a compatibility facade only and must not regain
   implementation ownership;
-- typed frontend objects expose immutable named semantic state. Remaining
-  raw `Shape.kind/data` compatibility is explicitly transitional under #925;
-  it must not be the source of new frontend, semantic-IR or backend logic;
+- typed frontend objects expose immutable named semantic state. Raw
+  `Shape(kind, data)` construction is rejected by the semantic boundary;
+  the remaining snapshot fields serve only the isolated legacy compiler
+  retirement under #925 and must not regain frontend/IR ownership;
 - `scpf.core` remains a compatibility facade for existing public and internal
   imports and must not regain unrelated implementation ownership.
 
