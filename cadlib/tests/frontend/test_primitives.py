@@ -227,7 +227,7 @@ class TypedPrimitiveFrontendTests(unittest.TestCase):
         torus = Torus(major=20, minor=5).at(
             1, 2, 3, anchor=Anchor.TOP
         )
-        self.assertIsInstance(torus.source.source, TorusPrimitive)
+        self.assertIsInstance(torus.source, TorusPrimitive)
 
         for placed in (box, cylinder, cone, sphere, torus):
             self.assertFalse(hasattr(placed, "kind"))
