@@ -1,9 +1,7 @@
 schema: 1
-branch: issue/1009-revolve-boss-reference
-modules: [pages]
+branch: docs/1013-dimensional-coil-design
+modules: []
 library: true
-library_tests:
-  - package/test_agent_knowledge.py
 models: []
 api_probes: []
 tasks: [test]
