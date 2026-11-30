@@ -95,6 +95,7 @@ class SemanticPipelineOwnershipTests(unittest.TestCase):
             "csg.py",
             "sketches.py",
             "features.py",
+            "placement.py",
         )
         for relative in retired:
             with self.subTest(path=relative):
