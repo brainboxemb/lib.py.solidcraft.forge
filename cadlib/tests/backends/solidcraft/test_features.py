@@ -251,12 +251,12 @@ class SolidCraftPlasticFeatureLoweringTests(unittest.TestCase):
                 anchor=(0, 0, -1),
                 explicit=False,
             ),
-            thickness=2,
+            thickness=3,
             open_faces=FaceSetIR(("top",)),
         )
         root = PlasticFeatureIR(
             target=target,
-            placement=absolute((0, -19, 20)),
+            placement=absolute((0, -18.5, 20)),
             feature=LipFeatureIR(width=2, height=3),
         )
 
@@ -271,7 +271,7 @@ class SolidCraftPlasticFeatureLoweringTests(unittest.TestCase):
         self.assertEqual(
             lip["params"],
             {
-                "face": [0, -19, 20],
+                "face": [0, -18.5, 20],
                 "width": 2,
                 "height": 3,
                 "body": "LipCase",
