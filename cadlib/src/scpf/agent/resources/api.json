@@ -199,20 +199,11 @@
     {
       "kind": "callable",
       "name": "Shape",
-      "summary": "Store Forge geometry and feature operations before SolidCraft executes them.",
+      "summary": "Common immutable base for typed Forge authoring objects.",
       "topic": "geometry",
-      "use_when": "Shape values are normally returned by constructors such as Box(), Cylinder(), Hole() and Sketch.extrude(), then transformed or combined with the supported Shape methods/operators.",
-      "limits": "Shape is only Forge's description of the model. SolidCraft owns the final BRep and feature history; users normally do not instantiate Shape(kind, data) directly.",
-      "parameters": [
-        {
-          "name": "kind",
-          "description": "Forge node type. Public constructors set this; normal model code should not invent kind values."
-        },
-        {
-          "name": "data",
-          "description": "Data stored for that node type. Public constructors and methods build this payload."
-        }
-      ]
+      "use_when": "Shape values are returned by concrete constructors such as Box(), Cylinder(), Hole() and Sketch.extrude(), then transformed or combined with the supported Shape methods/operators.",
+      "limits": "Shape is a common authoring base, not a generic tagged-node constructor. Do not instantiate Shape directly; use a concrete typed Forge constructor. SolidCraft owns the final BRep and feature history.",
+      "parameters": []
     },
     {
       "kind": "callable",
