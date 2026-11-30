@@ -23,6 +23,347 @@ class MitcadHeadlessError(RuntimeError):
     """Native Mitcad MCP execution failed."""
 
 
+def validate_document(document: Any) -> list[dict[str, Any]]:
+    if not isinstance(document, dict):
+        raise MitcadHeadlessError("Mitcad command document must be an object")
+    if document.get("format") != "scpf-mitcad":
+        raise MitcadHeadlessError("not an scpf-mitcad command document")
+    if document.get("version") != 1:
+        raise MitcadHeadlessError(
+            f"unsupported scpf-mitcad version: {document.get('version')!r}"
+        )
+    if document.get("backend") != "mitcad":
+        raise MitcadHeadlessError("Mitcad command document has wrong backend")
+
+    commands = _validate_commands(
+        document.get("commands"),
+        context="Mitcad command document",
+    )
+    _validate_replay(document.get("replay"))
+    return commands
+
+
+def run_saved_configuration(
+    source: str | Path,
+    configuration: str,
+    *,
+    save: str | Path | None = None,
+    export: str | Path | None = None,
+    executable: str = "mitcad-cli",
+    work_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Reopen one saved Mitcad design and apply a native configuration row.
+
+    This is qualification infrastructure: Forge Python/model authoring is not
+    re-evaluated. The source design is copied into the MCP workspace, opened
+    natively, changed through apply_configuration, saved again and optionally
+    exported for independent geometry evidence.
+    """
+    source_path = Path(source).resolve()
+    if not source_path.is_file():
+        raise MitcadHeadlessError(
+            f"saved Mitcad design does not exist: {source_path}"
+        )
+    if not isinstance(configuration, str) or not configuration.strip():
+        raise MitcadHeadlessError(
+            "saved Mitcad configuration name must be non-empty text"
+        )
+
+    save_path = Path(save).resolve() if save is not None else source_path
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    export_path = Path(export).resolve() if export is not None else None
+    if export_path is not None:
+        export_path.parent.mkdir(parents=True, exist_ok=True)
+
+    owned = None
+    if work_dir is None:
+        owned = tempfile.TemporaryDirectory(prefix="scpf-mitcad-reopen-")
+        workspace = Path(owned.name).resolve()
+    else:
+        workspace = Path(work_dir).resolve()
+        workspace.mkdir(parents=True, exist_ok=True)
+
+    native_input_name = "forge-input.mitcad"
+    native_output_name = "forge-output.mitcad"
+    native_input = workspace / native_input_name
+    native_output = workspace / native_output_name
+    shutil.copy2(source_path, native_input)
+
+    native_export_name = None
+    native_export = None
+    if export_path is not None:
+        native_export_name = "forge-output" + export_path.suffix.lower()
+        native_export = workspace / native_export_name
+
+    try:
+        with _Session(executable, workspace) as session:
+            opened = session.tool(
+                "document_open",
+                {"path": native_input_name},
+            )
+            handle = opened.get("document")
+            if not isinstance(handle, str) or not handle:
+                raise MitcadHeadlessError(
+                    "Mitcad document_open returned no document handle"
+                )
+
+            command_result = _apply_commands(
+                session,
+                handle,
+                [{"cmd": "apply_configuration", "name": configuration}],
+            )
+            bodies = _body_query(session, handle)
+
+            session.tool(
+                "document_save",
+                {
+                    "document": handle,
+                    "path": native_output_name,
+                    "overwrite": True,
+                },
+            )
+
+            export_reply = None
+            if export_path is not None:
+                assert native_export_name is not None
+                export_reply = session.tool(
+                    "model_export",
+                    {
+                        "document": handle,
+                        "path": native_export_name,
+                        "format": _export_format(export_path),
+                        "overwrite": True,
+                    },
+                )
+
+            session.tool(
+                "document_close",
+                {
+                    "document": handle,
+                    "discard": False,
+                },
+            )
+
+        if not native_output.is_file():
+            raise MitcadHeadlessError(
+                "Mitcad reported save success after configuration but wrote no .mitcad file"
+            )
+        shutil.copy2(native_output, save_path)
+
+        if export_path is not None:
+            assert native_export is not None
+            if not native_export.is_file():
+                raise MitcadHeadlessError(
+                    "Mitcad reported configuration export success but wrote no export file"
+                )
+            shutil.copy2(native_export, export_path)
+
+        return {
+            "completed": 1,
+            "configuration": configuration,
+            "bodies": bodies,
+            "command_result": command_result,
+            "export_result": export_reply,
+        }
+    finally:
+        if owned is not None:
+            owned.cleanup()
+
+
+def run_document(
+    document: dict[str, Any],
+    *,
+    save: str | Path,
+    export: str | Path | None = None,
+    executable: str = "mitcad-cli",
+    work_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Execute one experimental command document through native Mitcad MCP.
+
+    The MCP workspace owns all native writes. Requested output paths are copied
+    out only after Mitcad reports successful save/export operations.
+    """
+
+    commands = validate_document(document)
+    replay = _validate_replay(document.get("replay"))
+    save = Path(save).resolve()
+    save.parent.mkdir(parents=True, exist_ok=True)
+    export_path = Path(export).resolve() if export is not None else None
+    if export_path is not None:
+        export_path.parent.mkdir(parents=True, exist_ok=True)
+
+    owned = None
+    if work_dir is None:
+        owned = tempfile.TemporaryDirectory(prefix="scpf-mitcad-")
+        workspace = Path(owned.name).resolve()
+    else:
+        workspace = Path(work_dir).resolve()
+        workspace.mkdir(parents=True, exist_ok=True)
+
+    native_save_name = "forge-output.mitcad"
+    native_save = workspace / native_save_name
+    native_export_name = None
+    native_export = None
+    if export_path is not None:
+        native_export_name = "forge-output" + export_path.suffix.lower()
+        native_export = workspace / native_export_name
+
+    try:
+        with _Session(executable, workspace) as session:
+            created = session.tool("document_create", {})
+            handle = created.get("document")
+            if not isinstance(handle, str) or not handle:
+                raise MitcadHeadlessError(
+                    "Mitcad document_create returned no document handle"
+                )
+
+            command_results = [_apply_commands(session, handle, commands)]
+            completed = len(commands)
+            bindings: dict[str, Any] = {}
+
+            for index, stage in enumerate(replay):
+                bodies_before = _body_query(session, handle)
+                if len(bodies_before) != 1:
+                    raise MitcadHeadlessError(
+                        "Mitcad replay stage "
+                        f"{index} requires exactly one body, got "
+                        f"{len(bodies_before)}"
+                    )
+                body_uid = bodies_before[0].get("uid")
+                if not isinstance(body_uid, str) or not body_uid:
+                    raise MitcadHeadlessError(
+                        f"Mitcad replay stage {index} body has no uid"
+                    )
+                bindings[stage["bind_single_body"]] = body_uid
+
+                boundary = stage.get("bind_face_boundary_edges")
+                if boundary is not None:
+                    source_binding = boundary["body"]
+                    source_body = bindings.get(source_binding)
+                    if not isinstance(source_body, str) or not source_body:
+                        raise MitcadHeadlessError(
+                            "Mitcad face-boundary binding refers to unknown "
+                            f"body binding: {source_binding!r}"
+                        )
+                    face_queries = (
+                        [boundary["face"]]
+                        if "face" in boundary
+                        else boundary["faces"]
+                    )
+                    combined_edges = []
+                    seen_edges = set()
+                    selected_face_name = None
+                    for face_query in face_queries:
+                        edges, native_face = _resolve_face_boundary(
+                            session,
+                            handle,
+                            body_uid=source_body,
+                            face_query=face_query,
+                        )
+                        if boundary.get("face_name") is not None:
+                            selected_face_name = native_face
+                        for edge in edges:
+                            if edge not in seen_edges:
+                                seen_edges.add(edge)
+                                combined_edges.append(edge)
+                    if not combined_edges:
+                        raise MitcadHeadlessError(
+                            "Mitcad face-boundary binding resolved no edges"
+                        )
+                    bindings[boundary["name"]] = combined_edges
+                    face_name_binding = boundary.get("face_name")
+                    if face_name_binding is not None:
+                        if not isinstance(selected_face_name, str):
+                            raise MitcadHeadlessError(
+                                "Mitcad face-boundary binding resolved no reference face"
+                            )
+                        bindings[face_name_binding] = selected_face_name
+
+                parallel = stage.get("bind_parallel_edges")
+                if parallel is not None:
+                    source_binding = parallel["body"]
+                    source_body = bindings.get(source_binding)
+                    if not isinstance(source_body, str) or not source_body:
+                        raise MitcadHeadlessError(
+                            "Mitcad parallel-edge binding refers to unknown "
+                            f"body binding: {source_binding!r}"
+                        )
+                    bindings[parallel["name"]] = _bind_parallel_edges(
+                        session,
+                        handle,
+                        body_uid=source_body,
+                        axis=parallel["axis"],
+                        expected=parallel["expected"],
+                    )
+
+                stage_commands = _bind_values(
+                    stage["commands"],
+                    bindings,
+                )
+                command_results.append(
+                    _apply_commands(session, handle, stage_commands)
+                )
+                completed += len(stage_commands)
+
+            bodies = _body_query(session, handle)
+
+            session.tool(
+                "document_save",
+                {
+                    "document": handle,
+                    "path": native_save_name,
+                    "overwrite": True,
+                },
+            )
+
+            export_reply = None
+            if export_path is not None:
+                assert native_export_name is not None
+                export_reply = session.tool(
+                    "model_export",
+                    {
+                        "document": handle,
+                        "path": native_export_name,
+                        "format": _export_format(export_path),
+                        "overwrite": True,
+                    },
+                )
+
+            session.tool(
+                "document_close",
+                {
+                    "document": handle,
+                    "discard": False,
+                },
+            )
+
+        if not native_save.is_file():
+            raise MitcadHeadlessError(
+                "Mitcad reported save success but wrote no .mitcad file"
+            )
+        shutil.copy2(native_save, save)
+
+        if export_path is not None:
+            assert native_export is not None
+            if not native_export.is_file():
+                raise MitcadHeadlessError(
+                    "Mitcad reported export success but wrote no export file"
+                )
+            shutil.copy2(native_export, export_path)
+
+        return {
+            "completed": completed,
+            "bodies": bodies,
+            "command_result": command_results[-1],
+            "command_results": command_results,
+            "bindings": bindings,
+            "export_result": export_reply,
+        }
+    finally:
+        if owned is not None:
+            owned.cleanup()
+
+
 def _validate_commands(commands: Any, *, context: str) -> list[dict[str, Any]]:
     if not isinstance(commands, list) or not commands:
         raise MitcadHeadlessError(f"{context} has no commands")
@@ -136,26 +477,6 @@ def _validate_replay(value: Any) -> list[dict[str, Any]]:
             context=f"Mitcad replay stage {index}",
         )
     return value
-
-
-def validate_document(document: Any) -> list[dict[str, Any]]:
-    if not isinstance(document, dict):
-        raise MitcadHeadlessError("Mitcad command document must be an object")
-    if document.get("format") != "scpf-mitcad":
-        raise MitcadHeadlessError("not an scpf-mitcad command document")
-    if document.get("version") != 1:
-        raise MitcadHeadlessError(
-            f"unsupported scpf-mitcad version: {document.get('version')!r}"
-        )
-    if document.get("backend") != "mitcad":
-        raise MitcadHeadlessError("Mitcad command document has wrong backend")
-
-    commands = _validate_commands(
-        document.get("commands"),
-        context="Mitcad command document",
-    )
-    _validate_replay(document.get("replay"))
-    return commands
 
 
 class _Session:
@@ -603,327 +924,6 @@ def _export_format(path: Path) -> str:
         raise MitcadHeadlessError(
             f"unsupported Mitcad export suffix: {path.suffix or '<none>'}"
         ) from exc
-
-
-def run_saved_configuration(
-    source: str | Path,
-    configuration: str,
-    *,
-    save: str | Path | None = None,
-    export: str | Path | None = None,
-    executable: str = "mitcad-cli",
-    work_dir: str | Path | None = None,
-) -> dict[str, Any]:
-    """Reopen one saved Mitcad design and apply a native configuration row.
-
-    This is qualification infrastructure: Forge Python/model authoring is not
-    re-evaluated. The source design is copied into the MCP workspace, opened
-    natively, changed through apply_configuration, saved again and optionally
-    exported for independent geometry evidence.
-    """
-    source_path = Path(source).resolve()
-    if not source_path.is_file():
-        raise MitcadHeadlessError(
-            f"saved Mitcad design does not exist: {source_path}"
-        )
-    if not isinstance(configuration, str) or not configuration.strip():
-        raise MitcadHeadlessError(
-            "saved Mitcad configuration name must be non-empty text"
-        )
-
-    save_path = Path(save).resolve() if save is not None else source_path
-    save_path.parent.mkdir(parents=True, exist_ok=True)
-    export_path = Path(export).resolve() if export is not None else None
-    if export_path is not None:
-        export_path.parent.mkdir(parents=True, exist_ok=True)
-
-    owned = None
-    if work_dir is None:
-        owned = tempfile.TemporaryDirectory(prefix="scpf-mitcad-reopen-")
-        workspace = Path(owned.name).resolve()
-    else:
-        workspace = Path(work_dir).resolve()
-        workspace.mkdir(parents=True, exist_ok=True)
-
-    native_input_name = "forge-input.mitcad"
-    native_output_name = "forge-output.mitcad"
-    native_input = workspace / native_input_name
-    native_output = workspace / native_output_name
-    shutil.copy2(source_path, native_input)
-
-    native_export_name = None
-    native_export = None
-    if export_path is not None:
-        native_export_name = "forge-output" + export_path.suffix.lower()
-        native_export = workspace / native_export_name
-
-    try:
-        with _Session(executable, workspace) as session:
-            opened = session.tool(
-                "document_open",
-                {"path": native_input_name},
-            )
-            handle = opened.get("document")
-            if not isinstance(handle, str) or not handle:
-                raise MitcadHeadlessError(
-                    "Mitcad document_open returned no document handle"
-                )
-
-            command_result = _apply_commands(
-                session,
-                handle,
-                [{"cmd": "apply_configuration", "name": configuration}],
-            )
-            bodies = _body_query(session, handle)
-
-            session.tool(
-                "document_save",
-                {
-                    "document": handle,
-                    "path": native_output_name,
-                    "overwrite": True,
-                },
-            )
-
-            export_reply = None
-            if export_path is not None:
-                assert native_export_name is not None
-                export_reply = session.tool(
-                    "model_export",
-                    {
-                        "document": handle,
-                        "path": native_export_name,
-                        "format": _export_format(export_path),
-                        "overwrite": True,
-                    },
-                )
-
-            session.tool(
-                "document_close",
-                {
-                    "document": handle,
-                    "discard": False,
-                },
-            )
-
-        if not native_output.is_file():
-            raise MitcadHeadlessError(
-                "Mitcad reported save success after configuration but wrote no .mitcad file"
-            )
-        shutil.copy2(native_output, save_path)
-
-        if export_path is not None:
-            assert native_export is not None
-            if not native_export.is_file():
-                raise MitcadHeadlessError(
-                    "Mitcad reported configuration export success but wrote no export file"
-                )
-            shutil.copy2(native_export, export_path)
-
-        return {
-            "completed": 1,
-            "configuration": configuration,
-            "bodies": bodies,
-            "command_result": command_result,
-            "export_result": export_reply,
-        }
-    finally:
-        if owned is not None:
-            owned.cleanup()
-
-
-def run_document(
-    document: dict[str, Any],
-    *,
-    save: str | Path,
-    export: str | Path | None = None,
-    executable: str = "mitcad-cli",
-    work_dir: str | Path | None = None,
-) -> dict[str, Any]:
-    """Execute one experimental command document through native Mitcad MCP.
-
-    The MCP workspace owns all native writes. Requested output paths are copied
-    out only after Mitcad reports successful save/export operations.
-    """
-
-    commands = validate_document(document)
-    replay = _validate_replay(document.get("replay"))
-    save = Path(save).resolve()
-    save.parent.mkdir(parents=True, exist_ok=True)
-    export_path = Path(export).resolve() if export is not None else None
-    if export_path is not None:
-        export_path.parent.mkdir(parents=True, exist_ok=True)
-
-    owned = None
-    if work_dir is None:
-        owned = tempfile.TemporaryDirectory(prefix="scpf-mitcad-")
-        workspace = Path(owned.name).resolve()
-    else:
-        workspace = Path(work_dir).resolve()
-        workspace.mkdir(parents=True, exist_ok=True)
-
-    native_save_name = "forge-output.mitcad"
-    native_save = workspace / native_save_name
-    native_export_name = None
-    native_export = None
-    if export_path is not None:
-        native_export_name = "forge-output" + export_path.suffix.lower()
-        native_export = workspace / native_export_name
-
-    try:
-        with _Session(executable, workspace) as session:
-            created = session.tool("document_create", {})
-            handle = created.get("document")
-            if not isinstance(handle, str) or not handle:
-                raise MitcadHeadlessError(
-                    "Mitcad document_create returned no document handle"
-                )
-
-            command_results = [_apply_commands(session, handle, commands)]
-            completed = len(commands)
-            bindings: dict[str, Any] = {}
-
-            for index, stage in enumerate(replay):
-                bodies_before = _body_query(session, handle)
-                if len(bodies_before) != 1:
-                    raise MitcadHeadlessError(
-                        "Mitcad replay stage "
-                        f"{index} requires exactly one body, got "
-                        f"{len(bodies_before)}"
-                    )
-                body_uid = bodies_before[0].get("uid")
-                if not isinstance(body_uid, str) or not body_uid:
-                    raise MitcadHeadlessError(
-                        f"Mitcad replay stage {index} body has no uid"
-                    )
-                bindings[stage["bind_single_body"]] = body_uid
-
-                boundary = stage.get("bind_face_boundary_edges")
-                if boundary is not None:
-                    source_binding = boundary["body"]
-                    source_body = bindings.get(source_binding)
-                    if not isinstance(source_body, str) or not source_body:
-                        raise MitcadHeadlessError(
-                            "Mitcad face-boundary binding refers to unknown "
-                            f"body binding: {source_binding!r}"
-                        )
-                    face_queries = (
-                        [boundary["face"]]
-                        if "face" in boundary
-                        else boundary["faces"]
-                    )
-                    combined_edges = []
-                    seen_edges = set()
-                    selected_face_name = None
-                    for face_query in face_queries:
-                        edges, native_face = _resolve_face_boundary(
-                            session,
-                            handle,
-                            body_uid=source_body,
-                            face_query=face_query,
-                        )
-                        if boundary.get("face_name") is not None:
-                            selected_face_name = native_face
-                        for edge in edges:
-                            if edge not in seen_edges:
-                                seen_edges.add(edge)
-                                combined_edges.append(edge)
-                    if not combined_edges:
-                        raise MitcadHeadlessError(
-                            "Mitcad face-boundary binding resolved no edges"
-                        )
-                    bindings[boundary["name"]] = combined_edges
-                    face_name_binding = boundary.get("face_name")
-                    if face_name_binding is not None:
-                        if not isinstance(selected_face_name, str):
-                            raise MitcadHeadlessError(
-                                "Mitcad face-boundary binding resolved no reference face"
-                            )
-                        bindings[face_name_binding] = selected_face_name
-
-                parallel = stage.get("bind_parallel_edges")
-                if parallel is not None:
-                    source_binding = parallel["body"]
-                    source_body = bindings.get(source_binding)
-                    if not isinstance(source_body, str) or not source_body:
-                        raise MitcadHeadlessError(
-                            "Mitcad parallel-edge binding refers to unknown "
-                            f"body binding: {source_binding!r}"
-                        )
-                    bindings[parallel["name"]] = _bind_parallel_edges(
-                        session,
-                        handle,
-                        body_uid=source_body,
-                        axis=parallel["axis"],
-                        expected=parallel["expected"],
-                    )
-
-                stage_commands = _bind_values(
-                    stage["commands"],
-                    bindings,
-                )
-                command_results.append(
-                    _apply_commands(session, handle, stage_commands)
-                )
-                completed += len(stage_commands)
-
-            bodies = _body_query(session, handle)
-
-            session.tool(
-                "document_save",
-                {
-                    "document": handle,
-                    "path": native_save_name,
-                    "overwrite": True,
-                },
-            )
-
-            export_reply = None
-            if export_path is not None:
-                assert native_export_name is not None
-                export_reply = session.tool(
-                    "model_export",
-                    {
-                        "document": handle,
-                        "path": native_export_name,
-                        "format": _export_format(export_path),
-                        "overwrite": True,
-                    },
-                )
-
-            session.tool(
-                "document_close",
-                {
-                    "document": handle,
-                    "discard": False,
-                },
-            )
-
-        if not native_save.is_file():
-            raise MitcadHeadlessError(
-                "Mitcad reported save success but wrote no .mitcad file"
-            )
-        shutil.copy2(native_save, save)
-
-        if export_path is not None:
-            assert native_export is not None
-            if not native_export.is_file():
-                raise MitcadHeadlessError(
-                    "Mitcad reported export success but wrote no export file"
-                )
-            shutil.copy2(native_export, export_path)
-
-        return {
-            "completed": completed,
-            "bodies": bodies,
-            "command_result": command_results[-1],
-            "command_results": command_results,
-            "bindings": bindings,
-            "export_result": export_reply,
-        }
-    finally:
-        if owned is not None:
-            owned.cleanup()
 
 
 __all__ = [
