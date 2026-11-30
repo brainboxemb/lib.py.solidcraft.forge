@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "1b5hh1hztdq63",
+  "id": "2mfk3nsyrbngf",
   "language": "en",
   "line_group": "0.5",
   "name": "Sample Plate Drawing",
@@ -29,7 +29,7 @@
         "designer": "Forge",
         "hidden": false,
         "revision": "A",
-        "row": "6b2d457ptqj9g"
+        "row": "22r7b25c3xr4d"
       }
     ],
     "tags": []
@@ -38,19 +38,19 @@
     {
       "documents": {
         "component": 1,
-        "source": "9sm4cg7hvcpx1"
+        "source": "8a593y6bn6w2t"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "7s82h8953cxcg",
+      "id": "62k0q1zfmjr0x",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
       "notes": [
-        "4tgmkr60y8953"
+        "ctw48ezp1d43t"
       ],
       "orientation": "landscape",
       "revision_tags": [],
@@ -760,11 +760,19 @@
       "views": [
         {
           "balloons": [],
+          "dimensions": [],
+          "id": "3r1wwbzn9gy9q",
+          "kind": "base",
+          "label": "Iso front right",
+          "notes": []
+        },
+        {
+          "balloons": [],
           "dimensions": [
-            "b12f98673q8bf",
-            "c25gznzxe34nh"
+            "1jc9nwvazt1m2",
+            "9r8ynqk5fteks"
           ],
-          "id": "deacw8wg4v9hn",
+          "id": "84w2g0ev89vy2",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -772,42 +780,34 @@
         {
           "balloons": [],
           "dimensions": [
-            "0efrpx9n5g42n",
-            "6j2x358gx8em0",
-            "80m7p1cskta2x",
-            "ez5g19v8z25dk"
+            "21vacefppbpxb",
+            "b3rhvf3sceqjd",
+            "c5v98m0rdwk8j",
+            "ew8b1be8mg9fs"
           ],
-          "id": "283f9x37wyk3h",
+          "id": "0h9r4ft304027",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "deacw8wg4v9hn",
+          "parent": "84w2g0ev89vy2",
           "side": "above"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "2ctk3j3wf6mbe",
+          "id": "4bbhk5qgtk90c",
           "kind": "projected",
           "label": "Right of Front",
           "notes": [],
-          "parent": "deacw8wg4v9hn",
+          "parent": "84w2g0ev89vy2",
           "side": "right"
-        },
-        {
-          "balloons": [],
-          "dimensions": [],
-          "id": "ees51xtr8gxkv",
-          "kind": "base",
-          "label": "Iso front right",
-          "notes": []
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "9sm4cg7hvcpx1"
+      "id": "8a593y6bn6w2t"
     }
   ],
   "symbols": [],
