@@ -88,6 +88,44 @@ class SemanticPipelineOwnershipTests(unittest.TestCase):
                 offenders.append(path.relative_to(_SOURCE).as_posix())
         self.assertEqual(offenders, [])
 
+    def test_legacy_shape_compiler_stack_is_retired(self):
+        retired = (
+            "compiler/legacy.py",
+            "compiler/legacy_features",
+            "csg.py",
+            "sketches.py",
+            "features.py",
+        )
+        for relative in retired:
+            with self.subTest(path=relative):
+                self.assertFalse((_SOURCE / relative).exists())
+
+    def test_active_frontend_and_normalizers_have_one_shape_representation(self):
+        roots = (
+            _SOURCE / "frontend",
+            _SOURCE / "ir" / "normalizers",
+        )
+        offenders = []
+        for root in roots:
+            for path in root.rglob("*.py"):
+                source = path.read_text(encoding="utf-8")
+                for token in ("TypedShape", "_legacy_shape_kind"):
+                    if token in source:
+                        offenders.append(
+                            f"{path.relative_to(_SOURCE).as_posix()}: {token}"
+                        )
+                tree = ast.parse(source, filename=str(path))
+                for node in ast.walk(tree):
+                    if (
+                        isinstance(node, ast.Call)
+                        and isinstance(node.func, ast.Name)
+                        and node.func.id == "Shape"
+                    ):
+                        offenders.append(
+                            f"{path.relative_to(_SOURCE).as_posix()}: raw Shape()"
+                        )
+        self.assertEqual(offenders, [])
+
     def test_legacy_assembly_compiler_owner_is_retired(self):
         self.assertFalse(
             (_SOURCE / "compiler" / "legacy_assembly.py").exists()
