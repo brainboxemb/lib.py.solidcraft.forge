@@ -2,8 +2,9 @@
 
 ## Goal
 
-Provide readable straight round and rectangular hollow-section constructors
-without introducing a second geometry engine or a parallel Forge IR family.
+Provide readable straight round, rectangular and true elliptical hollow-section
+constructors without introducing a second geometry engine or a parallel Forge
+IR family.
 
 ## Forge API
 
