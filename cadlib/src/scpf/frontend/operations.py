@@ -9,10 +9,10 @@ from math import isfinite
 
 from .scalars import _pv
 from .selectors import Axis
-from .shape import TypedShape, _legacy_shape_kind, _shape
+from .shape import Shape, _shape
 
 
-class BooleanShape(TypedShape):
+class BooleanShape(Shape):
     """One authored Boolean relationship between two Shapes."""
 
     def __init__(self, operation, target, tool):
@@ -21,15 +21,10 @@ class BooleanShape(TypedShape):
         object.__setattr__(self, "operation", operation)
         object.__setattr__(self, "target", target)
         object.__setattr__(self, "tool", tool)
-        kind = {
-            "join": "union",
-            "cut": "difference",
-            "intersect": "intersection",
-        }[operation]
-        super().__init__(kind, (target, tool))
+        super().__init__()
 
 
-class SolidTransformShape(TypedShape):
+class SolidTransformShape(Shape):
     """One authored rigid-body transform history feature."""
 
     def __init__(
@@ -66,10 +61,7 @@ class SolidTransformShape(TypedShape):
         object.__setattr__(self, "axis", axis_vector)
         object.__setattr__(self, "angle", angle)
         object.__setattr__(self, "origin", rotation_origin)
-        super().__init__(
-            "solid_transform",
-            (source, translation, axis_vector, angle, rotation_origin),
-        )
+        super().__init__()
 
     @staticmethod
     def _point3(value, label):
@@ -84,20 +76,17 @@ class SolidTransformShape(TypedShape):
         return result
 
 
-class TaperedBoxShape(TypedShape):
+class TaperedBoxShape(Shape):
     """Taper one authored Box from a Z section toward its top face."""
 
     def __init__(self, source, *, from_z, inset):
         from .primitives import BoxPrimitive
 
-        if isinstance(source, BoxPrimitive):
-            width = source.length
-            height = source.width
-            depth = source.thickness
-        elif _legacy_shape_kind(source, "box"):
-            width, height, depth, _anchor = source.data
-        else:
+        if not isinstance(source, BoxPrimitive):
             raise ValueError("taper() currently requires a Box")
+        width = source.length
+        height = source.width
+        depth = source.thickness
 
         if not 0 < _pv(from_z) < _pv(depth):
             raise ValueError("taper from_z must lie within the box depth")
@@ -107,7 +96,7 @@ class TaperedBoxShape(TypedShape):
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "from_z", from_z)
         object.__setattr__(self, "inset", inset)
-        super().__init__("tapered_box", (source, from_z, inset))
+        super().__init__()
 
 
 def _csg_operand(shape, other, operator):
@@ -116,12 +105,7 @@ def _csg_operand(shape, other, operator):
     from .presentation import AppearanceAssignmentShape, MaterialAssignmentShape
 
     assigned = (AppearanceAssignmentShape, MaterialAssignmentShape)
-    if (
-        isinstance(shape, assigned)
-        or isinstance(other, assigned)
-        or _legacy_shape_kind(shape, "material_assignment", "appearance_assignment")
-        or _legacy_shape_kind(other, "material_assignment", "appearance_assignment")
-    ):
+    if isinstance(shape, assigned) or isinstance(other, assigned):
         raise TypeError(
             f"material/appearance-assigned Shapes cannot be combined with {operator}. "
             "Finish one physical part's Shape geometry before calling "
