@@ -443,8 +443,8 @@ class Sketch:
             coordinates.
 
         Limits:
-            Explicit Anchor.CENTER is supported for Circle2D, Rectangle2D and
-            RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles
+            Explicit Anchor.CENTER is supported for Circle2D, Ellipse2D, Rectangle2D
+            and RoundedRectangle2D. Polygon2D, Text2D and native Slot profiles
             define their own sketch-local coordinates; leave anchor=None for
             those profile types.
 
