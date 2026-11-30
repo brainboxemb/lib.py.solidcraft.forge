@@ -1,12 +1,15 @@
 """Own public primitive constructors and typed primitive domain objects.
 
 Inputs: dimensions, axes, anchors and symbolic scalar authoring values.
-Outputs: immutable Box, Sphere, Cylinder and Cone frontend objects.
+Outputs: immutable primitive objects plus hollow-shape convenience history.
 Lifecycle: Active frontend owner; primitive placement math must stay typed and backend-neutral.
 """
 
+from math import isfinite
+
 from ..bounds import _AxisAlignedBounds
-from .selectors import Anchor, Axis, _direction_selector
+from .scalars import _pv
+from .selectors import Anchor, Axis, Faces, _direction_selector
 from .shape import Shape
 
 
@@ -233,6 +236,64 @@ def Cylinder(*, d, h, axis=Axis.Z, anchor=Anchor.CENTER):
     )
 
 
+def Tube(*, d, wall, h, axis=Axis.Z, anchor=Anchor.CENTER):
+    """Create a straight round tube through one native Shell history feature.
+
+    Parameters:
+        d: Outer tube diameter in mm.
+        wall: Positive radial wall thickness in mm; must be below half d.
+        h: Tube length along the selected axis, in mm.
+        axis: Tube axis. Use Axis.X, Axis.Y or Axis.Z. Defaults to Axis.Z.
+        anchor: Outer-cylinder datum placed at the model origin before later
+            placement. Defaults to Anchor.CENTER.
+
+    The authored result is a Cylinder followed by one Shell with both axial
+    end faces open. No separate Tube IR or backend-specific primitive exists.
+    """
+    _require_positive_current(d, "Tube diameter")
+    _require_positive_current(wall, "Tube wall")
+    _require_positive_current(h, "Tube height")
+    if 2 * _pv(wall) >= _pv(d):
+        raise ValueError("Tube wall must be below half the outer diameter")
+
+    body = Cylinder(d=d, h=h, axis=axis, anchor=anchor)
+    open_faces = {
+        Axis.X: (Faces.LEFT, Faces.RIGHT),
+        Axis.Y: (Faces.FRONT, Faces.BACK),
+        Axis.Z: (Faces.BOTTOM, Faces.TOP),
+    }[body.axis]
+    return body.shell(wall, open=open_faces)
+
+
+def RectTube(width, depth, wall, h, *, anchor=Anchor.CENTER):
+    """Create a straight sharp-corner rectangular tube with native Shell.
+
+    Parameters:
+        width: Outer size along X, in mm.
+        depth: Outer size along Y, in mm.
+        wall: Positive wall thickness; must be below half width and depth.
+        h: Tube height along Z, in mm.
+        anchor: Outer-Box datum placed at the model origin before later
+            placement. Defaults to Anchor.CENTER.
+
+    This slice intentionally has no corner-radius option. The outer geometry is
+    one sharp Box and the inner geometry is owned by SolidCraft's native Shell.
+    """
+    _require_positive_current(width, "RectTube width")
+    _require_positive_current(depth, "RectTube depth")
+    _require_positive_current(wall, "RectTube wall")
+    _require_positive_current(h, "RectTube height")
+    if 2 * _pv(wall) >= _pv(width):
+        raise ValueError("RectTube wall must be below half the outer width")
+    if 2 * _pv(wall) >= _pv(depth):
+        raise ValueError("RectTube wall must be below half the outer depth")
+
+    return Box(width, depth, h, anchor=anchor).shell(
+        wall,
+        open=(Faces.BOTTOM, Faces.TOP),
+    )
+
+
 def Cone(*, d, top_d=0, h, axis=Axis.Z, anchor=Anchor.CENTER):
     """Create a native cone or tapered cylinder (frustum).
 
@@ -262,3 +323,10 @@ def Cone(*, d, top_d=0, h, axis=Axis.Z, anchor=Anchor.CENTER):
         axis=axis,
         anchor=anchor,
     )
+
+
+def _require_positive_current(value, label):
+    """Validate one authored CAD dimension without baking its symbolic value."""
+    current = _pv(value)
+    if not isfinite(current) or current <= 0:
+        raise ValueError(f"{label} must be a positive finite CAD dimension")
