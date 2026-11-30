@@ -6,7 +6,7 @@ Lifecycle: Active semantic normalizer.
 """
 from __future__ import annotations
 
-from ...frontend.shape import Shape, _legacy_shape_kind
+from ...frontend.shape import Shape
 from ...frontend.sketch import ConnectedProfileShape
 from ...frontend.sheet_metal import (
     SheetBaseShape,
@@ -62,19 +62,6 @@ def _portable_sheet_base(shape: Shape) -> SheetBaseIR | None:
         bend_radius = shape.bend_radius
         k_factor = shape.k_factor
         rule_name = shape.rule_name
-    elif _legacy_shape_kind(shape, "sheet_base"):
-        (
-            sketch_name,
-            plane,
-            origin,
-            plane_offset,
-            profiles,
-            operations,
-            thickness,
-            bend_radius,
-            k_factor,
-            rule_name,
-        ) = shape.data
     else:
         return None
     if (
@@ -91,10 +78,7 @@ def _portable_sheet_base(shape: Shape) -> SheetBaseIR | None:
         return None
 
     profile, profile_anchor, offset = profiles[0]
-    if (
-        isinstance(profile, ConnectedProfileShape)
-        or _legacy_shape_kind(profile, "connected_profile")
-    ):
+    if isinstance(profile, ConnectedProfileShape):
         if profile_anchor is not None:
             return None
         blank = _sketch_chain_ir(
@@ -140,11 +124,6 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
         rule_name = shape.rule_name
         flip = shape.flip
         reverse = shape.reverse
-    elif _legacy_shape_kind(shape, "sheet_contour_flange"):
-        (
-            contour, distance, thickness, bend_radius, k_factor,
-            rule_name, flip, reverse,
-        ) = shape.data
     else:
         contour = None
 
@@ -164,7 +143,7 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
         except ValueError:
             return None
 
-    typed_history = isinstance(
+    if isinstance(
         shape,
         (
             SheetFoldShape,
@@ -173,18 +152,8 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
             SheetPathFlangeShape,
             SheetPerforateShape,
         ),
-    )
-    if typed_history:
-        original = shape.source
-    elif _legacy_shape_kind(
-        shape,
-        "sheet_fold",
-        "sheet_edge_flange",
-        "sheet_hem",
-        "sheet_path_flange",
-        "sheet_perforate",
     ):
-        original = shape.data[0]
+        original = shape.source
     else:
         return None
 
@@ -202,8 +171,6 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
             fixed = shape.fixed
             position = shape.position
             flip = shape.flip
-        elif _legacy_shape_kind(shape, "sheet_fold"):
-            _original, line, angle, fixed, position, flip = shape.data
         else:
             line = None
         if line is not None:
@@ -229,11 +196,6 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
             height_from = shape.height_from
             position = shape.position
             flip = shape.flip
-        elif _legacy_shape_kind(shape, "sheet_edge_flange"):
-            (
-                _original, edges, height, angle,
-                height_from, position, flip,
-            ) = shape.data
         else:
             edges = None
         if edges is not None:
@@ -252,8 +214,6 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
             length = shape.length
             gap = shape.gap
             flip = shape.flip
-        elif _legacy_shape_kind(shape, "sheet_hem"):
-            _original, edges, length, gap, flip = shape.data
         else:
             edges = None
         if edges is not None:
@@ -269,8 +229,6 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
             edge = shape.edge
             path = shape.path
             radius = shape.radius
-        elif _legacy_shape_kind(shape, "sheet_path_flange"):
-            _original, edge, path, radius = shape.data
         else:
             path = None
         if path is not None:
@@ -289,8 +247,6 @@ def _portable_sheet(shape: Shape) -> SheetBodyIR | None:
             pitch = shape.pitch
             margin = shape.margin
             pattern = shape.pattern
-        elif _legacy_shape_kind(shape, "sheet_perforate"):
-            _original, diameter, pitch, margin, pattern = shape.data
         else:
             return None
         return SheetPerforateIR(
