@@ -26,6 +26,7 @@
     "four-corner-l",
     "group-hierarchy",
     "hole-family",
+    "hollow-primitives",
     "multi-profile-extrude",
     "native-revolve",
     "parameter-scope",
@@ -414,6 +415,17 @@
       ],
       "primary": "scpf",
       "purpose": [
+        "verification"
+      ]
+    },
+    {
+      "id": "hollow-primitives",
+      "implementations": [
+        "scpf"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "example",
         "verification"
       ]
     },
@@ -877,6 +889,7 @@
     "four-corner-l",
     "group-hierarchy",
     "hole-family",
+    "hollow-primitives",
     "multi-profile-extrude",
     "native-revolve",
     "parameter-scope",
@@ -912,5 +925,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "c47d6b916232e3a184b307394dd75731c531b0f4"
+  "source_sha": "e15f988d18a25bda6b0098a677e20d58b1631e6b"
 }

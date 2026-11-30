@@ -1,0 +1,50 @@
+{
+  "commands": [
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "RectangularSection"
+      }
+    },
+    {
+      "command": "solid.shell",
+      "params": {
+        "faces": [
+          "F7:-z",
+          "F7:+z"
+        ],
+        "thickness": 2,
+        "body": "RectangularSection"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": 2,
+        "translate": [
+          -35,
+          0,
+          0
+        ],
+        "move_grounded": true
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": 6,
+        "translate": [
+          35,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

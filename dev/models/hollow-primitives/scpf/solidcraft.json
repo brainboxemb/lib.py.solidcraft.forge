@@ -1,0 +1,192 @@
+{
+  "commands": [
+    {
+      "bind": {
+        "$round": "occurrence"
+      },
+      "command": "component.create",
+      "params": {
+        "grounded": true,
+        "name": "RoundSection"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "axis": "Z",
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "body_name": "RoundSection",
+        "diameter": 30,
+        "height": 50,
+        "operation": "new"
+      }
+    },
+    {
+      "bind": {
+        "$d1_RoundSection_topology_face_name_1": {
+          "field": "faces",
+          "max": "area",
+          "select": "name",
+          "where": {
+            "plane_normal": [
+              0,
+              0,
+              -1
+            ]
+          }
+        }
+      },
+      "command": "model.faces",
+      "params": {
+        "body": "RoundSection"
+      }
+    },
+    {
+      "bind": {
+        "$d1_RoundSection_topology_face_name_2": {
+          "field": "faces",
+          "max": "area",
+          "select": "name",
+          "where": {
+            "plane_normal": [
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      },
+      "command": "model.faces",
+      "params": {
+        "body": "RoundSection"
+      }
+    },
+    {
+      "command": "solid.shell",
+      "params": {
+        "body": "RoundSection",
+        "faces": [
+          "$d1_RoundSection_topology_face_name_1",
+          "$d1_RoundSection_topology_face_name_2"
+        ],
+        "thickness": 3
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "bind": {
+        "$rectangular": "occurrence"
+      },
+      "command": "component.create",
+      "params": {
+        "grounded": false,
+        "name": "RectangularSection"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "RectangularSection",
+        "corner": [
+          -20.0,
+          -10.0,
+          0
+        ],
+        "height": 50,
+        "length": 40,
+        "width": 20
+      }
+    },
+    {
+      "bind": {
+        "$d2_RectangularSection_topology_face_name_1": {
+          "field": "faces",
+          "max": "area",
+          "select": "name",
+          "where": {
+            "plane_normal": [
+              0,
+              0,
+              -1
+            ]
+          }
+        }
+      },
+      "command": "model.faces",
+      "params": {
+        "body": "RectangularSection"
+      }
+    },
+    {
+      "bind": {
+        "$d2_RectangularSection_topology_face_name_2": {
+          "field": "faces",
+          "max": "area",
+          "select": "name",
+          "where": {
+            "plane_normal": [
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      },
+      "command": "model.faces",
+      "params": {
+        "body": "RectangularSection"
+      }
+    },
+    {
+      "command": "solid.shell",
+      "params": {
+        "body": "RectangularSection",
+        "faces": [
+          "$d2_RectangularSection_topology_face_name_1",
+          "$d2_RectangularSection_topology_face_name_2"
+        ],
+        "thickness": 2
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "move_grounded": true,
+        "occurrence": "$round",
+        "translate": [
+          -35,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": "$rectangular",
+        "translate": [
+          35,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "format": "scpf-replay",
+  "version": 2
+}

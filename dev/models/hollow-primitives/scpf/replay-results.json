@@ -1,0 +1,556 @@
+[
+  {
+    "component": 1,
+    "grounded": true,
+    "name": "RoundSection",
+    "occurrence": 2,
+    "parent": 0
+  },
+  {
+    "bodies": [
+      "RoundSection"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "RoundSection"
+    ],
+    "feature": 3,
+    "ms": 48.054676,
+    "name": "Cylinder1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "body": "RoundSection",
+    "faces": [
+      {
+        "area": 4704.776364178457,
+        "centroid": [
+          7.007598318655832e-16,
+          -8.48765141182021e-16,
+          24.999999999999964
+        ],
+        "cylinder": {
+          "axis": [
+            0.0,
+            -0.0,
+            1.0
+          ],
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "radius": 15.0
+        },
+        "exact": true,
+        "index": 0,
+        "name": "F3:side",
+        "plane_normal": null,
+        "point": [
+          -3.4470519053611204,
+          -14.598555858774054,
+          19.34193950281406
+        ]
+      },
+      {
+        "area": 702.297468742636,
+        "centroid": [
+          -1.8717197763927845e-16,
+          8.093923357374204e-17,
+          49.99999999999999
+        ],
+        "exact": true,
+        "index": 1,
+        "name": "F3:top",
+        "plane_normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "point": [
+          1.7908590706163265,
+          -6.502195725677935,
+          50.0
+        ]
+      },
+      {
+        "area": 702.2974687426357,
+        "centroid": [
+          -1.3152625455733087e-16,
+          -4.451657846555814e-16,
+          0.0
+        ],
+        "exact": true,
+        "index": 2,
+        "name": "F3:bottom",
+        "plane_normal": [
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "point": [
+          -4.453263300029638,
+          -5.173775662004757,
+          0.0
+        ]
+      }
+    ]
+  },
+  {
+    "body": "RoundSection",
+    "faces": [
+      {
+        "area": 4704.776364178457,
+        "centroid": [
+          7.007598318655832e-16,
+          -8.48765141182021e-16,
+          24.999999999999964
+        ],
+        "cylinder": {
+          "axis": [
+            0.0,
+            -0.0,
+            1.0
+          ],
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "radius": 15.0
+        },
+        "exact": true,
+        "index": 0,
+        "name": "F3:side",
+        "plane_normal": null,
+        "point": [
+          -3.4470519053611204,
+          -14.598555858774054,
+          19.34193950281406
+        ]
+      },
+      {
+        "area": 702.297468742636,
+        "centroid": [
+          -1.8717197763927845e-16,
+          8.093923357374204e-17,
+          49.99999999999999
+        ],
+        "exact": true,
+        "index": 1,
+        "name": "F3:top",
+        "plane_normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "point": [
+          1.7908590706163265,
+          -6.502195725677935,
+          50.0
+        ]
+      },
+      {
+        "area": 702.2974687426357,
+        "centroid": [
+          -1.3152625455733087e-16,
+          -4.451657846555814e-16,
+          0.0
+        ],
+        "exact": true,
+        "index": 2,
+        "name": "F3:bottom",
+        "plane_normal": [
+          0.0,
+          -0.0,
+          -1.0
+        ],
+        "point": [
+          -4.453263300029638,
+          -5.173775662004757,
+          0.0
+        ]
+      }
+    ]
+  },
+  {
+    "bodies": [
+      "RoundSection"
+    ],
+    "changed_bodies": [
+      "RoundSection"
+    ],
+    "created_bodies": [],
+    "feature": 4,
+    "ms": 1196.912561,
+    "name": "Shell1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "active": 0
+  },
+  {
+    "component": 5,
+    "grounded": false,
+    "name": "RectangularSection",
+    "occurrence": 6,
+    "parent": 0
+  },
+  {
+    "bodies": [
+      "RoundSection",
+      "RectangularSection"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "RectangularSection"
+    ],
+    "feature": 7,
+    "ms": 7.0376270000000005,
+    "name": "Box1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "body": "RectangularSection",
+    "faces": [
+      {
+        "area": 800.0,
+        "centroid": [
+          0.0,
+          0.0,
+          50.0
+        ],
+        "exact": true,
+        "index": 0,
+        "name": "F7:+z",
+        "plane_normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "point": [
+          -12.360679774997896,
+          -2.3606797749978967,
+          50.0
+        ]
+      },
+      {
+        "area": 2000.0,
+        "centroid": [
+          0.0,
+          10.0,
+          24.999999999999996
+        ],
+        "exact": true,
+        "index": 1,
+        "name": "F7:+y",
+        "plane_normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "point": [
+          7.0156211871642435,
+          10.0,
+          12.984378812835757
+        ]
+      },
+      {
+        "area": 1000.0,
+        "centroid": [
+          -20.0,
+          0.0,
+          24.999999999999996
+        ],
+        "exact": true,
+        "index": 2,
+        "name": "F7:-x",
+        "plane_normal": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "point": [
+          -20.0,
+          1.92582403567252,
+          8.07417596432748
+        ]
+      },
+      {
+        "area": 2000.0,
+        "centroid": [
+          0.0,
+          -10.0,
+          24.999999999999996
+        ],
+        "exact": true,
+        "index": 3,
+        "name": "F7:-y",
+        "plane_normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "point": [
+          -7.0156211871642435,
+          -10.0,
+          12.984378812835757
+        ]
+      },
+      {
+        "area": 1000.0,
+        "centroid": [
+          20.0,
+          0.0,
+          24.999999999999996
+        ],
+        "exact": true,
+        "index": 4,
+        "name": "F7:+x",
+        "plane_normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "point": [
+          20.0,
+          -1.92582403567252,
+          8.07417596432748
+        ]
+      },
+      {
+        "area": 800.0,
+        "centroid": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exact": true,
+        "index": 5,
+        "name": "F7:-z",
+        "plane_normal": [
+          -0.0,
+          0.0,
+          -1.0
+        ],
+        "point": [
+          -12.360679774997896,
+          2.3606797749978967,
+          0.0
+        ]
+      }
+    ]
+  },
+  {
+    "body": "RectangularSection",
+    "faces": [
+      {
+        "area": 800.0,
+        "centroid": [
+          0.0,
+          0.0,
+          50.0
+        ],
+        "exact": true,
+        "index": 0,
+        "name": "F7:+z",
+        "plane_normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "point": [
+          -12.360679774997896,
+          -2.3606797749978967,
+          50.0
+        ]
+      },
+      {
+        "area": 2000.0,
+        "centroid": [
+          0.0,
+          10.0,
+          24.999999999999996
+        ],
+        "exact": true,
+        "index": 1,
+        "name": "F7:+y",
+        "plane_normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "point": [
+          7.0156211871642435,
+          10.0,
+          12.984378812835757
+        ]
+      },
+      {
+        "area": 1000.0,
+        "centroid": [
+          -20.0,
+          0.0,
+          24.999999999999996
+        ],
+        "exact": true,
+        "index": 2,
+        "name": "F7:-x",
+        "plane_normal": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "point": [
+          -20.0,
+          1.92582403567252,
+          8.07417596432748
+        ]
+      },
+      {
+        "area": 2000.0,
+        "centroid": [
+          0.0,
+          -10.0,
+          24.999999999999996
+        ],
+        "exact": true,
+        "index": 3,
+        "name": "F7:-y",
+        "plane_normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "point": [
+          -7.0156211871642435,
+          -10.0,
+          12.984378812835757
+        ]
+      },
+      {
+        "area": 1000.0,
+        "centroid": [
+          20.0,
+          0.0,
+          24.999999999999996
+        ],
+        "exact": true,
+        "index": 4,
+        "name": "F7:+x",
+        "plane_normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "point": [
+          20.0,
+          -1.92582403567252,
+          8.07417596432748
+        ]
+      },
+      {
+        "area": 800.0,
+        "centroid": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exact": true,
+        "index": 5,
+        "name": "F7:-z",
+        "plane_normal": [
+          -0.0,
+          0.0,
+          -1.0
+        ],
+        "point": [
+          -12.360679774997896,
+          2.3606797749978967,
+          0.0
+        ]
+      }
+    ]
+  },
+  {
+    "bodies": [
+      "RoundSection",
+      "RectangularSection"
+    ],
+    "changed_bodies": [
+      "RectangularSection"
+    ],
+    "created_bodies": [],
+    "feature": 8,
+    "ms": 64.45924,
+    "name": "Shell2",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "active": 0
+  },
+  {
+    "occurrence": 2,
+    "pending": false,
+    "transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -35.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  {
+    "occurrence": 6,
+    "pending": false,
+    "transform": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        35.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  }
+]

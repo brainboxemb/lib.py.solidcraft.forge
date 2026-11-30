@@ -1,0 +1,172 @@
+{
+  "format": "scpf-replay-log",
+  "version": 1,
+  "replay_sha256": "6d7d54c1c178790ce72e653dffa43d2955e6e54ba846f14980fc26a32cfd948c",
+  "variables": {
+    "$round": 2,
+    "$d1_RoundSection_topology_face_name_1": "F3:bottom",
+    "$d1_RoundSection_topology_face_name_2": "F3:top",
+    "$rectangular": 6,
+    "$d2_RectangularSection_topology_face_name_1": "F7:-z",
+    "$d2_RectangularSection_topology_face_name_2": "F7:+z"
+  },
+  "commands": [
+    {
+      "index": 0,
+      "command": "component.create",
+      "resolved_params": {
+        "name": "RoundSection",
+        "grounded": true
+      },
+      "bindings": {
+        "$round": 2
+      }
+    },
+    {
+      "index": 1,
+      "command": "solid.cylinder",
+      "resolved_params": {
+        "height": 50,
+        "diameter": 30,
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "body_name": "RoundSection"
+      }
+    },
+    {
+      "index": 2,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "RoundSection"
+      },
+      "bindings": {
+        "$d1_RoundSection_topology_face_name_1": "F3:bottom"
+      }
+    },
+    {
+      "index": 3,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "RoundSection"
+      },
+      "bindings": {
+        "$d1_RoundSection_topology_face_name_2": "F3:top"
+      }
+    },
+    {
+      "index": 4,
+      "command": "solid.shell",
+      "resolved_params": {
+        "faces": [
+          "F3:bottom",
+          "F3:top"
+        ],
+        "thickness": 3,
+        "body": "RoundSection"
+      }
+    },
+    {
+      "index": 5,
+      "command": "component.activate",
+      "resolved_params": {
+        "component": "root"
+      }
+    },
+    {
+      "index": 6,
+      "command": "component.create",
+      "resolved_params": {
+        "name": "RectangularSection",
+        "grounded": false
+      },
+      "bindings": {
+        "$rectangular": 6
+      }
+    },
+    {
+      "index": 7,
+      "command": "solid.box",
+      "resolved_params": {
+        "length": 40,
+        "width": 20,
+        "height": 50,
+        "corner": [
+          -20.0,
+          -10.0,
+          0
+        ],
+        "body_name": "RectangularSection"
+      }
+    },
+    {
+      "index": 8,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "RectangularSection"
+      },
+      "bindings": {
+        "$d2_RectangularSection_topology_face_name_1": "F7:-z"
+      }
+    },
+    {
+      "index": 9,
+      "command": "model.faces",
+      "resolved_params": {
+        "body": "RectangularSection"
+      },
+      "bindings": {
+        "$d2_RectangularSection_topology_face_name_2": "F7:+z"
+      }
+    },
+    {
+      "index": 10,
+      "command": "solid.shell",
+      "resolved_params": {
+        "faces": [
+          "F7:-z",
+          "F7:+z"
+        ],
+        "thickness": 2,
+        "body": "RectangularSection"
+      }
+    },
+    {
+      "index": 11,
+      "command": "component.activate",
+      "resolved_params": {
+        "component": "root"
+      }
+    },
+    {
+      "index": 12,
+      "command": "occurrence.move",
+      "resolved_params": {
+        "occurrence": 2,
+        "translate": [
+          -35,
+          0,
+          0
+        ],
+        "move_grounded": true
+      }
+    },
+    {
+      "index": 13,
+      "command": "occurrence.move",
+      "resolved_params": {
+        "occurrence": 6,
+        "translate": [
+          35,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "completed": 14
+}
