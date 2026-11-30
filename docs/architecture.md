@@ -68,9 +68,9 @@ The public `Shape` type is a fluent authoring facade, not the implementation
 owner for every CAD domain. Body operations, placement, patterns, modifiers,
 sheet-metal continuation, presentation and authored-history helpers live in
 their matching `scpf.frontend` modules. Typed frontend objects expose named
-immutable state; their `kind/data` payload remains only a bounded compatibility
-snapshot for historical consumers and must not drive new typed authoring
-behavior or semantic normalization.
+immutable state. The remaining `kind/data` snapshot is transitional frontend
+compatibility tracked by #925; active semantic IR and backend lowering do not
+carry or interpret that duplicate representation.
 
 Unsupported intent fails explicitly. Do not silently substitute Python variants,
 numeric flags, duplicated bodies or approximate geometry when that changes the
@@ -120,10 +120,9 @@ Frontend ownership follows the public authoring boundary physically:
   and must not regain implementation ownership;
 - `scpf.explicit_sketch` is a compatibility facade only and must not regain
   implementation ownership;
-- typed frontend objects expose immutable named semantic state. Legacy
-  `Shape.kind/data` remains a compatibility snapshot for compiler paths not
-  yet migrated and must not be the source of new frontend or semantic-IR
-  logic;
+- typed frontend objects expose immutable named semantic state. Remaining
+  raw `Shape.kind/data` compatibility is explicitly transitional under #925;
+  it must not be the source of new frontend, semantic-IR or backend logic;
 - `scpf.core` remains a compatibility facade for existing public and internal
   imports and must not regain unrelated implementation ownership.
 
@@ -163,9 +162,9 @@ Compiler ownership follows the semantic boundary physically:
 - `scpf.assembly` is the thin public/semantic Assembly compilation facade;
   all Assembly authoring is normalized and dispatched through the backend
   adapter path;
-- backend dispatch modules select a domain lowering but do not reinterpret
-  frontend-private `Shape.data` in place of semantic IR; normal SolidCraft
-  backend lowering rejects `LegacyShapeIR` and never re-enters legacy Shape
+- backend dispatch modules select a domain lowering from typed semantic IR
+  only; `LegacyShapeIR` is retired from the active IR type system, and backends
+  never reinterpret frontend-private `Shape.data` or re-enter legacy Shape
   compilation;
 - normal product orchestration uses one path:
   `normalize_design() -> BackendAdapter.compile_design()`; compiler/runner
