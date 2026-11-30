@@ -13,7 +13,18 @@ The owner contains two SCPF implementations of the same ten-body assembly:
   the same intended corner frames.
 
 Both implementations use the same two parameterized SideBoards and the same
-non-symmetric 20 × 10 × 6 mm Bracket definition.
+non-symmetric 20 × 10 × 6 mm Bracket definition. The child references follow
+the retained HUB75 joint-anatomy evidence instead of using a generic default
+frame:
+
+- point A = `(0, 0, -w)`;
+- point B = `(w, 0, 0)`;
+- front A/B: joint `z=+Y`, `x=-Z`;
+- rear A/B: joint `z=-Y`, `x=+X`.
+
+The explicit Placement variant is derived from those same parent and child
+frames, so it is a semantic parity baseline rather than a separately invented
+orientation scheme.
 
 ## Why the brackets are non-symmetric
 
@@ -33,10 +44,16 @@ with the simpler current invariant.
 
 ## Corner clocking
 
-SolidCraft 0.42 can choose a minimum-turn orientation when a standard corner is
-mated to a direct `AnchorFrame` without explicit remaining clocking. Forge
-therefore supplies the existing standard-corner local X direction on that
-parent origin. No new public API or per-model workaround is introduced.
+SolidCraft 0.42 derives the parent normal from the selected corner topology,
+but the remaining clocking is ambiguous when the child is a direct
+`AnchorFrame`. Forge therefore supplies the existing standard-corner local X
+direction on that parent origin. The topology-backed parent Z direction remains
+native; Forge does not replace it with a second orientation solver.
+
+The diagnostic deliberately uses the retained A/B child frames because a
+default `AnchorFrame()` represents a different joint frame and is not a valid
+oracle for the historical case. No new public API or per-model workaround is
+introduced.
 
 ## Saved-design proof
 
