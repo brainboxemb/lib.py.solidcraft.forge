@@ -9,7 +9,8 @@ from dataclasses import dataclass, field, replace
 import re
 from math import isfinite
 
-from ..core import Anchor, AnchorFrame, AnchorTopology, _pv as pv
+from .scalars import _pv as pv
+from .selectors import Anchor, AnchorFrame, AnchorTopology
 from .drawings import (
     ComponentDrawing,
     DrawingDimension,
