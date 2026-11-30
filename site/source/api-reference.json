@@ -1673,6 +1673,38 @@
         },
         {
           "kind": "callable",
+          "name": "OvalTube",
+          "summary": "Create a true elliptical hollow section through native Ellipse, Extrude and Shell.",
+          "use_when": "Model straight elliptical hollow stock with editable outer major/minor dimensions and a genuine constant-distance native Shell wall.",
+          "limits": "width is the full outer major-axis size along X and must be at least depth, the full outer minor-axis size along Y. wall must be positive and below the ellipse minimum radius of curvature depth^2/(2*width). This is a true ellipse, not a racetrack/stadium profile.",
+          "parameters": [
+            {
+              "name": "width",
+              "description": "Full outer major-axis size along X, in mm."
+            },
+            {
+              "name": "depth",
+              "description": "Full outer minor-axis size along Y, in mm; positive and no greater than width."
+            },
+            {
+              "name": "wall",
+              "description": "Constant-distance native Shell wall thickness in mm."
+            },
+            {
+              "name": "h",
+              "description": "Tube height along Z, in mm."
+            },
+            {
+              "name": "anchor",
+              "description": "Outer bounding datum placed at model coordinate (0, 0, 0). Defaults to Anchor.CENTER."
+            }
+          ],
+          "example": "OvalTube(50, 30, 3, 50, anchor=Anchor.BOTTOM)",
+          "signature": "OvalTube(width, depth, wall, h, *, anchor=<Anchor.CENTER: 'center'>)",
+          "reference": "reference/geometry-constructors/#OvalTube"
+        },
+        {
+          "kind": "callable",
           "name": "Cone",
           "summary": "Create a native cone or tapered cylinder (frustum).",
           "use_when": "Model a cone, tapered pin or lightly conical cylinder directly with SolidCraft's native solid.cone feature.",
