@@ -1207,13 +1207,6 @@ def _compile_assembly_ir_core_with_dependencies(
             params["angle"] = 0.0
         commands.append(_command("joint.create", **params))
 
-    if model.relationships:
-        commands.append(_command(
-            "browser.visibility",
-            folder="joints",
-            visible=False,
-        ))
-
     commands.extend(
         _presentation_commands(
             model,
