@@ -575,137 +575,6 @@ class AssemblyIR:
             raise ValueError("AssemblyIR exploded display references missing view")
 
 
-def _frame_ir(value: AnchorFrame) -> AnchorFrameIR:
-    return AnchorFrameIR(
-        origin=tuple(value.origin),
-        z=tuple(float(v) for v in value.z),
-        x=tuple(float(v) for v in value.x),
-    )
-
-
-def _topology_ir(value: AnchorTopology) -> AnchorTopologyIR:
-    return AnchorTopologyIR(
-        edge=tuple(value.edge),
-        on=tuple(value.on),
-        corner=None if value.corner is None else tuple(value.corner),
-        z=None if value.z is None else tuple(float(v) for v in value.z),
-        x=None if value.x is None else tuple(float(v) for v in value.x),
-    )
-
-
-def _anchor_reference_ir(value) -> AnchorReferenceIR:
-    if isinstance(value, Anchor):
-        return AnchorReferenceIR("standard", value.value)
-    if isinstance(value, str):
-        return AnchorReferenceIR("named", value)
-    if isinstance(value, AnchorFrame):
-        return AnchorReferenceIR("frame", _frame_ir(value))
-    if isinstance(value, AnchorTopology):
-        return AnchorReferenceIR("topology", _topology_ir(value))
-    raise TypeError("assembly anchor reference is outside semantic IR")
-
-
-def _placement_ir(value: Placement) -> OccurrencePlacementIR:
-    if value.rotation is None:
-        return OccurrencePlacementIR(tuple(value.position))
-    axis, angle = value.rotation
-    return OccurrencePlacementIR(
-        tuple(value.position),
-        rotation_axis=tuple(float(v) for v in axis),
-        rotation_angle=float(angle),
-    )
-
-
-def _definition_bounds(instance: ModelInstance):
-    try:
-        return tuple(tuple(pair) for pair in _rectangular_bounds(instance))
-    except ValueError:
-        return None
-
-
-def _drawing_view_ir(value) -> DrawingViewIR:
-    return DrawingViewIR(
-        at=None if value.at is None else tuple(value.at),
-        scale=value.scale,
-        visual_style=value.visual_style,
-    )
-
-
-def _drawing_note_ir(value) -> DrawingNoteIR:
-    return DrawingNoteIR(
-        content=value.content,
-        at=tuple(value.at),
-        cap_mm=value.cap_mm,
-        align=value.align,
-    )
-
-
-def _drawing_revision_ir(value) -> DrawingRevisionIR:
-    return DrawingRevisionIR(
-        revision=value.revision,
-        description=value.description,
-        designer=value.designer,
-        checker=value.checker,
-        date=value.date,
-        hidden=value.hidden,
-    )
-
-
-def _drawing_dimension_ir(value) -> DrawingDimensionIR:
-    return DrawingDimensionIR(
-        view=value.view,
-        kind=value.kind,
-        a=None if value.a is None else tuple(value.a),
-        b=None if value.b is None else tuple(value.b),
-        edge=None if value.edge is None else tuple(value.edge),
-        direction=value.direction,
-        diameter=value.diameter,
-        offset_mm=value.offset_mm,
-        override_text=value.override_text,
-        decimals=value.decimals,
-        line_through_mm=(
-            None
-            if value.line_through_mm is None
-            else tuple(value.line_through_mm)
-        ),
-    )
-
-
-def _component_drawing_ir(value, occurrence_ids) -> ComponentDrawingIR:
-    try:
-        target = occurrence_ids[value.target_occurrence_id]
-    except KeyError as exc:
-        raise ValueError(
-            "drawing target must belong to normalized Assembly"
-        ) from exc
-    return ComponentDrawingIR(
-        name=value.name,
-        target=target,
-        template=value.template,
-        sheet_name=value.sheet_name,
-        pdf_path=value.pdf_path,
-        scale=value.scale,
-        gap_mm=value.gap_mm,
-        views=tuple(
-            (name, _drawing_view_ir(view))
-            for name, view in value.views
-        ),
-        properties=tuple(value.properties),
-        title_block=tuple(value.title_block),
-        title_block_style=value.title_block_style,
-        revision=(
-            None
-            if value.revision is None
-            else _drawing_revision_ir(value.revision)
-        ),
-        notes=tuple(_drawing_note_ir(note) for note in value.notes),
-        dimensions=tuple(
-            _drawing_dimension_ir(dimension)
-            for dimension in value.dimensions
-        ),
-    )
-
-
 def component_feature_ref(
     model: AssemblyIR,
     occurrence: str,
@@ -900,6 +769,137 @@ def normalize_assembly(value: ModelInstance | Assembly) -> AssemblyIR:
         exploded_views=exploded_views,
         exploded_display=assembly.exploded_display,
         exploded_display_set=assembly.exploded_display_set,
+    )
+
+
+def _frame_ir(value: AnchorFrame) -> AnchorFrameIR:
+    return AnchorFrameIR(
+        origin=tuple(value.origin),
+        z=tuple(float(v) for v in value.z),
+        x=tuple(float(v) for v in value.x),
+    )
+
+
+def _topology_ir(value: AnchorTopology) -> AnchorTopologyIR:
+    return AnchorTopologyIR(
+        edge=tuple(value.edge),
+        on=tuple(value.on),
+        corner=None if value.corner is None else tuple(value.corner),
+        z=None if value.z is None else tuple(float(v) for v in value.z),
+        x=None if value.x is None else tuple(float(v) for v in value.x),
+    )
+
+
+def _anchor_reference_ir(value) -> AnchorReferenceIR:
+    if isinstance(value, Anchor):
+        return AnchorReferenceIR("standard", value.value)
+    if isinstance(value, str):
+        return AnchorReferenceIR("named", value)
+    if isinstance(value, AnchorFrame):
+        return AnchorReferenceIR("frame", _frame_ir(value))
+    if isinstance(value, AnchorTopology):
+        return AnchorReferenceIR("topology", _topology_ir(value))
+    raise TypeError("assembly anchor reference is outside semantic IR")
+
+
+def _placement_ir(value: Placement) -> OccurrencePlacementIR:
+    if value.rotation is None:
+        return OccurrencePlacementIR(tuple(value.position))
+    axis, angle = value.rotation
+    return OccurrencePlacementIR(
+        tuple(value.position),
+        rotation_axis=tuple(float(v) for v in axis),
+        rotation_angle=float(angle),
+    )
+
+
+def _definition_bounds(instance: ModelInstance):
+    try:
+        return tuple(tuple(pair) for pair in _rectangular_bounds(instance))
+    except ValueError:
+        return None
+
+
+def _drawing_view_ir(value) -> DrawingViewIR:
+    return DrawingViewIR(
+        at=None if value.at is None else tuple(value.at),
+        scale=value.scale,
+        visual_style=value.visual_style,
+    )
+
+
+def _drawing_note_ir(value) -> DrawingNoteIR:
+    return DrawingNoteIR(
+        content=value.content,
+        at=tuple(value.at),
+        cap_mm=value.cap_mm,
+        align=value.align,
+    )
+
+
+def _drawing_revision_ir(value) -> DrawingRevisionIR:
+    return DrawingRevisionIR(
+        revision=value.revision,
+        description=value.description,
+        designer=value.designer,
+        checker=value.checker,
+        date=value.date,
+        hidden=value.hidden,
+    )
+
+
+def _drawing_dimension_ir(value) -> DrawingDimensionIR:
+    return DrawingDimensionIR(
+        view=value.view,
+        kind=value.kind,
+        a=None if value.a is None else tuple(value.a),
+        b=None if value.b is None else tuple(value.b),
+        edge=None if value.edge is None else tuple(value.edge),
+        direction=value.direction,
+        diameter=value.diameter,
+        offset_mm=value.offset_mm,
+        override_text=value.override_text,
+        decimals=value.decimals,
+        line_through_mm=(
+            None
+            if value.line_through_mm is None
+            else tuple(value.line_through_mm)
+        ),
+    )
+
+
+def _component_drawing_ir(value, occurrence_ids) -> ComponentDrawingIR:
+    try:
+        target = occurrence_ids[value.target_occurrence_id]
+    except KeyError as exc:
+        raise ValueError(
+            "drawing target must belong to normalized Assembly"
+        ) from exc
+    return ComponentDrawingIR(
+        name=value.name,
+        target=target,
+        template=value.template,
+        sheet_name=value.sheet_name,
+        pdf_path=value.pdf_path,
+        scale=value.scale,
+        gap_mm=value.gap_mm,
+        views=tuple(
+            (name, _drawing_view_ir(view))
+            for name, view in value.views
+        ),
+        properties=tuple(value.properties),
+        title_block=tuple(value.title_block),
+        title_block_style=value.title_block_style,
+        revision=(
+            None
+            if value.revision is None
+            else _drawing_revision_ir(value.revision)
+        ),
+        notes=tuple(_drawing_note_ir(note) for note in value.notes),
+        dimensions=tuple(
+            _drawing_dimension_ir(dimension)
+            for dimension in value.dimensions
+        ),
     )
 
 

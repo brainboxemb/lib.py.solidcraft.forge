@@ -58,6 +58,37 @@ _CORNER_ANCHORS = frozenset({
 })
 
 
+def compile_ir_with_dependencies(model: AssemblyIR, name: str):
+    """Lower one persisted semantic AssemblyIR to SolidCraft."""
+    return _compile_assembly_ir_core_with_dependencies(model, name)
+
+
+def compile_configured_ir_with_dependencies(
+    design: ConfiguredDesignIR,
+    name: str,
+):
+    """Lower persisted configured AssemblyIR without authoring reconstruction."""
+    if not isinstance(design, ConfiguredDesignIR):
+        raise TypeError("SolidCraft configured assembly backend requires ConfiguredDesignIR")
+    if not isinstance(design.design, AssemblyIR):
+        raise TypeError(
+            "SolidCraft configured assembly backend requires AssemblyIR design"
+        )
+    return _compile_assembly_ir_core_with_dependencies(
+        design.design,
+        name,
+        configuration=design.configuration,
+    )
+
+
+def compile_ir(model: AssemblyIR, name: str) -> dict:
+    return compile_ir_with_dependencies(model, name)[0]
+
+
+def compile_configured_ir(design: ConfiguredDesignIR, name: str) -> dict:
+    return compile_configured_ir_with_dependencies(design, name)[0]
+
+
 def _semantic_definition_names(model: AssemblyIR):
     """Assign stable component names from semantic definition order."""
     names = {}
@@ -1209,37 +1240,6 @@ def _compile_assembly_ir_core_with_dependencies(
         document["artifacts"] = artifacts
     return document, dependencies
 
-
-
-def compile_ir_with_dependencies(model: AssemblyIR, name: str):
-    """Lower one persisted semantic AssemblyIR to SolidCraft."""
-    return _compile_assembly_ir_core_with_dependencies(model, name)
-
-
-def compile_configured_ir_with_dependencies(
-    design: ConfiguredDesignIR,
-    name: str,
-):
-    """Lower persisted configured AssemblyIR without authoring reconstruction."""
-    if not isinstance(design, ConfiguredDesignIR):
-        raise TypeError("SolidCraft configured assembly backend requires ConfiguredDesignIR")
-    if not isinstance(design.design, AssemblyIR):
-        raise TypeError(
-            "SolidCraft configured assembly backend requires AssemblyIR design"
-        )
-    return _compile_assembly_ir_core_with_dependencies(
-        design.design,
-        name,
-        configuration=design.configuration,
-    )
-
-
-def compile_ir(model: AssemblyIR, name: str) -> dict:
-    return compile_ir_with_dependencies(model, name)[0]
-
-
-def compile_configured_ir(design: ConfiguredDesignIR, name: str) -> dict:
-    return compile_configured_ir_with_dependencies(design, name)[0]
 
 
 __all__ = [

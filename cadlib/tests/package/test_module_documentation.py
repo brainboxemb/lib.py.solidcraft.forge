@@ -95,6 +95,10 @@ class ModuleDocumentationTests(unittest.TestCase):
                 "ir/normalizers/configuration.py",
                 "ir/normalizers/sketch.py",
                 "backends/solidcraft/dispatch.py",
+                "assembly.py",
+                "assembly_ir.py",
+                "ir/serialization.py",
+                "backends/solidcraft/assembly.py",
             )
         )
         definition_time_exceptions = {
