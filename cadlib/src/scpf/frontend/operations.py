@@ -9,10 +9,10 @@ from math import isfinite
 
 from .scalars import _pv
 from .selectors import Axis
-from .shape import TypedShape, _shape
+from .shape import Shape, _shape
 
 
-class BooleanShape(TypedShape):
+class BooleanShape(Shape):
     """One authored Boolean relationship between two Shapes."""
 
     def __init__(self, operation, target, tool):
@@ -26,10 +26,10 @@ class BooleanShape(TypedShape):
             "cut": "difference",
             "intersect": "intersection",
         }[operation]
-        super().__init__(kind, (target, tool))
+        super().__init__()
 
 
-class SolidTransformShape(TypedShape):
+class SolidTransformShape(Shape):
     """One authored rigid-body transform history feature."""
 
     def __init__(
@@ -66,10 +66,7 @@ class SolidTransformShape(TypedShape):
         object.__setattr__(self, "axis", axis_vector)
         object.__setattr__(self, "angle", angle)
         object.__setattr__(self, "origin", rotation_origin)
-        super().__init__(
-            "solid_transform",
-            (source, translation, axis_vector, angle, rotation_origin),
-        )
+        super().__init__()
 
     @staticmethod
     def _point3(value, label):
@@ -84,7 +81,7 @@ class SolidTransformShape(TypedShape):
         return result
 
 
-class TaperedBoxShape(TypedShape):
+class TaperedBoxShape(Shape):
     """Taper one authored Box from a Z section toward its top face."""
 
     def __init__(self, source, *, from_z, inset):
@@ -105,7 +102,7 @@ class TaperedBoxShape(TypedShape):
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "from_z", from_z)
         object.__setattr__(self, "inset", inset)
-        super().__init__("tapered_box", (source, from_z, inset))
+        super().__init__()
 
 
 def _csg_operand(shape, other, operator):
