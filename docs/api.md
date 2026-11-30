@@ -129,14 +129,22 @@ owns:
 - Sphere maps to native `center`; Forge derives the center from the selected
   tangent/center anchor.
 
-`Tube` and `RectTube` are convenience constructors, not additional native
-primitive or IR families. `Tube` creates a typed Cylinder and opens both axial
-end faces with one `Shape.shell()`; `RectTube` creates a sharp Box and opens
-BOTTOM/TOP with the same semantic Shell path. SolidCraft therefore retains an
-editable native `solid.shell` history feature. `Tube.d` is the outer diameter;
-`RectTube.width/depth` are outer dimensions; `wall` must be positive and
-below half of every affected outer dimension. This first RectTube contract has
-no corner-radius option.
+`Tube`, `RectTube` and `OvalTube` are convenience constructors, not
+additional native primitive or IR families. `Tube` creates a typed Cylinder
+and opens both axial end faces with one `Shape.shell()`; `RectTube` creates
+a sharp Box and opens BOTTOM/TOP with the same semantic Shell path.
+`OvalTube` authors `Ellipse2D(width, depth)`, extrudes it along Z and opens
+BOTTOM/TOP through the same Shell path. SolidCraft therefore retains editable
+native primitive/Sketch/Extrude/Shell history instead of receiving baked
+geometry.
+
+`Tube.d` is the outer diameter; `RectTube.width/depth` are outer dimensions.
+`OvalTube.width` is the full major X-axis size and must remain at least
+`depth`, the full minor Y-axis size. Its `wall` must remain below the
+ellipse's minimum radius of curvature `depth² / (2 × width)`, which keeps the
+inward constant-distance offset well-defined. OvalTube is a true ellipse, not
+a racetrack/stadium profile. RectTube remains sharp-cornered with no radius
+option in this contract.
 
 The same primitive anchor calculation is used in direct and Boolean CSG paths. Do not add a
 corrective move merely to preserve an old constructor convention.
