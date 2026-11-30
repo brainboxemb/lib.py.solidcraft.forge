@@ -5,22 +5,13 @@ Outputs: immutable Box, Sphere, Cylinder and Cone frontend objects.
 Lifecycle: Active frontend owner; primitive placement math must stay typed and backend-neutral.
 """
 
-from dataclasses import FrozenInstanceError
-
 from ..bounds import _AxisAlignedBounds
 from .selectors import Anchor, Axis, _direction_selector
 from .shape import Shape
 
 
 class Primitive(Shape):
-    """Typed reusable primitive Shape.
-
-    Named attributes and primitive methods are the frontend semantic contract.
-    Shape.kind/data remain a compatibility snapshot for legacy compiler paths.
-    """
-
-    def __setattr__(self, name, value):
-        raise FrozenInstanceError(f"cannot assign to field {name!r}")
+    """Typed reusable primitive Shape with backend-neutral bounds behavior."""
 
     def _alignment_center(self):
         return self._center_at((0, 0, 0))
