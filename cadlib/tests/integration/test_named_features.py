@@ -14,7 +14,10 @@ class NamedFeatureTests(unittest.TestCase):
         with feature("installed", suppressed=True) as installed:
             body = body - Cylinder(d=8, h=20)
 
-        self.assertEqual(body.kind, "named_feature")
+        self.assertEqual(body._feature_name, "installed")
+        self.assertTrue(body._feature_suppressed)
+        self.assertFalse(hasattr(body, "kind"))
+        self.assertFalse(hasattr(body, "data"))
         self.assertIs(installed.shape, body)
 
         body.configure(
