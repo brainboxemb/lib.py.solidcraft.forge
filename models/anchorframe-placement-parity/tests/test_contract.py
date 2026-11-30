@@ -73,7 +73,12 @@ class AnchorFramePlacementParityTests(unittest.TestCase):
             with self.subTest(name=joint["name"]):
                 self.assertEqual(joint["type"], "rigid")
                 self.assertIn("corner", joint["a"])
+                self.assertIn("z", joint["a"])
                 self.assertIn("x", joint["a"])
+                self.assertIn(
+                    tuple(joint["a"]["z"]),
+                    {(0.0, -1.0, 0.0), (0.0, 1.0, 0.0)},
+                )
                 self.assertIn(tuple(joint["a"]["x"]), expected_x)
                 self.assertEqual(joint["b"]["z"], [0.0, 0.0, 1.0])
                 self.assertEqual(joint["b"]["x"], [1.0, 0.0, 0.0])
