@@ -1,6 +1,6 @@
 # Flat sheet, through hole and 90° fold
 
-> Documentation provenance: the engineering text below is copied verbatim from the last canonical `qualification/cases.py` source before its removal, commit `be40b09e7454a90e87d83768a9e7453c52ba5d76`. Machine verification lives in [`verification/solidcraft.py`](verification/solidcraft.py).
+> Documentation provenance: the engineering qualification text below originates from the last canonical `qualification/cases.py` source before its removal, commit `be40b09e7454a90e87d83768a9e7453c52ba5d76`. Reference-engine notes are kept current with the actual implementation. Machine verification lives in [`verification/solidcraft.py`](verification/solidcraft.py).
 
 **Legacy group:** `features`
 
@@ -38,7 +38,7 @@ The formed bounding box does not prove sheet thickness, the Ø6 cutout or that t
 
 ## Reference notes
 
-- **build123d** — The pinned build123d 0.12.0 reference uses make_brake_formed for an independent final-geometry comparison. Its newer BuildSheet/bend API is design input only and is not silently substituted into the pinned reference runtime.
+- **build123d** — The pinned build123d 0.12.0 implementation is currently a geometry-only fallback: it constructs and extrudes the folded XZ section and does **not** use `make_brake_formed`. Released build123d 0.12.0 and 0.13.0 do not contain the newer `BuildSheet` / `bend()` / `unfold()` API. #66 remains blocked on the first released build123d version that contains that workflow; Forge does not pin an unreleased development commit merely to make the reference look more capable.
 - **CadQuery** — Independent final geometry is built from flat and bent solid envelopes; CadQuery does not provide the same native sheet-history contract.
 - **PythonSCAD** — Constructive geometry independently represents the formed envelope and through hole; native sheet rules/history remain SolidCraft-only evidence.
 - **pyBOSL2** — Constructive geometry independently represents the formed envelope and through hole; native sheet rules/history remain SolidCraft-only evidence.
