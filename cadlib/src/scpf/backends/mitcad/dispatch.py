@@ -36,7 +36,6 @@ from ...ir import (
     FaceBoundaryIR,
     FeatureRefIR,
     FilletIR,
-    LegacyShapeIR,
     ModelIR,
     PlacementIR,
     PlaneIR,
@@ -106,12 +105,6 @@ def compile_ir_with_dependencies(model: ModelIR, name: str):
             "Mitcad backend does not support Forge configurations outside "
             "the qualified single-suppression slice"
         )
-    if isinstance(node, LegacyShapeIR):
-        raise ModelError(
-            "Mitcad backend does not yet support Forge shape kind "
-            f"{node.source_kind!r}; no qualified semantic IR lowering exists"
-        )
-
     if model.configuration is not None and _contains_translation(node):
         raise ModelError(
             "Mitcad configured TranslationIR feature identity is not qualified yet"
