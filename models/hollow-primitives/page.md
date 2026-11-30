@@ -53,10 +53,10 @@ and Extrude history.
 
 ## Geometry evidence
 
-The two occurrences are separated in X, so their outer envelopes independently
+The three occurrences are separated in X, so their outer envelopes independently
 prove the requested outer dimensions. Runtime verification also fails closed on
-native feature errors; the command contract separately requires exactly two
-`solid.shell` operations.
+native feature errors; the command contract separately requires three
+`solid.shell` operations plus the OvalTube `sketch.ellipse` and Extrude.
 
 ## Limits
 
