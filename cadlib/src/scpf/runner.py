@@ -13,7 +13,7 @@ implicit return; no show() or main() is required.
 from pathlib import Path
 import warnings
 
-from .core import Shape
+from .frontend.shape import Shape
 from .model_objects import Assembly, ModelInstance
 from .frontend.model_factories import assembly, component
 from .source_loader import _evaluate_script
