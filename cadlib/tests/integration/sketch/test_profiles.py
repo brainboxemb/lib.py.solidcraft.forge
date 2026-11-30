@@ -181,10 +181,15 @@ class SketchProfileTests(unittest.TestCase):
             ("bottom", (0, 0)), ("right", (10, 0)),
             ("top", (10, 8)), ("left", (0, 8)),
         ], plane="XZ", world=True)
-        points, plane, ids = profile.data
-        self.assertEqual(plane, "XZ")
-        self.assertEqual(points, ((0, 0), (10, 0), (10, -8), (0, -8)))
-        self.assertEqual(ids, ("bottom", "right", "top", "left"))
+        self.assertEqual(profile.plane, "XZ")
+        self.assertEqual(
+            profile.points,
+            ((0, 0), (10, 0), (10, -8), (0, -8)),
+        )
+        self.assertEqual(
+            profile.ids,
+            ("bottom", "right", "top", "left"),
+        )
 
         with self.assertRaisesRegex(ValueError, "all polygon vertices"):
             Polygon2D([("a", (0, 0)), (10, 0), (10, 10)])
