@@ -1110,6 +1110,27 @@ def _compile_assembly_ir_core_with_dependencies(
             )
         )
 
+        if (
+            isinstance(parent_origin, dict)
+            and relationship.parent_anchor.kind == "standard"
+            and relationship.parent_anchor.value in _CORNER_ANCHORS
+            and isinstance(
+                _semantic_anchor_frame(
+                    child_definition,
+                    relationship.child_anchor,
+                ),
+                AnchorFrameIR,
+            )
+        ):
+            # The topology-backed corner already owns the parent normal.
+            # SolidCraft 0.42 still needs the remaining corner clocking explicit
+            # when the child is an AnchorFrame.
+            parent_origin["x"] = list(
+                _semantic_corner_native_x(
+                    relationship.parent_anchor.value,
+                )
+            )
+
         explicit_corner_pair = False
         if (
             relationship.parent_anchor.kind == "standard"

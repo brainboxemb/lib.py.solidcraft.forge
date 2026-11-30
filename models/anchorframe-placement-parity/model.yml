@@ -1,0 +1,19 @@
+schema: 1
+purpose: [example, verification]
+section: anchors
+priority: 58
+title: AnchorFrame / Placement Parity
+tagline: Retained HUB75 A/B corner frames qualified against explicit Placement
+description: >
+  One grounded parameterized frame carries eight non-symmetric brackets.
+  The AnchorFrame implementation uses retained A/B child frames at all eight
+  standard corners; the Placement implementation expresses the same mated
+  frames directly. A separate research issue owns the historical two-SideBoard
+  floating-chain grounding regression.
+parameters: frame 120×80×60 → 160×100×80 mm; bracket 20×10×6 mm
+stages:
+  - Build one grounded parameterized FrameBlock
+  - Attach eight non-symmetric brackets through retained A/B AnchorFrames
+  - Compare against explicit Placement poses for the same frame mating
+  - Keep all eight brackets in one ungrounded CornerBrackets browser group
+  - Mutate frame width, depth and height without rerunning Python
