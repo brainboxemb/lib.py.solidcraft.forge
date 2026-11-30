@@ -8,16 +8,14 @@ from __future__ import annotations
 
 from math import isfinite
 
-from ...core import (
+from ...frontend.scalars import Expression, Parameter, _pv as pv
+from ...frontend.selectors import (
     Anchor,
     Edges,
-    Expression,
     Faces,
-    Parameter,
     _DirectionSelector,
     _FaceBoundarySelection,
     _ProfileEdgeSelection,
-    _pv as pv,
 )
 from ...frontend.modifiers import ChamferShape, FilletShape
 from ...frontend.operations import SolidTransformShape, TaperedBoxShape
