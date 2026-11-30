@@ -228,7 +228,7 @@ class SketchProfileTests(unittest.TestCase):
 
     def test_positioned_xz_polygon_keeps_parameterized_y_plane(self):
         from scpf.core import Edges, Parameter, Polygon2D
-        from scpf.features import compile_features
+        from scpf import compile_model
 
         rear = Parameter("cabinet_depth", 100.0)
         depth = Parameter("panel_wood_thickness", 9.0)
