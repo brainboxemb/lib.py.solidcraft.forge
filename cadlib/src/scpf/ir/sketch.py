@@ -10,7 +10,8 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-from ..core import Anchor, _dim_add, _pv as pv
+from ..frontend.scalars import _dim_add, _pv as pv
+from ..frontend.selectors import Anchor
 from .base import BodyIR
 from .profiles import (
     CircleProfileIR,

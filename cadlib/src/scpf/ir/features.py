@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-from ..core import Parameter, _pv as pv
+from ..frontend.scalars import Parameter, _pv as pv
 from .base import BodyIR, FeaturePlacementIR
 from .configuration import FeatureRefIR
 from .operations import AxisLineIR

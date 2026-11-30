@@ -6,7 +6,7 @@ Lifecycle: Active semantic boundary facade; domain normalization lives in scpf.i
 """
 from __future__ import annotations
 
-from ..core import Shape
+from ..frontend.shape import Shape
 from .base import BodyIR
 from .configuration import ConfiguredDesignIR, ModelIR
 from .normalizers.body import _normalize_node

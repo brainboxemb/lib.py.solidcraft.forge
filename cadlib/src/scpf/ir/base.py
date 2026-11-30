@@ -10,7 +10,8 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-from ..core import Anchor, _pv as pv
+from ..frontend.scalars import _pv as pv
+from ..frontend.selectors import Anchor
 
 @dataclass(frozen=True)
 class ParameterIR:

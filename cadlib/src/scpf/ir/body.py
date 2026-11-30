@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-from ..core import _pv as pv
+from ..frontend.scalars import _pv as pv
 from .base import BodyIR, BoxIR, PlacementIR
 from .operations import FaceSetIR
 

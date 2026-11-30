@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from ..core import Shape
+from ..frontend.shape import Shape
 from .base import ParameterIR
 from .body import IRNode
 
