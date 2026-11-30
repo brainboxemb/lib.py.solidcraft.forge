@@ -456,7 +456,7 @@ class Sketch:
         from .profiles import ProfileShape
         if not isinstance(profile, (ProfileShape, ConnectedProfileShape)):
             raise ValueError(
-                "Sketch supports Circle2D, Rectangle2D, Polygon2D, "
+                "Sketch supports Circle2D, Ellipse2D, Rectangle2D, Polygon2D, "
                 "RoundedRectangle2D, connected profiles, Text2D or native "
                 "Slot profiles"
             )
