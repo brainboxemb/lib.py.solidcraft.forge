@@ -1,0 +1,79 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "15",
+        "name": "snap_length",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "1.5",
+        "name": "snap_thickness",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "6",
+        "name": "snap_width",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "1",
+        "name": "catch_depth",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "3",
+        "name": "catch_length",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "NativeSnapFit",
+        "corner": [
+          -20.0,
+          -20.0,
+          0
+        ],
+        "height": 4,
+        "length": 40,
+        "width": 40
+      }
+    },
+    {
+      "command": "plastic.snap_fit",
+      "params": {
+        "body": "NativeSnapFit",
+        "catch_depth": "catch_depth",
+        "catch_length": "catch_length",
+        "hook": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "length": "snap_length",
+        "position": [
+          0.0,
+          0.0,
+          4.0
+        ],
+        "thickness": "snap_thickness",
+        "width": "snap_width"
+      }
+    }
+  ]
+}

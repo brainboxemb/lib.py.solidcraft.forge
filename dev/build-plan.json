@@ -33,6 +33,7 @@
     "native-lip",
     "native-rest",
     "native-revolve",
+    "native-snap-fit",
     "native-torus",
     "parameter-scope",
     "parametric-anchor",
@@ -499,6 +500,16 @@
       ]
     },
     {
+      "id": "native-snap-fit",
+      "implementations": [
+        "scpf"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
       "id": "native-torus",
       "implementations": [
         "scpf"
@@ -953,6 +964,7 @@
     "native-lip",
     "native-rest",
     "native-revolve",
+    "native-snap-fit",
     "native-torus",
     "parameter-scope",
     "parametric-anchor",
@@ -987,5 +999,5 @@
     "topology-face-boundary-xz",
     "xz-anchor"
   ],
-  "source_sha": "413d2b50816a6487de58ab632b28e7c4dce914a1"
+  "source_sha": "15cd0dbc98aac19149e1ffcc33068bdfb1830999"
 }
