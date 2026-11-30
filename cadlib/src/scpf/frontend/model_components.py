@@ -9,21 +9,23 @@ import re
 from itertools import count
 from math import isfinite
 
-from ..core import (
+from .scalars import (
+    _dim_add,
+    _dim_sub,
+    _pv as pv,
+    half,
+    midpoint,
+    parameters_in,
+)
+from .selectors import (
     Anchor,
     AnchorFrame,
     AnchorTopology,
     Axis,
-    Shape,
     _DirectionSelector,
     _selector_anchor,
-    _dim_add,
-    _dim_sub,
-    half,
-    midpoint,
-    parameters_in,
-    _pv as pv,
 )
+from .shape import Shape
 
 from .modifiers import ChamferShape, FilletShape, ShellShape
 from .operations import BooleanShape, TaperedBoxShape
