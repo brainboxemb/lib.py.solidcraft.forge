@@ -6,7 +6,7 @@ Lifecycle: Active shared compiler-boundary support owner.
 """
 from math import isfinite
 
-from ..core import _pv as pv
+from ..frontend.scalars import _pv as pv
 
 
 class ModelError(ValueError):

@@ -253,6 +253,35 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
                 self.assertTrue(hasattr(owner, name))
                 self.assertFalse(hasattr(core, name))
 
+    def test_core_compatibility_facade_is_not_an_internal_dependency(self):
+        source_root = (
+            Path(__file__).resolve().parents[2]
+            / "src"
+            / "scpf"
+        )
+        offenders = []
+        for source_path in sorted(source_root.rglob("*.py")):
+            relative = source_path.relative_to(source_root)
+            if str(relative) == "__init__.py":
+                continue
+            tree = ast.parse(source_path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    if any(
+                        alias.name == "scpf.core"
+                        for alias in node.names
+                    ):
+                        offenders.append(str(relative))
+                elif isinstance(node, ast.ImportFrom):
+                    imports_core = node.module in {"core", "scpf.core"}
+                    imports_core = imports_core or (
+                        node.module in {None, "scpf"}
+                        and any(alias.name == "core" for alias in node.names)
+                    )
+                    if imports_core:
+                        offenders.append(str(relative))
+        self.assertEqual(sorted(set(offenders)), [])
+
     def test_frontend_does_not_import_core_compatibility_facade(self):
         frontend_root = (
             Path(__file__).resolve().parents[2]
