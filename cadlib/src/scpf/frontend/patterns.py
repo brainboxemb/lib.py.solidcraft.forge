@@ -9,10 +9,10 @@ from math import isfinite
 
 from .scalars import Expression, Parameter, _pv
 from .selectors import Axis, AxisLine, _pattern_direction
-from .shape import Shape, TypedShape, _shape_contains
+from .shape import Shape, _shape_contains
 
 
-class RectangularPatternShape(TypedShape):
+class RectangularPatternShape(Shape):
     def __init__(
         self,
         source,
@@ -81,26 +81,10 @@ class RectangularPatternShape(TypedShape):
         object.__setattr__(self, "alignment2", alignment2)
         object.__setattr__(self, "reversed1", reversed)
         object.__setattr__(self, "reversed2", reversed2)
-        super().__init__(
-            "rectangular_pattern",
-            (
-                source,
-                features,
-                direction1,
-                count1,
-                spacing,
-                normalized_direction2,
-                count2,
-                spacing2,
-                alignment,
-                alignment2,
-                reversed,
-                reversed2,
-            ),
-        )
+        super().__init__()
 
 
-class CircularPatternShape(TypedShape):
+class CircularPatternShape(Shape):
     def __init__(
         self,
         source,
@@ -135,10 +119,7 @@ class CircularPatternShape(TypedShape):
         object.__setattr__(self, "angle", angle)
         object.__setattr__(self, "alignment", alignment)
         object.__setattr__(self, "reversed", reversed)
-        super().__init__(
-            "circular_pattern",
-            (source, features, axis, count, angle, alignment, reversed),
-        )
+        super().__init__()
 
 
 def _pattern_count(value, label):
