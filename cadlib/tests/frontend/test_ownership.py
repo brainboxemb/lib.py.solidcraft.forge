@@ -10,10 +10,12 @@ import scpf
 import scpf.bounds as bounds
 import scpf.core as core
 import scpf.configurations as configurations
+import scpf.model_objects as model_objects
 from scpf.frontend import (
     configuration,
     features,
     history,
+    model_components,
     modifiers,
     operations,
     patterns,
@@ -88,6 +90,18 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
     def test_shape_facade_does_not_create_new_raw_tagged_results(self):
         source = inspect.getsource(shape.Shape)
         self.assertNotIn("return Shape(", source)
+
+    def test_frontend_has_no_retired_native_joint_origin_helpers(self):
+        retired = (
+            "_anchor_origin",
+            "_corner_origin_points",
+            "_corner_native_x",
+            "_corner_normal",
+        )
+        for name in retired:
+            with self.subTest(name=name):
+                self.assertFalse(hasattr(model_components, name))
+                self.assertFalse(hasattr(model_objects, name))
 
     def test_shape_base_has_no_model_hierarchy_fallback(self):
         self.assertNotIn("__getattr__", shape.Shape.__dict__)
