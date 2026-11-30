@@ -12,11 +12,11 @@ enclosure, without replacing it by primitive CSG or a model-local helper.
 
 ## Forge API
 
-A 50 x 40 x 20 mm Box is shelled to 2 mm with `Faces.TOP` open. The Lip is
+A 50 x 40 x 20 mm Box is shelled to 3 mm with `Faces.TOP` open. The Lip is
 authored as:
 
 ```python
-Lip(width=2, height=3).at(0, -19, 20)
+Lip(width=2, height=3).at(0, -18.5, 20)
 ```
 
 The selected point is on the horizontal top rim face, not at the centre of the
