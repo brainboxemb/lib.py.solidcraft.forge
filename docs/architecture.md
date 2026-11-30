@@ -68,11 +68,10 @@ same backend boundary.
 The public `Shape` type is a fluent authoring facade, not the implementation
 owner for every CAD domain. Body operations, placement, patterns, modifiers,
 sheet-metal continuation, presentation and authored-history helpers live in
-their matching `scpf.frontend` modules. Typed frontend objects expose named
-immutable state. Active frontend services and semantic normalizers no longer
-decode raw `Shape(kind, data)` values. After retirement of the legacy Shape
-compiler, the remaining snapshot fields on typed objects have no active
-consumer; their physical removal/base-class simplification is tracked by #925.
+their matching `scpf.frontend` modules. Frontend authoring objects expose immutable named state and share one common
+`Shape` base for fluent behavior, configuration metadata and feature-scope
+registration. `Shape` is not a generic node and has no parallel tagged
+`kind/data` representation.
 
 Unsupported intent fails explicitly. Do not silently substitute Python variants,
 numeric flags, duplicated bodies or approximate geometry when that changes the
@@ -92,8 +91,8 @@ Frontend ownership follows the public authoring boundary physically:
   expression helpers;
 - `scpf.frontend.selectors` owns anchors, directions, axes and topology
   selectors;
-- `scpf.frontend.shape` owns the common `Shape` / `TypedShape` base,
-  feature scopes and feature-tree helpers;
+- `scpf.frontend.shape` owns the common immutable `Shape` base, feature
+  scopes and feature-tree helpers;
 - `scpf.frontend.primitives` owns Box, Sphere, Cylinder and Cone typed
   primitive objects;
 - `scpf.frontend.placement` owns translation, absolute placement and anchored
@@ -122,10 +121,9 @@ Frontend ownership follows the public authoring boundary physically:
   and must not regain implementation ownership;
 - `scpf.explicit_sketch` is a compatibility facade only and must not regain
   implementation ownership;
-- typed frontend objects expose immutable named semantic state. Raw
-  `Shape(kind, data)` construction is rejected by the semantic boundary;
-  remaining snapshot fields have no active consumer and are temporary debt
-  pending the #925 Shape/TypedShape simplification;
+- frontend objects expose immutable named semantic state through concrete
+  Shape subclasses; there is no second tagged Shape representation or
+  TypedShape layer;
 - `scpf.core` remains a compatibility facade for existing public and internal
   imports and must not regain unrelated implementation ownership.
 
@@ -167,8 +165,7 @@ Compiler ownership follows the semantic boundary physically:
   adapter path;
 - backend dispatch modules select a domain lowering from typed semantic IR
   only; `LegacyShapeIR` is retired from the active IR type system, and backends
-  never reinterpret frontend-private `Shape.data` or re-enter legacy Shape
-  compilation;
+  never reinterpret frontend objects or re-enter a parallel Shape compiler;
 - normal product orchestration uses one path:
   `normalize_design() -> BackendAdapter.compile_design()`; compiler/runner
   facades must not dispatch configured Shape, Assembly geometry or Assembly
