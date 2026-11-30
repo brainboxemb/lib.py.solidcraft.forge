@@ -90,6 +90,14 @@ class AgentKnowledgeTests(unittest.TestCase):
                 self.assertEqual(row["name"], name)
                 self.assertEqual(row["forge_version"], knowledge.package_version())
 
+    def test_sketch_revolve_has_exact_reviewed_lookup(self):
+        row = knowledge.api_lookup("Sketch.revolve")
+        self.assertEqual(row["topic"], "sketches")
+        self.assertIn("axis", row["signature"])
+        self.assertIn("angle", row["signature"])
+        self.assertIn("sym", row["signature"])
+        self.assertIn("one completed closed Sketch profile", row["summary"])
+
     def test_shape_is_reviewed_as_a_base_type_not_tagged_constructor(self):
         row = knowledge.api_lookup("Shape")
         self.assertEqual(row["parameters"], [])

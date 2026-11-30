@@ -1409,6 +1409,28 @@
       ]
     },
     {
+      "kind": "callable",
+      "name": "Sketch.revolve",
+      "summary": "Revolve one completed closed Sketch profile around a native axis.",
+      "topic": "sketches",
+      "use_when": "Create native editable revolve history from one completed standalone Sketch profile using a world Axis or a coplanar AxisLine.",
+      "limits": "Requires exactly one closed profile on a standalone, unrotated XY/XZ/YZ Sketch. The axis must lie in the Sketch plane. AxisLine origins may retain Parameter/Expression coordinates and must remain coplanar. Attached/support-face Sketches, topology-selected axes and multiple profiles remain outside the qualified contract. angle must be positive and at most 360 degrees; sym=True splits the sweep across both sides.",
+      "parameters": [
+        {
+          "name": "axis",
+          "description": "Axis.X/Y/Z lying in the Sketch plane, or AxisLine with a coplanar origin/direction. Parameter/Expression coordinates are supported on AxisLine origins."
+        },
+        {
+          "name": "angle",
+          "description": "Positive revolve sweep angle in degrees, up to 360. May be a Parameter so the saved SolidCraft design remains editable. Defaults to 360."
+        },
+        {
+          "name": "sym",
+          "description": "When True, split the sweep equally across both sides of the profile plane. Defaults to False."
+        }
+      ]
+    },
+    {
       "kind": "group",
       "name": "geometry-constructors",
       "summary": "Typed 3D shape and 2D profile constructors.",

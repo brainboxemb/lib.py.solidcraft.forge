@@ -1,10 +1,9 @@
 schema: 1
-branch: issue/1004-native-snapfit-qualification
+branch: issue/1009-revolve-boss-reference
 modules: [pages]
 library: true
 library_tests:
-  - ir/test_features.py
-  - backends/solidcraft/test_features.py
-models: [native-snap-fit]
+  - package/test_agent_knowledge.py
+models: []
 api_probes: []
 tasks: [test]
