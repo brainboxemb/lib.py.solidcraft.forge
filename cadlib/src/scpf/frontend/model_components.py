@@ -29,7 +29,6 @@ from .modifiers import ChamferShape, FilletShape, ShellShape
 from .operations import BooleanShape
 from .presentation import AppearanceAssignmentShape, MaterialAssignmentShape
 from .profiles import PolygonProfileShape
-from .shape import _legacy_shape_kind
 from .sketch import StandaloneSketchExtrusionShape
 
 
@@ -546,26 +545,13 @@ def _unwrap_rectangular_shape(shape):
         if isinstance(shape, BooleanShape):
             shape = shape.target
             continue
-        if _legacy_shape_kind(
-            shape,
-            "material_assignment",
-            "appearance_assignment",
-            "fillet",
-            "chamfer",
-            "shell",
-            "union",
-            "difference",
-        ):
-            shape = shape.data[0]
-            continue
         return shape
 
 
 def _xz_polygon_rectangle_bounds(shape):
     """Bounds for one rectangular XZ polygon extrusion.
 
-    Typed Sketch/Profile objects are authoritative. Raw Shape(kind, data)
-    remains a bounded compatibility fallback only.
+    Typed Sketch/Profile objects are authoritative.
     """
     shape = _unwrap_rectangular_shape(shape)
     if isinstance(shape, StandaloneSketchExtrusionShape):
@@ -576,20 +562,6 @@ def _xz_polygon_rectangle_bounds(shape):
         distance = shape.distance
         direction = shape.direction
         rotation = shape.rotation
-    elif _legacy_shape_kind(shape, "sketch_base_extrusion"):
-        (
-            _name,
-            plane,
-            origin,
-            plane_offset,
-            profiles,
-            distance,
-            direction,
-            _operations,
-            _profile_picks,
-            _exact_regions,
-            rotation,
-        ) = shape.data
     else:
         raise ValueError("not an XZ Sketch extrusion")
 
@@ -603,10 +575,6 @@ def _xz_polygon_rectangle_bounds(shape):
         if profile.plane != "XZ":
             raise ValueError("not an XZ polygon")
         points = profile.points
-    elif _legacy_shape_kind(profile, "polygon"):
-        if profile.data[1] != "XZ":
-            raise ValueError("not an XZ polygon")
-        points = profile.data[0]
     else:
         raise ValueError("not an XZ polygon")
 
