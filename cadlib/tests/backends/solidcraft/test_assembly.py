@@ -143,6 +143,52 @@ class SolidCraftAssemblyIRLoweringTests(unittest.TestCase):
         self.assertEqual(joint["params"]["b"]["face"][0], 40.0)
 
 
+    def test_standard_corner_to_anchorframe_emits_explicit_clocking(self):
+        design = persisted_design("assembly_pair")
+        relationship = replace(
+            design.relationships[0],
+            parent_anchor=AnchorReferenceIR(
+                "standard",
+                "front_top_left",
+            ),
+            child_anchor=AnchorReferenceIR(
+                "frame",
+                AnchorFrameIR(
+                    origin=(0, 0, 0),
+                    z=(0, 0, 1),
+                    x=(1, 0, 0),
+                ),
+            ),
+        )
+        design = replace(
+            design,
+            relationships=(relationship,),
+        )
+
+        document = compile_ir(design, "CornerToAnchorFrame")
+        joint = next(
+            row["params"]
+            for row in document["commands"]
+            if row["command"] == "joint.create"
+        )
+
+        self.assertEqual(
+            joint["a"]["corner"],
+            [-20, -15, 10],
+        )
+        self.assertEqual(
+            joint["a"]["x"],
+            [0.0, 0.0, -1.0],
+        )
+        self.assertEqual(
+            joint["b"]["z"],
+            [0, 0, 1],
+        )
+        self.assertEqual(
+            joint["b"]["x"],
+            [1, 0, 0],
+        )
+
     def test_configured_presentation_uses_one_semantic_backend_path(self):
         configured = persisted_design("configured_assembly")
         presented = replace(
