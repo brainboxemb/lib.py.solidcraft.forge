@@ -13,7 +13,7 @@ from ...frontend.placement import TranslationShape
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
 from ...frontend.shape import Shape, TypedShape, _legacy_shape_kind
 from ..base import BodyIR
-from ..body import BooleanIR, IRNode, LegacyShapeIR, ShellIR, TranslationIR
+from ..body import BooleanIR, IRNode, ShellIR, TranslationIR
 from ..configuration import (
     ConfiguredDesignIR,
     ConfigurationIR,
@@ -91,10 +91,6 @@ def normalize_configured_design(
 
     if isinstance(design, Shape):
         root = _normalize_node(design)
-        if isinstance(root, LegacyShapeIR):
-            raise ValueError(
-                "configured design is outside the qualified portable IR slice"
-            )
         configuration = _normalize_configuration(
             configured,
             lambda feature: _configuration_feature_ref(
