@@ -9,7 +9,7 @@ from math import isfinite
 
 from .scalars import _dim_add, _dim_sub, _pv
 from .selectors import Anchor, Faces, _BoundOffset
-from .shape import Shape, TypedShape, _legacy_shape_kind
+from .shape import Shape, TypedShape
 
 
 class TranslationShape(TypedShape):
@@ -29,13 +29,7 @@ class TranslationShape(TypedShape):
             RectangularPatternShape,
             CircularPatternShape,
         )
-        if isinstance(source, unsupported) or _legacy_shape_kind(
-            source,
-            "fillet",
-            "shell",
-            "rectangular_pattern",
-            "circular_pattern",
-        ):
+        if isinstance(source, unsupported):
             raise ValueError("move() currently supports only primitive and CSG shapes")
 
         object.__setattr__(self, "source", source)
@@ -114,11 +108,6 @@ def _shape_center(shape):
             _dim_add(center[index], shape.offset[index])
             for index in range(3)
         )
-    if _legacy_shape_kind(shape, "translated"):
-        child, delta = shape.data
-        center = _shape_center(child)
-        return tuple(_dim_add(center[index], delta[index]) for index in range(3))
-
     if isinstance(shape, PlacedShape):
         child = shape.source
         if not isinstance(child, CylinderPrimitive):
@@ -130,23 +119,9 @@ def _shape_center(shape):
             _dim_add(shape.point[index], center[index])
             for index in range(3)
         )
-    if _legacy_shape_kind(shape, "placed3d"):
-        child, x, y, z = shape.data
-        if not _legacy_shape_kind(child, "cylinder"):
-            raise ValueError(
-                "CENTER alignment only supports placed Cylinder CSG shapes"
-            )
-        center = _shape_center(child)
-        base = (x, y, z)
-        return tuple(_dim_add(base[index], center[index]) for index in range(3))
-
     if isinstance(shape, BooleanShape) and shape.operation in {"join", "intersect"}:
         left_center = _shape_center(shape.target)
         right_center = _shape_center(shape.tool)
-    elif _legacy_shape_kind(shape, "union", "intersection"):
-        left, right = shape.data
-        left_center = _shape_center(left)
-        right_center = _shape_center(right)
     else:
         left_center = right_center = None
 
@@ -226,20 +201,6 @@ def _at_shape(shape, x=0, y=0, z=0, *, anchor=Anchor.CENTER, child=Anchor.CENTER
     if isinstance(shape, placed_types):
         return PlacedShape(shape, (x, y, z))
 
-    if type(shape) is Shape:
-        if _legacy_shape_kind(shape, "circle", "rectangle", "polygon", "positioned"):
-            return PositionedShape(shape, (x, y, z))
-        if _legacy_shape_kind(
-            shape,
-            "cylinder",
-            "hole",
-            "lip",
-            "snap_fit",
-            "boss",
-            "rest",
-        ):
-            return PlacedShape(shape, (x, y, z))
-
     raise ValueError("at() does not support this shape")
 
 
@@ -261,16 +222,7 @@ def _anchor_to_shape(shape, target, parent_anchor, child_anchor, offset):
         BossFeatureShape,
         RestFeatureShape,
     )
-    if not isinstance(shape, supported) and not _legacy_shape_kind(
-        shape,
-        "cylinder",
-        "linear_repeat",
-        "hole",
-        "lip",
-        "snap_fit",
-        "boss",
-        "rest",
-    ):
+    if not isinstance(shape, supported):
         raise ValueError(
             "attach() supports Cylinder, Hole, plastic features and their supported patterns"
         )
