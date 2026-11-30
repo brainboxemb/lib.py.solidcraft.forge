@@ -1,4 +1,4 @@
-"""Native parity expectations for AnchorFrame and explicit Placement variants."""
+"""Native parity expectations for retained A/B AnchorFrames and Placement."""
 
 from __future__ import annotations
 
@@ -21,27 +21,27 @@ HERE = Path(__file__).resolve().parent
 BASELINE_BODIES = (
     BodyEnvelope((-66.0, -40.0, 0.0), (-54.0, 40.0, 60.0)),
     BodyEnvelope((54.0, -40.0, 0.0), (66.0, 40.0, 60.0)),
-    BodyEnvelope((-71.0, -43.0, 50.0), (-61.0, -37.0, 70.0)),
-    BodyEnvelope((-76.0, -43.0, -5.0), (-56.0, -37.0, 5.0)),
-    BodyEnvelope((-76.0, 37.0, 55.0), (-56.0, 43.0, 65.0)),
-    BodyEnvelope((-71.0, 37.0, -10.0), (-61.0, 43.0, 10.0)),
-    BodyEnvelope((56.0, -43.0, 55.0), (76.0, -37.0, 65.0)),
-    BodyEnvelope((61.0, -43.0, -10.0), (71.0, -37.0, 10.0)),
-    BodyEnvelope((61.0, 37.0, 50.0), (71.0, 43.0, 70.0)),
-    BodyEnvelope((56.0, 37.0, -5.0), (76.0, 43.0, 5.0)),
+    BodyEnvelope((-86.0, -50.0, 66.0), (-66.0, -40.0, 72.0)),
+    BodyEnvelope((-72.0, -50.0, -14.0), (-66.0, -40.0, 6.0)),
+    BodyEnvelope((-66.0, 30.0, 48.0), (-46.0, 40.0, 54.0)),
+    BodyEnvelope((-66.0, 30.0, -6.0), (-60.0, 40.0, 14.0)),
+    BodyEnvelope((66.0, -50.0, 54.0), (72.0, -40.0, 74.0)),
+    BodyEnvelope((66.0, -50.0, -12.0), (86.0, -40.0, -6.0)),
+    BodyEnvelope((60.0, 30.0, 46.0), (66.0, 40.0, 66.0)),
+    BodyEnvelope((46.0, 30.0, 6.0), (66.0, 40.0, 12.0)),
 )
 
 RESIZED_BODIES = (
     BodyEnvelope((-86.0, -50.0, 0.0), (-74.0, 50.0, 80.0)),
     BodyEnvelope((74.0, -50.0, 0.0), (86.0, 50.0, 80.0)),
-    BodyEnvelope((-91.0, -53.0, 70.0), (-81.0, -47.0, 90.0)),
-    BodyEnvelope((-96.0, -53.0, -5.0), (-76.0, -47.0, 5.0)),
-    BodyEnvelope((-96.0, 47.0, 75.0), (-76.0, 53.0, 85.0)),
-    BodyEnvelope((-91.0, 47.0, -10.0), (-81.0, 53.0, 10.0)),
-    BodyEnvelope((76.0, -53.0, 75.0), (96.0, -47.0, 85.0)),
-    BodyEnvelope((81.0, -53.0, -10.0), (91.0, -47.0, 10.0)),
-    BodyEnvelope((81.0, 47.0, 70.0), (91.0, 53.0, 90.0)),
-    BodyEnvelope((76.0, 47.0, -5.0), (96.0, 53.0, 5.0)),
+    BodyEnvelope((-106.0, -60.0, 86.0), (-86.0, -50.0, 92.0)),
+    BodyEnvelope((-92.0, -60.0, -14.0), (-86.0, -50.0, 6.0)),
+    BodyEnvelope((-86.0, 40.0, 68.0), (-66.0, 50.0, 74.0)),
+    BodyEnvelope((-86.0, 40.0, -6.0), (-80.0, 50.0, 14.0)),
+    BodyEnvelope((86.0, -60.0, 74.0), (92.0, -50.0, 94.0)),
+    BodyEnvelope((86.0, -60.0, -12.0), (106.0, -50.0, -6.0)),
+    BodyEnvelope((80.0, 40.0, 66.0), (86.0, 50.0, 86.0)),
+    BodyEnvelope((66.0, 40.0, 6.0), (86.0, 50.0, 12.0)),
 )
 
 
