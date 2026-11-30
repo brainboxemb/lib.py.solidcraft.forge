@@ -34,6 +34,18 @@ class RectangularSection:
         )
 
 
+@component
+class OvalSection:
+    def build(self):
+        return OvalTube(
+            50,
+            30,
+            3,
+            50,
+            anchor=Anchor.BOTTOM,
+        )
+
+
 @assembly
 class HollowPrimitives:
     def build(self):
