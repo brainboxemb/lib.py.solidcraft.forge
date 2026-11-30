@@ -43,8 +43,8 @@ class Shape:
     """Store Forge authoring geometry and feature intent before IR normalization.
 
     Parameters:
-        kind: Forge node type. Public constructors set this; normal model code should not invent kind values.
-        data: Data stored for that node type. Public constructors and methods build this payload.
+        kind: Transitional tagged snapshot retained only for isolated legacy compiler retirement.
+        data: Transitional payload paired with kind; active authoring and semantic normalization do not decode it.
 
     Use when:
         Shape values are normally returned by constructors such as Box(),
@@ -55,8 +55,8 @@ class Shape:
         Shape is Forge's frontend authoring representation, not a native CAD
         BRep. The runner normalizes final Shape intent into semantic ModelIR
         before backend lowering; the selected native CAD engine owns final BRep
-        and feature history. Users normally do not instantiate Shape(kind, data)
-        directly.
+        and feature history. Direct Shape(kind, data) construction is not
+        supported by the semantic pipeline; use typed Forge constructors.
 
     Example:
         body = Box(80, 50, 12)
