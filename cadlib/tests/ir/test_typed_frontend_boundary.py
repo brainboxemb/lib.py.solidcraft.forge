@@ -1,8 +1,7 @@
-"""Typed frontend objects are the OO -> IR source of truth.
+"""Typed frontend objects are the sole OO -> IR source of truth.
 
-These tests deliberately corrupt the legacy kind/data compatibility snapshot on
-typed authoring objects. Semantic normalization and parameter-role discovery
-must continue from the object's class and named state.
+These tests require representative authoring objects to expose named state
+without a parallel kind/data compatibility representation.
 """
 import unittest
 
@@ -27,21 +26,21 @@ from scpf.ir import (
 )
 
 
-def poison_compatibility_snapshot(*values):
+def assert_no_tagged_snapshot(testcase, *values):
     for value in values:
-        object.__setattr__(value, "kind", "__legacy_snapshot_must_not_drive_ir__")
-        object.__setattr__(value, "data", ("unusable",))
+        testcase.assertFalse(hasattr(value, "kind"))
+        testcase.assertFalse(hasattr(value, "data"))
 
 
 class TypedFrontendBoundaryTests(unittest.TestCase):
-    def test_boolean_and_placement_ignore_kind_and_data_snapshot(self):
+    def test_boolean_and_placement_use_named_typed_state(self):
         thickness = Parameter("thickness", 12)
         bore = Parameter("bore", 8)
         x = Parameter("x", 10)
 
         tool = Cylinder(d=bore, h=30).at(x, 0, 0)
         design = Box(60, 40, thickness, anchor=Anchor.BOTTOM) - tool
-        poison_compatibility_snapshot(tool, design)
+        assert_no_tagged_snapshot(self, tool, design)
 
         model = normalize_shape(design)
         self.assertIsInstance(model.root, BooleanIR)
@@ -51,12 +50,12 @@ class TypedFrontendBoundaryTests(unittest.TestCase):
             ["thickness", "bore", "x"],
         )
 
-    def test_modifier_and_translation_ignore_compatibility_snapshot(self):
+    def test_modifier_and_translation_use_named_typed_state(self):
         length = Parameter("length", 50)
         radius = Parameter("radius", 2)
         translated = Box(length, 40, 20, anchor=Anchor.BOTTOM).move(5, 0, 0)
         design = translated.fillet(radius, edges=Edges.VERTICAL)
-        poison_compatibility_snapshot(translated, design)
+        assert_no_tagged_snapshot(self, translated, design)
 
         model = normalize_shape(design)
         self.assertIsInstance(model.root, FilletIR)
@@ -64,7 +63,7 @@ class TypedFrontendBoundaryTests(unittest.TestCase):
         self.assertEqual(roles["length"], ("length",))
         self.assertEqual(roles["radius"], ("length",))
 
-    def test_feature_placement_and_hole_ignore_compatibility_snapshot(self):
+    def test_feature_placement_and_hole_use_named_typed_state(self):
         offset = Parameter("hole_x", 7)
         diameter = Parameter("hole_d", 6)
         plate = Box(60, 40, 10, anchor=Anchor.BOTTOM)
@@ -76,7 +75,7 @@ class TypedFrontendBoundaryTests(unittest.TestCase):
             offset=(offset, 0),
         )
         design = plate + placed
-        poison_compatibility_snapshot(hole, placed, design)
+        assert_no_tagged_snapshot(self, hole, placed, design)
 
         model = normalize_shape(design)
         self.assertIsInstance(model.root, HoleIR)
@@ -85,13 +84,13 @@ class TypedFrontendBoundaryTests(unittest.TestCase):
             {"hole_x", "hole_d"},
         )
 
-    def test_sketch_profile_and_extrude_ignore_compatibility_snapshot(self):
+    def test_sketch_profile_and_extrude_use_named_typed_state(self):
         width = Parameter("width", 40)
         depth = Parameter("depth", 20)
         with Sketch(name="Profile", plane="XY") as sketch:
             profile = Rectangle2D(width, depth)
         design = sketch.extrude(8, sym=True)
-        poison_compatibility_snapshot(profile, design)
+        assert_no_tagged_snapshot(self, profile, design)
 
         model = normalize_shape(design)
         self.assertIsInstance(model.root, ExtrudeIR)
@@ -110,7 +109,7 @@ class TypedFrontendBoundaryTests(unittest.TestCase):
             count=count,
             spacing=spacing,
         )
-        poison_compatibility_snapshot(cut, design)
+        assert_no_tagged_snapshot(self, cut, design)
 
         model = normalize_shape(design)
         self.assertIsInstance(model.root, RectangularPatternIR)
@@ -134,7 +133,7 @@ class TypedFrontendBoundaryTests(unittest.TestCase):
             angle=angle,
             fixed=(-30, 0, 0),
         )
-        poison_compatibility_snapshot(profile, sheet, design)
+        assert_no_tagged_snapshot(self, profile, sheet, design)
 
         model = normalize_shape(design)
         self.assertIsInstance(model.root, SheetFoldIR)
