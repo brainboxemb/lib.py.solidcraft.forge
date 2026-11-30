@@ -60,6 +60,7 @@ native feature errors; the command contract separately requires three
 
 ## Limits
 
-`RectTube` has sharp outer Box geometry and no corner-radius option in this
-slice. `OvalTube` remains out of scope until a genuine constant-distance oval
-wall contract is defined.
+`RectTube` has sharp outer Box geometry and no corner-radius option.
+`OvalTube` means a true ellipse, not a racetrack/stadium profile. Its public
+major axis stays along X; use a rotated explicit Sketch when a differently
+oriented generic ellipse is required.
