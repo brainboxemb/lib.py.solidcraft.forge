@@ -87,7 +87,7 @@ def normalize_sketch_entities(sketch) -> SketchEntityGraphIR:
         )
         if semantic is None:
             raise ValueError(
-                f"Sketch entity {profile.kind!r} is outside semantic graph IR"
+                f"Sketch entity {type(profile).__name__} is outside semantic graph IR"
             )
         entities.append(semantic)
         references[id(profile)] = SketchEntityRefIR("entity", index)
