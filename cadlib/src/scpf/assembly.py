@@ -13,6 +13,21 @@ from .backends.solidcraft.assembly import (
 )
 
 
+def compile_assembly_ir_with_dependencies(model: AssemblyIR, name: str):
+    """Compile already-normalized core AssemblyIR through SolidCraft."""
+    return _compile_assembly_ir_core_with_dependencies(model, name)
+
+
+def compile_assembly_ir(model: AssemblyIR, name: str):
+    """Compile already-normalized core AssemblyIR through SolidCraft."""
+    return compile_assembly_ir_with_dependencies(model, name)[0]
+
+
+def compile_assembly(value, name):
+    """Compile an assembly through semantic AssemblyIR to SolidCraft."""
+    return _compile_assembly_with_dependencies(value, name)[0]
+
+
 def _as_assembly(value):
     """Coerce one reusable-model result to the public Assembly object."""
     if isinstance(value, ModelInstance):
@@ -46,21 +61,6 @@ def _compile_assembly_with_dependencies(value, name):
         normalize_design(value),
         name,
     )
-
-
-def compile_assembly_ir_with_dependencies(model: AssemblyIR, name: str):
-    """Compile already-normalized core AssemblyIR through SolidCraft."""
-    return _compile_assembly_ir_core_with_dependencies(model, name)
-
-
-def compile_assembly_ir(model: AssemblyIR, name: str):
-    """Compile already-normalized core AssemblyIR through SolidCraft."""
-    return compile_assembly_ir_with_dependencies(model, name)[0]
-
-
-def compile_assembly(value, name):
-    """Compile an assembly through semantic AssemblyIR to SolidCraft."""
-    return _compile_assembly_with_dependencies(value, name)[0]
 
 
 __all__ = [
