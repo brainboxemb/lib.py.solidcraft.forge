@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from ..core import Shape
 from .base import BodyIR
-from .body import LegacyShapeIR
 from .configuration import ConfiguredDesignIR, ModelIR
 from .normalizers.body import _normalize_node
 from .normalizers.configuration import _named_feature_ir, normalize_configured_design
@@ -63,11 +62,11 @@ def normalize_shape(shape: Shape) -> ModelIR:
 
 
 def is_portable(model) -> bool:
-    """Return whether one semantic design no longer depends on LegacyShapeIR."""
+    """Return whether one value is a fully semantic Forge design."""
     from ..assembly_ir import AssemblyIR
 
     if isinstance(model, ModelIR):
-        return not isinstance(model.root, LegacyShapeIR)
+        return True
     if isinstance(model, AssemblyIR):
         return all(
             is_portable(definition.model)

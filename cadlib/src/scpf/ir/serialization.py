@@ -36,7 +36,7 @@ from .base import (
     PlacementIR,
     SphereIR,
 )
-from .body import BooleanIR, LegacyShapeIR, ShellIR, TaperIR, TranslationIR
+from .body import BooleanIR, ShellIR, TaperIR, TranslationIR
 from .presentation import AppearanceAssignmentIR, MaterialAssignmentIR
 from .configuration import (
     ConfigurationIR,
@@ -440,11 +440,6 @@ def _encode_scalar(value, declared):
 
 
 def _encode(value, declared):
-    if isinstance(value, LegacyShapeIR):
-        raise SemanticIRSerializationError(
-            "LegacyShapeIR cannot cross the canonical semantic-IR boundary"
-        )
-
     scalar = _encode_scalar(value, declared)
     if scalar is not None:
         return scalar
@@ -814,11 +809,6 @@ def _encode_design_scalar(value):
 
 
 def _encode_design_value(value):
-    if isinstance(value, LegacyShapeIR):
-        raise SemanticIRSerializationError(
-            "LegacyShapeIR cannot cross the canonical semantic-design boundary"
-        )
-
     # A nested ModelIR owns its own parameter namespace. Reuse the established
     # ModelIR encoder so duplicate names in different component definitions do
     # not collide.

@@ -81,6 +81,13 @@ class SemanticPipelineOwnershipTests(unittest.TestCase):
         self.assertIn("drawing.view.standard", source)
         self.assertIn("explode.create", source)
 
+    def test_active_source_has_no_legacy_shape_ir_type(self):
+        offenders = []
+        for path in _SOURCE.rglob("*.py"):
+            if "LegacyShapeIR" in path.read_text(encoding="utf-8"):
+                offenders.append(path.relative_to(_SOURCE).as_posix())
+        self.assertEqual(offenders, [])
+
     def test_legacy_assembly_compiler_owner_is_retired(self):
         self.assertFalse(
             (_SOURCE / "compiler" / "legacy_assembly.py").exists()

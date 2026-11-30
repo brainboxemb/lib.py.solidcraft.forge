@@ -23,7 +23,7 @@ from ...frontend.placement import AnchoredFeatureShape, PlacedShape
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
 from ...frontend.shape import Shape, _legacy_shape_kind
 from ..base import BodyIR, BoundOffsetIR, CylinderIR, FeaturePlacementIR
-from ..body import IRNode, LegacyShapeIR, ShellIR
+from ..body import IRNode, ShellIR
 from ..features import (
     BossFeatureIR,
     CircularPatternIR,
@@ -255,7 +255,7 @@ def _portable_hole(
 
     # Placement semantics are backend-neutral. Backend support for a
     # particular anchor/variant is checked during lowering, not by forcing
-    # valid authored Hole intent back through LegacyShapeIR.
+    # valid authored Hole intent outside semantic IR.
     return _hole_ir_from_feature(target, feature, placement)
 
 

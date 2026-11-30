@@ -8,7 +8,6 @@ from scpf.ir import (
     BoxIR,
     CylinderIR,
     FaceSetIR,
-    LegacyShapeIR,
     ModelIR,
     PlacementIR,
     ShellIR,
@@ -94,19 +93,6 @@ class MitcadIRLoweringTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ModelError, "does not support Forge IR node"):
             compile_ir(shell, "Shell")
-
-        legacy = ModelIR(
-            root=LegacyShapeIR(
-                shape=None,
-                source_kind="translated",
-            ),
-            parameters=(),
-        )
-        with self.assertRaisesRegex(
-            ModelError,
-            "no qualified semantic IR lowering exists",
-        ):
-            compile_ir(legacy, "Legacy")
 
     def test_persisted_unsupported_configuration_fails_closed(self):
         with self.assertRaisesRegex(

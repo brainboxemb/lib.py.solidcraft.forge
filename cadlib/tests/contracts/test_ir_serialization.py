@@ -18,7 +18,6 @@ from scpf.ir import (
     ConeIR,
     CylinderIR,
     ExtrudeIR,
-    LegacyShapeIR,
     ModelIR,
     PlacementIR,
     PlaneIR,
@@ -34,7 +33,6 @@ from scpf.ir import (
     normalize_model,
     serialize_model_ir,
 )
-from scpf.core import Shape
 import scpf.ir.serialization as ir_serialization
 
 from ._support import fixture_text, persisted_model
@@ -46,7 +44,6 @@ class SemanticIRSerializationTests(unittest.TestCase):
             with self.subTest(node_type=node_type):
                 self.assertIsInstance(node_type, type)
                 self.assertTrue(is_dataclass(node_type))
-                self.assertIsNot(node_type, LegacyShapeIR)
 
     def test_persisted_fixtures_round_trip_to_identical_canonical_json(self):
         for fixture in (
@@ -150,20 +147,7 @@ class SemanticIRSerializationTests(unittest.TestCase):
         ):
             loads_model_ir(json.dumps(unknown))
 
-    def test_legacy_shape_and_text_only_expression_cannot_be_serialized(self):
-        legacy = ModelIR(
-            root=LegacyShapeIR(
-                shape=Shape("legacy_test", ()),
-                source_kind="legacy_test",
-            ),
-            parameters=(),
-        )
-        with self.assertRaisesRegex(
-            SemanticIRSerializationError,
-            "LegacyShapeIR",
-        ):
-            dumps_model_ir(legacy)
-
+    def test_text_only_expression_cannot_be_serialized(self):
         size = Parameter("size", 40)
         text_only = Expression(
             20,

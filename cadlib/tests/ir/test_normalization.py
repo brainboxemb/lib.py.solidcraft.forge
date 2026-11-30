@@ -12,7 +12,6 @@ from scpf import (
 from scpf.ir import (
     AxisLineIR,
     BoxIR,
-    LegacyShapeIR,
     PlacementIR,
     PolygonProfileIR,
     RegionIR,
@@ -99,7 +98,6 @@ class IRNormalizationTests(unittest.TestCase):
             [parameter.name for parameter in model.parameters],
             ["axis_x"],
         )
-        self.assertNotIsInstance(model.root, LegacyShapeIR)
 
     def test_non_principal_fixed_axis_normalizes_to_semantic_axis_line(self):
         with Sketch(name="DiagonalAxis", plane="XY") as profile:
@@ -130,7 +128,6 @@ class IRNormalizationTests(unittest.TestCase):
                 origin=(0, 0, 0),
             ),
         )
-        self.assertNotIsInstance(model.root, LegacyShapeIR)
 
 
 if __name__ == "__main__":
