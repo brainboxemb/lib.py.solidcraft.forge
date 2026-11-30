@@ -252,9 +252,14 @@ Normal `dev` and experimental `exp` work proceed independently.
 
 ### Normal `dev`
 
-1. #67 is the current parent SOLID CREATE coverage step. Reconcile its inventory
-   against current Forge first, then implement only one demonstrated native
-   feature slice per child issue/qualification.
+1. #67 remains the SOLID CREATE coverage parent. Its active inventory is now
+   reconciled against the typed frontend/IR/backend rather than the migrated
+   historical table. #949 completed the already-public Cone/frustum gap with
+   current SolidCraft 0.50 native `ConeFeature`, conical-face, geometry and
+   approved visual evidence. #953 is the current bounded child: add typed native
+   Torus using SolidCraft's required major/minor radii and center contract,
+   fixed to the native Z-axis orientation. Do not invent an axis option or
+   emulate Torus through Revolve.
 2. #66 remains open but is upstream-blocked. Released build123d 0.12.0 has only
    `make_brake_formed`, which has no developed-flat-pattern contract, and
    released 0.13.0 is otherwise identical apart from its OCP upgrade. Wait for
@@ -308,9 +313,9 @@ Normal `dev` and experimental `exp` work proceed independently.
 ## Later
 
 1. Continue the remaining generic Forge CAD/API/governance backlog
-   (#67, #70-#72) through one bounded issue/qualification at a time after the
-   #67 inventory selects its first child slice. #66 resumes only after a
-   suitable released build123d Sheet Metal/unfold version exists. #61 advances
-   only with a concrete consumer/native saved-design contract.
+   (#67, #70-#72) through one bounded issue/qualification at a time after #953.
+   #66 resumes only after a suitable released build123d Sheet Metal/unfold
+   version exists. #61 advances only with a concrete consumer/native
+   saved-design contract.
 2. Retire duplicated historical orchestration only after all real public or
    compatibility consumers have equivalent coverage.
