@@ -8,7 +8,7 @@ Lifecycle: Active shared math owner; it must not bake editable parameters to flo
 import builtins
 import math
 
-from .core import (
+from .frontend.scalars import (
     Expression,
     Parameter,
     _pv,
