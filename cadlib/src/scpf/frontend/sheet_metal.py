@@ -8,10 +8,10 @@ Lifecycle: Active frontend owner.
 from math import isfinite
 
 from .scalars import _pv
-from .shape import TypedShape, _legacy_shape_kind
+from .shape import Shape
 
 
-class SheetBaseShape(TypedShape):
+class SheetBaseShape(Shape):
     """Create sheet material from one completed standalone Sketch."""
 
     def __init__(
@@ -39,24 +39,10 @@ class SheetBaseShape(TypedShape):
         object.__setattr__(self, "bend_radius", bend_radius)
         object.__setattr__(self, "k_factor", k_factor)
         object.__setattr__(self, "rule_name", rule_name)
-        super().__init__(
-            "sheet_base",
-            (
-                sketch_name,
-                plane,
-                origin,
-                plane_offset,
-                profiles,
-                operations,
-                thickness,
-                bend_radius,
-                k_factor,
-                rule_name,
-            ),
-        )
+        super().__init__()
 
 
-class SheetContourFlangeShape(TypedShape):
+class SheetContourFlangeShape(Shape):
     def __init__(
         self,
         contour,
@@ -71,10 +57,7 @@ class SheetContourFlangeShape(TypedShape):
     ):
         from .sketch import OpenSketchChainShape
 
-        if not isinstance(contour, OpenSketchChainShape) and not _legacy_shape_kind(
-            contour,
-            "sketch_open_chain",
-        ):
+        if not isinstance(contour, OpenSketchChainShape):
             raise ValueError(
                 "contour_flange() requires a finished open connected Sketch chain"
             )
@@ -102,22 +85,10 @@ class SheetContourFlangeShape(TypedShape):
         object.__setattr__(self, "rule_name", rule_name)
         object.__setattr__(self, "flip", flip)
         object.__setattr__(self, "reverse", reverse)
-        super().__init__(
-            "sheet_contour_flange",
-            (
-                contour,
-                distance,
-                thickness,
-                bend_radius,
-                k_factor,
-                rule_name,
-                flip,
-                reverse,
-            ),
-        )
+        super().__init__()
 
 
-class SheetEdgeFlangeShape(TypedShape):
+class SheetEdgeFlangeShape(Shape):
     def __init__(
         self,
         source,
@@ -168,13 +139,10 @@ class SheetEdgeFlangeShape(TypedShape):
         object.__setattr__(self, "height_from", height_from)
         object.__setattr__(self, "position", position)
         object.__setattr__(self, "flip", flip)
-        super().__init__(
-            "sheet_edge_flange",
-            (source, edges, height, angle, height_from, position, flip),
-        )
+        super().__init__()
 
 
-class SheetPerforateShape(TypedShape):
+class SheetPerforateShape(Shape):
     def __init__(
         self,
         source,
@@ -204,13 +172,10 @@ class SheetPerforateShape(TypedShape):
         object.__setattr__(self, "pitch", pitch)
         object.__setattr__(self, "margin", margin)
         object.__setattr__(self, "pattern", pattern)
-        super().__init__(
-            "sheet_perforate",
-            (source, diameter, pitch, margin, pattern),
-        )
+        super().__init__()
 
 
-class SheetPathFlangeShape(TypedShape):
+class SheetPathFlangeShape(Shape):
     def __init__(self, source, *, edge, path, radius=None):
         if not isinstance(edge, (list, tuple)) or len(edge) != 3:
             raise ValueError("sheet path flange edge must have x, y and z")
@@ -228,14 +193,11 @@ class SheetPathFlangeShape(TypedShape):
 
         from .sketch import OpenSketchChainShape
 
-        if isinstance(path, OpenSketchChainShape):
-            segments = path.segments
-        elif _legacy_shape_kind(path, "sketch_open_chain"):
-            segments = path.data[4]
-        else:
+        if not isinstance(path, OpenSketchChainShape):
             raise ValueError(
                 "sheet path flange path must be a finished open connected Sketch chain"
             )
+        segments = path.segments
         if not segments or any(segment[0] != "line" for segment in segments):
             raise ValueError(
                 "sheet path flange currently requires a non-empty line-only Sketch chain"
@@ -252,10 +214,10 @@ class SheetPathFlangeShape(TypedShape):
         object.__setattr__(self, "edge", edge)
         object.__setattr__(self, "path", path)
         object.__setattr__(self, "radius", radius)
-        super().__init__("sheet_path_flange", (source, edge, path, radius))
+        super().__init__()
 
 
-class SheetHemShape(TypedShape):
+class SheetHemShape(Shape):
     def __init__(
         self,
         source,
@@ -285,10 +247,10 @@ class SheetHemShape(TypedShape):
         object.__setattr__(self, "length", length)
         object.__setattr__(self, "gap", gap)
         object.__setattr__(self, "flip", flip)
-        super().__init__("sheet_hem", (source, edges, length, gap, flip))
+        super().__init__()
 
 
-class SheetFoldShape(TypedShape):
+class SheetFoldShape(Shape):
     def __init__(
         self,
         source,
@@ -308,14 +270,7 @@ class SheetFoldShape(TypedShape):
                     "fold Sketch line must contain exactly one straight line"
                 )
             fold_line = line
-        elif _legacy_shape_kind(line, "sketch_open_chain"):
-            _name, _plane, _offset, _start, segments = line.data
-            if len(segments) != 1 or segments[0][0] != "line":
-                raise ValueError(
-                    "fold Sketch line must contain exactly one straight line"
-                )
-            fold_line = line
-        elif isinstance(line, TypedShape):
+        elif isinstance(line, Shape):
             raise ValueError(
                 "fold line Shape must be returned by Sketch.line(...)"
             )
@@ -351,10 +306,7 @@ class SheetFoldShape(TypedShape):
         object.__setattr__(self, "fixed", fixed_point)
         object.__setattr__(self, "position", position)
         object.__setattr__(self, "flip", flip)
-        super().__init__(
-            "sheet_fold",
-            (source, fold_line, angle, fixed_point, position, flip),
-        )
+        super().__init__()
 
     @staticmethod
     def _point3(value, label):
