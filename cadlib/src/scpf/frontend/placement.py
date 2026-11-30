@@ -9,10 +9,10 @@ from math import isfinite
 
 from .scalars import _dim_add, _dim_sub, _pv
 from .selectors import Anchor, Faces, _BoundOffset
-from .shape import Shape, TypedShape
+from .shape import Shape
 
 
-class TranslationShape(TypedShape):
+class TranslationShape(Shape):
     """Translate one authored Shape by an XYZ offset."""
 
     def __init__(self, source, offset):
@@ -34,10 +34,10 @@ class TranslationShape(TypedShape):
 
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "offset", offset)
-        super().__init__("translated", (source, offset))
+        super().__init__()
 
 
-class PlacedShape(TypedShape):
+class PlacedShape(Shape):
     """Absolute XYZ placement wrapper for a feature or primitive."""
 
     def __init__(self, source, point):
@@ -46,10 +46,10 @@ class PlacedShape(TypedShape):
             raise ValueError("PlacedShape point must contain XYZ coordinates")
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "point", point)
-        super().__init__("placed3d", (source, *point))
+        super().__init__()
 
 
-class PlacedBoxShape(TypedShape):
+class PlacedBoxShape(Shape):
     """Absolute Box placement retaining the authored anchor selector."""
 
     def __init__(self, source, point, anchor):
@@ -59,10 +59,10 @@ class PlacedBoxShape(TypedShape):
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "point", point)
         object.__setattr__(self, "anchor", anchor)
-        super().__init__("placed_box", (source, *point, anchor))
+        super().__init__()
 
 
-class PositionedShape(TypedShape):
+class PositionedShape(Shape):
     """Compatibility placement for planar/profile authoring values."""
 
     def __init__(self, source, point):
@@ -71,10 +71,10 @@ class PositionedShape(TypedShape):
             raise ValueError("PositionedShape point must contain XYZ coordinates")
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "point", point)
-        super().__init__("positioned", (source, *point))
+        super().__init__()
 
 
-class AnchoredFeatureShape(TypedShape):
+class AnchoredFeatureShape(Shape):
     """Place one feature relative to an existing authored Shape."""
 
     def __init__(self, source, target, parent_anchor, child_anchor, offset):
@@ -84,10 +84,7 @@ class AnchoredFeatureShape(TypedShape):
         object.__setattr__(self, "parent_anchor", parent_anchor)
         object.__setattr__(self, "child_anchor", child_anchor)
         object.__setattr__(self, "offset", offset)
-        super().__init__(
-            "anchored",
-            (source, target, parent_anchor, child_anchor, offset),
-        )
+        super().__init__()
 
 
 def _shape_center(shape):
