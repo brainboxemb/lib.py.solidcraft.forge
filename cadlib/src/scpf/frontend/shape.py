@@ -70,16 +70,6 @@ class Shape:
     def __setattr__(self, name, value):
         raise FrozenInstanceError(f"cannot assign to field {name!r}")
 
-    def __getattr__(self, name):
-        if name == "group":
-            raise AttributeError(
-                "Shape has no group(). group() changes SolidCraft browser "
-                "hierarchy for component occurrences or Assemblies. Keep one "
-                "physical part's geometry as a Shape; model separate physical "
-                "parts as components/occurrences."
-            )
-        raise AttributeError(f"Shape has no attribute {name!r}")
-
     def __and__(self, other):
         from .operations import BooleanShape, _csg_operand
         return BooleanShape(
