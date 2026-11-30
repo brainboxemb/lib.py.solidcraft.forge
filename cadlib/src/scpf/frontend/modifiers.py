@@ -7,20 +7,20 @@ Lifecycle: Active frontend owner.
 
 from .scalars import _pv
 from .selectors import Edges, Faces, _feature_edge_selection
-from .shape import TypedShape
+from .shape import Shape
 
 
-class FilletShape(TypedShape):
+class FilletShape(Shape):
     def __init__(self, source, radius, *, edges=Edges.VERTICAL):
         _pv(radius)
         edges = _feature_edge_selection(edges, operation="fillet")
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "radius", radius)
         object.__setattr__(self, "edges", edges)
-        super().__init__("fillet", (source, radius, edges))
+        super().__init__()
 
 
-class ChamferShape(TypedShape):
+class ChamferShape(Shape):
     def __init__(
         self,
         source,
@@ -44,13 +44,10 @@ class ChamferShape(TypedShape):
         object.__setattr__(self, "edges", edges)
         object.__setattr__(self, "distance2", distance2)
         object.__setattr__(self, "flip", flip)
-        super().__init__(
-            "chamfer",
-            (source, distance, edges, distance2, flip),
-        )
+        super().__init__()
 
 
-class ShellShape(TypedShape):
+class ShellShape(Shape):
     def __init__(self, source, thickness, *, open=Faces.TOP):
         _pv(thickness)
         if isinstance(open, Faces):
@@ -70,7 +67,7 @@ class ShellShape(TypedShape):
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "thickness", thickness)
         object.__setattr__(self, "open_faces", open_faces)
-        super().__init__("shell", (source, thickness, open_faces))
+        super().__init__()
 
 
 __all__ = ["FilletShape", "ChamferShape", "ShellShape"]
