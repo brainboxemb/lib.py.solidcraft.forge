@@ -5,7 +5,7 @@ from dataclasses import FrozenInstanceError
 
 from scpf import Anchor, Axis, Box, Cone, Cylinder, OvalTube, Parameter, RectTube, Shape, Sphere, Torus, Tube
 from scpf.bounds import _AxisAlignedBounds
-from scpf.core import _shape_center
+from scpf.frontend.placement import _shape_center
 from scpf.frontend.modifiers import ShellShape
 from scpf.frontend.profiles import EllipseProfileShape
 from scpf.frontend.sketch import StandaloneSketchExtrusionShape
