@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "f057qyzwef7py",
+  "id": "0tcb7j4w5gnjg",
   "language": "en",
   "line_group": "0.5",
   "name": "Compact Sample Plate Drawing",
@@ -25,14 +25,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "cxz3ajx83vma4"
+        "source": "8y489ngesx4vb"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "fw2vqmrybvdd9",
+      "id": "3jdrzpbbgq321",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -524,7 +524,15 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "8ep5hbtcm5fmr",
+          "id": "43dfbw57dp53h",
+          "kind": "base",
+          "label": "Iso front right",
+          "notes": []
+        },
+        {
+          "balloons": [],
+          "dimensions": [],
+          "id": "femn7424b9cmd",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -532,37 +540,29 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "4r4kzcf4qdmc6",
+          "id": "480pet74bcgq3",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "8ep5hbtcm5fmr",
+          "parent": "femn7424b9cmd",
           "side": "above"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "8kqngp1w1ccrn",
+          "id": "f152jwgsw0032",
           "kind": "projected",
           "label": "Right of Front",
           "notes": [],
-          "parent": "8ep5hbtcm5fmr",
+          "parent": "femn7424b9cmd",
           "side": "right"
-        },
-        {
-          "balloons": [],
-          "dimensions": [],
-          "id": "dahzv13vw89k5",
-          "kind": "base",
-          "label": "Iso front right",
-          "notes": []
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "cxz3ajx83vma4"
+      "id": "8y489ngesx4vb"
     }
   ],
   "symbols": [],
