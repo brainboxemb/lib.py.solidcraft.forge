@@ -1,8 +1,8 @@
 """Own generic body-history semantic IR composition.
 
 Inputs: typed semantic body nodes and operation/history references.
-Outputs: immutable BodyIR history, including bounded compatibility nodes where required.
-Lifecycle: Active semantic-IR owner with an explicit legacy boundary.
+Outputs: immutable typed BodyIR history.
+Lifecycle: Active semantic-IR owner for generic body composition.
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-from ..core import Shape, _pv as pv
+from ..core import _pv as pv
 from .base import BodyIR, BoxIR, PlacementIR
 from .operations import FaceSetIR
 
@@ -110,14 +110,6 @@ class TaperIR(BodyIR):
             raise ValueError("TaperIR inset must be below half the Box footprint")
 
 
-@dataclass(frozen=True)
-class LegacyShapeIR:
-    """Transitional wrapper for stable SolidCraft surface not migrated yet."""
-
-    shape: Shape
-    source_kind: str
-
-
 from .sketch import SketchIR
 
-IRNode = BodyIR | SketchIR | LegacyShapeIR
+IRNode = BodyIR | SketchIR
