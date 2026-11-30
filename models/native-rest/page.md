@@ -45,8 +45,13 @@ the qualification cannot pass on the support plate alone.
 
 ## Visual evidence
 
-Owner-local visual evidence is added only after native history and geometry
-qualification are green.
+The owner-local SolidCraft visual adapter renders the same saved design with its
+deterministic ISO camera. The approved baseline comes from the adapter render
+after native and geometry qualification were already green; expected-shape
+projection independently checks the full [-30, -30, 0] to [30, 30, 7] envelope.
+
+Only the explicit `Rest.at(...)` top-face path is qualified here.
+`Rest.attach(...)` remains a separate unqualified placement variant.
 
 ## Backend scope
 
