@@ -95,6 +95,7 @@ class ModuleDocumentationTests(unittest.TestCase):
                 "ir/normalizers/configuration.py",
                 "ir/normalizers/sketch.py",
                 "backends/solidcraft/dispatch.py",
+                "backends/mitcad_headless.py",
             )
         )
         definition_time_exceptions = {
