@@ -10,6 +10,7 @@ EXPORT_COVERAGE = {
     "Cylinder": ("Visual", "Visual", ["primitive-csg"], "Native principal-axis Cylinder is qualified with explicit Axis.X in SolidCraft 0.48.1; Axis.Y/Z use the same primitive field."),
     "Tube": ("Integration", "Integration", ["hollow-primitives"], "Round hollow-section convenience authoring is native-qualified as typed Cylinder plus one editable Shell with both axial ends open."),
     "RectTube": ("Integration", "Integration", ["hollow-primitives"], "Sharp rectangular hollow-section convenience authoring is native-qualified as typed Box plus one editable Shell with both Z end faces open."),
+    "OvalTube": ("Integration", "Integration", ["hollow-primitives"], "True elliptical hollow-section authoring is qualified as native Ellipse Sketch plus Extrude and constant-distance Shell."),
     "Cone": ("Integration", "Integration", [], "Public Cone/frustum semantics, parameter preservation and CSG combinations are covered by the shared geometry contract matrix; the pinned SolidCraft 0.48.1 command snapshot proves the native solid.cone contract. A dedicated visual visual fixture remains separate capability work."),
     "Sphere": ("Visual", "Visual", ["primitive-csg"], "Primitive CSG creation is native-qualified in SolidCraft 0.48.1."),
     "Hole": ("Visual", "Visual", ["hole-family", "anchored-holes"], "Simple native Hole.at() is qualified directly by hole-family; anchored-holes separately qualifies face-relative repeated placement."),
