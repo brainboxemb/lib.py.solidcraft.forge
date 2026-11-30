@@ -20,8 +20,7 @@ from .frontend.selectors import (
     X, Y, Z, CENTER, TOP, BOTTOM, LEFT, RIGHT, FRONT, BACK, UP, DOWN,
 )
 from .frontend.shape import (
-    _shape_center, _pattern_count, _pattern_angle, _circular_pattern_axis,
-    _shape_contains, _feature_pattern_sources, _feature_history_step_count,
+    _shape_contains, _feature_history_step_count,
     _FeatureHandle, _FeatureScope, feature, Shape, _shape,
 )
 from .frontend.profiles import (
