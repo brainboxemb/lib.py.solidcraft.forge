@@ -35,6 +35,7 @@ from ...ir import (
     BoxIR,
     ChamferIR,
     CircleProfileIR,
+    EllipseProfileIR,
     CircularPatternIR,
     ConfigurationIR,
     ConeIR,
@@ -522,6 +523,26 @@ def _solidcraft_profile_commands(
                     for value in shifted(profile.center)
                 ],
                 diameter=command_value(profile.diameter),
+            )
+        ]
+
+    if isinstance(profile, EllipseProfileIR):
+        _require_positive(profile.width, "ellipse width")
+        _require_positive(profile.depth, "ellipse depth")
+        if pv(profile.width) < pv(profile.depth):
+            raise ModelError("ellipse width must remain at least depth")
+        center = shifted(profile.center)
+        major = (
+            _solidcraft_dimension_sum(center[0], half(profile.width)),
+            center[1],
+        )
+        return [
+            _command(
+                "sketch.ellipse",
+                center=[command_value(value) for value in center],
+                major=[command_value(value) for value in major],
+                minor_radius=command_value(half(profile.depth)),
+                axes=False,
             )
         ]
 
