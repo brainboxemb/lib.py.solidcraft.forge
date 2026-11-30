@@ -10,12 +10,12 @@ from scpf.ir import normalize_shape
 
 
 class NoLegacyNormalizationFallbackTests(unittest.TestCase):
-    def test_raw_tagged_shape_fails_at_semantic_boundary(self):
+    def test_shape_base_cannot_be_instantiated_directly(self):
         with self.assertRaisesRegex(
             TypeError,
-            r"direct Shape\(kind, data\) construction is not supported",
+            "Shape is an authoring base class",
         ):
-            normalize_shape(Shape("unqualified_test_shape", ()))
+            Shape()
 
     def test_boolean_requires_typed_solid_operands(self):
         with Sketch(name="OpenOperand", plane="XY") as sketch:

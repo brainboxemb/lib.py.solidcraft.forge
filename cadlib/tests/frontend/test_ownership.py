@@ -2,6 +2,7 @@
 
 import ast
 import inspect
+from pathlib import Path
 import textwrap
 import unittest
 
@@ -36,7 +37,6 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
             configuration._Configuration: "scpf.frontend.configuration",
             scalars.Expression: "scpf.frontend.scalars",
             shape.Shape: "scpf.frontend.shape",
-            shape.TypedShape: "scpf.frontend.shape",
             shape.feature: "scpf.frontend.shape",
             operations.BooleanShape: "scpf.frontend.operations",
             placement.TranslationShape: "scpf.frontend.placement",
@@ -62,6 +62,21 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
             with self.subTest(implementation=implementation):
                 self.assertEqual(implementation.__module__, module)
 
+    def test_frontend_has_one_shape_base(self):
+        frontend_root = (
+            Path(__file__).resolve().parents[2]
+            / "src"
+            / "scpf"
+            / "frontend"
+        )
+        offenders = []
+        for source_path in sorted(frontend_root.glob("*.py")):
+            source = source_path.read_text(encoding="utf-8")
+            if "TypedShape" in source:
+                offenders.append(source_path.name)
+        self.assertEqual(offenders, [])
+        self.assertFalse(hasattr(shape, "TypedShape"))
+
     def test_feature_profile_and_sketch_owners_create_no_raw_tagged_results(self):
         for module in (features, profiles, sketch):
             source = inspect.getsource(module)
@@ -73,7 +88,7 @@ class FrontendDomainOwnershipTests(unittest.TestCase):
         source = inspect.getsource(shape.Shape)
         self.assertNotIn("return Shape(", source)
 
-    def test_shape_facade_does_not_read_compatibility_snapshot_as_state(self):
+    def test_shape_base_has_no_tagged_state(self):
         tree = ast.parse(textwrap.dedent(inspect.getsource(shape.Shape)))
         violations = []
         for node in ast.walk(tree):

@@ -181,7 +181,7 @@ class SketchProfileTests(unittest.TestCase):
             ("bottom", (0, 0)), ("right", (10, 0)),
             ("top", (10, 8)), ("left", (0, 8)),
         ], plane="XZ", world=True)
-        points, plane, ids = profile.data
+        points, plane, ids = profile.points, profile.plane, profile.ids
         self.assertEqual(plane, "XZ")
         self.assertEqual(points, ((0, 0), (10, 0), (10, -8), (0, -8)))
         self.assertEqual(ids, ("bottom", "right", "top", "left"))

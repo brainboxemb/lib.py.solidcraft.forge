@@ -159,7 +159,7 @@ class RevolveAuthoringIRTests(unittest.TestCase):
         unsupported.append(sketch.revolve(axis=Axis.X, angle=90))
 
         for authored in unsupported:
-            with self.subTest(kind=authored.kind):
+            with self.subTest(shape=type(authored).__name__):
                 with self.assertRaisesRegex(
                     ValueError,
                     "requires one unpatterned supported",

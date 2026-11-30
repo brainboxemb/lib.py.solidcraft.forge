@@ -9,16 +9,10 @@ from math import isfinite
 
 from .selectors import Anchor, Depth, _AxisRef
 from .scalars import _pv, left, right
-from .shape import Shape, TypedShape, feature
-
-_HOLE_FIELDS = (
-    "type", "diameter", "depth", "direction", "counterbore_diameter",
-    "counterbore_depth", "countersink_diameter", "countersink_angle",
-    "thread", "hand", "thread_depth", "modeled", "ease_out",
-)
+from .shape import Shape, feature
 
 
-class HoleFeatureShape(TypedShape):
+class HoleFeatureShape(Shape):
     """Typed Hole-family authoring intent."""
 
     def __init__(
@@ -50,34 +44,17 @@ class HoleFeatureShape(TypedShape):
         object.__setattr__(self, "thread_depth", thread_depth)
         object.__setattr__(self, "modeled", modeled)
         object.__setattr__(self, "ease_out", ease_out)
-        super().__init__(
-            "hole",
-            (
-                hole_type,
-                diameter,
-                depth,
-                direction,
-                counterbore_diameter,
-                counterbore_depth,
-                countersink_diameter,
-                countersink_angle,
-                thread,
-                hand,
-                thread_depth,
-                modeled,
-                ease_out,
-            ),
-        )
+        super().__init__()
 
 
-class LipFeatureShape(TypedShape):
+class LipFeatureShape(Shape):
     def __init__(self, width, height):
         object.__setattr__(self, "width", width)
         object.__setattr__(self, "height", height)
-        super().__init__("lip", (width, height))
+        super().__init__()
 
 
-class SnapFitFeatureShape(TypedShape):
+class SnapFitFeatureShape(Shape):
     def __init__(
         self,
         length,
@@ -96,43 +73,26 @@ class SnapFitFeatureShape(TypedShape):
         object.__setattr__(self, "catch_length", catch_length)
         object.__setattr__(self, "hook", hook)
         object.__setattr__(self, "direction", direction)
-        super().__init__(
-            "snap_fit",
-            (
-                length,
-                thickness,
-                width,
-                catch_depth,
-                catch_length,
-                hook,
-                direction,
-            ),
-        )
+        super().__init__()
 
 
-class BossFeatureShape(TypedShape):
+class BossFeatureShape(Shape):
     def __init__(self, diameter, height, hole_diameter, direction):
         object.__setattr__(self, "diameter", diameter)
         object.__setattr__(self, "height", height)
         object.__setattr__(self, "hole_diameter", hole_diameter)
         object.__setattr__(self, "direction", direction)
-        super().__init__(
-            "boss",
-            (diameter, height, hole_diameter, direction),
-        )
+        super().__init__()
 
 
-class RestFeatureShape(TypedShape):
+class RestFeatureShape(Shape):
     def __init__(self, width, height, length, along, direction):
         object.__setattr__(self, "width", width)
         object.__setattr__(self, "height", height)
         object.__setattr__(self, "length", length)
         object.__setattr__(self, "along", along)
         object.__setattr__(self, "direction", direction)
-        super().__init__(
-            "rest",
-            (width, height, length, along, direction),
-        )
+        super().__init__()
 
 def Hole(*, d, depth=Depth.THROUGH_ALL, direction=None):
     """Create a simple cylindrical hole feature.
@@ -428,9 +388,7 @@ def _hole_spec(feature):
             "modeled": feature.modeled,
             "ease_out": feature.ease_out,
         }
-    if type(feature) is not Shape or feature.kind != "hole":
-        raise TypeError("expected Hole-family feature")
-    return dict(zip(_HOLE_FIELDS, feature.data))
+    raise TypeError("expected Hole-family feature")
 
 def _validate_hole_direction(direction):
     if direction is None:

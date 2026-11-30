@@ -8,13 +8,13 @@ from contextvars import ContextVar
 from math import isclose, isfinite
 
 from .selectors import Anchor, Axis, AxisLine, Depth
-from .shape import Shape, TypedShape
+from .shape import Shape
 from .scalars import command_value, parameters_in, _pv as pv
 
 _ACTIVE_SKETCH = ContextVar("scpf_active_sketch", default=None)
 
 
-class ConnectedProfileShape(TypedShape):
+class ConnectedProfileShape(Shape):
     """One closed connected line/arc profile."""
 
     def __init__(self, start, segments):
@@ -22,10 +22,10 @@ class ConnectedProfileShape(TypedShape):
         segments = tuple(segments)
         object.__setattr__(self, "start", start)
         object.__setattr__(self, "segments", segments)
-        super().__init__("connected_profile", (start, segments))
+        super().__init__()
 
 
-class OpenSketchChainShape(TypedShape):
+class OpenSketchChainShape(Shape):
     """One reusable open connected Sketch chain."""
 
     def __init__(self, sketch_name, plane, offset, start, segments):
@@ -36,13 +36,10 @@ class OpenSketchChainShape(TypedShape):
         object.__setattr__(self, "offset", offset)
         object.__setattr__(self, "start", start)
         object.__setattr__(self, "segments", segments)
-        super().__init__(
-            "sketch_open_chain",
-            (sketch_name, plane, offset, start, segments),
-        )
+        super().__init__()
 
 
-class SketchRectangularPatternShape(TypedShape):
+class SketchRectangularPatternShape(Shape):
     def __init__(
         self,
         source,
@@ -68,36 +65,21 @@ class SketchRectangularPatternShape(TypedShape):
         object.__setattr__(self, "alignment2", alignment2)
         object.__setattr__(self, "reversed", reversed1)
         object.__setattr__(self, "reversed2", reversed2)
-        super().__init__(
-            "sketch_pattern_rectangular",
-            (
-                source,
-                count,
-                spacing,
-                direction,
-                count2,
-                spacing2,
-                direction2,
-                alignment,
-                alignment2,
-                reversed1,
-                reversed2,
-            ),
-        )
+        super().__init__()
 
 
-class SketchMovePointsShape(TypedShape):
+class SketchMovePointsShape(Shape):
     def __init__(self, moves):
         moves = tuple(moves)
         object.__setattr__(self, "moves", moves)
-        super().__init__("sketch_move_points", (moves,))
+        super().__init__()
 
 
-class SketchMirrorShape(TypedShape):
+class SketchMirrorShape(Shape):
     def __init__(self, source, axis):
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "axis", axis)
-        super().__init__("sketch_mirror", (source, axis))
+        super().__init__()
 
 
 class SketchSegmentHandle:
@@ -135,7 +117,7 @@ class SketchLengthDimension:
         self.value = value
 
 
-class StandaloneSketchExtrusionShape(TypedShape):
+class StandaloneSketchExtrusionShape(Shape):
     def __init__(
         self,
         sketch_name,
@@ -169,25 +151,10 @@ class StandaloneSketchExtrusionShape(TypedShape):
         object.__setattr__(self, "rotation", rotation)
         object.__setattr__(self, "constraints", constraints)
         object.__setattr__(self, "dimensions", dimensions)
-        super().__init__(
-            "sketch_base_extrusion",
-            (
-                sketch_name,
-                plane,
-                origin,
-                offset,
-                profiles,
-                distance,
-                direction,
-                operations,
-                profile_picks,
-                exact_regions,
-                rotation,
-            ),
-        )
+        super().__init__()
 
 
-class AttachedSketchExtrusionShape(TypedShape):
+class AttachedSketchExtrusionShape(Shape):
     def __init__(
         self,
         sketch_name,
@@ -220,24 +187,10 @@ class AttachedSketchExtrusionShape(TypedShape):
         object.__setattr__(self, "exact_regions", exact_regions)
         object.__setattr__(self, "constraints", constraints)
         object.__setattr__(self, "dimensions", dimensions)
-        super().__init__(
-            "explicit_sketch_extrusion",
-            (
-                sketch_name,
-                target,
-                parent,
-                plane_info,
-                profiles,
-                distance,
-                direction,
-                operations,
-                profile_picks,
-                exact_regions,
-            ),
-        )
+        super().__init__()
 
 
-class SketchRevolveShape(TypedShape):
+class SketchRevolveShape(Shape):
     def __init__(
         self,
         sketch_name,
@@ -269,34 +222,7 @@ class SketchRevolveShape(TypedShape):
         object.__setattr__(self, "rotation", rotation)
         object.__setattr__(self, "constraints", constraints)
         object.__setattr__(self, "dimensions", dimensions)
-        super().__init__(
-            "sketch_base_revolve",
-            (
-                sketch_name,
-                plane,
-                origin,
-                offset,
-                profiles,
-                angle,
-                axis,
-                direction,
-                operations,
-                rotation,
-            ),
-        )
-
-_COORDINATE_DEFINED_PROFILE_KINDS = frozenset(
-    {
-        "polygon",
-        "connected_profile",
-        "text",
-        "slot_center_to_center",
-        "slot_overall",
-        "slot_center_point",
-        "slot_arc_three_point",
-        "slot_arc_center",
-    }
-)
+        super().__init__()
 
 
 def register_profile(profile):
@@ -527,19 +453,8 @@ class Sketch:
         """
         if self._closed:
             raise ValueError("cannot add geometry after leaving the Sketch scope")
-        if not isinstance(profile, Shape) or profile.kind not in (
-            "circle",
-            "rectangle",
-            "rounded_rectangle",
-            "text",
-            "polygon",
-            "connected_profile",
-            "slot_center_to_center",
-            "slot_overall",
-            "slot_center_point",
-            "slot_arc_three_point",
-            "slot_arc_center",
-        ):
+        from .profiles import ProfileShape
+        if not isinstance(profile, (ProfileShape, ConnectedProfileShape)):
             raise ValueError(
                 "Sketch supports Circle2D, Rectangle2D, Polygon2D, "
                 "RoundedRectangle2D, connected profiles, Text2D or native "
@@ -562,7 +477,7 @@ class Sketch:
                 )
             if coordinate_defined:
                 raise ValueError(
-                    f"{profile.kind} profiles define their own sketch-local "
+                    f"{type(profile).__name__} profiles define their own sketch-local "
                     "coordinates; CENTER is not supported for this profile yet"
                 )
 
@@ -1253,8 +1168,29 @@ class Sketch:
 
 def _coordinate_defined(profile):
     """Return whether a 2D profile owns authored sketch-local coordinates."""
+    from .profiles import (
+        PolygonProfileShape,
+        SlotArcCenterProfileShape,
+        SlotArcThreePointProfileShape,
+        SlotCenterPointProfileShape,
+        SlotCenterToCenterProfileShape,
+        SlotOverallProfileShape,
+        TextProfileShape,
+    )
 
-    return profile.kind in _COORDINATE_DEFINED_PROFILE_KINDS
+    return isinstance(
+        profile,
+        (
+            ConnectedProfileShape,
+            PolygonProfileShape,
+            TextProfileShape,
+            SlotCenterToCenterProfileShape,
+            SlotOverallProfileShape,
+            SlotCenterPointProfileShape,
+            SlotArcThreePointProfileShape,
+            SlotArcCenterProfileShape,
+        ),
+    )
 
 
 def _connected_point(value, label):

@@ -90,6 +90,13 @@ class AgentKnowledgeTests(unittest.TestCase):
                 self.assertEqual(row["name"], name)
                 self.assertEqual(row["forge_version"], knowledge.package_version())
 
+    def test_shape_is_reviewed_as_a_base_type_not_tagged_constructor(self):
+        row = knowledge.api_lookup("Shape")
+        self.assertEqual(row["parameters"], [])
+        self.assertIn("base type", row["limits"])
+        self.assertNotIn("kind", row["signature"])
+        self.assertNotIn("data", row["signature"])
+
     def test_conceptual_occurrence_and_assembly_members_resolve(self):
         occurrence = knowledge.api_lookup("Occurrence.attach")
         self.assertEqual(occurrence["topic"], "assemblies")

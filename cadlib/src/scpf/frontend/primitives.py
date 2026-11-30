@@ -5,22 +5,13 @@ Outputs: immutable Box, Sphere, Cylinder and Cone frontend objects.
 Lifecycle: Active frontend owner; primitive placement math must stay typed and backend-neutral.
 """
 
-from dataclasses import FrozenInstanceError
-
 from ..bounds import _AxisAlignedBounds
 from .selectors import Anchor, Axis, _direction_selector
-from .shape import TypedShape
+from .shape import Shape
 
 
-class Primitive(TypedShape):
-    """Typed reusable primitive Shape.
-
-    Named attributes and primitive methods are the frontend semantic contract.
-    Shape.kind/data remain a compatibility snapshot for legacy compiler paths.
-    """
-
-    def __setattr__(self, name, value):
-        raise FrozenInstanceError(f"cannot assign to field {name!r}")
+class Primitive(Shape):
+    """Typed reusable primitive Shape with backend-neutral bounds behavior."""
 
     def _alignment_center(self):
         return self._center_at((0, 0, 0))
@@ -47,7 +38,7 @@ class BoxPrimitive(Primitive):
             _AxisAlignedBounds.box(length, width, thickness),
         )
         object.__setattr__(self, "anchor", selector)
-        super().__init__("box", (length, width, thickness, selector))
+        super().__init__()
 
     def _corner_at(self, point):
         return self._bounds.minimum_corner_at(point, self.anchor.vector)
@@ -67,7 +58,7 @@ class SpherePrimitive(Primitive):
         object.__setattr__(self, "radius", radius)
         object.__setattr__(self, "_bounds", _AxisAlignedBounds.sphere(radius))
         object.__setattr__(self, "anchor", selector)
-        super().__init__("sphere", (radius, selector))
+        super().__init__()
 
     def _with_anchor(self, anchor):
         return SpherePrimitive(self.radius, anchor)
@@ -96,10 +87,7 @@ class CylinderPrimitive(Primitive):
             _AxisAlignedBounds.cylinder(height, diameter, axis.value),
         )
         object.__setattr__(self, "anchor", selector)
-        super().__init__(
-            "cylinder",
-            (height, diameter, axis.value, selector),
-        )
+        super().__init__()
 
     def _base_at(self, point):
         return self._bounds.axis_base_at(
@@ -150,10 +138,7 @@ class ConePrimitive(Primitive):
             _AxisAlignedBounds.axial(height, axis.value),
         )
         object.__setattr__(self, "anchor", selector)
-        super().__init__(
-            "cone",
-            (height, diameter, top_diameter, axis.value, selector),
-        )
+        super().__init__()
 
     def _base_at(self, point):
         return self._bounds.axis_base_at(

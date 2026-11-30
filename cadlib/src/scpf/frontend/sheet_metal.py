@@ -8,10 +8,10 @@ Lifecycle: Active frontend owner.
 from math import isfinite
 
 from .scalars import _pv
-from .shape import TypedShape
+from .shape import Shape
 
 
-class SheetBaseShape(TypedShape):
+class SheetBaseShape(Shape):
     """Create sheet material from one completed standalone Sketch."""
 
     def __init__(
@@ -39,24 +39,10 @@ class SheetBaseShape(TypedShape):
         object.__setattr__(self, "bend_radius", bend_radius)
         object.__setattr__(self, "k_factor", k_factor)
         object.__setattr__(self, "rule_name", rule_name)
-        super().__init__(
-            "sheet_base",
-            (
-                sketch_name,
-                plane,
-                origin,
-                plane_offset,
-                profiles,
-                operations,
-                thickness,
-                bend_radius,
-                k_factor,
-                rule_name,
-            ),
-        )
+        super().__init__()
 
 
-class SheetContourFlangeShape(TypedShape):
+class SheetContourFlangeShape(Shape):
     def __init__(
         self,
         contour,
@@ -99,22 +85,10 @@ class SheetContourFlangeShape(TypedShape):
         object.__setattr__(self, "rule_name", rule_name)
         object.__setattr__(self, "flip", flip)
         object.__setattr__(self, "reverse", reverse)
-        super().__init__(
-            "sheet_contour_flange",
-            (
-                contour,
-                distance,
-                thickness,
-                bend_radius,
-                k_factor,
-                rule_name,
-                flip,
-                reverse,
-            ),
-        )
+        super().__init__()
 
 
-class SheetEdgeFlangeShape(TypedShape):
+class SheetEdgeFlangeShape(Shape):
     def __init__(
         self,
         source,
@@ -165,13 +139,10 @@ class SheetEdgeFlangeShape(TypedShape):
         object.__setattr__(self, "height_from", height_from)
         object.__setattr__(self, "position", position)
         object.__setattr__(self, "flip", flip)
-        super().__init__(
-            "sheet_edge_flange",
-            (source, edges, height, angle, height_from, position, flip),
-        )
+        super().__init__()
 
 
-class SheetPerforateShape(TypedShape):
+class SheetPerforateShape(Shape):
     def __init__(
         self,
         source,
@@ -201,13 +172,10 @@ class SheetPerforateShape(TypedShape):
         object.__setattr__(self, "pitch", pitch)
         object.__setattr__(self, "margin", margin)
         object.__setattr__(self, "pattern", pattern)
-        super().__init__(
-            "sheet_perforate",
-            (source, diameter, pitch, margin, pattern),
-        )
+        super().__init__()
 
 
-class SheetPathFlangeShape(TypedShape):
+class SheetPathFlangeShape(Shape):
     def __init__(self, source, *, edge, path, radius=None):
         if not isinstance(edge, (list, tuple)) or len(edge) != 3:
             raise ValueError("sheet path flange edge must have x, y and z")
@@ -247,10 +215,10 @@ class SheetPathFlangeShape(TypedShape):
         object.__setattr__(self, "edge", edge)
         object.__setattr__(self, "path", path)
         object.__setattr__(self, "radius", radius)
-        super().__init__("sheet_path_flange", (source, edge, path, radius))
+        super().__init__()
 
 
-class SheetHemShape(TypedShape):
+class SheetHemShape(Shape):
     def __init__(
         self,
         source,
@@ -280,10 +248,10 @@ class SheetHemShape(TypedShape):
         object.__setattr__(self, "length", length)
         object.__setattr__(self, "gap", gap)
         object.__setattr__(self, "flip", flip)
-        super().__init__("sheet_hem", (source, edges, length, gap, flip))
+        super().__init__()
 
 
-class SheetFoldShape(TypedShape):
+class SheetFoldShape(Shape):
     def __init__(
         self,
         source,
@@ -303,7 +271,7 @@ class SheetFoldShape(TypedShape):
                     "fold Sketch line must contain exactly one straight line"
                 )
             fold_line = line
-        elif isinstance(line, TypedShape):
+        elif isinstance(line, Shape):
             raise ValueError(
                 "fold line Shape must be returned by Sketch.line(...)"
             )
@@ -339,10 +307,7 @@ class SheetFoldShape(TypedShape):
         object.__setattr__(self, "fixed", fixed_point)
         object.__setattr__(self, "position", position)
         object.__setattr__(self, "flip", flip)
-        super().__init__(
-            "sheet_fold",
-            (source, fold_line, angle, fixed_point, position, flip),
-        )
+        super().__init__()
 
     @staticmethod
     def _point3(value, label):
