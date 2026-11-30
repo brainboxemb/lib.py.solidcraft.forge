@@ -120,6 +120,97 @@ class SolidCraftHoleLoweringTests(unittest.TestCase):
         self.assertEqual(cylinder["params"]["base"], [0, 0, 8])
         self.assertEqual(cylinder["params"]["operation"], "join")
 
+    def test_anchored_hole_uses_current_joined_top_surface(self):
+        plate = PlacementIR(
+            primitive=BoxIR(80, 50, 8),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        bossed = AnchoredCylinderIR(
+            target=plate,
+            cylinder=CylinderIR(height=14, diameter=24, axis="Z"),
+            placement=FeaturePlacementIR(
+                mode="anchored",
+                parent_anchor="top",
+                child_anchor="bottom",
+                offset=(0, 0),
+            ),
+            operation="join",
+        )
+        root = HoleIR(
+            target=bossed,
+            placement=FeaturePlacementIR(
+                mode="anchored",
+                parent_anchor="top",
+                child_anchor="bottom",
+                offset=(0, 0),
+            ),
+            hole_type="simple",
+            diameter=12,
+        )
+
+        commands = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "SamplePlate",
+        )["commands"]
+
+        hole = [row for row in commands if row["command"] == "solid.hole"][-1]
+        self.assertEqual(
+            hole["params"],
+            {
+                "position": [0, 0, 22],
+                "diameter": 12,
+                "targets": ["SamplePlate"],
+            },
+        )
+        self.assertFalse(any(
+            row["command"] == "sketch.create"
+            and row["params"].get("name") == "Hole"
+            for row in commands
+        ))
+
+    def test_anchored_hole_outside_joined_cylinder_keeps_plate_top(self):
+        plate = PlacementIR(
+            primitive=BoxIR(80, 50, 8),
+            point=(0, 0, 0),
+            anchor=(0, 0, -1),
+            explicit=False,
+        )
+        bossed = AnchoredCylinderIR(
+            target=plate,
+            cylinder=CylinderIR(height=14, diameter=24, axis="Z"),
+            placement=FeaturePlacementIR(
+                mode="anchored",
+                parent_anchor="top",
+                child_anchor="bottom",
+                offset=(0, 0),
+            ),
+            operation="join",
+        )
+        root = HoleIR(
+            target=bossed,
+            placement=FeaturePlacementIR(
+                mode="anchored",
+                parent_anchor="top",
+                child_anchor="bottom",
+                offset=(20, 0),
+            ),
+            hole_type="simple",
+            diameter=6,
+            depth_mode="distance",
+            depth=4,
+        )
+
+        commands = compile_ir(
+            ModelIR(root=root, parameters=()),
+            "SamplePlate",
+        )["commands"]
+
+        hole = [row for row in commands if row["command"] == "solid.hole"][-1]
+        self.assertEqual(hole["params"]["position"], [20, 0, 8])
+        self.assertEqual(hole["params"]["depth"], 4)
+
     def test_hole_family_lowers_one_to_one_to_native_hole(self):
         body = PlacementIR(
             primitive=BoxIR(120, 40, 12),
