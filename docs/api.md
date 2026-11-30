@@ -149,8 +149,8 @@ option in this contract.
 The same primitive anchor calculation is used in direct and Boolean CSG paths. Do not add a
 corrective move merely to preserve an old constructor convention.
 
-Dimension-defined sketch profiles Rectangle2D, Circle2D and RoundedRectangle2D
-are already centered by default from change 0018. Polygon2D and Text2D keep
+Dimension-defined sketch profiles Rectangle2D, Ellipse2D, Circle2D and RoundedRectangle2D
+are centered by default from change 0018. Polygon2D and Text2D keep
 authored coordinates/insertion points.
 
 `Box.taper(from_z=..., inset=...)` is anchor-aware: `from_z` is measured
