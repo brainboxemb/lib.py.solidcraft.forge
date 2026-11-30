@@ -91,6 +91,7 @@ from ...ir import (
     SlotProfileIR,
     SnapFitFeatureIR,
     SphereIR,
+    TorusIR,
     RestFeatureIR,
     SuppressionColumnIR,
     _region_interior_point,
@@ -110,6 +111,7 @@ from ...scalar_ir import (
 from .common import _parameter_commands
 from .primitives import (
     _box_command, _cylinder_command, _cone_command, _sphere_command,
+    _torus_command,
     _csg_primitive_command,
 )
 from .features import (
@@ -181,6 +183,8 @@ def body_commands(model: ModelIR, node: BodyIR, name: str) -> list[dict]:
             return [_cone_command(node, name)]
         if isinstance(node.primitive, SphereIR):
             return [_sphere_command(node, name)]
+        if isinstance(node.primitive, TorusIR):
+            return [_torus_command(node, name)]
         raise TypeError(
             f"unsupported SolidCraft placed primitive "
             f"{type(node.primitive).__name__}"

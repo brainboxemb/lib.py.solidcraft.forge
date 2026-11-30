@@ -35,7 +35,9 @@ from .bounds import (
     _cylinder_base_from_anchor, _cone_base_from_anchor,
     _sphere_center_from_anchor,
 )
-from .frontend.primitives import Box, Sphere, Cylinder, Cone, Tube, RectTube, OvalTube
+from .frontend.primitives import (
+    Box, Sphere, Torus, Cylinder, Cone, Tube, RectTube, OvalTube,
+)
 from .frontend.features import (
     _hole_spec, _validate_hole_direction, _hole_feature,
     Hole, CounterboreHole, CountersinkHole, ThreadedHole,

@@ -19,10 +19,11 @@ from ...frontend.primitives import (
     Primitive,
     BoxPrimitive,
     SpherePrimitive,
+    TorusPrimitive,
     CylinderPrimitive,
     ConePrimitive,
 )
-from ..base import BoxIR, ConeIR, CylinderIR, PlacementIR, SphereIR
+from ..base import BoxIR, ConeIR, CylinderIR, PlacementIR, SphereIR, TorusIR
 from ..body import IRNode
 
 
@@ -54,6 +55,14 @@ def _box_ir(primitive):
 @_primitive_ir.register(SpherePrimitive)
 def _sphere_ir(primitive):
     return SphereIR(radius=primitive.radius)
+
+
+@_primitive_ir.register(TorusPrimitive)
+def _torus_ir(primitive):
+    return TorusIR(
+        major_radius=primitive.major_radius,
+        minor_radius=primitive.minor_radius,
+    )
 
 
 @_primitive_ir.register(CylinderPrimitive)
@@ -154,7 +163,10 @@ def _portable_csg_placement(node: IRNode) -> bool:
     """Accept the already-qualified primitive PlacementIR forms inside CSG."""
     return (
         isinstance(node, PlacementIR)
-        and isinstance(node.primitive, (BoxIR, CylinderIR, ConeIR, SphereIR))
+        and isinstance(
+            node.primitive,
+            (BoxIR, CylinderIR, ConeIR, SphereIR, TorusIR),
+        )
     )
 
 

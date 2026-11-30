@@ -72,6 +72,34 @@ class SpherePrimitive(Primitive):
         return TranslationShape(placed, (x, y, z))
 
 
+class TorusPrimitive(Primitive):
+    """Typed Z-axis torus with world-cardinal anchor bounds."""
+
+    def __init__(self, *, major_radius, minor_radius, anchor):
+        selector = _direction_selector(anchor)
+        object.__setattr__(self, "major_radius", major_radius)
+        object.__setattr__(self, "minor_radius", minor_radius)
+        object.__setattr__(
+            self,
+            "_bounds",
+            _AxisAlignedBounds.torus(major_radius, minor_radius),
+        )
+        object.__setattr__(self, "anchor", selector)
+        super().__init__()
+
+    def _with_anchor(self, anchor):
+        return TorusPrimitive(
+            major_radius=self.major_radius,
+            minor_radius=self.minor_radius,
+            anchor=anchor,
+        )
+
+    def _place_at_coordinates(self, x, y, z, anchor):
+        placed = self._with_anchor(anchor)
+        from .placement import TranslationShape
+        return TranslationShape(placed, (x, y, z))
+
+
 class CylinderPrimitive(Primitive):
     def __init__(self, *, diameter, height, axis, anchor):
         try:
@@ -206,6 +234,29 @@ def Sphere(radius, *, anchor=Anchor.CENTER):
         Sphere(12, anchor=Anchor.BOTTOM)
     """
     return SpherePrimitive(radius, anchor)
+
+
+def Torus(*, major, minor, anchor=Anchor.CENTER):
+    """Create a native round-section ring around the world Z axis.
+
+    Parameters:
+        major: Radius from the torus center to the middle of its round section.
+        minor: Radius of the round section; must be smaller than major.
+        anchor: World-cardinal torus datum placed at the model origin before
+            later placement. Defaults to Anchor.CENTER.
+
+    The native SolidCraft torus is always oriented around Z. Use at() or move()
+    for placement; this contract intentionally exposes no invented axis option.
+    """
+    _require_positive_current(major, "Torus major radius")
+    _require_positive_current(minor, "Torus minor radius")
+    if _pv(minor) >= _pv(major):
+        raise ValueError("Torus minor radius must be smaller than major radius")
+    return TorusPrimitive(
+        major_radius=major,
+        minor_radius=minor,
+        anchor=anchor,
+    )
 
 
 def Cylinder(*, d, h, axis=Axis.Z, anchor=Anchor.CENTER):

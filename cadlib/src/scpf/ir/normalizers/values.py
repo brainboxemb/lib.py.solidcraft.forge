@@ -14,6 +14,7 @@ from ...frontend.primitives import (
     ConePrimitive,
     CylinderPrimitive,
     SpherePrimitive,
+    TorusPrimitive,
 )
 from ...frontend.scalars import Parameter, parameters_in
 from ...frontend.selectors import Depth
@@ -71,6 +72,8 @@ def _typed_parameter_values(value: Shape):
         )
     if isinstance(value, SpherePrimitive):
         return (value.radius, value.anchor)
+    if isinstance(value, TorusPrimitive):
+        return (value.major_radius, value.minor_radius, value.anchor)
     return _typed_values(value)
 
 
