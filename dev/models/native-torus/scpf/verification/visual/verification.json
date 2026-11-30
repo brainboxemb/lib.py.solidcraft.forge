@@ -1,0 +1,82 @@
+{
+  "checks": [
+    {
+      "artifacts": [
+        {
+          "kind": "file",
+          "path": "visual/iso/camera.json",
+          "sha256": "42b58e87695226aa1bf3a08e47c2c4bf4d5d2e012ca55c27ca1adcb7bfb2d7cf",
+          "size": 158
+        },
+        {
+          "kind": "file",
+          "path": "visual/iso/actual.png",
+          "sha256": "4299d4e5afac957ea6166f32236ccf080a5ab1835c3a1d0c2edc479d931b8a0f",
+          "size": 172401
+        },
+        {
+          "kind": "file",
+          "path": "visual/iso/goal.png",
+          "sha256": "a22bc8df60a075dc2b81a06afbe94dc2382e4de7edb18008638e61f92825a04e",
+          "size": 7781
+        },
+        {
+          "kind": "file",
+          "path": "visual/iso/overlay.png",
+          "sha256": "2a975e8b5bc0ffaf32ce0ce592fd129cca91cc7ba880d3562f1afe4f10f78bf2",
+          "size": 87753
+        },
+        {
+          "kind": "file",
+          "path": "visual/iso/diff.png",
+          "sha256": "44416440e4be8840ff290dde69f877c63b235beac202ae3c01eac46556631cf3",
+          "size": 2488
+        }
+      ],
+      "error": null,
+      "evidence": {
+        "actual_image": "visual/iso/actual.png",
+        "baseline": "baselines/iso.json",
+        "baseline_status": "pass",
+        "camera": "visual/iso/camera.json",
+        "diff_image": "visual/iso/diff.png",
+        "expected_shape_required": true,
+        "expected_shape_status": "pass",
+        "goal_image": "visual/iso/goal.png",
+        "overlay_image": "visual/iso/overlay.png",
+        "regression": {
+          "changed_pixel_fraction": 0.0,
+          "changed_pixel_threshold": 12,
+          "max_changed_fraction": 0.08,
+          "max_mean_difference": 6.0,
+          "mean_absolute_difference": 0.0,
+          "pass": true
+        },
+        "regression_required": true,
+        "view": "iso"
+      },
+      "id": "iso",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/native-torus/scpf/model.sc",
+  "metadata": {
+    "baseline_provenance": {
+      "approval": "approved",
+      "runtime": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.8",
+      "solidcraft_version": "0.50.0",
+      "source_commit": "9abcf0c4594dbe1c56474fe0d20fecddfe25c421",
+      "workflow_run": 46400677267
+    },
+    "kind": "solidcraft-visual",
+    "measurements": "measurements.json",
+    "rendered_model": null,
+    "state": null,
+    "visual_report": "visual.json"
+  },
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "native-torus-scpf-visual"
+}

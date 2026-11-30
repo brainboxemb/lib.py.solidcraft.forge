@@ -29,7 +29,9 @@
     "hole-family",
     "hollow-primitives",
     "multi-profile-extrude",
+    "native-boss",
     "native-revolve",
+    "native-torus",
     "parameter-scope",
     "parametric-anchor",
     "parametric-attach",
@@ -82,8 +84,8 @@
     "selected": []
   },
   "full": false,
-  "library": false,
-  "library_tests": [],
+  "library": true,
+  "library_tests": "all",
   "models": [
     {
       "id": "anchor-topology-mutation",
@@ -454,10 +456,30 @@
       ]
     },
     {
+      "id": "native-boss",
+      "implementations": [
+        "scpf"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
       "id": "native-revolve",
       "implementations": [
         "scpf",
         "scpf-mitcad"
+      ],
+      "primary": "scpf",
+      "purpose": [
+        "verification"
+      ]
+    },
+    {
+      "id": "native-torus",
+      "implementations": [
+        "scpf"
       ],
       "primary": "scpf",
       "purpose": [
@@ -876,7 +898,70 @@
   "release_only": false,
   "schema": 2,
   "selected": [
-    "cone-boolean"
+    "anchor-topology-mutation",
+    "anchored-holes",
+    "anchorframe-placement-parity",
+    "appearance-color",
+    "as-built-attach",
+    "assembly-decorator",
+    "assembly-owned-anchor",
+    "asymmetric-chamfer",
+    "attach-angle",
+    "attached-through-all",
+    "bracket",
+    "circle-negative-extrude",
+    "circular-feature-pattern",
+    "components",
+    "cone-boolean",
+    "configuration-child-feature",
+    "configuration-position",
+    "configuration-symbolic-math",
+    "configuration-table",
+    "corner-anchor",
+    "cylinder-subtract",
+    "eight-corner-brackets",
+    "eight-flightcase-corners",
+    "exploded-views",
+    "four-corner-l",
+    "group-hierarchy",
+    "hole-family",
+    "hollow-primitives",
+    "multi-profile-extrude",
+    "native-boss",
+    "native-revolve",
+    "native-torus",
+    "parameter-scope",
+    "parametric-anchor",
+    "parametric-attach",
+    "parametric-move",
+    "parametric-offset",
+    "parametric-placement-pair",
+    "parent-derived-child-size",
+    "primitive-csg",
+    "rectangular-pattern",
+    "repeated-parent-attachments",
+    "revolute-joint",
+    "rotated-copy-placement",
+    "rotated-sketch-cutter",
+    "round-top-sketch",
+    "rounded-rectangle-sketch",
+    "sample-plate-drawing",
+    "selective-profile-extrude",
+    "sheet-contour-flange",
+    "sheet-contour-flange-recess",
+    "sheet-edge-flange",
+    "sheet-fold",
+    "sheet-hem",
+    "sheet-path-flange",
+    "sheet-perforate",
+    "shifted-axis-revolve",
+    "simple-box",
+    "sketch-pattern-mirror",
+    "slot-family",
+    "top-sketch-after-chamfer",
+    "topology-face-boundary-box",
+    "topology-face-boundary-xz",
+    "xz-anchor"
   ],
-  "source_sha": "0a287aa8c6ebbe1fedc1d27c8c0c87487c64a8b0"
+  "source_sha": "2c187c9cf7d50e125e5f648d949732723fe1bf87"
 }

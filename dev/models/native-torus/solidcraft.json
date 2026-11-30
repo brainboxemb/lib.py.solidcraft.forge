@@ -1,0 +1,34 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "20",
+        "name": "major_radius",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "expression": "5",
+        "name": "minor_radius",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "solid.torus",
+      "params": {
+        "body_name": "NativeTorus",
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "major": "major_radius",
+        "minor": "minor_radius",
+        "operation": "new"
+      }
+    }
+  ]
+}

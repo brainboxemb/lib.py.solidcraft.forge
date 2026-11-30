@@ -1,0 +1,152 @@
+{
+  "checks": [
+    {
+      "artifacts": [
+        {
+          "kind": "file",
+          "path": "baseline/measurements.json",
+          "sha256": "7cc40b64e93ccd9f93edda6e77b8fd2069a942c7c45742399ce2982e9eea5a3a",
+          "size": 2057
+        }
+      ],
+      "error": null,
+      "evidence": {
+        "body_count": {
+          "actual": 1,
+          "expected": 1,
+          "label": "SolidCraft body count",
+          "pass": true
+        },
+        "body_envelopes": {
+          "actual_count": 1,
+          "expected_count": 1,
+          "kind": "body_envelopes",
+          "matched_pairs": [
+            {
+              "actual": {
+                "label": "NativeBoss",
+                "max": [
+                  25.0,
+                  20.0,
+                  16.0
+                ],
+                "min": [
+                  -25.0,
+                  -20.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "label": null,
+                "max": [
+                  25.0,
+                  20.0,
+                  16.0
+                ],
+                "min": [
+                  -25.0,
+                  -20.0,
+                  0.0
+                ]
+              },
+              "max_delta": 0.0
+            }
+          ],
+          "pass": true,
+          "tolerance": 0.01,
+          "unmatched_actual": [],
+          "unmatched_expected": []
+        },
+        "named_bodies": [
+          {
+            "closed": {
+              "actual": true,
+              "expected": true,
+              "label": "sole body closed",
+              "pass": true
+            },
+            "face_count": {
+              "actual": 10,
+              "expected": 10,
+              "label": "sole body face count",
+              "pass": true
+            },
+            "face_type_counts": {
+              "actual": {
+                "cylinder": 2,
+                "plane": 8
+              },
+              "expected": {
+                "cylinder": 2,
+                "plane": 8
+              },
+              "label": "sole body face type counts",
+              "pass": true
+            },
+            "selector": "sole",
+            "volume": {
+              "actual": 16571.76986295334,
+              "delta": 0.0,
+              "expected": 16571.76986295334,
+              "kind": "scalar",
+              "label": "sole body volume",
+              "pass": true,
+              "tolerance": 0.01
+            }
+          }
+        ],
+        "parameters": {
+          "actual": {
+            "boss_diameter": 10.0,
+            "boss_height": 8.0,
+            "boss_hole_diameter": 3.0
+          },
+          "expected": {
+            "boss_diameter": 10.0,
+            "boss_height": 8.0,
+            "boss_hole_diameter": 3.0
+          },
+          "label": "SolidCraft parameters",
+          "pass": true
+        },
+        "timeline": {
+          "actual": [
+            {
+              "error": null,
+              "type": "BoxFeature",
+              "warning": null
+            },
+            {
+              "error": null,
+              "type": "BossFeature",
+              "warning": null
+            }
+          ],
+          "expected": [
+            {
+              "error": null,
+              "type": "BoxFeature",
+              "warning": null
+            },
+            {
+              "error": null,
+              "type": "BossFeature",
+              "warning": null
+            }
+          ],
+          "label": "SolidCraft timeline",
+          "pass": true
+        }
+      },
+      "id": "baseline",
+      "reason": null,
+      "status": "pass"
+    }
+  ],
+  "input": "/output/models/native-boss/scpf/model.sc",
+  "metadata": {},
+  "schema": "cad-verification",
+  "schema_version": 1,
+  "status": "pass",
+  "verification_id": "native-boss"
+}
