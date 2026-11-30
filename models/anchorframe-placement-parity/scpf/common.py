@@ -7,6 +7,8 @@ class SideBoard:
     """One reusable 12 mm board with parametric depth and height."""
 
     THICKNESS = 12.0
+    depth = 80.0
+    height = 60.0
 
     def build(self):
         return Box(
