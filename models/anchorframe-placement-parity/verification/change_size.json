@@ -3,21 +3,21 @@
     {
       "command": "parameters.change",
       "params": {
-        "name": "opening_width",
+        "name": "frame_width",
         "expression": "160 mm"
       }
     },
     {
       "command": "parameters.change",
       "params": {
-        "name": "board_depth",
+        "name": "frame_depth",
         "expression": "100 mm"
       }
     },
     {
       "command": "parameters.change",
       "params": {
-        "name": "board_height",
+        "name": "frame_height",
         "expression": "80 mm"
       }
     }
