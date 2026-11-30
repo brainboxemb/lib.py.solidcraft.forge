@@ -8,7 +8,7 @@ Lifecycle: Active frontend owner.
 from math import isfinite
 
 from .scalars import _pv
-from .shape import TypedShape, _legacy_shape_kind
+from .shape import TypedShape
 
 
 class SheetBaseShape(TypedShape):
@@ -71,10 +71,7 @@ class SheetContourFlangeShape(TypedShape):
     ):
         from .sketch import OpenSketchChainShape
 
-        if not isinstance(contour, OpenSketchChainShape) and not _legacy_shape_kind(
-            contour,
-            "sketch_open_chain",
-        ):
+        if not isinstance(contour, OpenSketchChainShape):
             raise ValueError(
                 "contour_flange() requires a finished open connected Sketch chain"
             )
@@ -230,8 +227,6 @@ class SheetPathFlangeShape(TypedShape):
 
         if isinstance(path, OpenSketchChainShape):
             segments = path.segments
-        elif _legacy_shape_kind(path, "sketch_open_chain"):
-            segments = path.data[4]
         else:
             raise ValueError(
                 "sheet path flange path must be a finished open connected Sketch chain"
@@ -303,13 +298,6 @@ class SheetFoldShape(TypedShape):
 
         if isinstance(line, OpenSketchChainShape):
             segments = line.segments
-            if len(segments) != 1 or segments[0][0] != "line":
-                raise ValueError(
-                    "fold Sketch line must contain exactly one straight line"
-                )
-            fold_line = line
-        elif _legacy_shape_kind(line, "sketch_open_chain"):
-            _name, _plane, _offset, _start, segments = line.data
             if len(segments) != 1 or segments[0][0] != "line":
                 raise ValueError(
                     "fold Sketch line must contain exactly one straight line"
