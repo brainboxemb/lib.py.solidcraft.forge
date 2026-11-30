@@ -25,7 +25,7 @@ from .frontend.shape import (
     _FeatureHandle, _FeatureScope, feature, Shape, _shape,
 )
 from .frontend.profiles import (
-    Text2D, Rectangle2D, RoundedRectangle2D,
+    Text2D, Rectangle2D, Ellipse2D, RoundedRectangle2D,
     _slot_point, _slot_points_equal, _slot_width,
     SlotCenterToCenter2D, SlotOverall2D, SlotCenterPoint2D,
     SlotArcThreePoint2D, SlotArcCenter2D, Circle2D, Polygon2D,
@@ -35,7 +35,7 @@ from .bounds import (
     _cylinder_base_from_anchor, _cone_base_from_anchor,
     _sphere_center_from_anchor,
 )
-from .frontend.primitives import Box, Sphere, Cylinder, Cone, Tube, RectTube
+from .frontend.primitives import Box, Sphere, Cylinder, Cone, Tube, RectTube, OvalTube
 from .frontend.features import (
     _hole_spec, _validate_hole_direction, _hole_feature,
     Hole, CounterboreHole, CountersinkHole, ThreadedHole,
