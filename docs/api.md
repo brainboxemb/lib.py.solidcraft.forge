@@ -128,7 +128,16 @@ owns:
 - Sphere maps to native `center`; Forge derives the center from the selected
   tangent/center anchor.
 
-The same calculation is used in direct and Boolean CSG paths. Do not add a
+`Tube` and `RectTube` are convenience constructors, not additional native
+primitive or IR families. `Tube` creates a typed Cylinder and opens both axial
+end faces with one `Shape.shell()`; `RectTube` creates a sharp Box and opens
+BOTTOM/TOP with the same semantic Shell path. SolidCraft therefore retains an
+editable native `solid.shell` history feature. `Tube.d` is the outer diameter;
+`RectTube.width/depth` are outer dimensions; `wall` must be positive and
+below half of every affected outer dimension. This first RectTube contract has
+no corner-radius option.
+
+The same primitive anchor calculation is used in direct and Boolean CSG paths. Do not add a
 corrective move merely to preserve an old constructor convention.
 
 Dimension-defined sketch profiles Rectangle2D, Circle2D and RoundedRectangle2D
