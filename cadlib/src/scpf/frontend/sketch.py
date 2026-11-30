@@ -224,19 +224,6 @@ class SketchRevolveShape(Shape):
         object.__setattr__(self, "dimensions", dimensions)
         super().__init__()
 
-_COORDINATE_DEFINED_PROFILE_KINDS = frozenset(
-    {
-        "polygon",
-        "connected_profile",
-        "text",
-        "slot_center_to_center",
-        "slot_overall",
-        "slot_center_point",
-        "slot_arc_three_point",
-        "slot_arc_center",
-    }
-)
-
 
 def register_profile(profile):
     """Capture authored 2D geometry only while an explicit Sketch is active."""
@@ -466,19 +453,8 @@ class Sketch:
         """
         if self._closed:
             raise ValueError("cannot add geometry after leaving the Sketch scope")
-        if not isinstance(profile, Shape) or profile.kind not in (
-            "circle",
-            "rectangle",
-            "rounded_rectangle",
-            "text",
-            "polygon",
-            "connected_profile",
-            "slot_center_to_center",
-            "slot_overall",
-            "slot_center_point",
-            "slot_arc_three_point",
-            "slot_arc_center",
-        ):
+        from .profiles import ProfileShape
+        if not isinstance(profile, (ProfileShape, ConnectedProfileShape)):
             raise ValueError(
                 "Sketch supports Circle2D, Rectangle2D, Polygon2D, "
                 "RoundedRectangle2D, connected profiles, Text2D or native "
@@ -501,7 +477,7 @@ class Sketch:
                 )
             if coordinate_defined:
                 raise ValueError(
-                    f"{profile.kind} profiles define their own sketch-local "
+                    f"{type(profile).__name__} profiles define their own sketch-local "
                     "coordinates; CENTER is not supported for this profile yet"
                 )
 
@@ -1192,8 +1168,29 @@ class Sketch:
 
 def _coordinate_defined(profile):
     """Return whether a 2D profile owns authored sketch-local coordinates."""
+    from .profiles import (
+        PolygonProfileShape,
+        SlotArcCenterProfileShape,
+        SlotArcThreePointProfileShape,
+        SlotCenterPointProfileShape,
+        SlotCenterToCenterProfileShape,
+        SlotOverallProfileShape,
+        TextProfileShape,
+    )
 
-    return profile.kind in _COORDINATE_DEFINED_PROFILE_KINDS
+    return isinstance(
+        profile,
+        (
+            ConnectedProfileShape,
+            PolygonProfileShape,
+            TextProfileShape,
+            SlotCenterToCenterProfileShape,
+            SlotOverallProfileShape,
+            SlotCenterPointProfileShape,
+            SlotArcThreePointProfileShape,
+            SlotArcCenterProfileShape,
+        ),
+    )
 
 
 def _connected_point(value, label):
