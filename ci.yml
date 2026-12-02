@@ -25,14 +25,14 @@ qualification:
       branches:
         - exp
 runtimes:
-  # Qualification only: never merge mutable candidate pins.
+  # Qualification only: exact runtime candidate commit c7fb9c481a3c6534b551fd319500880b379e3689; never merge candidate pins.
   reference:
-    image: ghcr.io/brainboxemb/cad-reference:edge
+    image: ghcr.io/brainboxemb/cad-reference:sha-c7fb9c4
   solidcraft:
-    image: ghcr.io/brainboxemb/cad-solidcraft:edge
+    image: ghcr.io/brainboxemb/cad-solidcraft:sha-c7fb9c4
     version: 0.53.0
   mitcad:
-    image: ghcr.io/brainboxemb/cad-mitcad:edge
+    image: ghcr.io/brainboxemb/cad-mitcad:sha-c7fb9c4
 roots:
   modules: modules
   models: models
