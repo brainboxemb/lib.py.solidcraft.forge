@@ -1221,6 +1221,16 @@ html:not(.dark) .hextra-search-trigger{font-size:.9rem}
   color:#fff;
   margin-right:.35em;
 }
+.forge-development-warning a{
+  color:#fff;
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:.15em;
+}
+.forge-development-warning a:focus-visible{
+  outline:2px solid #fff;
+  outline-offset:3px;
+}
 @media(max-width:700px){
   .forge-development-warning{
     margin:.75rem 0 1rem;
