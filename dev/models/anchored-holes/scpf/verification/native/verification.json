@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "56cef850d4d276ad6cb618d5e0a99023b8f469ac2fcf50f70d4630251f99c0ff",
-          "size": 3149
+          "sha256": "26596966d9cbf96990de56f92d7d6c3e682669b7b1474b5b0704bc3fd46536bd",
+          "size": 3162
         }
       ],
       "error": null,
@@ -28,7 +28,7 @@
                 "max": [
                   100.0,
                   60.0,
-                  10.000000000000002
+                  10.0
                 ],
                 "min": [
                   0.0,
@@ -49,7 +49,7 @@
                   0.0
                 ]
               },
-              "max_delta": 1.7763568394002505e-15
+              "max_delta": 0.0
             }
           ],
           "pass": true,
@@ -147,14 +147,14 @@
         {
           "kind": "file",
           "path": "saved_designs/thickness_20/model.sc",
-          "sha256": "065ee6a0f9ad9142b3242d3b57e1f0163e1f59c4df87ca390d73c7680d0473ff",
-          "size": 12603
+          "sha256": "8a40e9f5f45a9265be6545695fcc72bf85fc7cc4b2e7764f898186ba5ad43346",
+          "size": 41590
         },
         {
           "kind": "file",
           "path": "saved_designs/thickness_20/measurements.json",
-          "sha256": "1704ef1d6e73d89072f8c8d4ca1334f2656f7a2c6a593fbf884e55ee9a66cb4b",
-          "size": 3178
+          "sha256": "aed98716370a682ead6c1ca1ec064f8f61fea9cd7bb4ac1e3414ff17f729d621",
+          "size": 3141
         }
       ],
       "error": null,
@@ -176,7 +176,7 @@
                 "max": [
                   100.0,
                   60.0,
-                  20.000000000000004
+                  20.0
                 ],
                 "min": [
                   0.0,
@@ -197,7 +197,7 @@
                   0.0
                 ]
               },
-              "max_delta": 3.552713678800501e-15
+              "max_delta": 0.0
             }
           ],
           "pass": true,

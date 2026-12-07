@@ -15,8 +15,8 @@
         ]
       },
       "center_of_mass": [
-        -2.622593500392314e-16,
-        -1.166474324539497e-15,
+        1.1408158368592714e-15,
+        -6.789630586152065e-16,
         -1.4556257433974276e-17
       ],
       "closed": true,
@@ -55,9 +55,9 @@
         ]
       },
       "center_of_mass": [
-        1.0596505541576225e-16,
-        8.799038105676663,
-        15.240381056766578
+        -1.480297366166829e-16,
+        8.799038105676665,
+        15.240381056766582
       ],
       "closed": true,
       "density_g_cm3": 1.29,
@@ -72,13 +72,13 @@
         "shells": 1,
         "vertices": 8
       },
-      "mass_g": 4.644,
+      "mass_g": 4.644000000000001,
       "material": "Default",
       "measured_by": "smlib",
       "name": "Leaf (Leaf:2)",
       "notes": [],
       "vertices": 8,
-      "volume_mm3": 3600.0
+      "volume_mm3": 3600.000000000001
     }
   ],
   "body_count": 2,
@@ -88,7 +88,7 @@
     {
       "error": null,
       "id": 3,
-      "ms": 7.3297479999999995,
+      "ms": 3.106419,
       "name": "Box1",
       "rolled_back": false,
       "suppressed": false,
@@ -103,6 +103,6 @@
     "mass_g": 9.288,
     "open_bodies_skipped": 0,
     "vertices": 16,
-    "volume_mm3": 7200.0
+    "volume_mm3": 7200.000000000001
   }
 }

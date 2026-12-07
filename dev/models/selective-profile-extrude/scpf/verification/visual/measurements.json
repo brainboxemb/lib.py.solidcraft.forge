@@ -6,7 +6,7 @@
         "max": [
           60.0,
           30.0,
-          5.000000000000001
+          5.0
         ],
         "min": [
           -60.0,
@@ -15,8 +15,8 @@
         ]
       },
       "center_of_mass": [
-        0.07130661227494901,
-        -3.0021927609263606e-16,
+        0.07130661227494815,
+        -1.3541521499629984e-16,
         2.5
       ],
       "closed": true,
@@ -33,13 +33,13 @@
         "shells": 1,
         "vertices": 14
       },
-      "mass_g": 45.46736291444861,
+      "mass_g": 45.467362914448614,
       "material": "Default",
       "measured_by": "smlib",
       "name": "SelectiveProfileExtrude",
       "notes": [],
       "vertices": 14,
-      "volume_mm3": 35246.01776313845
+      "volume_mm3": 35246.01776313846
     }
   ],
   "body_count": 1,
@@ -88,7 +88,7 @@
     {
       "error": null,
       "id": 1,
-      "ms": 7.252744,
+      "ms": 3.047911,
       "name": "Box1",
       "rolled_back": false,
       "suppressed": false,
@@ -98,7 +98,7 @@
     {
       "error": null,
       "id": 2,
-      "ms": 0.099377,
+      "ms": 0.09686600000000001,
       "name": "Selected holes",
       "rolled_back": false,
       "suppressed": false,
@@ -108,7 +108,7 @@
     {
       "error": null,
       "id": 3,
-      "ms": 122.10391399999999,
+      "ms": 23.284232,
       "name": "Selected holes",
       "rolled_back": false,
       "suppressed": false,
@@ -120,9 +120,9 @@
     "area_mm2": 16275.398223686154,
     "edges": 21,
     "faces": 9,
-    "mass_g": 45.46736291444861,
+    "mass_g": 45.467362914448614,
     "open_bodies_skipped": 0,
     "vertices": 14,
-    "volume_mm3": 35246.01776313845
+    "volume_mm3": 35246.01776313846
   }
 }

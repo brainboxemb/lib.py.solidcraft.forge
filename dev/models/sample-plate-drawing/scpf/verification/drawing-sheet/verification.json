@@ -5,20 +5,20 @@
         {
           "kind": "file",
           "path": "actual.png",
-          "sha256": "d00991d6c116fe5bf006859107f88561ef62f3736f2d6120c7e15e9e5cc91f47",
-          "size": 57519
+          "sha256": "ea7eff8ca177b2a4554bb2db94b8f0312333fae14d19bd6120f498f93591e386",
+          "size": 57777
         },
         {
           "kind": "file",
           "path": "approved-baseline.png",
-          "sha256": "97ade80719fffd4d9aac7db6a1fe4eb82fcfa0315382c95d6f72bcae5e15478a",
-          "size": 7028
+          "sha256": "7bd984d32637d41e23ffa703d1ec86472d447482c9831ccde10dc0fee12eaa13",
+          "size": 6939
         },
         {
           "kind": "file",
           "path": "diff.png",
-          "sha256": "8902453bbc44aaf8e181a8225ab29710e0294e401691690d3cb14ab912913845",
-          "size": 15151
+          "sha256": "7a78befbd651827224e4eac29b715df46c09b861dcf97293c27cd264fce74172",
+          "size": 14977
         }
       ],
       "error": null,
@@ -48,10 +48,13 @@
     "baseline_payload": "baselines/drawing-sheet.json",
     "baseline_provenance": {
       "approval": "approved",
-      "purpose": "corrected through-boss bore engineering drawing",
-      "solidcraft_version": "0.50.0",
-      "source_commit": "7a855a9fee0978102091bcc2da77b16e0a9ca5f8",
-      "workflow_run": 46520801680
+      "approval_issue": 1047,
+      "artifact_id": 16041331235,
+      "purpose": "Maintainer-accepted SolidCraft tangent-edge and ISO projection-symbol presentation; native geometry verified unchanged.",
+      "runtime_version": "0.3.13",
+      "solidcraft_version": "0.57.0",
+      "source_commit": "a19d52f4aea05a3c1a8a01f24c10d8a834ee2c60",
+      "workflow_run": 47777138829
     },
     "kind": "image-regression"
   },

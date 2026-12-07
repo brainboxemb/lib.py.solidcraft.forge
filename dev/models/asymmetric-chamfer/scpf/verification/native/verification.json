@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "068d670bc066ed500b597700e8371968efd626c2a79ab8a880d0621bafa9dfc9",
-          "size": 2777
+          "sha256": "4b9d39f18159336ffa8d4c455d4126c14795bdfd02074d6902c75f16f85a10cd",
+          "size": 2782
         }
       ],
       "error": null,
@@ -61,8 +61,8 @@
           {
             "selector": "sole",
             "volume": {
-              "actual": 7995.319999999999,
-              "delta": 9.094947017729282e-13,
+              "actual": 7995.32,
+              "delta": 0.0,
               "expected": 7995.32,
               "kind": "scalar",
               "label": "sole body volume",
@@ -151,14 +151,14 @@
         {
           "kind": "file",
           "path": "saved_designs/resized_asymmetric_chamfer/model.sc",
-          "sha256": "466b377ad04ab40e3a16c4560cf5b549e658388a049913a58abfc1def7ed79fd",
-          "size": 8763
+          "sha256": "2cb8532def85d5a57d45fa0553ea10db10d88e0f772da91b37047ca8af7bf2b0",
+          "size": 48969
         },
         {
           "kind": "file",
           "path": "saved_designs/resized_asymmetric_chamfer/measurements.json",
-          "sha256": "1e250f655304438e6f842b472e36ceb70e28cc2ddfc70eb025b1e6b4abb3a627",
-          "size": 2795
+          "sha256": "4bd4dcb855305cd52a02694cd3f5d2e81fc8c1c58229be93898dd6ad98298198",
+          "size": 2739
         }
       ],
       "error": null,
@@ -213,9 +213,9 @@
           {
             "comparison": {
               "actual": {
-                "absolute_delta": 6392.679999999999,
-                "baseline": 7995.319999999999,
-                "mutated": 14387.999999999998
+                "absolute_delta": 6392.68,
+                "baseline": 7995.32,
+                "mutated": 14388.0
               },
               "expected": {
                 "absolute_delta_gt": 1000.0
@@ -235,8 +235,8 @@
           {
             "selector": "sole",
             "volume": {
-              "actual": 14387.999999999998,
-              "delta": 1.8189894035458565e-12,
+              "actual": 14388.0,
+              "delta": 0.0,
               "expected": 14388.0,
               "kind": "scalar",
               "label": "sole body volume",

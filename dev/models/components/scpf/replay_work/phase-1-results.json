@@ -15,7 +15,7 @@
       "Block"
     ],
     "feature": 3,
-    "ms": 7.455804,
+    "ms": 3.220393,
     "name": "Box1",
     "removed_bodies": [],
     "warning": null
@@ -31,11 +31,13 @@
     "font": "",
     "font_fallbacks": [],
     "font_note": null,
-    "id": "0czkb4gzqwzx2",
+    "id": "1dy3n7y6q3csr",
     "language": "en",
+    "length_format": "decimal",
     "line_group": "0.5",
     "name": "Block drawing",
     "parts_lists": [],
+    "placed_symbols": [],
     "projection": "third",
     "properties": {},
     "revisions": {
@@ -55,16 +57,16 @@
           "count": false,
           "print": false
         },
-        "id": "9r4menmyewp1p",
+        "id": "4a2zp6yaxb22s",
         "images": [],
         "line_group": null,
         "name": "Sheet 1",
         "notes": [],
-        "orientation": "portrait",
+        "orientation": "landscape",
         "revision_tags": [],
         "size_mm": [
-          210.0,
-          297.0
+          297.0,
+          210.0
         ],
         "tables": [],
         "title_block": {
@@ -753,10 +755,11 @@
     ],
     "sources": [
       {
-        "id": "dcqqf4gfc5cyq"
+        "id": "33zzq2fn9x7z1"
       }
     ],
     "symbols": [],
+    "tangent_edges": "hide",
     "units": "follow_model",
     "updates": "automatic",
     "view_letters": {

@@ -1,7 +1,7 @@
 {
   "bodies": [
     {
-      "area_mm2": 42266.05280710568,
+      "area_mm2": 42266.05280710569,
       "bbox": {
         "max": [
           60.0,
@@ -15,8 +15,8 @@
         ]
       },
       "center_of_mass": [
-        -3.041203726059422e-15,
-        4.291510350372953e-16,
+        -2.3869180862086277e-15,
+        -1.4606545752113565e-15,
         30.0
       ],
       "closed": true,
@@ -33,13 +33,13 @@
         "shells": 1,
         "vertices": 16
       },
-      "mass_g": 738.7877933688222,
+      "mass_g": 738.7877933688225,
       "material": "Default",
       "measured_by": "smlib",
       "name": "FrameBlock",
       "notes": [],
       "vertices": 16,
-      "volume_mm3": 572703.7157897847
+      "volume_mm3": 572703.7157897848
     },
     {
       "area_mm2": 2528.0,
@@ -86,7 +86,7 @@
       "bbox": {
         "max": [
           64.0,
-          -12.0,
+          -11.999999999999998,
           38.0
         ],
         "min": [
@@ -130,14 +130,14 @@
           38.0
         ],
         "min": [
-          32.0,
+          31.999999999999996,
           12.0,
           22.0
         ]
       },
       "center_of_mass": [
         54.53333333333334,
-        34.53333333333334,
+        34.53333333333333,
         29.999999999999996
       ],
       "closed": true,
@@ -171,7 +171,7 @@
         ],
         "min": [
           -64.0,
-          12.0,
+          11.999999999999995,
           22.0
         ]
       },
@@ -248,7 +248,7 @@
     {
       "error": null,
       "id": 3,
-      "ms": 7.342707000000001,
+      "ms": 3.291318,
       "name": "Box1",
       "rolled_back": false,
       "suppressed": false,
@@ -258,7 +258,7 @@
     {
       "error": null,
       "id": 4,
-      "ms": 31.831074,
+      "ms": 4.6556820000000005,
       "name": "Fillet1",
       "rolled_back": false,
       "suppressed": false,
@@ -268,7 +268,7 @@
     {
       "error": null,
       "id": 7,
-      "ms": 0.136842,
+      "ms": 0.17349299999999998,
       "name": "d2_LProfile__Profile",
       "rolled_back": false,
       "suppressed": false,
@@ -278,7 +278,7 @@
     {
       "error": null,
       "id": 8,
-      "ms": 8.221546,
+      "ms": 2.391267,
       "name": "Extrude1",
       "rolled_back": false,
       "suppressed": false,
@@ -287,12 +287,12 @@
     }
   ],
   "total": {
-    "area_mm2": 52378.05280710568,
+    "area_mm2": 52378.05280710569,
     "edges": 96,
     "faces": 42,
-    "mass_g": 758.6021933688224,
+    "mass_g": 758.6021933688227,
     "open_bodies_skipped": 0,
     "vertices": 64,
-    "volume_mm3": 588063.7157897847
+    "volume_mm3": 588063.7157897848
   }
 }

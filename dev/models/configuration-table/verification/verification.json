@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "caf3dd3644e6f2f7082d3331bcdee4e0e51335db9b20a3035bb73e728b116b74",
-          "size": 2281
+          "sha256": "6efca15ca02bf52c3171abfdc7b5ab3bacc04b47330fe36fed16c233be9cce7d",
+          "size": 2271
         }
       ],
       "error": null,
@@ -27,14 +27,14 @@
         {
           "kind": "file",
           "path": "saved_designs/large/model.sc",
-          "sha256": "fca86b4753afac09f428c12636153a63ed50a82e2f26501c8a8342bb84d3150d",
-          "size": 11352
+          "sha256": "6e5f56990e4dc9dd5e888b95b647c77f18e9102228b98f8c402481c0c2c513da",
+          "size": 37496
         },
         {
           "kind": "file",
           "path": "saved_designs/large/measurements.json",
-          "sha256": "5da143147ae1ab603a602001fcb72debbf2f5229a6af281aedbd5a2d1dcaf7ad",
-          "size": 2430
+          "sha256": "73c2ba1d7784a5b800b9bc9704bff23799133d28c2298f1be36d4ebe2564f33c",
+          "size": 2418
         }
       ],
       "error": null,
@@ -50,7 +50,7 @@
                 "max": [
                   50.0,
                   25.0,
-                  6.000000000000001
+                  6.0
                 ],
                 "min": [
                   -50.0,
@@ -71,7 +71,7 @@
                   0.0
                 ]
               },
-              "max_delta": 8.881784197001252e-16
+              "max_delta": 0.0
             }
           ],
           "pass": true,

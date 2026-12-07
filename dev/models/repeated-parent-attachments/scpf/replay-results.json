@@ -21,7 +21,7 @@
       "Parent"
     ],
     "feature": 3,
-    "ms": 8.088949999999999,
+    "ms": 3.1087219999999998,
     "name": "Box1",
     "removed_bodies": [],
     "warning": null
@@ -50,7 +50,7 @@
       "Marker"
     ],
     "feature": 7,
-    "ms": 5.760838,
+    "ms": 1.409422,
     "name": "Box2",
     "removed_bodies": [],
     "warning": null
@@ -166,7 +166,7 @@
         "occurrence": 2
       },
       {
-        "dof": 6,
+        "dof": 0,
         "occurrence": 4
       },
       {
@@ -174,14 +174,15 @@
         "occurrence": 6
       },
       {
-        "dof": 6,
+        "dof": 0,
         "occurrence": 8
       }
     ],
     "errors": [],
     "fixed": [
       0,
-      2
+      2,
+      4
     ],
     "joint": 10,
     "name": "Attach Marker occurrence 2 to Parent occurrence 2"

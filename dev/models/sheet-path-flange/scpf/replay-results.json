@@ -55,7 +55,9 @@
       "name": "Path Flange Rule",
       "relief_depth": "Thickness * 0.5",
       "relief_width": "Thickness",
-      "thickness": "thickness"
+      "thickness": "thickness",
+      "unfold_method": "k_factor",
+      "unfold_value": ""
     },
     "values": {
       "angle_display": "bend",
@@ -148,7 +150,7 @@
       "SheetPathFlange"
     ],
     "feature": 2,
-    "ms": 1.4817509999999998,
+    "ms": 1.9912520000000002,
     "name": "BaseFlange1",
     "removed_bodies": [],
     "warning": null
@@ -200,7 +202,7 @@
     ],
     "created_bodies": [],
     "feature": 4,
-    "ms": 7.810289,
+    "ms": 8.392826000000001,
     "name": "PathFlange1",
     "removed_bodies": [],
     "warning": null

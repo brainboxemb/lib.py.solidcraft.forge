@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "7ab4854f80e1b274fbc4b9b3c0df9583270a94e77341f3cea814196faceb04e5",
-          "size": 3560
+          "sha256": "3ab75cc06a5a971522f03021ed42f0fe267fd01e2c961ad37d7e2ef4bb8c4746",
+          "size": 3549
         }
       ],
       "error": null,
@@ -28,7 +28,7 @@
                 "max": [
                   120.0,
                   80.0,
-                  5.000000000000001
+                  5.0
                 ],
                 "min": [
                   -120.0,
@@ -49,7 +49,7 @@
                   0.0
                 ]
               },
-              "max_delta": 8.881784197001252e-16
+              "max_delta": 0.0
             }
           ],
           "pass": true,
@@ -61,8 +61,8 @@
           {
             "selector": "sole",
             "volume": {
-              "actual": 181578.7614034051,
-              "delta": 5.820766091346741e-11,
+              "actual": 181578.76140340514,
+              "delta": 8.731149137020111e-11,
               "expected": 181578.76140340505,
               "kind": "scalar",
               "label": "sole body volume",
@@ -179,14 +179,14 @@
         {
           "kind": "file",
           "path": "saved_designs/patterns_mutated/model.sc",
-          "sha256": "4379d4131ce17c068fc8f1f92e4b6e6c5812795dbfa0e7b41963338fbea8419b",
-          "size": 49233
+          "sha256": "c13080ce7a2d5d2ac7de2a7aba99523af85e6fe3681190ff9d24b2140b08d283",
+          "size": 76645
         },
         {
           "kind": "file",
           "path": "saved_designs/patterns_mutated/measurements.json",
-          "sha256": "cadf0edef99fd77492f66707371095b72d1a98fc5cbc66cb70fffdedcb24ea6c",
-          "size": 3594
+          "sha256": "abd262805737c27403733879264d718b4d2e81a2b9cbca8acce672cd4cd5638c",
+          "size": 3579
         }
       ],
       "error": null,
@@ -208,7 +208,7 @@
                 "max": [
                   120.0,
                   80.0,
-                  5.000000000000001
+                  5.0
                 ],
                 "min": [
                   -120.0,
@@ -229,7 +229,7 @@
                   0.0
                 ]
               },
-              "max_delta": 8.881784197001252e-16
+              "max_delta": 0.0
             }
           ],
           "pass": true,
@@ -241,9 +241,9 @@
           {
             "comparison": {
               "actual": {
-                "absolute_delta": 0.07729494151012473,
-                "baseline": 0.24914221168844808,
-                "mutated": 0.3264371531985728
+                "absolute_delta": 0.07729494151012409,
+                "baseline": 0.24914221168844877,
+                "mutated": 0.32643715319857286
               },
               "expected": {
                 "absolute_delta_gt": 0.01

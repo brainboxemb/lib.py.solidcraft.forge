@@ -48,7 +48,7 @@
     ],
     "created_bodies": [],
     "feature": 7,
-    "ms": 50.548481,
+    "ms": 13.240619,
     "name": "Holes",
     "removed_bodies": [],
     "warning": null
@@ -62,7 +62,7 @@
     ],
     "created_bodies": [],
     "feature": 8,
-    "ms": 50.635980999999994,
+    "ms": 8.709175,
     "name": "RectangularPattern1",
     "removed_bodies": [],
     "warning": null
@@ -76,7 +76,7 @@
     ],
     "created_bodies": [],
     "feature": 9,
-    "ms": 38.96195,
+    "ms": 7.194453,
     "name": "Cylinder1",
     "removed_bodies": [],
     "warning": null
@@ -90,7 +90,7 @@
     ],
     "created_bodies": [],
     "feature": 10,
-    "ms": 105.95032499999999,
+    "ms": 19.201686,
     "name": "Hole1",
     "removed_bodies": [],
     "warning": null
@@ -102,11 +102,13 @@
     "font": "",
     "font_fallbacks": [],
     "font_note": null,
-    "id": "dpb3c5ytbvdjy",
+    "id": "0gr0afm73vax2",
     "language": "en",
+    "length_format": "decimal",
     "line_group": "0.5",
     "name": "Sample Plate Drawing",
     "parts_lists": [],
+    "placed_symbols": [],
     "projection": "third",
     "properties": {},
     "revisions": {
@@ -126,16 +128,16 @@
           "count": false,
           "print": false
         },
-        "id": "1cvtx9bpch51s",
+        "id": "a8j3tx1a3fcyf",
         "images": [],
         "line_group": null,
         "name": "Sheet 1",
         "notes": [],
-        "orientation": "portrait",
+        "orientation": "landscape",
         "revision_tags": [],
         "size_mm": [
-          210.0,
-          297.0
+          297.0,
+          210.0
         ],
         "tables": [],
         "title_block": {
@@ -824,10 +826,11 @@
     ],
     "sources": [
       {
-        "id": "5ymgxk1gh3x39"
+        "id": "2ttw8f97kgnec"
       }
     ],
     "symbols": [],
+    "tangent_edges": "hide",
     "units": "follow_model",
     "updates": "automatic",
     "view_letters": {

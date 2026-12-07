@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "93adaf0ebc368e4e42be9c445e2ad7a02e42b94f7f0724e6d60b3de3d5a5ce19",
-          "size": 5748
+          "sha256": "f2672cca584b26211ecc4073574badc1ce5ade3bb9246a78c9ab98e8216f266d",
+          "size": 5804
         }
       ],
       "error": null,
@@ -79,7 +79,7 @@
                 "label": "LProfile (LProfile:2)",
                 "max": [
                   64.0,
-                  -12.0,
+                  -11.999999999999998,
                   38.0
                 ],
                 "min": [
@@ -101,7 +101,7 @@
                   22.0
                 ]
               },
-              "max_delta": 0.0
+              "max_delta": 1.7763568394002505e-15
             },
             {
               "actual": {
@@ -112,7 +112,7 @@
                   38.0
                 ],
                 "min": [
-                  32.0,
+                  31.999999999999996,
                   12.0,
                   22.0
                 ]
@@ -130,7 +130,7 @@
                   22.0
                 ]
               },
-              "max_delta": 0.0
+              "max_delta": 3.552713678800501e-15
             },
             {
               "actual": {
@@ -142,7 +142,7 @@
                 ],
                 "min": [
                   -64.0,
-                  12.0,
+                  11.999999999999995,
                   22.0
                 ]
               },
@@ -159,7 +159,7 @@
                   22.0
                 ]
               },
-              "max_delta": 0.0
+              "max_delta": 5.329070518200751e-15
             }
           ],
           "pass": true,
@@ -218,14 +218,14 @@
         {
           "kind": "file",
           "path": "saved_designs/size_160x120/model.sc",
-          "sha256": "baf0a9f5a7dc2d6336a6873da2fc950a575ed66096e1a453b5dcdbae63ee9ed6",
-          "size": 13875
+          "sha256": "14e3711bb53951a9709fdf13b4586bd9ffec455096eee112cd2495d2ba90bec3",
+          "size": 50599
         },
         {
           "kind": "file",
           "path": "saved_designs/size_160x120/measurements.json",
-          "sha256": "3f697fd50972441df6c9a3f9d3ab68f40b655ce96d129b9adb9051dc007b1dbc",
-          "size": 5745
+          "sha256": "b6891085da1f0eac4e1f4acd96819e4542d0fc153eb0432156276c0c9e65331f",
+          "size": 5756
         }
       ],
       "error": null,
@@ -361,7 +361,7 @@
                 ],
                 "min": [
                   -84.0,
-                  32.0,
+                  31.999999999999996,
                   22.0
                 ]
               },
@@ -378,7 +378,7 @@
                   22.0
                 ]
               },
-              "max_delta": 0.0
+              "max_delta": 3.552713678800501e-15
             }
           ],
           "pass": true,

@@ -2,11 +2,13 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "0czkb4gzqwzx2",
+  "id": "1dy3n7y6q3csr",
   "language": "en",
+  "length_format": "decimal",
   "line_group": "0.5",
   "name": "Block drawing",
   "parts_lists": [],
+  "placed_symbols": [],
   "projection": "third",
   "properties": {},
   "revisions": {
@@ -22,14 +24,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "dcqqf4gfc5cyq"
+        "source": "33zzq2fn9x7z1"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "9r4menmyewp1p",
+      "id": "4a2zp6yaxb22s",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -694,7 +696,7 @@
         },
         {
           "name": "scale",
-          "text": "1:1"
+          "text": "1:2"
         },
         {
           "name": "document_type",
@@ -726,7 +728,15 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "71z4w4fh35npa",
+          "id": "0by2hyr58w2q9",
+          "kind": "base",
+          "label": "Iso front right",
+          "notes": []
+        },
+        {
+          "balloons": [],
+          "dimensions": [],
+          "id": "3f8rgeyaehns1",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -734,40 +744,33 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "0mby5zc3e829w",
-          "kind": "projected",
-          "label": "Right of Front",
-          "notes": [],
-          "parent": "71z4w4fh35npa",
-          "side": "right"
-        },
-        {
-          "balloons": [],
-          "dimensions": [],
-          "id": "61v6p7hqzhjjv",
+          "id": "5a8avtae1sehv",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "71z4w4fh35npa",
+          "parent": "3f8rgeyaehns1",
           "side": "above"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "eq3sn09vmwka8",
-          "kind": "base",
-          "label": "Iso front right",
-          "notes": []
+          "id": "829the5wesgqw",
+          "kind": "projected",
+          "label": "Right of Front",
+          "notes": [],
+          "parent": "3f8rgeyaehns1",
+          "side": "right"
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "dcqqf4gfc5cyq"
+      "id": "33zzq2fn9x7z1"
     }
   ],
   "symbols": [],
+  "tangent_edges": "hide",
   "units": "follow_model",
   "updates": "automatic",
   "view_letters": {

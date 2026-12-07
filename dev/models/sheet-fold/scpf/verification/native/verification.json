@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "8bb67a0368b6ac6a5884bbdbade3417f4ab5eef71c7996ea82a60bbbee6f0cd2",
-          "size": 3784
+          "sha256": "c174ac079adf3c22f23bb94ead03fcb6d116cad40c45883ba86847bd0258feee",
+          "size": 3770
         }
       ],
       "error": null,
@@ -32,7 +32,7 @@
                 ],
                 "min": [
                   -40.0,
-                  -20.000000000000004,
+                  -20.0,
                   0.0
                 ]
               },
@@ -171,14 +171,14 @@
         {
           "kind": "file",
           "path": "saved_designs/depth-60/model.sc",
-          "sha256": "6c248f4ebe03692e6fdb87cb143fe04531ff37dcaac267ff4ea41d1bb6a4478b",
-          "size": 23001
+          "sha256": "b62110afd6539a93fd9984e6b9171f10a4fb5038d1a0262f4e0b97b84551446b",
+          "size": 48754
         },
         {
           "kind": "file",
           "path": "saved_designs/depth-60/measurements.json",
-          "sha256": "3623083c0c8c46697a535c19bd8da629920194622a21282f1f771bc394c2b74c",
-          "size": 3781
+          "sha256": "17b3007ea83b6c4dc59ee910abbc34d02c4aee85bb1cbc23b205a36caf5592b7",
+          "size": 3766
         }
       ],
       "error": null,
@@ -194,8 +194,8 @@
             "comparison": {
               "actual": {
                 "absolute_delta": 10.0,
-                "baseline": -20.000000000000004,
-                "mutated": -30.000000000000004
+                "baseline": -20.0,
+                "mutated": -30.0
               },
               "expected": {
                 "absolute_delta_gt": 5.0
@@ -295,8 +295,8 @@
         {
           "kind": "file",
           "path": "inspections/flat_pattern/results.json",
-          "sha256": "84108343bdcdc53f3e97d3468789fb201e4e3968eae5a4c5585f6b1a51c7091a",
-          "size": 11102
+          "sha256": "a0ebc873bf0a403bd045e06190eac4764a7ca659e4d0d566c0c494dee37b3769",
+          "size": 11170
         }
       ],
       "error": null,
@@ -315,9 +315,9 @@
           {
             "comparison": {
               "actual": {
-                "max_difference": 1.4210854715202004e-14,
+                "max_difference": 0.0,
                 "value": [
-                  80.00000000000001,
+                  80.0,
                   40.0,
                   2.0
                 ]

@@ -5,14 +5,14 @@
         {
           "kind": "file",
           "path": "visual/front/camera.json",
-          "sha256": "6f5b96f413479bcbddc1041c7fd2d61f61b2b0b1c25e0079713a7692a2af50d8",
-          "size": 168
+          "sha256": "b0e557950d57d6c251a11f12d6e529dcecfe74137d5b34a1f6c5a6fa410bae8e",
+          "size": 156
         },
         {
           "kind": "file",
           "path": "visual/front/actual.png",
-          "sha256": "f3b79a1d6e852b2c18835b12330caef0516fe6405726302b76976e9e6f8a49e5",
-          "size": 49277
+          "sha256": "35b2809b6d6c7cffb6fb94460fec5298710210ca1f63c319c22328ed4f544f4f",
+          "size": 49254
         },
         {
           "kind": "file",
@@ -23,14 +23,14 @@
         {
           "kind": "file",
           "path": "visual/front/overlay.png",
-          "sha256": "3d3f752b61c3d06bb90c51a5eda779f8f7e047ef456fb9979e3676cc0eab3712",
-          "size": 23484
+          "sha256": "2e24732c5b058c72f93f39bd19f0755ae59a27986e6aea5e608333d977784a12",
+          "size": 23466
         },
         {
           "kind": "file",
           "path": "visual/front/diff.png",
-          "sha256": "1dd2a43e7196117bb7cf3ec867c633346b8444fc41f371c4ad4c2964b8edb725",
-          "size": 2367
+          "sha256": "3694aaaf8f4ab3e6f3872ff14531c97b986dc0c12def147785a30de3f292dbee",
+          "size": 2378
         }
       ],
       "error": null,
@@ -49,7 +49,7 @@
           "changed_pixel_threshold": 12,
           "max_changed_fraction": 0.08,
           "max_mean_difference": 6.0,
-          "mean_absolute_difference": 0.581887,
+          "mean_absolute_difference": 0.581597,
           "pass": true
         },
         "regression_required": true,
@@ -64,14 +64,14 @@
         {
           "kind": "file",
           "path": "visual/right/camera.json",
-          "sha256": "4dcc7141836340d955ccb685ba74a9a35d2f015958fbd96c637a9acbbd7b7461",
-          "size": 184
+          "sha256": "afdf74278971d73fadaba4f9e7abbb60eb37c7f36ad28e107f7e8fddfd0cacf4",
+          "size": 172
         },
         {
           "kind": "file",
           "path": "visual/right/actual.png",
-          "sha256": "cd801cd07c1fc0e61c8b206c56f04b63be36de870320c738dda513a1a6edba7f",
-          "size": 19179
+          "sha256": "9386ae5468d1bf899b76be00ce0417a8002f38968bdb2e6cd6701a4055d6c1e4",
+          "size": 19177
         },
         {
           "kind": "file",
@@ -82,14 +82,14 @@
         {
           "kind": "file",
           "path": "visual/right/overlay.png",
-          "sha256": "bbcd2972a41bcfa3d1f3d0467df19e96c538346a9bdb65d9f848858052dac5fa",
-          "size": 10945
+          "sha256": "95f3408a9820633d6ebd80e9dd48380a65f43998cbff527574a0a601f0ea1c01",
+          "size": 10941
         },
         {
           "kind": "file",
           "path": "visual/right/diff.png",
-          "sha256": "8a72375a99dcf22d180f263e79172c9cdaffeada69b221daa26c06eb155bbf52",
-          "size": 1823
+          "sha256": "ec552853b34111841cba4b290c4dc673b335bee86ede529deb3f399788fd963f",
+          "size": 1821
         }
       ],
       "error": null,
@@ -108,7 +108,7 @@
           "changed_pixel_threshold": 12,
           "max_changed_fraction": 0.08,
           "max_mean_difference": 6.0,
-          "mean_absolute_difference": 0.736256,
+          "mean_absolute_difference": 0.7364,
           "pass": true
         },
         "regression_required": true,
@@ -123,13 +123,13 @@
         {
           "kind": "file",
           "path": "visual/iso/camera.json",
-          "sha256": "0313c8e4237196e6bb5feeed205ff7fc5b4d0a474d0f41ab701d2b1c9c1a305d",
-          "size": 199
+          "sha256": "8944c2a163676d9caa8b2d62882e6a48d11c7e0db6f3c5acc56d7ac9f8050b98",
+          "size": 187
         },
         {
           "kind": "file",
           "path": "visual/iso/actual.png",
-          "sha256": "8890dc8a32b1a0fc26845d8b59466e419eb9ab986ebd891fee5539fb16d6ad68",
+          "sha256": "c993d2bf7ee835e768bf99df44b613643f4b2c5a635f727d1e0e97a2317f14e4",
           "size": 62052
         },
         {
@@ -141,8 +141,8 @@
         {
           "kind": "file",
           "path": "visual/iso/overlay.png",
-          "sha256": "215313478050cb19b829c2148359e7ba518f983c335dc88e4795ab8c21441cef",
-          "size": 41232
+          "sha256": "b521cf325e72ad48a82b5a745164d8416afd37a724cd5de5fbff3d46838157ee",
+          "size": 41228
         },
         {
           "kind": "file",

@@ -1,22 +1,22 @@
 {
   "bodies": [
     {
-      "area_mm2": 39715.82376384621,
+      "area_mm2": 39715.84509976541,
       "bbox": {
         "max": [
           80.0,
           60.0,
-          5.000000000000001
+          5.0
         ],
         "min": [
           -80.0,
           -60.0,
-          -2.220446053338701e-15
+          -8.881784197001252e-16
         ]
       },
       "center_of_mass": [
-        -0.2572792206855858,
-        -0.3752773706190776,
+        -0.25729315815202713,
+        -0.3752476910345786,
         2.5
       ],
       "closed": true,
@@ -33,13 +33,13 @@
         "shells": 1,
         "vertices": 48
       },
-      "mass_g": 111.73415419928682,
+      "mass_g": 111.734291815919,
       "material": "Default",
       "measured_by": "smlib",
       "name": "SlotFamily",
       "notes": [],
       "vertices": 48,
-      "volume_mm3": 86615.62341029986
+      "volume_mm3": 86615.73008985967
     }
   ],
   "body_count": 1,
@@ -286,7 +286,7 @@
     {
       "error": null,
       "id": 1,
-      "ms": 7.118156,
+      "ms": 2.934018,
       "name": "Box1",
       "rolled_back": false,
       "suppressed": false,
@@ -296,7 +296,7 @@
     {
       "error": null,
       "id": 2,
-      "ms": 0.5616,
+      "ms": 0.446145,
       "name": "Slot family",
       "rolled_back": false,
       "suppressed": false,
@@ -306,7 +306,7 @@
     {
       "error": null,
       "id": 3,
-      "ms": 405.254043,
+      "ms": 120.97480200000001,
       "name": "Slot family",
       "rolled_back": false,
       "suppressed": false,
@@ -315,12 +315,12 @@
     }
   ],
   "total": {
-    "area_mm2": 39715.82376384621,
+    "area_mm2": 39715.84509976541,
     "edges": 72,
     "faces": 26,
-    "mass_g": 111.73415419928682,
+    "mass_g": 111.734291815919,
     "open_bodies_skipped": 0,
     "vertices": 48,
-    "volume_mm3": 86615.62341029986
+    "volume_mm3": 86615.73008985967
   }
 }

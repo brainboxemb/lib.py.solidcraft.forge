@@ -2,11 +2,13 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "63v2mbyyg2ksd",
+  "id": "87441k3h90s7x",
   "language": "en",
+  "length_format": "decimal",
   "line_group": "0.5",
   "name": "Compact Sample Plate Drawing",
   "parts_lists": [],
+  "placed_symbols": [],
   "projection": "third",
   "properties": {
     "organization": "brainboxemb",
@@ -25,14 +27,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "dpys7xb8ptvxn"
+        "source": "d2cbdanr6j4hq"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "bekhp173tcrbk",
+      "id": "2a43pbmewdmg9",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -524,7 +526,15 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "4cpqxdk1qsqgk",
+          "id": "00f553wzz0r91",
+          "kind": "base",
+          "label": "Iso front right",
+          "notes": []
+        },
+        {
+          "balloons": [],
+          "dimensions": [],
+          "id": "dvnthpv676js8",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -532,40 +542,33 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "d1nyzznqtyj9d",
-          "kind": "projected",
-          "label": "Right of Front",
-          "notes": [],
-          "parent": "4cpqxdk1qsqgk",
-          "side": "right"
-        },
-        {
-          "balloons": [],
-          "dimensions": [],
-          "id": "e9webzybvkyvv",
+          "id": "94emq4y580v3f",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "4cpqxdk1qsqgk",
+          "parent": "dvnthpv676js8",
           "side": "above"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "c6fafpfy2srn3",
-          "kind": "base",
-          "label": "Iso front right",
-          "notes": []
+          "id": "a5721q77qy0tp",
+          "kind": "projected",
+          "label": "Right of Front",
+          "notes": [],
+          "parent": "dvnthpv676js8",
+          "side": "right"
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "dpys7xb8ptvxn"
+      "id": "d2cbdanr6j4hq"
     }
   ],
   "symbols": [],
+  "tangent_edges": "hide",
   "units": "follow_model",
   "updates": "automatic",
   "view_letters": {

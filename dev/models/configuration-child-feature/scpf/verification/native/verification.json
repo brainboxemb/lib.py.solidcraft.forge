@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "35d82165783047a6ff3a5156d79c5bd690ac9a063c3bb5fcd2642967efa31dd4",
-          "size": 2395
+          "sha256": "740578d9a5a5a36700565bd3bb9ef5b33648828826f3151a017510016eb8c04e",
+          "size": 2404
         }
       ],
       "error": null,
@@ -106,13 +106,13 @@
         {
           "kind": "file",
           "path": "saved_designs/small/model.sc",
-          "sha256": "f3a0e030ced38e9786e90fd27d556c9b9855ebd26ca6e577d73982a79f55e077",
-          "size": 4613
+          "sha256": "3492b87758c0bc0216bdd7a4e9a598784be1d4d4957b35a6d81ede323fac853d",
+          "size": 28089
         },
         {
           "kind": "file",
           "path": "saved_designs/small/measurements.json",
-          "sha256": "2826fc47f31fbbcb74d9b48040ddd01d1dff21ec528db58848a5644952ab56f1",
+          "sha256": "c572ae6007ca54c001e5a8e54a40b7d94cc0185820441b2c55809f6a9923cf4d",
           "size": 2382
         }
       ],
@@ -213,14 +213,14 @@
         {
           "kind": "file",
           "path": "saved_designs/large/model.sc",
-          "sha256": "484ec1309beedb8d114fe63044c50e0a40683ae1c94e5548abf41ce036a266a4",
-          "size": 7888
+          "sha256": "a8b21d0fc6ff171d7f82bd7ecdd16d92f0040cb57551c161218883d2220b1da2",
+          "size": 33247
         },
         {
           "kind": "file",
           "path": "saved_designs/large/measurements.json",
-          "sha256": "a89d5a070659e8ef0591a89db3e3d3db5fd25fac1ecfa72b86037d4e86b5a79e",
-          "size": 2538
+          "sha256": "c70428c034c922de9ce66f018ddebe1abcd8b85a5035c87a7e50048f720a84ed",
+          "size": 2507
         }
       ],
       "error": null,
@@ -242,7 +242,7 @@
                 "max": [
                   -30.0,
                   12.0,
-                  12.000000000000002
+                  12.0
                 ],
                 "min": [
                   -70.0,
@@ -263,7 +263,7 @@
                   0.0
                 ]
               },
-              "max_delta": 1.7763568394002505e-15
+              "max_delta": 0.0
             },
             {
               "actual": {
@@ -271,7 +271,7 @@
                 "max": [
                   70.0,
                   12.0,
-                  12.000000000000002
+                  12.0
                 ],
                 "min": [
                   30.0,
@@ -292,7 +292,7 @@
                   0.0
                 ]
               },
-              "max_delta": 1.7763568394002505e-15
+              "max_delta": 0.0
             }
           ],
           "pass": true,
