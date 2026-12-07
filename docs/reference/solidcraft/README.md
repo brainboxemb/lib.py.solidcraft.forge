@@ -9,6 +9,7 @@ docs/reference/solidcraft/
   0.48.1/
   0.49.0/
   0.50.0/
+  0.57.0/
   <future-version>/
 ```
 
@@ -18,6 +19,8 @@ qualification evidence.
 The hand-authored 0.43.0 migration tree was removed during the 2026-11-21
 audit because it was not a canonical command snapshot. Do not reconstruct it or
 use it as an input for newer versions.
+
+The 0.57.0 registry, catalog, provenance and targeted `config.rule` contract are imported byte-for-byte from the independent [qualified CAD reference capture](https://github.com/brainboxemb/tool.cad.reference/issues/111) of released runtime v0.3.13. Full typed contracts remain in that reference repository; this SCPF snapshot retains the existing local verification scope.
 
 ## Canonical capture rule
 
