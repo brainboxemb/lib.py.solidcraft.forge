@@ -2,6 +2,27 @@
 
 Read `docs/README.md`, the current `main` version of `docs/plan.md`, `docs/architecture.md`, `docs/requirements.md` and `docs/handoff.md` before making repository changes. Ignore `docs/legacy/` as current guidance.
 
+## Continuous execution
+
+For an owner-requested autonomous work block, aim to continue useful work for
+approximately 30 minutes, or until the assigned objective is complete, within
+the available execution environment. Do not stop after an intermediate commit,
+PR creation, CI dispatch, or a few minutes merely to report progress. Keep
+working through the implementation, tests, qualification, integration and
+release gates without requiring repeated owner prompts.
+
+While CI is running, work on independent tasks within the assigned scope:
+review changes and evidence, prepare the next permitted step, inspect related
+failures, or complete documentation. Recheck workflow results and advance
+eligible steps. Never bypass merge/release gates, race another workstream, or
+change unrelated work simply to fill a time block. Avoid needless rapid polling.
+
+Report when the objective is complete, when an actual blocker requires owner
+input, or when the execution environment cannot continue. Clearly distinguish
+completed work from pending external workflows; never imply that the agent
+continues working after its execution has ended. A requested duration is a
+work-block target, not a guarantee of uninterrupted runtime.
+
 ## Plan ownership
 
 `docs/plan.md` is repository governance and is canonical on **main**.
