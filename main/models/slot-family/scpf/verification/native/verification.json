@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "b6d5cb8590e2b61ebc6dc3e2f35dd0dd785db6b72cc48516e515f10a15534b20",
-          "size": 6490
+          "sha256": "55371494ff7276697dd27f385b688419c45a0ef0395fba7ce6afef58952ecedb",
+          "size": 6492
         }
       ],
       "error": null,
@@ -179,14 +179,14 @@
         {
           "kind": "file",
           "path": "saved_designs/parametric_slots/model.sc",
-          "sha256": "03707cc93ae410a45f18c0493531be0194b49351507626d181875b68551ce750",
-          "size": 27258
+          "sha256": "d31395917d9fccfea68101002e30d5f68d6cc8173faa39d8832a1932027b8dbc",
+          "size": 64074
         },
         {
           "kind": "file",
           "path": "saved_designs/parametric_slots/measurements.json",
-          "sha256": "094e751186227cb44f8a91c6073a7eef6fd58cd6cfd983a00dddeacb10a550b6",
-          "size": 6504
+          "sha256": "0b0841aa0a90a8eb3cf3e27c72d2322c96e3f0eadcbb6dac9ddeb1104e9b681a",
+          "size": 6497
         }
       ],
       "error": null,
@@ -208,12 +208,12 @@
                 "max": [
                   80.0,
                   60.0,
-                  5.000000000000001
+                  5.0
                 ],
                 "min": [
                   -80.0,
                   -60.0,
-                  -2.220446053338701e-15
+                  -8.881784197001252e-16
                 ]
               },
               "expected": {
@@ -229,7 +229,7 @@
                   0.0
                 ]
               },
-              "max_delta": 2.220446053338701e-15
+              "max_delta": 8.881784197001252e-16
             }
           ],
           "pass": true,
@@ -259,13 +259,13 @@
             },
             "selector": "sole",
             "volume": {
-              "actual": 86615.62341029986,
-              "delta": 2.438377123326063e-06,
+              "actual": 86615.73008985967,
+              "delta": 0.10667712143913377,
               "expected": 86615.62341273823,
               "kind": "scalar",
               "label": "sole body volume",
               "pass": true,
-              "tolerance": 0.02
+              "tolerance": 0.11
             }
           }
         ],

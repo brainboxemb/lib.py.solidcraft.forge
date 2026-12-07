@@ -1,7 +1,7 @@
 {
   "bodies": [
     {
-      "area_mm2": 4150.9600374531765,
+      "area_mm2": 4150.960037453176,
       "bbox": {
         "max": [
           25.0,
@@ -15,8 +15,8 @@
         ]
       },
       "center_of_mass": [
-        3.1893797121677914e-31,
-        -1.0740172141017945e-16,
+        1.2029854668097895e-50,
+        0.0,
         5.995079232693912
       ],
       "closed": true,
@@ -32,13 +32,13 @@
         "shells": 1,
         "vertices": 12
       },
-      "mass_g": 18.560519999999997,
+      "mass_g": 18.56052,
       "material": "Default",
       "measured_by": "smlib",
       "name": "AsymmetricChamfer",
       "notes": [],
       "vertices": 12,
-      "volume_mm3": 14387.999999999998
+      "volume_mm3": 14388.0
     }
   ],
   "body_count": 1,
@@ -105,7 +105,7 @@
     {
       "error": null,
       "id": 1,
-      "ms": 0.13735599999999998,
+      "ms": 0.158004,
       "name": "Chamfer profile",
       "rolled_back": false,
       "suppressed": false,
@@ -115,7 +115,7 @@
     {
       "error": null,
       "id": 2,
-      "ms": 7.366198,
+      "ms": 1.691498,
       "name": "Extrude1",
       "rolled_back": false,
       "suppressed": false,
@@ -125,7 +125,7 @@
     {
       "error": null,
       "id": 3,
-      "ms": 11.299482,
+      "ms": 5.626189999999999,
       "name": "Chamfer1",
       "rolled_back": false,
       "suppressed": false,
@@ -134,12 +134,12 @@
     }
   ],
   "total": {
-    "area_mm2": 4150.9600374531765,
+    "area_mm2": 4150.960037453176,
     "edges": 18,
     "faces": 8,
-    "mass_g": 18.560519999999997,
+    "mass_g": 18.56052,
     "open_bodies_skipped": 0,
     "vertices": 12,
-    "volume_mm3": 14387.999999999998
+    "volume_mm3": 14388.0
   }
 }

@@ -19,7 +19,9 @@
       "name": "Contour Recess Rule",
       "relief_depth": "Thickness * 0.5",
       "relief_width": "Thickness",
-      "thickness": "1.25"
+      "thickness": "1.25",
+      "unfold_method": "k_factor",
+      "unfold_value": ""
     },
     "values": {
       "angle_display": "bend",

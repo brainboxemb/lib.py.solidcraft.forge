@@ -43,7 +43,9 @@
       "name": "Contour Flange Rule",
       "relief_depth": "Thickness * 0.5",
       "relief_width": "Thickness",
-      "thickness": "thickness"
+      "thickness": "thickness",
+      "unfold_method": "k_factor",
+      "unfold_value": ""
     },
     "values": {
       "angle_display": "bend",

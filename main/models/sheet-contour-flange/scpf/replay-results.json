@@ -43,7 +43,9 @@
       "name": "Contour Flange Rule",
       "relief_depth": "Thickness * 0.5",
       "relief_width": "Thickness",
-      "thickness": "thickness"
+      "thickness": "thickness",
+      "unfold_method": "k_factor",
+      "unfold_value": ""
     },
     "values": {
       "angle_display": "bend",
@@ -123,20 +125,15 @@
     }
   },
   {
-    "constraints": [
-      "k3"
-    ],
+    "constraints": [],
     "created": {
-      "constraints": [
-        "k3"
-      ],
+      "constraints": [],
       "curves": [
         "l2"
       ],
       "dimensions": [],
       "points": [
-        "p1",
-        "l2.start"
+        "p1"
       ]
     },
     "curves": [
@@ -160,7 +157,7 @@
       "SheetContourFlange"
     ],
     "feature": 2,
-    "ms": 6.611091,
+    "ms": 7.095717,
     "name": "ContourFlange1",
     "removed_bodies": [],
     "warning": null

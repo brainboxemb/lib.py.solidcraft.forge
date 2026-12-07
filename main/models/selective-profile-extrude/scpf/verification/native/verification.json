@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "14a05516f4ad80cce1cc59b4c63d0f91d515efb9974db5e673a8e6a7d8719576",
-          "size": 2486
+          "sha256": "32932d5c6260686526f4777f35c0b23f0b0e1dd5f237bce9e1e90ce7c7654548",
+          "size": 2465
         }
       ],
       "error": null,
@@ -28,7 +28,7 @@
                 "max": [
                   60.0,
                   30.0,
-                  5.000000000000001
+                  5.0
                 ],
                 "min": [
                   -60.0,
@@ -49,7 +49,7 @@
                   0.0
                 ]
               },
-              "max_delta": 8.881784197001252e-16
+              "max_delta": 7.274332117816709e-32
             }
           ],
           "pass": true,
@@ -62,8 +62,8 @@
             "center_of_mass": {
               "components": {
                 "x": {
-                  "actual": 0.07130661227494901,
-                  "delta": 6.938893903907228e-15,
+                  "actual": 0.07130661227494815,
+                  "delta": 6.078471059822732e-15,
                   "expected": 0.07130661227494207,
                   "kind": "scalar",
                   "label": "sole body center of mass x",
@@ -84,8 +84,8 @@
             },
             "selector": "sole",
             "volume": {
-              "actual": 35246.01776313845,
-              "delta": 0.0,
+              "actual": 35246.01776313846,
+              "delta": 7.275957614183426e-12,
               "expected": 35246.01776313845,
               "kind": "scalar",
               "label": "sole body volume",
@@ -168,14 +168,14 @@
         {
           "kind": "file",
           "path": "saved_designs/pattern_mutated/model.sc",
-          "sha256": "876f13fc9da2cb0115a282c6bd6590afae26869fc3018127e91e0bf53b6d5c20",
-          "size": 11350
+          "sha256": "d3a3fa93e6e21c1a948f5b29226f1209d12d21da2b08be2c7d145591d0c8f28b",
+          "size": 41414
         },
         {
           "kind": "file",
           "path": "saved_designs/pattern_mutated/measurements.json",
-          "sha256": "2b83221135dd4399c64310361b1244596f5d235e8be3786d1376b200ff10d29f",
-          "size": 2485
+          "sha256": "52d87964b864c6fd43b95fc8efd22fc33982dd1c8fccb3305ded79486558a1b3",
+          "size": 2469
         }
       ],
       "error": null,
@@ -197,7 +197,7 @@
                 "max": [
                   60.0,
                   30.0,
-                  5.000000000000001
+                  5.0
                 ],
                 "min": [
                   -60.0,
@@ -218,7 +218,7 @@
                   0.0
                 ]
               },
-              "max_delta": 8.881784197001252e-16
+              "max_delta": 7.27433211781671e-32
             }
           ],
           "pass": true,
@@ -231,8 +231,8 @@
             "center_of_mass": {
               "components": {
                 "x": {
-                  "actual": -0.0676641511001457,
-                  "delta": 1.694200335577989e-11,
+                  "actual": -0.06766415110014612,
+                  "delta": 1.6941587022145654e-11,
                   "expected": -0.0676641511170877,
                   "kind": "scalar",
                   "label": "sole body center of mass x",

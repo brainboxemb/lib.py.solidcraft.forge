@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "66d3250c1d58f4c0f0cae5c13d98319a4f25e1b12b52388a03e06700856a83eb",
-          "size": 2623
+          "sha256": "fc385bdb6510a851432ca798cc340fc541e7cfd4c94d0b9ea12620ca8a6a996b",
+          "size": 2606
         }
       ],
       "error": null,
@@ -153,14 +153,14 @@
         {
           "kind": "file",
           "path": "saved_designs/tube_resized/model.sc",
-          "sha256": "63210f7d26ec6b839e1048ef4aec41cd4d0e240eeef218803fe61fe20d3a350f",
-          "size": 5912
+          "sha256": "99e7e44c6492f5e2eeacf8edaa3bd223a8bd0cfbef305c8c30b31b9c45cf9908",
+          "size": 18564
         },
         {
           "kind": "file",
           "path": "saved_designs/tube_resized/measurements.json",
-          "sha256": "1f160477f87272f5fa72d5c671f4a686e2688e0317a02eefc5ca1d814cbae02c",
-          "size": 2631
+          "sha256": "cdaa04bdb213fc482c2daeed17bdc98dc3ef58c901ebb65fad8910d6286564cb",
+          "size": 2640
         }
       ],
       "error": null,
@@ -215,9 +215,9 @@
           {
             "comparison": {
               "actual": {
-                "absolute_delta": 534.0707511102637,
+                "absolute_delta": 534.0707511102635,
                 "baseline": 848.2300164692444,
-                "mutated": 1382.3007675795081
+                "mutated": 1382.300767579508
               },
               "expected": {
                 "absolute_delta_gt": 100.0
@@ -249,8 +249,8 @@
             },
             "selector": "sole",
             "volume": {
-              "actual": 1382.3007675795081,
-              "delta": 6.821210263296962e-13,
+              "actual": 1382.300767579508,
+              "delta": 9.094947017729282e-13,
               "expected": 1382.3007675795088,
               "kind": "scalar",
               "label": "sole body volume",

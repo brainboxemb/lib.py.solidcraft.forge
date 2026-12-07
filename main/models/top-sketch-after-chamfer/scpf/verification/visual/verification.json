@@ -11,8 +11,8 @@
         {
           "kind": "file",
           "path": "visual/front/actual.png",
-          "sha256": "88130abca6e086496fcd910de15f5ab0321e01f9cb8518eb925db1b9365a24bf",
-          "size": 10308
+          "sha256": "8f11a44289c7d2587610f179c8747ab5c18f1f8f8bd215d38ee00924aa53383e",
+          "size": 10310
         },
         {
           "kind": "file",
@@ -23,8 +23,8 @@
         {
           "kind": "file",
           "path": "visual/front/overlay.png",
-          "sha256": "2736a5118bea7a6d040ffa877613b48a2394833c81dec39a4c001cad1cfd2e95",
-          "size": 3550
+          "sha256": "f14fcb6bff851754968b376a49e091e4bf7557e83e25629bb43f31e08f556d25",
+          "size": 3561
         },
         {
           "kind": "file",
@@ -70,7 +70,7 @@
         {
           "kind": "file",
           "path": "visual/right/actual.png",
-          "sha256": "bb2833d092430d936ce15bc51ff014aff4bca2369c2a8af3edcc7f60fbc34234",
+          "sha256": "fdc2e0960432b8c84fee74bb81fd841fce265da0296b701d2d3dec4dc2c53799",
           "size": 10014
         },
         {
@@ -117,8 +117,8 @@
         {
           "kind": "file",
           "path": "visual/iso/actual.png",
-          "sha256": "b5a5470c6a17db15342947d900d7bbfe6cf6b4c8bf19f2f9a7c3c34fa673f7b6",
-          "size": 30165
+          "sha256": "1ccf4ce825cc9f77ac520964b1aa9aa3a8e8d8155e42b1b0d545763ac32a1a56",
+          "size": 30153
         },
         {
           "kind": "file",
@@ -129,14 +129,14 @@
         {
           "kind": "file",
           "path": "visual/iso/overlay.png",
-          "sha256": "f6acb1bba35683e287da884a73cfae0b984703fd1e61451ddf91bd4a746e699b",
-          "size": 19406
+          "sha256": "d67b593ab17b915adbf9b622c6828ac4f08762d37f35cb2c133e6252c0da7dda",
+          "size": 19385
         },
         {
           "kind": "file",
           "path": "visual/iso/diff.png",
-          "sha256": "38c99949de05043eaa1a1ac4dd523382a1492f39a4acc321df86ec43590af51d",
-          "size": 2820
+          "sha256": "1290daac2c578fb4ca7ceb633cbb8711c17837a67d279985cfe816686be4aaaf",
+          "size": 2818
         }
       ],
       "error": null,
@@ -155,7 +155,7 @@
           "changed_pixel_threshold": 12,
           "max_changed_fraction": 0.08,
           "max_mean_difference": 6.0,
-          "mean_absolute_difference": 0.014612,
+          "mean_absolute_difference": 0.014323,
           "pass": true
         },
         "regression_required": true,
@@ -176,7 +176,7 @@
         {
           "kind": "file",
           "path": "visual/top/actual.png",
-          "sha256": "faf951bcecaa32a8a2dc9371fe775ebfafa11377be33dc954891c2d897ded039",
+          "sha256": "62d1df858ba5dd808b5cb5034e0f0552611934ae114ff924fb24f78506e5c619",
           "size": 16252
         },
         {

@@ -5,18 +5,18 @@
       "bbox": {
         "max": [
           40.0,
-          20.000000000000004,
+          20.0,
           2.0000000000000027
         ],
         "min": [
           -40.0,
-          -20.000000000000004,
+          -20.0,
           -9.99999999982041
         ]
       },
       "center_of_mass": [
-        3.644463189210548,
-        -8.291855118894158e-16,
+        3.6444631892105495,
+        3.2185518402645734e-16,
         0.3056502472102234
       ],
       "closed": true,
@@ -33,14 +33,14 @@
         "shells": 1,
         "vertices": 16
       },
-      "mass_g": 9.110824723682395,
+      "mass_g": 9.110824723682397,
       "material": "Default",
       "measured_by": "smlib",
       "name": "SheetPathFlange",
       "notes": [],
       "sheet_metal": true,
       "vertices": 16,
-      "volume_mm3": 7062.654824559996
+      "volume_mm3": 7062.654824559997
     }
   ],
   "body_count": 1,
@@ -135,7 +135,7 @@
     {
       "error": null,
       "id": 1,
-      "ms": 0.180326,
+      "ms": 0.193687,
       "name": "Blank",
       "rolled_back": false,
       "suppressed": false,
@@ -145,7 +145,7 @@
     {
       "error": null,
       "id": 2,
-      "ms": 1.6020139999999998,
+      "ms": 2.08481,
       "name": "BaseFlange1",
       "rolled_back": false,
       "suppressed": false,
@@ -155,7 +155,7 @@
     {
       "error": null,
       "id": 3,
-      "ms": 0.047318000000000006,
+      "ms": 0.04063,
       "name": "Path",
       "rolled_back": false,
       "suppressed": false,
@@ -165,7 +165,7 @@
     {
       "error": null,
       "id": 4,
-      "ms": 9.462436,
+      "ms": 8.778761,
       "name": "PathFlange1",
       "rolled_back": false,
       "suppressed": false,
@@ -177,9 +177,9 @@
     "area_mm2": 7575.787565788153,
     "edges": 24,
     "faces": 10,
-    "mass_g": 9.110824723682395,
+    "mass_g": 9.110824723682397,
     "open_bodies_skipped": 0,
     "vertices": 16,
-    "volume_mm3": 7062.654824559996
+    "volume_mm3": 7062.654824559997
   }
 }

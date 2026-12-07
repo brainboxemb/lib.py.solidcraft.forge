@@ -13,7 +13,7 @@
           "actual_min": [
             -19.595918655395508,
             -19.999103546142578,
-            -1.2459651366203417e-15
+            -2.582155322809705e-16
           ],
           "expected_max": [
             25.0,
@@ -31,8 +31,8 @@
         },
         "surface_distance_probes": [
           {
-            "actual_mm": 5.8537526187494455,
-            "delta_mm": 0.004111757519603465,
+            "actual_mm": 5.8549706445498675,
+            "delta_mm": 0.0028937317191815026,
             "expected_mm": 5.857864376269049,
             "label": "surviving sphere interior",
             "pass": true,
@@ -44,8 +44,8 @@
             "tolerance_mm": 0.3
           },
           {
-            "actual_mm": 2.991293447526692,
-            "delta_mm": 0.008706552473308093,
+            "actual_mm": 2.991295850405745,
+            "delta_mm": 0.008704149594255028,
             "expected_mm": 3.0,
             "label": "cylindrical bore",
             "pass": true,

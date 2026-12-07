@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "4365217e35548880e214013970a5b78dc7d7327e445f9091890070dea51c72c4",
-          "size": 2085
+          "sha256": "d28f2b2168d7a8d34e85625777533a97036744dee73bcdd918dd9c5a2a321164",
+          "size": 2073
         }
       ],
       "error": null,
@@ -28,7 +28,7 @@
                 "max": [
                   50.0,
                   50.0,
-                  6.000000000000001
+                  6.0
                 ],
                 "min": [
                   -50.0,
@@ -49,7 +49,7 @@
                   0.0
                 ]
               },
-              "max_delta": 8.881784197001252e-16
+              "max_delta": 0.0
             }
           ],
           "pass": true,
@@ -141,14 +141,14 @@
         {
           "kind": "file",
           "path": "saved_designs/bolts_4/model.sc",
-          "sha256": "1b0b66927e9fb44afdf98666deed8b7f48190d9553163be60f960acb39b8cc1d",
-          "size": 13155
+          "sha256": "03ca3d5547401f52731be5063f920cbc49b65a6755543d9ab26377f15b33656f",
+          "size": 38849
         },
         {
           "kind": "file",
           "path": "saved_designs/bolts_4/measurements.json",
-          "sha256": "a6536b91658b5186463259bd644240a805fee26594cca40b612c4c428c28bba9",
-          "size": 2090
+          "sha256": "1e66395a90bade1a0a4f247339fe0b38d6635c2c787f240650662418ea240b57",
+          "size": 2084
         }
       ],
       "error": null,

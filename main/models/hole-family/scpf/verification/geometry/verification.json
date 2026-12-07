@@ -13,7 +13,7 @@
           "actual_min": [
             -60.0,
             -20.0,
-            -1.7691713530295738e-15
+            -3.375077994860476e-14
           ],
           "expected_max": [
             60.0,
@@ -25,7 +25,7 @@
             -20.0,
             0.0
           ],
-          "max_delta_mm": 1.7691713530295738e-15,
+          "max_delta_mm": 3.375077994860476e-14,
           "pass": true,
           "tolerance_mm": 0.5
         },
@@ -57,8 +57,8 @@
             "tolerance_mm": 0.3
           },
           {
-            "actual_mm": 0.7063046348655707,
-            "delta_mm": 0.0008021451344293329,
+            "actual_mm": 0.7069333069877386,
+            "delta_mm": 0.00017347301226144918,
             "expected_mm": 0.70710678,
             "label": "countersink 90 degree cone",
             "pass": true,
@@ -70,8 +70,8 @@
             "tolerance_mm": 0.35
           },
           {
-            "actual_mm": 2.4941786389013116,
-            "delta_mm": 0.00582136109868836,
+            "actual_mm": 2.453009011261982,
+            "delta_mm": 0.04699098873801821,
             "expected_mm": 2.5,
             "label": "M6 tap-drill core",
             "pass": true,

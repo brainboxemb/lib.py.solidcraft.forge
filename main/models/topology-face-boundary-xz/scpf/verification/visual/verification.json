@@ -5,13 +5,13 @@
         {
           "kind": "file",
           "path": "visual/front/camera.json",
-          "sha256": "3931e421c13c2fb1c390b05036f823a97f2f65fcaf165519f1c6400dabdc78d0",
-          "size": 179
+          "sha256": "46253200fb37abf947a31d1e61e6a399510e957681d2574d5e736d34fa3881bf",
+          "size": 167
         },
         {
           "kind": "file",
           "path": "visual/front/actual.png",
-          "sha256": "2bcf0ec653a8c90b98c8bb018f9f82aa34c34b5cfa5c68960805ca2610adabf4",
+          "sha256": "a3c42dd9a8de14fa6895b161046ca4b9ddae0a8c5ba611d63dc662bb7e849754",
           "size": 11442
         },
         {
@@ -23,7 +23,7 @@
         {
           "kind": "file",
           "path": "visual/front/overlay.png",
-          "sha256": "007985c5acb4883c3037cc0d60519515095bf291675c9b6d784dbda41c401fb6",
+          "sha256": "06e810bc27c8e788306ae011b3e02adff391ac02764be03665584b67a39afdad",
           "size": 4367
         },
         {
@@ -64,14 +64,14 @@
         {
           "kind": "file",
           "path": "visual/right/camera.json",
-          "sha256": "24c4669b955828baf61bcf480aaa304e81149500ad9a04448b5769f69d187153",
-          "size": 195
+          "sha256": "60bf4965108379e351ad9eb538f41982409cfecf842559b636beec0a68c6a9c1",
+          "size": 183
         },
         {
           "kind": "file",
           "path": "visual/right/actual.png",
-          "sha256": "f9677cac2b792719f0b5b10427f01d191f946a2078e9e27003b391d8c4370b58",
-          "size": 10998
+          "sha256": "77ae28b4c91e80aea079123d404965824b892282682af45f89f1b04eba13acb1",
+          "size": 11007
         },
         {
           "kind": "file",
@@ -82,8 +82,8 @@
         {
           "kind": "file",
           "path": "visual/right/overlay.png",
-          "sha256": "662ae2683a33ec183f6c62c674dd2f082a8cbdffaf62bdf3086fcfb6e69f9e4a",
-          "size": 3724
+          "sha256": "4eed211d0e7a0b050f42781b317f49816607ead8782ce9e20e243509e1e5d3af",
+          "size": 3689
         },
         {
           "kind": "file",
@@ -123,14 +123,14 @@
         {
           "kind": "file",
           "path": "visual/iso/camera.json",
-          "sha256": "3be32e17bcf84e5d6f9dd0a9a9463df70802a780a1bf7045b629f7b215a68a4f",
-          "size": 210
+          "sha256": "a7bedc960b09474beed9f9d8918f7d15ec4d769860a43089e13c80dec511f210",
+          "size": 198
         },
         {
           "kind": "file",
           "path": "visual/iso/actual.png",
-          "sha256": "375c952f13e46eb58ce7af63aca3a57d159be6276b01b47dd9f0c5015c9e87d9",
-          "size": 34726
+          "sha256": "d28dc6d29c829ce9c71ec53b396db6b63d85a0eac1f411ebca8fa399c135b7aa",
+          "size": 34731
         },
         {
           "kind": "file",
@@ -141,14 +141,14 @@
         {
           "kind": "file",
           "path": "visual/iso/overlay.png",
-          "sha256": "2331ca86b0d5b56a9d8606db1d739b6b2654ec170a7afda44e9bb40fe7c82b15",
-          "size": 25728
+          "sha256": "a549002533b10e30926e2ce71c897498e046dc5c78771e9a6a50d5ab0b42e9c3",
+          "size": 25712
         },
         {
           "kind": "file",
           "path": "visual/iso/diff.png",
-          "sha256": "a48f0b9616df4b3cbea4d39e3fa69b5d9acf4696437d1cbdf7f183a0a6a49347",
-          "size": 2690
+          "sha256": "e6635440a2c91a3f1e0c4fee07d68ed72134da1a4c6d14d389c7fade59c7302f",
+          "size": 2733
         }
       ],
       "error": null,
@@ -167,7 +167,7 @@
           "changed_pixel_threshold": 12,
           "max_changed_fraction": 0.08,
           "max_mean_difference": 6.0,
-          "mean_absolute_difference": 0.0,
+          "mean_absolute_difference": 0.001013,
           "pass": true
         },
         "regression_required": true,

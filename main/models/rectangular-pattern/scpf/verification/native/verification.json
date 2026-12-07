@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "3f075d711e638dea4b66b47ecc55e355b0a3a54120a8682acfa2c3c2b1d28023",
-          "size": 2805
+          "sha256": "2a42b1eb1df0ed49b465f52b64b8f5a389e672fd063ad4f8838c9bdc00aa22cf",
+          "size": 2814
         }
       ],
       "error": null,
@@ -157,13 +157,13 @@
         {
           "kind": "file",
           "path": "saved_designs/columns_2_pitch_30/model.sc",
-          "sha256": "6c1804a36c83715b5e1a3755031e09c50f4e66317d9abf8c9130bea75413ff25",
-          "size": 20285
+          "sha256": "e7a76b7ca549fd165945044c996edc7dfffec13c9705f92116104c17cc934df8",
+          "size": 47759
         },
         {
           "kind": "file",
           "path": "saved_designs/columns_2_pitch_30/measurements.json",
-          "sha256": "8f658ef0c80a62acdf803ca5f41fa8d4c56e3e3fa9ba44b0235949d876571975",
+          "sha256": "86d205b2ae5a5173a0a8735ada725e88ad96ba4d1bd746d708b911c083a3b2c2",
           "size": 2807
         }
       ],
@@ -219,13 +219,13 @@
           {
             "center_of_mass": {
               "actual": [
-                -0.5727820682366423,
-                -0.5345965970208669,
+                -0.5727820682366431,
+                -0.5345965970208681,
                 2.0
               ],
               "deltas": [
-                3.3306690738754696e-16,
                 4.440892098500626e-16,
+                1.6653345369377348e-15,
                 0.0
               ],
               "expected": [
@@ -235,7 +235,7 @@
               ],
               "kind": "vector",
               "label": "sole body center of mass",
-              "max_delta": 4.440892098500626e-16,
+              "max_delta": 1.6653345369377348e-15,
               "pass": true,
               "tolerance": 0.001
             },
