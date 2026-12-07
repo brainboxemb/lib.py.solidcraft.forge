@@ -8,6 +8,38 @@ by `scpf.version.TESTED_SOLIDCRAFT_VERSION`.
 
 ## [Unreleased]
 
+## [0.30.2] - 2026-12-07
+
+### Maintenance
+
+- Adopt the released CAD runtime v0.3.13 and qualify SCPF against SolidCraft
+  0.57.0. The runtime also includes Mitcad 0.83.0; this is not a new SCPF
+  Mitcad feature qualification.
+- Update the tested SolidCraft version and local command reference from the
+  independently qualified native capture. The existing version guard now
+  requires SolidCraft 0.57.0 or newer; newer versions remain unqualified.
+- SCPF remains in maintenance mode. No new public modeling API is introduced;
+  active CAD API development continues in CBPF.
+
+### Qualification
+
+- Full promotion qualification: 67/67 active model owners, 335/335 verification
+  stages, 509 library tests and 15 local SolidCraft reference tests.
+- Update the two engineering-drawing baselines for the accepted native
+  presentation changes. The visual regression thresholds remain unchanged.
+- See maintenance release issue #1047, runtime adoption PR #1048, reference
+  synchronization PR #1049, and product promotion PR #1050.
+
+### Known limitation
+
+- The Slot Family saved-design mutation has a reproducible volume deviation of
+  +0.106677 mm³ from its analytical expectation (86615.623413 mm³).
+  The maintainer accepted a bounded 0.11 mm³ tolerance for this one check
+  only under CAD runtime 0.3.13 / SolidCraft 0.57.0; the original 0.02 mm³
+  tolerance applies to other runtime combinations. The analytical expectation,
+  topology and parameter assertions remain unchanged. Root cause issue #1038
+  remains open.
+
 ## [0.30.1] - 2026-11-30
 
 ### Fixed
