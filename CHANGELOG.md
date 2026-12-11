@@ -8,6 +8,45 @@ by `scpf.version.TESTED_SOLIDCRAFT_VERSION`.
 
 ## [Unreleased]
 
+## [0.30.3] - 2026-12-11
+
+### Maintenance
+
+- Adopt released CAD runtime v0.3.14 and qualify SCPF against SolidCraft
+  0.61.0. The runtime also includes Mitcad 0.86.0; this is not a new SCPF
+  Mitcad feature qualification.
+- Update the tested SolidCraft version and local command reference from the
+  independently qualified native capture. The version guard requires
+  SolidCraft 0.61.0 or newer; newer versions remain unqualified.
+- Correct the sheet-contour-flange recess fixture to use the native face-local
+  midpoint restored by SolidCraft 0.61.0. Preserve the physical centered
+  bore and strengthen the volume and center-of-mass verification.
+  No generic backend coordinate shift or public API change is introduced.
+- SCPF remains in maintenance mode; active CAD API development continues in
+  CBPF.
+
+### Qualification
+
+- Full promotion and permanent stable qualification: 67/67 active model owners,
+  335/335 verification stages, 509 library tests and 15 local SolidCraft
+  reference tests.
+- Update only the full engineering-drawing baseline for the accepted native
+  title-block units cell. The compact baseline and visual thresholds are
+  unchanged.
+- See maintenance release issue #1057, runtime adoption PR #1058, reference
+  synchronization PR #1059, and product promotion PR #1060.
+
+### Known limitations
+
+- The Slot Family saved-design mutation retains its reproducible volume
+  deviation of +0.106677 mm³ from the analytical expectation. The maintainer
+  accepted a bounded 0.11 mm³ tolerance for this one check only under runtime
+  0.3.13 / SolidCraft 0.57.0 or runtime 0.3.14 / SolidCraft 0.61.0.
+  Other runtime pairs retain the strict 0.02 mm³ tolerance; the analytical
+  expectation, topology and parameter assertions remain unchanged (#1038).
+- The contour-flange recess correction is qualified in both phased and
+  single-process CLI replay; live GUI transport remains unqualified (#73).
+
 ## [0.30.2] - 2026-12-07
 
 ### Maintenance
