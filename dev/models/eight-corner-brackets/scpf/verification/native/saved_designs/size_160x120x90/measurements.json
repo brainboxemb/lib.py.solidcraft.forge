@@ -216,9 +216,9 @@
         ]
       },
       "center_of_mass": [
-        74.53333333333335,
+        74.53333333333333,
         54.53333333333334,
-        7.999999999999998
+        8.0
       ],
       "closed": true,
       "density_g_cm3": 1.29,
@@ -233,13 +233,13 @@
         "shells": 1,
         "vertices": 12
       },
-      "mass_g": 4.9536,
+      "mass_g": 4.953600000000001,
       "material": "Default",
       "measured_by": "smlib",
       "name": "LProfile (LProfile:5)",
       "notes": [],
       "vertices": 12,
-      "volume_mm3": 3839.9999999999995
+      "volume_mm3": 3840.0
     },
     {
       "area_mm2": 2528.0,
@@ -256,7 +256,7 @@
         ]
       },
       "center_of_mass": [
-        74.53333333333335,
+        74.53333333333333,
         54.53333333333334,
         82.0
       ],
@@ -273,13 +273,13 @@
         "shells": 1,
         "vertices": 12
       },
-      "mass_g": 4.9536,
+      "mass_g": 4.953600000000001,
       "material": "Default",
       "measured_by": "smlib",
       "name": "LProfile (LProfile:6)",
       "notes": [],
       "vertices": 12,
-      "volume_mm3": 3839.9999999999995
+      "volume_mm3": 3840.0
     },
     {
       "area_mm2": 2528.0,
@@ -296,9 +296,9 @@
         ]
       },
       "center_of_mass": [
-        -74.53333333333335,
+        -74.53333333333333,
         54.53333333333333,
-        8.000000000000002
+        8.0
       ],
       "closed": true,
       "density_g_cm3": 1.29,
@@ -313,13 +313,13 @@
         "shells": 1,
         "vertices": 12
       },
-      "mass_g": 4.953599999999999,
+      "mass_g": 4.953600000000001,
       "material": "Default",
       "measured_by": "smlib",
       "name": "LProfile (LProfile:7)",
       "notes": [],
       "vertices": 12,
-      "volume_mm3": 3839.999999999999
+      "volume_mm3": 3840.0
     },
     {
       "area_mm2": 2528.0,
@@ -336,7 +336,7 @@
         ]
       },
       "center_of_mass": [
-        -74.53333333333335,
+        -74.53333333333333,
         54.53333333333333,
         82.0
       ],
@@ -353,13 +353,13 @@
         "shells": 1,
         "vertices": 12
       },
-      "mass_g": 4.953599999999999,
+      "mass_g": 4.953600000000001,
       "material": "Default",
       "measured_by": "smlib",
       "name": "LProfile (LProfile:8)",
       "notes": [],
       "vertices": 12,
-      "volume_mm3": 3839.999999999999
+      "volume_mm3": 3840.0
     }
   ],
   "body_count": 9,
@@ -408,7 +408,7 @@
     {
       "error": null,
       "id": 3,
-      "ms": 2.057035,
+      "ms": 1.411463,
       "name": "Box1",
       "rolled_back": false,
       "suppressed": false,
@@ -418,7 +418,7 @@
     {
       "error": null,
       "id": 4,
-      "ms": 5.386615,
+      "ms": 11.546059,
       "name": "Fillet1",
       "rolled_back": false,
       "suppressed": false,
@@ -428,7 +428,7 @@
     {
       "error": null,
       "id": 7,
-      "ms": 0.17216399999999998,
+      "ms": 0.14742100000000002,
       "name": "d2_LProfile__Profile",
       "rolled_back": false,
       "suppressed": false,
@@ -438,7 +438,7 @@
     {
       "error": null,
       "id": 8,
-      "ms": 3.0334,
+      "ms": 2.040475,
       "name": "Extrude1",
       "rolled_back": false,
       "suppressed": false,

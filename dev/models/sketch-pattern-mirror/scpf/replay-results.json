@@ -38,7 +38,7 @@
       "SketchPatternMirror"
     ],
     "feature": 1,
-    "ms": 3.558711,
+    "ms": 3.258769,
     "name": "Box1",
     "removed_bodies": [],
     "warning": null
@@ -241,7 +241,9 @@
         "c3",
         "c4"
       ],
-      "dimensions": [],
+      "dimensions": [
+        "k8"
+      ],
       "points": [
         "p1",
         "p2",
@@ -253,6 +255,9 @@
       "c3",
       "c4"
     ],
+    "dimensions": [
+      "k8"
+    ],
     "pattern": "pat1",
     "sketch": {
       "dof": 2,
@@ -261,25 +266,25 @@
   },
   {
     "constraints": [
-      "k8",
       "k9",
       "k10",
       "k11",
       "k12",
       "k13",
       "k14",
-      "k15"
+      "k15",
+      "k16"
     ],
     "created": {
       "constraints": [
-        "k8",
         "k9",
         "k10",
         "k11",
         "k12",
         "k13",
         "k14",
-        "k15"
+        "k15",
+        "k16"
       ],
       "curves": [
         "l1",
@@ -322,7 +327,7 @@
     ],
     "created_bodies": [],
     "feature": 3,
-    "ms": 75.96174,
+    "ms": 49.928677,
     "name": "Dog holes",
     "removed_bodies": [],
     "warning": null
@@ -799,7 +804,9 @@
         "l5",
         "a4"
       ],
-      "dimensions": [],
+      "dimensions": [
+        "k13"
+      ],
       "points": [
         "p6",
         "p7",
@@ -815,6 +822,9 @@
       "l5",
       "a4"
     ],
+    "dimensions": [
+      "k13"
+    ],
     "pattern": "pat1",
     "sketch": {
       "dof": 5,
@@ -823,7 +833,6 @@
   },
   {
     "constraints": [
-      "k13",
       "k14",
       "k15",
       "k16",
@@ -834,11 +843,11 @@
       "k21",
       "k22",
       "k23",
-      "k24"
+      "k24",
+      "k25"
     ],
     "created": {
       "constraints": [
-        "k13",
         "k14",
         "k15",
         "k16",
@@ -849,7 +858,8 @@
         "k21",
         "k22",
         "k23",
-        "k24"
+        "k24",
+        "k25"
       ],
       "curves": [
         "l6",
@@ -897,7 +907,6 @@
   },
   {
     "constraints": [
-      "k25",
       "k26",
       "k27",
       "k28",
@@ -908,11 +917,11 @@
       "k33",
       "k34",
       "k35",
-      "k36"
+      "k36",
+      "k37"
     ],
     "created": {
       "constraints": [
-        "k25",
         "k26",
         "k27",
         "k28",
@@ -923,7 +932,8 @@
         "k33",
         "k34",
         "k35",
-        "k36"
+        "k36",
+        "k37"
       ],
       "curves": [
         "l11",
@@ -971,7 +981,6 @@
   },
   {
     "constraints": [
-      "k37",
       "k38",
       "k39",
       "k40",
@@ -982,11 +991,11 @@
       "k45",
       "k46",
       "k47",
-      "k48"
+      "k48",
+      "k49"
     ],
     "created": {
       "constraints": [
-        "k37",
         "k38",
         "k39",
         "k40",
@@ -997,7 +1006,8 @@
         "k45",
         "k46",
         "k47",
-        "k48"
+        "k48",
+        "k49"
       ],
       "curves": [
         "l16",
@@ -1053,7 +1063,7 @@
     ],
     "created_bodies": [],
     "feature": 5,
-    "ms": 123.232316,
+    "ms": 66.22592900000001,
     "name": "Clamp slots",
     "removed_bodies": [],
     "warning": null

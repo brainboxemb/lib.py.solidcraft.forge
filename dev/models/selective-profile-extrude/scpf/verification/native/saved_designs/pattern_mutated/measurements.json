@@ -70,6 +70,15 @@
       "name": "d4",
       "unit": "mm",
       "value": 10.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "hole_pitch",
+      "model": true,
+      "name": "d5",
+      "unit": "mm",
+      "value": 24.0
     }
   ],
   "sketches": [
@@ -88,7 +97,7 @@
     {
       "error": null,
       "id": 1,
-      "ms": 3.384711,
+      "ms": 3.2058299999999997,
       "name": "Box1",
       "rolled_back": false,
       "suppressed": false,
@@ -98,7 +107,7 @@
     {
       "error": null,
       "id": 2,
-      "ms": 0.180322,
+      "ms": 0.21909800000000001,
       "name": "Selected holes",
       "rolled_back": false,
       "suppressed": false,
@@ -108,7 +117,7 @@
     {
       "error": null,
       "id": 3,
-      "ms": 32.02135,
+      "ms": 21.036527999999997,
       "name": "Selected holes",
       "rolled_back": false,
       "suppressed": false,

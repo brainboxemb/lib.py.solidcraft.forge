@@ -15,8 +15,8 @@
         ]
       },
       "center_of_mass": [
-        -35.0,
-        4.53492209706361e-15,
+        -34.99999999999999,
+        2.7432791246558965e-15,
         24.999999999999996
       ],
       "closed": true,
@@ -33,13 +33,13 @@
         "shells": 1,
         "vertices": 4
       },
-      "mass_g": 16.413250818679877,
+      "mass_g": 16.41325081867986,
       "material": "Default",
       "measured_by": "smlib",
       "name": "RoundSection",
       "notes": [],
       "vertices": 4,
-      "volume_mm3": 12723.450247038663
+      "volume_mm3": 12723.45024703865
     },
     {
       "area_mm2": 11648.0,
@@ -57,7 +57,7 @@
       },
       "center_of_mass": [
         35.0,
-        1.0368123593234105e-16,
+        1.0368123593234109e-16,
         25.0
       ],
       "closed": true,
@@ -96,9 +96,9 @@
         ]
       },
       "center_of_mass": [
-        89.9999999508014,
-        4.265973040250722e-15,
-        25.000000000000004
+        89.99999995080138,
+        4.4410623300223895e-15,
+        25.000000000000018
       ],
       "closed": true,
       "density_g_cm3": 1.29,
@@ -114,13 +114,13 @@
         "shells": 1,
         "vertices": 4
       },
-      "mass_g": 22.87367920754584,
+      "mass_g": 22.87367920754587,
       "material": "Default",
       "measured_by": "smlib",
       "name": "OvalSection",
       "notes": [],
       "vertices": 4,
-      "volume_mm3": 17731.53426941538
+      "volume_mm3": 17731.534269415402
     }
   ],
   "body_count": 3,
@@ -141,7 +141,7 @@
     {
       "error": null,
       "id": 3,
-      "ms": 4.981264,
+      "ms": 4.4635050000000005,
       "name": "Cylinder1",
       "rolled_back": false,
       "suppressed": false,
@@ -151,7 +151,7 @@
     {
       "error": null,
       "id": 4,
-      "ms": 1059.8509000000001,
+      "ms": 125.22214000000001,
       "name": "Shell1",
       "rolled_back": false,
       "suppressed": false,
@@ -161,7 +161,7 @@
     {
       "error": null,
       "id": 7,
-      "ms": 2.3595859999999997,
+      "ms": 1.7821799999999999,
       "name": "Box1",
       "rolled_back": false,
       "suppressed": false,
@@ -171,7 +171,7 @@
     {
       "error": null,
       "id": 8,
-      "ms": 53.069700999999995,
+      "ms": 22.595759,
       "name": "Shell2",
       "rolled_back": false,
       "suppressed": false,
@@ -181,7 +181,7 @@
     {
       "error": null,
       "id": 11,
-      "ms": 5.95027,
+      "ms": 2.247907,
       "name": "d3_OvalSection__Oval tube profile",
       "rolled_back": false,
       "suppressed": false,
@@ -191,7 +191,7 @@
     {
       "error": null,
       "id": 12,
-      "ms": 5.348308,
+      "ms": 4.7423329999999995,
       "name": "Extrude1",
       "rolled_back": false,
       "suppressed": false,
@@ -201,7 +201,7 @@
     {
       "error": null,
       "id": 13,
-      "ms": 4590.33764,
+      "ms": 776.521571,
       "name": "Shell3",
       "rolled_back": false,
       "suppressed": false,
@@ -213,9 +213,9 @@
     "area_mm2": 33169.52112255599,
     "edges": 36,
     "faces": 18,
-    "mass_g": 53.73493002622572,
+    "mass_g": 53.734930026225726,
     "open_bodies_skipped": 0,
     "vertices": 24,
-    "volume_mm3": 41654.984516454046
+    "volume_mm3": 41654.98451645405
   }
 }

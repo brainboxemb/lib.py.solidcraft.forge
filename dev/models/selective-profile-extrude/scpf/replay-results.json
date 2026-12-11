@@ -20,7 +20,7 @@
       "SelectiveProfileExtrude"
     ],
     "feature": 1,
-    "ms": 3.630405,
+    "ms": 3.2389799999999997,
     "name": "Box1",
     "removed_bodies": [],
     "warning": null
@@ -223,7 +223,9 @@
         "c3",
         "c4"
       ],
-      "dimensions": [],
+      "dimensions": [
+        "k8"
+      ],
       "points": [
         "p1",
         "p2",
@@ -234,6 +236,9 @@
       "c2",
       "c3",
       "c4"
+    ],
+    "dimensions": [
+      "k8"
     ],
     "pattern": "pat1",
     "sketch": {
@@ -254,7 +259,7 @@
     ],
     "created_bodies": [],
     "feature": 3,
-    "ms": 32.349314,
+    "ms": 23.694377,
     "name": "Selected holes",
     "removed_bodies": [],
     "warning": null

@@ -5,20 +5,20 @@
         {
           "kind": "file",
           "path": "actual.png",
-          "sha256": "ea7eff8ca177b2a4554bb2db94b8f0312333fae14d19bd6120f498f93591e386",
-          "size": 57777
+          "sha256": "c7c43b6f7a279281d3146ceffa427bf65c071efa4976800f1bb335ac68493049",
+          "size": 57917
         },
         {
           "kind": "file",
           "path": "approved-baseline.png",
-          "sha256": "7bd984d32637d41e23ffa703d1ec86472d447482c9831ccde10dc0fee12eaa13",
-          "size": 6939
+          "sha256": "1549e21ab7891097126033dfbc878fcb7dec3d1b506ec6ec0dd00e006ba9f185",
+          "size": 6985
         },
         {
           "kind": "file",
           "path": "diff.png",
-          "sha256": "7a78befbd651827224e4eac29b715df46c09b861dcf97293c27cd264fce74172",
-          "size": 14977
+          "sha256": "83a400c65122a8fcea7e051275e845035630ed0212ab7b988755172c8f6da75e",
+          "size": 15050
         }
       ],
       "error": null,
@@ -48,13 +48,13 @@
     "baseline_payload": "baselines/drawing-sheet.json",
     "baseline_provenance": {
       "approval": "approved",
-      "approval_issue": 1047,
-      "artifact_id": 16041331235,
-      "purpose": "Maintainer-accepted SolidCraft tangent-edge and ISO projection-symbol presentation; native geometry verified unchanged.",
-      "runtime_version": "0.3.13",
-      "solidcraft_version": "0.57.0",
-      "source_commit": "a19d52f4aea05a3c1a8a01f24c10d8a834ee2c60",
-      "workflow_run": 47777138829
+      "approval_issue": 1057,
+      "artifact_id": 16504646374,
+      "purpose": "Maintainer-accepted upstream full title-block units cell (SolidCraft #26748); native geometry and model views unchanged.",
+      "runtime_version": "0.3.14",
+      "solidcraft_version": "0.61.0",
+      "source_commit": "aaf19a8c7e554ca5f54be545269f47a452e0fd23",
+      "workflow_run": 48752708081
     },
     "kind": "image-regression"
   },

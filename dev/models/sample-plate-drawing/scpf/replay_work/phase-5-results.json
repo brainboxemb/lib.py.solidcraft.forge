@@ -3,7 +3,7 @@
     "font": "",
     "font_fallbacks": [],
     "font_note": null,
-    "id": "3wppqea31agr5",
+    "id": "4323z546c0990",
     "language": "en",
     "length_format": "decimal",
     "line_group": "0.5",
@@ -23,13 +23,16 @@
     },
     "sheets": [
       {
-        "documents": null,
+        "documents": {
+          "component": 0,
+          "source": "1tcedy9pgkacg"
+        },
         "dpi": 300.0,
         "excluded": {
           "count": false,
           "print": false
         },
-        "id": "a843sp253xs0f",
+        "id": "3fjkhe6wps2be",
         "images": [],
         "line_group": null,
         "name": "Sheet 1",
@@ -568,7 +571,7 @@
               },
               "label": {
                 "cap_mm": 2.5,
-                "text": "Language"
+                "text": "Lang."
               },
               "name": "language",
               "rect_mm": [
@@ -617,11 +620,47 @@
             {
               "kind": {
                 "text": {
+                  "align": "centre",
+                  "cap_mm": 3.5,
+                  "content": [
+                    {
+                      "field": {
+                        "format": {
+                          "decimals": null,
+                          "unit": null
+                        },
+                        "key": "units",
+                        "source": "drawing"
+                      }
+                    }
+                  ],
+                  "fit": {
+                    "max_chars": 8,
+                    "wide_max_chars": null,
+                    "wrap": false
+                  }
+                }
+              },
+              "label": {
+                "cap_mm": 2.5,
+                "text": "Dimensions in"
+              },
+              "name": "units",
+              "rect_mm": [
+                -48.0,
+                49.0,
+                -22.0,
+                61.0
+              ]
+            },
+            {
+              "kind": {
+                "text": {
                   "align": "left",
                   "cap_mm": 3.5,
                   "content": [],
                   "fit": {
-                    "max_chars": 28,
+                    "max_chars": 11,
                     "wide_max_chars": null,
                     "wrap": false
                   }
@@ -633,7 +672,7 @@
               },
               "name": "department",
               "rect_mm": [
-                -48.0,
+                -22.0,
                 49.0,
                 0.0,
                 61.0
@@ -649,11 +688,11 @@
         "title_block_cells": [
           {
             "name": "title",
-            "text": ""
+            "text": "phase-4"
           },
           {
             "name": "identification_number",
-            "text": ""
+            "text": "phase-4"
           },
           {
             "name": "created_by",
@@ -673,7 +712,7 @@
           },
           {
             "name": "material",
-            "text": ""
+            "text": "Default"
           },
           {
             "name": "finish",
@@ -681,7 +720,7 @@
           },
           {
             "name": "mass",
-            "text": ""
+            "text": "0.04 kg"
           },
           {
             "name": "legal_owner",
@@ -714,6 +753,10 @@
             "text": ""
           },
           {
+            "name": "units",
+            "text": "mm"
+          },
+          {
             "name": "department",
             "text": ""
           }
@@ -727,7 +770,7 @@
     ],
     "sources": [
       {
-        "id": "463qbfc64n6a3"
+        "id": "1tcedy9pgkacg"
       }
     ],
     "symbols": [],
@@ -745,7 +788,7 @@
     ],
     "sheets": [
       {
-        "id": "a843sp253xs0f",
+        "id": "3fjkhe6wps2be",
         "name": "Sheet 1"
       }
     ]
@@ -754,7 +797,7 @@
     "font": "",
     "font_fallbacks": [],
     "font_note": null,
-    "id": "3wppqea31agr5",
+    "id": "4323z546c0990",
     "language": "en",
     "length_format": "decimal",
     "line_group": "0.5",
@@ -776,14 +819,14 @@
       {
         "documents": {
           "component": 1,
-          "source": "463qbfc64n6a3"
+          "source": "1tcedy9pgkacg"
         },
         "dpi": 300.0,
         "excluded": {
           "count": false,
           "print": false
         },
-        "id": "a843sp253xs0f",
+        "id": "3fjkhe6wps2be",
         "images": [],
         "line_group": null,
         "name": "Sheet 1",
@@ -1276,7 +1319,7 @@
     ],
     "sources": [
       {
-        "id": "463qbfc64n6a3"
+        "id": "1tcedy9pgkacg"
       }
     ],
     "symbols": [],
@@ -1299,15 +1342,15 @@
     }
   },
   {
-    "iso": "e1kf0r5272tsy",
-    "right": "c9tybjez7xbjh",
+    "iso": "3hknv64zg697n",
+    "right": "5drtf7cd9sdnr",
     "scale": {
       "factor": 1.0,
       "fitted": false,
       "text": "1:1"
     },
-    "sheet": "a843sp253xs0f",
-    "top": "ebq64rs76aph2",
-    "view": "d4hxe7eqcyaf0"
+    "sheet": "3fjkhe6wps2be",
+    "top": "8rjsfahtg97cc",
+    "view": "0n634zagb22xb"
   }
 ]
