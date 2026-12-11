@@ -11,7 +11,7 @@ maintain competing branch-local plans.
 
 ## Accepted baseline
 
-The current released public product baseline is **v0.30.0**.
+The current released public product baseline is **v0.30.3**.
 
 The accepted baseline now includes:
 - 67 physical model owners, with SCPF primary per owner and historically real
@@ -207,7 +207,10 @@ The historical repository remains an archived A/B/provenance reference at
 
 ## Now
 
-Forge v0.30.0 is the released stable baseline.
+Forge v0.30.3 is the released stable baseline. SCPF is in maintenance mode;
+new CAD API development takes place in CBPF. The current qualified CAD runtime
+is v0.3.14 with SolidCraft 0.61.0. Mitcad 0.86.0 is included in the runtime;
+this is not new SCPF Mitcad feature qualification.
 
 The normal product path now uses one frontend object model and one semantic
 pipeline. #776 is complete, `LegacyShapeIR` is retired from active semantic
@@ -248,7 +251,8 @@ also been audited against the shared public/high-level-first source-order rule.
 
 ## Next
 
-Normal `dev` and experimental `exp` work proceed independently.
+Normal `dev` and experimental `exp` remain independent lanes. The retained
+feature backlog is not active maintenance work unless explicitly selected.
 
 ### Normal `dev`
 
@@ -259,14 +263,13 @@ Normal `dev` and experimental `exp` work proceed independently.
    explicit Lip, #1000 explicit rectangular Rest and #1004 explicit SnapFit;
    those public paths now have current native/geometry/visual evidence. #1009
    completed the missing `Sketch.revolve()` human/agent reference and coverage
-   reporting plus the stale explicit +Z Boss coverage correction. Released
-   v0.30.0 exposed #1029: TOP/BOTTOM current-surface Hole placement can still
-   lower THROUGH_ALL against the nominal rectangular base after later joined
-   history, so the sample-plate central bore stops after 8 mm instead of
-   crossing its 14 mm boss. #1029 is the current bounded normal-dev priority;
-   its consumer-visible lowering correction requires explicit approval and,
-   once qualified, should ship as v0.30.1 before unrelated new API work. #1013
-   Coil remains design-only and paused behind this regression. #999 separately
+   reporting plus the stale explicit +Z Boss coverage correction. The bounded
+   current-surface Hole correction (#1029) shipped in v0.30.1. Runtime
+   maintenance remains the normal priority; v0.30.3 restores the contour-flange
+   recess fixture using the native face-local midpoint without moving the
+   physical bore. #73 remains open for live GUI transport qualification;
+   #1038 remains the bounded Slot Family saved-design numerical limitation.
+   #1013 Coil remains design-only and paused. #999 separately
    owns the still-unqualified `Lip.attach()` rim placement contract; pattern
    follow-ups #694/#698 remain separate. Sweep/Loft/Pipe remain deferred until
    their reusable profile/path/section design is selected.
