@@ -1,0 +1,201 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "length",
+        "expression": "250",
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "sheet.manage_rules",
+      "params": {
+        "name": "Contour Recess Rule",
+        "thickness": 1.25,
+        "k_factor": 0.4,
+        "bend_radius": 1.25,
+        "active": true
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "C profile",
+        "plane": "XZ"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            -7.5,
+            0.625
+          ],
+          [
+            -12.875,
+            0.625
+          ]
+        ],
+        "connect": true,
+        "ids": [
+          "l1"
+        ]
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            -12.875,
+            0.625
+          ],
+          [
+            -12.875,
+            17.375
+          ]
+        ],
+        "connect": true,
+        "ids": [
+          "l2"
+        ]
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            -12.875,
+            17.375
+          ],
+          [
+            12.875,
+            17.375
+          ]
+        ],
+        "connect": true,
+        "ids": [
+          "l3"
+        ]
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            12.875,
+            17.375
+          ],
+          [
+            12.875,
+            0.625
+          ]
+        ],
+        "connect": true,
+        "ids": [
+          "l4"
+        ]
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            12.875,
+            0.625
+          ],
+          [
+            7.5,
+            0.625
+          ]
+        ],
+        "connect": true,
+        "ids": [
+          "l5"
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "sheet.flange",
+      "params": {
+        "type": "contour",
+        "sketch": "C profile",
+        "curves": [
+          "l1",
+          "l2",
+          "l3",
+          "l4",
+          "l5"
+        ],
+        "distance": "length",
+        "rule": "Contour Recess Rule",
+        "body_name": "SheetContourFlangeRecess"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "SheetContourFlangeRecess"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "face": [
+            5.862106546757257,
+            4.512893453242743,
+            -16.125
+          ],
+          "body": "SheetContourFlangeRecess",
+          "index": 9
+        },
+        "project_edges": false,
+        "name": "Broad face recess"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          12.875,
+          37.5
+        ],
+        "diameter": 12.5
+      }
+    },
+    {
+      "command": "sketch.inspect",
+      "params": {}
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "direction": "negative",
+        "operation": "cut",
+        "targets": [
+          "SheetContourFlangeRecess"
+        ],
+        "name": "Broad face recess",
+        "through_all": true
+      }
+    },
+    {
+      "command": "inspect.measure",
+      "params": {}
+    }
+  ]
+}
