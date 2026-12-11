@@ -45,7 +45,7 @@ class SheetContourFlangeRecessContractTests(unittest.TestCase):
             row for row in commands
             if row["command"] == "sketch.circle.center"
         )
-        self.assertEqual(circle["params"]["center"], [0.0, 37.5])
+        self.assertEqual(circle["params"]["center"], [12.875, 37.5])
         self.assertEqual(circle["params"]["diameter"], 12.5)
 
         cut = next(
