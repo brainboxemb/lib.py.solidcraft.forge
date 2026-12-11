@@ -26,12 +26,12 @@ qualification:
         - exp
 runtimes:
   reference:
-    image: ghcr.io/brainboxemb/cad-reference:v0.3.13
+    image: ghcr.io/brainboxemb/cad-reference:v0.3.14
   solidcraft:
-    image: ghcr.io/brainboxemb/cad-solidcraft:v0.3.13
-    version: 0.57.0
+    image: ghcr.io/brainboxemb/cad-solidcraft:v0.3.14
+    version: 0.61.0
   mitcad:
-    image: ghcr.io/brainboxemb/cad-mitcad:v0.3.13
+    image: ghcr.io/brainboxemb/cad-mitcad:v0.3.14
 roots:
   modules: modules
   models: models
