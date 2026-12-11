@@ -41,7 +41,7 @@ implementations required for its qualification.
 - historical Forge source baseline:
   `brainboxemb/lib.py.solidcraft.forge.OLD@8ddcf7e6f58e8da12750d63a5d3604101c9c2824`;
 - public Python package/import: `scpf`;
-- CAD runtime: `docker.cad.solidcraft v0.3.13`;
-- tested SolidCraft: `0.57.0`.
+- CAD runtime: `docker.cad.solidcraft v0.3.14`;
+- tested SolidCraft: `0.61.0`.
 
 SCPF is in maintenance mode. New CAD API development takes place in [CBPF](https://github.com/brainboxemb/lib.py.cad.cbpf). The archived OLD repository is not an integration target.
