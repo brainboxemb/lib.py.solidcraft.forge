@@ -20,6 +20,11 @@ VERIFICATION = SolidCraftVerification(
             SolidCraftBodyExpectation(
                 sheet_metal=True,
                 closed=True,
+                # Retain the accepted physical volume and bore position.
+                volume_mm3=19153.155812273144,
+                volume_tolerance=0.02,
+                center_of_mass=(0.0, 125.70078957355939, -10.834647524029249),
+                center_of_mass_tolerance=0.001,
             ),
         ),
         sketch_count=2,
