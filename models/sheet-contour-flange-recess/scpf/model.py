@@ -45,7 +45,9 @@ class SheetContourFlangeRecess:
         ) as recess:
             recess.add(
                 Circle2D(d=self.HOLE_DIAMETER),
-                offset=(0, self.HOLE_OFFSET),
+                # The native panel frame starts at the left end of l3.
+                # Its local midpoint is half_side, not the world X origin.
+                offset=(half_side, self.HOLE_OFFSET),
             )
 
         cut = recess.extrude(Depth.THROUGH_ALL)
