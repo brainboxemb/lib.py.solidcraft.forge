@@ -136,9 +136,9 @@
         ]
       },
       "center_of_mass": [
-        54.53333333333334,
-        34.53333333333333,
-        29.999999999999996
+        54.53333333333333,
+        34.53333333333334,
+        30.0
       ],
       "closed": true,
       "density_g_cm3": 1.29,
@@ -193,13 +193,13 @@
         "shells": 1,
         "vertices": 12
       },
-      "mass_g": 4.953599999999999,
+      "mass_g": 4.953600000000001,
       "material": "Default",
       "measured_by": "smlib",
       "name": "LProfile (LProfile:4)",
       "notes": [],
       "vertices": 12,
-      "volume_mm3": 3839.9999999999986
+      "volume_mm3": 3840.0
     }
   ],
   "body_count": 5,
@@ -248,7 +248,7 @@
     {
       "error": null,
       "id": 3,
-      "ms": 3.167453,
+      "ms": 3.732034,
       "name": "Box1",
       "rolled_back": false,
       "suppressed": false,
@@ -258,7 +258,7 @@
     {
       "error": null,
       "id": 4,
-      "ms": 4.316839,
+      "ms": 16.400173,
       "name": "Fillet1",
       "rolled_back": false,
       "suppressed": false,
@@ -268,7 +268,7 @@
     {
       "error": null,
       "id": 7,
-      "ms": 0.13994199999999998,
+      "ms": 0.180335,
       "name": "d2_LProfile__Profile",
       "rolled_back": false,
       "suppressed": false,
@@ -278,7 +278,7 @@
     {
       "error": null,
       "id": 8,
-      "ms": 2.0179270000000002,
+      "ms": 2.587087,
       "name": "Extrude1",
       "rolled_back": false,
       "suppressed": false,

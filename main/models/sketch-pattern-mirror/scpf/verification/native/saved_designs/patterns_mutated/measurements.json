@@ -97,6 +97,24 @@
       "name": "d4",
       "unit": "mm",
       "value": 10.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "hole_pitch",
+      "model": true,
+      "name": "d5",
+      "unit": "mm",
+      "value": 30.0
+    },
+    {
+      "comment": "",
+      "error": null,
+      "expression": "slot_pitch",
+      "model": true,
+      "name": "d7",
+      "unit": "mm",
+      "value": 30.0
     }
   ],
   "sketches": [
@@ -125,7 +143,7 @@
     {
       "error": null,
       "id": 1,
-      "ms": 2.91112,
+      "ms": 3.905497,
       "name": "Box1",
       "rolled_back": false,
       "suppressed": false,
@@ -135,7 +153,7 @@
     {
       "error": null,
       "id": 2,
-      "ms": 0.287754,
+      "ms": 0.556214,
       "name": "Dog holes",
       "rolled_back": false,
       "suppressed": false,
@@ -145,7 +163,7 @@
     {
       "error": null,
       "id": 3,
-      "ms": 49.848665,
+      "ms": 73.22524299999999,
       "name": "Dog holes",
       "rolled_back": false,
       "suppressed": false,
@@ -155,7 +173,7 @@
     {
       "error": null,
       "id": 4,
-      "ms": 1.553913,
+      "ms": 2.552603,
       "name": "Clamp slots",
       "rolled_back": false,
       "suppressed": false,
@@ -165,7 +183,7 @@
     {
       "error": null,
       "id": 5,
-      "ms": 92.93294200000001,
+      "ms": 112.00085899999999,
       "name": "Clamp slots",
       "rolled_back": false,
       "suppressed": false,

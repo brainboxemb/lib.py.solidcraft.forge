@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "dqjxqwn5d20qq",
+  "id": "6m9zt77632r7k",
   "language": "en",
   "length_format": "decimal",
   "line_group": "0.5",
@@ -24,14 +24,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "bxt6s4qaz6txx"
+        "source": "4epz0k5kmhpgb"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "81535a653ekm0",
+      "id": "7ppdj1cxxe9q0",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -570,7 +570,7 @@
             },
             "label": {
               "cap_mm": 2.5,
-              "text": "Language"
+              "text": "Lang."
             },
             "name": "language",
             "rect_mm": [
@@ -619,11 +619,47 @@
           {
             "kind": {
               "text": {
+                "align": "centre",
+                "cap_mm": 3.5,
+                "content": [
+                  {
+                    "field": {
+                      "format": {
+                        "decimals": null,
+                        "unit": null
+                      },
+                      "key": "units",
+                      "source": "drawing"
+                    }
+                  }
+                ],
+                "fit": {
+                  "max_chars": 8,
+                  "wide_max_chars": null,
+                  "wrap": false
+                }
+              }
+            },
+            "label": {
+              "cap_mm": 2.5,
+              "text": "Dimensions in"
+            },
+            "name": "units",
+            "rect_mm": [
+              -48.0,
+              49.0,
+              -22.0,
+              61.0
+            ]
+          },
+          {
+            "kind": {
+              "text": {
                 "align": "left",
                 "cap_mm": 3.5,
                 "content": [],
                 "fit": {
-                  "max_chars": 28,
+                  "max_chars": 11,
                   "wide_max_chars": null,
                   "wrap": false
                 }
@@ -635,7 +671,7 @@
             },
             "name": "department",
             "rect_mm": [
-              -48.0,
+              -22.0,
               49.0,
               0.0,
               61.0
@@ -716,6 +752,10 @@
           "text": ""
         },
         {
+          "name": "units",
+          "text": "mm"
+        },
+        {
           "name": "department",
           "text": ""
         }
@@ -728,7 +768,7 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "34mryzq3gca37",
+          "id": "61r4at7697ftc",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -736,37 +776,39 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "052brq7t0xw5b",
-          "kind": "projected",
-          "label": "Above Front",
+          "id": "32sev4f9r8ftt",
+          "kind": "pictorial",
+          "label": "Pictorial above right of Front",
           "notes": [],
-          "parent": "34mryzq3gca37",
-          "side": "above"
+          "parent": "61r4at7697ftc",
+          "side": "above_right"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "68bma8rvnsmwv",
+          "id": "46gz6ren019et",
           "kind": "projected",
           "label": "Right of Front",
           "notes": [],
-          "parent": "34mryzq3gca37",
+          "parent": "61r4at7697ftc",
           "side": "right"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "efr8mjwpwqd07",
-          "kind": "base",
-          "label": "Iso front right",
-          "notes": []
+          "id": "7ezkfpz6rca1q",
+          "kind": "projected",
+          "label": "Above Front",
+          "notes": [],
+          "parent": "61r4at7697ftc",
+          "side": "above"
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "bxt6s4qaz6txx"
+      "id": "4epz0k5kmhpgb"
     }
   ],
   "symbols": [],

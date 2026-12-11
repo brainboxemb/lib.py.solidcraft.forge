@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "7a1037d32c5b305dad7f957e0b267c0a96b20717b81a4c72ca9ef34042a3899e",
-          "size": 2606
+          "sha256": "8219d346a49e28429e97edb793e9fa4b55a7eae27dfc558fa5eda972c01b2c15",
+          "size": 2608
         }
       ],
       "error": null,
@@ -19,6 +19,28 @@
         },
         "named_bodies": [
           {
+            "center_of_mass": {
+              "actual": [
+                -4.942709732393347e-15,
+                125.70078957355939,
+                -10.834647524029249
+              ],
+              "deltas": [
+                4.942709732393347e-15,
+                0.0,
+                0.0
+              ],
+              "expected": [
+                0.0,
+                125.70078957355939,
+                -10.834647524029249
+              ],
+              "kind": "vector",
+              "label": "sole body center of mass",
+              "max_delta": 4.942709732393347e-15,
+              "pass": true,
+              "tolerance": 0.001
+            },
             "closed": {
               "actual": true,
               "expected": true,
@@ -31,6 +53,15 @@
               "expected": true,
               "label": "sole body sheet_metal",
               "pass": true
+            },
+            "volume": {
+              "actual": 19153.155812273144,
+              "delta": 0.0,
+              "expected": 19153.155812273144,
+              "kind": "scalar",
+              "label": "sole body volume",
+              "pass": true,
+              "tolerance": 0.02
             }
           }
         ],

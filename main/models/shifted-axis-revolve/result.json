@@ -9,22 +9,22 @@
       "verification_stages": {
         "geometry": {
           "adapter": "mesh-geometry",
-          "runtime": "ghcr.io/brainboxemb/cad-reference:v0.3.13",
+          "runtime": "ghcr.io/brainboxemb/cad-reference:v0.3.14",
           "status": "pass"
         },
         "native": {
           "adapter": "solidcraft-model",
-          "runtime": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "runtime": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.14",
           "status": "pass"
         },
         "visual-cut": {
           "adapter": "solidcraft-visual",
-          "runtime": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "runtime": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.14",
           "status": "pass"
         },
         "visual-suppressed": {
           "adapter": "solidcraft-visual",
-          "runtime": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "runtime": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.14",
           "status": "pass"
         }
       },
@@ -38,7 +38,7 @@
       "verification_stages": {
         "geometry": {
           "adapter": "mesh-geometry",
-          "runtime": "ghcr.io/brainboxemb/cad-reference:v0.3.13",
+          "runtime": "ghcr.io/brainboxemb/cad-reference:v0.3.14",
           "status": "pass"
         }
       },

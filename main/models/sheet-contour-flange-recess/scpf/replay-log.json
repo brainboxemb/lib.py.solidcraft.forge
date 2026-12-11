@@ -1,7 +1,7 @@
 {
   "format": "scpf-replay-log",
   "version": 1,
-  "replay_sha256": "b0ce8a9d962f905a1f0e483928e418eda95b1429197f3574feb93766f9e677d6",
+  "replay_sha256": "308f6152e8c41826b9c922ca3cf218af62fad886b8ed7c5f4b4d4c2ace10c97f",
   "variables": {
     "$contour_curves_1": [
       "l1"
@@ -259,7 +259,7 @@
       "command": "sketch.circle.center",
       "resolved_params": {
         "center": [
-          0,
+          12.875,
           37.5
         ],
         "diameter": 12.5

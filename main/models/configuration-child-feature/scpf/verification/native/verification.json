@@ -5,8 +5,8 @@
         {
           "kind": "file",
           "path": "baseline/measurements.json",
-          "sha256": "c716a8c9e96545cea431a530239d8aba6ad7e5ae21ec379323d73f930ca325ed",
-          "size": 2394
+          "sha256": "34c3b8e463429629bd3cd5fa56b119c6e1666c0f76b900e73f71e1bcf4a16d0f",
+          "size": 2382
         }
       ],
       "error": null,
@@ -106,14 +106,14 @@
         {
           "kind": "file",
           "path": "saved_designs/small/model.sc",
-          "sha256": "3b3144da91638597ef003ade2286360dada5ba6d380fe8e26007eda8734618eb",
-          "size": 28090
+          "sha256": "b05b4f99c755ec3b93cc5b39be288ed87f45d9c7f46f4b402aa50a835e6b2e7a",
+          "size": 28083
         },
         {
           "kind": "file",
           "path": "saved_designs/small/measurements.json",
-          "sha256": "1f1ecebf0c5071ec3dde2d6a43564bd142b381ebe8e254bdc502941dba3e186f",
-          "size": 2382
+          "sha256": "1eaa136a75670125c0c3188e5d65ea6379040117ddb2a16b6cec8fff75e97130",
+          "size": 2373
         }
       ],
       "error": null,
@@ -213,14 +213,14 @@
         {
           "kind": "file",
           "path": "saved_designs/large/model.sc",
-          "sha256": "5dda5a5d39ff466da41a292da2340f05a0154ade70265ad16a7c5081099742e9",
-          "size": 33244
+          "sha256": "a9e9bb7145c03f57fef2454f950189b55bda794c44a41bf64985221bbe3f4710",
+          "size": 33249
         },
         {
           "kind": "file",
           "path": "saved_designs/large/measurements.json",
-          "sha256": "e0aab3f12f0fe114cb153cbad6dca2adffdd041af873243a444cfff1c49abd5a",
-          "size": 2497
+          "sha256": "2d75158832913ef82421cb6b7094d0bad77fbb0bbbb513f3b7f23a839901605b",
+          "size": 2507
         }
       ],
       "error": null,
@@ -304,9 +304,9 @@
           {
             "comparison": {
               "actual": {
-                "absolute_delta": 235.61944901923198,
-                "baseline": 11519.999999999996,
-                "mutated": 11284.380550980764
+                "absolute_delta": 235.6194490192338,
+                "baseline": 11520.0,
+                "mutated": 11284.380550980766
               },
               "expected": {
                 "absolute_delta_gt": 1.0

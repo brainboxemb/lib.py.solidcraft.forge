@@ -48,7 +48,7 @@
     ],
     "created_bodies": [],
     "feature": 7,
-    "ms": 13.349195,
+    "ms": 17.995916,
     "name": "Holes",
     "removed_bodies": [],
     "warning": null
@@ -62,7 +62,7 @@
     ],
     "created_bodies": [],
     "feature": 8,
-    "ms": 8.955401,
+    "ms": 13.282789,
     "name": "RectangularPattern1",
     "removed_bodies": [],
     "warning": null
@@ -76,7 +76,7 @@
     ],
     "created_bodies": [],
     "feature": 9,
-    "ms": 7.712524,
+    "ms": 10.055072,
     "name": "Cylinder1",
     "removed_bodies": [],
     "warning": null
@@ -90,7 +90,7 @@
     ],
     "created_bodies": [],
     "feature": 10,
-    "ms": 19.199448,
+    "ms": 25.46932,
     "name": "Hole1",
     "removed_bodies": [],
     "warning": null
@@ -102,7 +102,7 @@
     "font": "",
     "font_fallbacks": [],
     "font_note": null,
-    "id": "6qwqbc8sxkd71",
+    "id": "9s1pe70wte325",
     "language": "en",
     "length_format": "decimal",
     "line_group": "0.5",
@@ -122,13 +122,16 @@
     },
     "sheets": [
       {
-        "documents": null,
+        "documents": {
+          "component": 0,
+          "source": "4s8bz3d52s786"
+        },
         "dpi": 300.0,
         "excluded": {
           "count": false,
           "print": false
         },
-        "id": "6kc43ts889714",
+        "id": "f4028sy7ts04n",
         "images": [],
         "line_group": null,
         "name": "Sheet 1",
@@ -667,7 +670,7 @@
               },
               "label": {
                 "cap_mm": 2.5,
-                "text": "Language"
+                "text": "Lang."
               },
               "name": "language",
               "rect_mm": [
@@ -716,11 +719,47 @@
             {
               "kind": {
                 "text": {
+                  "align": "centre",
+                  "cap_mm": 3.5,
+                  "content": [
+                    {
+                      "field": {
+                        "format": {
+                          "decimals": null,
+                          "unit": null
+                        },
+                        "key": "units",
+                        "source": "drawing"
+                      }
+                    }
+                  ],
+                  "fit": {
+                    "max_chars": 8,
+                    "wide_max_chars": null,
+                    "wrap": false
+                  }
+                }
+              },
+              "label": {
+                "cap_mm": 2.5,
+                "text": "Dimensions in"
+              },
+              "name": "units",
+              "rect_mm": [
+                -48.0,
+                49.0,
+                -22.0,
+                61.0
+              ]
+            },
+            {
+              "kind": {
+                "text": {
                   "align": "left",
                   "cap_mm": 3.5,
                   "content": [],
                   "fit": {
-                    "max_chars": 28,
+                    "max_chars": 11,
                     "wide_max_chars": null,
                     "wrap": false
                   }
@@ -732,7 +771,7 @@
               },
               "name": "department",
               "rect_mm": [
-                -48.0,
+                -22.0,
                 49.0,
                 0.0,
                 61.0
@@ -748,11 +787,11 @@
         "title_block_cells": [
           {
             "name": "title",
-            "text": ""
+            "text": "phase-1"
           },
           {
             "name": "identification_number",
-            "text": ""
+            "text": "phase-1"
           },
           {
             "name": "created_by",
@@ -772,7 +811,7 @@
           },
           {
             "name": "material",
-            "text": ""
+            "text": "Default"
           },
           {
             "name": "finish",
@@ -780,7 +819,7 @@
           },
           {
             "name": "mass",
-            "text": ""
+            "text": "0.04 kg"
           },
           {
             "name": "legal_owner",
@@ -813,6 +852,10 @@
             "text": ""
           },
           {
+            "name": "units",
+            "text": "mm"
+          },
+          {
             "name": "department",
             "text": ""
           }
@@ -826,7 +869,7 @@
     ],
     "sources": [
       {
-        "id": "dtcbfd02tnznv"
+        "id": "4s8bz3d52s786"
       }
     ],
     "symbols": [],

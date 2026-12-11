@@ -55,8 +55,8 @@
         ]
       },
       "center_of_mass": [
-        -5.036374065195132e-16,
-        -6.052351579342327e-16,
+        -3.4562399888322584e-32,
+        -6.789630586152065e-16,
         13.0
       ],
       "closed": true,
@@ -72,13 +72,13 @@
         "shells": 1,
         "vertices": 8
       },
-      "mass_g": 2.3219999999999996,
+      "mass_g": 2.322,
       "material": "Default",
       "measured_by": "smlib",
       "name": "Arm",
       "notes": [],
       "vertices": 8,
-      "volume_mm3": 1799.9999999999998
+      "volume_mm3": 1800.0
     }
   ],
   "body_count": 2,
@@ -88,7 +88,7 @@
     {
       "error": null,
       "id": 3,
-      "ms": 3.20896,
+      "ms": 3.856746,
       "name": "Box1",
       "rolled_back": false,
       "suppressed": false,
@@ -98,7 +98,7 @@
     {
       "error": null,
       "id": 6,
-      "ms": 1.5625719999999998,
+      "ms": 2.007189,
       "name": "Box2",
       "rolled_back": false,
       "suppressed": false,
