@@ -8,7 +8,7 @@
 // 
 
 (function () {
-  const searchDataURL = '/lib.py.solidcraft.forge/exp/en.search-data.json';
+  const searchDataURL = '/lib.py.cad.scpf/exp/en.search-data.json';
 
   let pageIndex;
   let sectionIndex;

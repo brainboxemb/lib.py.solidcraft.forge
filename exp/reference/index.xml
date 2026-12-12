@@ -1,4 +1,4 @@
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>SolidCraft Forge – SCPF API Reference</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/</link><description>Recent content in SCPF API Reference on SolidCraft Forge</description><generator>Hugo -- gohugo.io</generator><language>en</language><atom:link href="https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/index.xml" rel="self" type="application/rss+xml"/><item><title>Anchor</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Anchor/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Anchor/</guid><description>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>SolidCraft Forge – SCPF API Reference</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/</link><description>Recent content in SCPF API Reference on SolidCraft Forge</description><generator>Hugo -- gohugo.io</generator><language>en</language><atom:link href="https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/index.xml" rel="self" type="application/rss+xml"/><item><title>Anchor</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Anchor/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Anchor/</guid><description>
 &lt;p&gt;Select component attachment references and cardinal directions.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/assembly-basics/#anchor-choice"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="use-when"&gt;Use when&lt;span class="hx:absolute hx:-mt-20" id="use-when"&gt;&lt;/span&gt;
@@ -27,7 +27,7 @@
 &lt;li&gt;&lt;code&gt;DOWN&lt;/code&gt; = &lt;code&gt;bottom&lt;/code&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 data-hextra-search-id="aliases"&gt;Aliases&lt;span class="hx:absolute hx:-mt-20" id="aliases"&gt;&lt;/span&gt;
-&lt;a href="#aliases" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;code&gt;CENTER&lt;/code&gt;, &lt;code&gt;TOP&lt;/code&gt;, &lt;code&gt;BOTTOM&lt;/code&gt;, &lt;code&gt;LEFT&lt;/code&gt;, &lt;code&gt;RIGHT&lt;/code&gt;, &lt;code&gt;FRONT&lt;/code&gt;, &lt;code&gt;BACK&lt;/code&gt;&lt;/p&gt;</description></item><item><title>assembly</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/assembly/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/assembly/</guid><description>
+&lt;a href="#aliases" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;&lt;code&gt;CENTER&lt;/code&gt;, &lt;code&gt;TOP&lt;/code&gt;, &lt;code&gt;BOTTOM&lt;/code&gt;, &lt;code&gt;LEFT&lt;/code&gt;, &lt;code&gt;RIGHT&lt;/code&gt;, &lt;code&gt;FRONT&lt;/code&gt;, &lt;code&gt;BACK&lt;/code&gt;&lt;/p&gt;</description></item><item><title>assembly</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/assembly/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/assembly/</guid><description>
 &lt;p&gt;Declare a reusable class that composes component occurrences.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/assembly-basics/#reusable-assembly"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -67,7 +67,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Assembly.anchor</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.anchor/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.anchor/</guid><description>
+&lt;/div&gt;</description></item><item><title>Assembly.anchor</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.anchor/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.anchor/</guid><description>
 &lt;p&gt;Return one named assembly-owned attachment datum.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/components/#assembly-anchor"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -105,7 +105,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Assembly.group</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.group/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.group/</guid><description>
+&lt;/div&gt;</description></item><item><title>Assembly.group</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.group/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.group/</guid><description>
 &lt;p&gt;Wrap these assembly occurrences in a real nested native component.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/assembly-basics/#group"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -143,7 +143,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Assembly.show_assembled</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.show_assembled/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.show_assembled/</guid><description>
+&lt;/div&gt;</description></item><item><title>Assembly.show_assembled</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.show_assembled/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.show_assembled/</guid><description>
 &lt;p&gt;Explicitly show the normal assembled placement.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/assembly-basics/#exploded-views"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -163,7 +163,7 @@ data-copied-label="Copied!"
 &lt;h2 data-hextra-search-id="use-when"&gt;Use when&lt;span class="hx:absolute hx:-mt-20" id="use-when"&gt;&lt;/span&gt;
 &lt;a href="#use-when" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Explicitly return the Assembly presentation to its normal assembled placement after defining or selecting exploded views.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="limits"&gt;Limits&lt;span class="hx:absolute hx:-mt-20" id="limits"&gt;&lt;/span&gt;
-&lt;a href="#limits" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;This changes presentation state only. It does not delete named exploded views or modify occurrence placement, attachments or joints.&lt;/p&gt;</description></item><item><title>Assembly.show_exploded</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.show_exploded/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.show_exploded/</guid><description>
+&lt;a href="#limits" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;This changes presentation state only. It does not delete named exploded views or modify occurrence placement, attachments or joints.&lt;/p&gt;</description></item><item><title>Assembly.show_exploded</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.show_exploded/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.show_exploded/</guid><description>
 &lt;p&gt;Show one named exploded view after the assembly is built.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/assembly-basics/#exploded-views"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -183,7 +183,7 @@ data-copied-label="Copied!"
 &lt;h2 data-hextra-search-id="use-when"&gt;Use when&lt;span class="hx:absolute hx:-mt-20" id="use-when"&gt;&lt;/span&gt;
 &lt;a href="#use-when" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Select one previously defined exploded view as the Assembly presentation that SolidCraft should show after the assembly is built.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="limits"&gt;Limits&lt;span class="hx:absolute hx:-mt-20" id="limits"&gt;&lt;/span&gt;
-&lt;a href="#limits" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The named exploded view must already exist on this Assembly. This changes presentation state only; it does not change occurrence placement, attachments or joint definitions.&lt;/p&gt;</description></item><item><title>Assembly.with_anchor</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.with_anchor/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.with_anchor/</guid><description>
+&lt;a href="#limits" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The named exploded view must already exist on this Assembly. This changes presentation state only; it does not change occurrence placement, attachments or joint definitions.&lt;/p&gt;</description></item><item><title>Assembly.with_anchor</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.with_anchor/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.with_anchor/</guid><description>
 &lt;p&gt;Expose one named attachment datum owned by this assembly.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/components/#assembly-anchor"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -224,7 +224,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Assembly.with_drawing</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.with_drawing/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.with_drawing/</guid><description>
+&lt;/div&gt;</description></item><item><title>Assembly.with_drawing</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.with_drawing/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.with_drawing/</guid><description>
 &lt;p&gt;Add a consumer-authored native SolidCraft engineering drawing for one occurrence in the completed Assembly.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/drawings/#authoring"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -274,7 +274,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Assembly.with_exploded_view</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.with_exploded_view/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Assembly.with_exploded_view/</guid><description>
+&lt;/div&gt;</description></item><item><title>Assembly.with_exploded_view</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.with_exploded_view/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Assembly.with_exploded_view/</guid><description>
 &lt;p&gt;Add one native SolidCraft exploded presentation to this Assembly. Define exploded views after composing the final Assembly. Use either automatic scale mode or explicit occurrence translations.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/assembly-basics/#exploded-views"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -294,7 +294,7 @@ data-copied-label="Copied!"
 &lt;h2 data-hextra-search-id="use-when"&gt;Use when&lt;span class="hx:absolute hx:-mt-20" id="use-when"&gt;&lt;/span&gt;
 &lt;a href="#use-when" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Define a named native exploded presentation after the final Assembly occurrences and attachments are composed, using either automatic scale mode or explicit occurrence translations.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="limits"&gt;Limits&lt;span class="hx:absolute hx:-mt-20" id="limits"&gt;&lt;/span&gt;
-&lt;a href="#limits" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Requires at least two occurrences. Use either scale or moves, not both. Explicit moves must target occurrences already owned by this Assembly, each occurrence may move once, and translations must be fixed finite non-zero XYZ values.&lt;/p&gt;</description></item><item><title>attachment-references</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/attachment-references/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/attachment-references/</guid><description>
+&lt;a href="#limits" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Requires at least two occurrences. Use either scale or moves, not both. Explicit moves must target occurrences already owned by this Assembly, each occurrence may move once, and translations must be fixed finite non-zero XYZ values.&lt;/p&gt;</description></item><item><title>attachment-references</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/attachment-references/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/attachment-references/</guid><description>
 &lt;p&gt;Use richer local or topology-backed datums when a standard Anchor is not enough.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/assembly-basics/#anchor-choice"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="members"&gt;Members&lt;span class="hx:absolute hx:-mt-20" id="members"&gt;&lt;/span&gt;
@@ -327,7 +327,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Axis</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Axis/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Axis/</guid><description>
+&lt;/div&gt;</description></item><item><title>Axis</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Axis/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Axis/</guid><description>
 &lt;p&gt;Select one of the native principal X, Y or Z axes.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/geometry/#solids"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="use-when"&gt;Use when&lt;span class="hx:absolute hx:-mt-20" id="use-when"&gt;&lt;/span&gt;
@@ -339,7 +339,7 @@ data-copied-label="Copied!"
 &lt;li&gt;&lt;code&gt;X&lt;/code&gt; = &lt;code&gt;X&lt;/code&gt;&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;Y&lt;/code&gt; = &lt;code&gt;Y&lt;/code&gt;&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;Z&lt;/code&gt; = &lt;code&gt;Z&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;</description></item><item><title>component</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/component/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/component/</guid><description>
+&lt;/ul&gt;</description></item><item><title>component</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/component/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/component/</guid><description>
 &lt;p&gt;Declare one reusable physical component definition.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/assembly-basics/#simple-component"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -380,7 +380,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Depth</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Depth/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Depth/</guid><description>
+&lt;/div&gt;</description></item><item><title>Depth</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Depth/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Depth/</guid><description>
 &lt;p&gt;Choose a supported feature-depth policy.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/features/#hole"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="use-when"&gt;Use when&lt;span class="hx:absolute hx:-mt-20" id="use-when"&gt;&lt;/span&gt;
@@ -390,13 +390,13 @@ data-copied-label="Copied!"
 &lt;h2 data-hextra-search-id="members"&gt;Members&lt;span class="hx:absolute hx:-mt-20" id="members"&gt;&lt;/span&gt;
 &lt;a href="#members" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
 &lt;li&gt;&lt;code&gt;THROUGH_ALL&lt;/code&gt; = &lt;code&gt;through_all&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;</description></item><item><title>diagnostics</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/diagnostics/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/diagnostics/</guid><description>
+&lt;/ul&gt;</description></item><item><title>diagnostics</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/diagnostics/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/diagnostics/</guid><description>
 &lt;p&gt;Public diagnostics for invalid model intent and lost symbolic parameter dependencies.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="members"&gt;Members&lt;span class="hx:absolute hx:-mt-20" id="members"&gt;&lt;/span&gt;
 &lt;a href="#members" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;h3 data-hextra-search-id="modelerror"&gt;ModelError&lt;span class="hx:absolute hx:-mt-20" id="modelerror"&gt;&lt;/span&gt;
 &lt;a href="#modelerror" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Report unsupported or invalid CAD model intent.&lt;/p&gt;
 &lt;h3 data-hextra-search-id="modelparameterwarning"&gt;ModelParameterWarning&lt;span class="hx:absolute hx:-mt-20" id="modelparameterwarning"&gt;&lt;/span&gt;
-&lt;a href="#modelparameterwarning" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Warn that an editable model parameter lost a native CAD dependency.&lt;/p&gt;</description></item><item><title>DrawingDimension</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingDimension/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingDimension/</guid><description>
+&lt;a href="#modelparameterwarning" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;Warn that an editable model parameter lost a native CAD dependency.&lt;/p&gt;</description></item><item><title>DrawingDimension</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingDimension/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingDimension/</guid><description>
 &lt;p&gt;Native drawing-dimension intent resolved by SolidCraft from model-space picks.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/drawings/#authoring"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -430,7 +430,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>DrawingDimension.faces</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingDimension.faces/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingDimension.faces/</guid><description>
+&lt;/div&gt;</description></item><item><title>DrawingDimension.faces</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingDimension.faces/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingDimension.faces/</guid><description>
 &lt;p&gt;Create a native dimension between two parallel planar model faces.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/drawings/#authoring"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -475,7 +475,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>DrawingDimension.linear</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingDimension.linear/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingDimension.linear/</guid><description>
+&lt;/div&gt;</description></item><item><title>DrawingDimension.linear</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingDimension.linear/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingDimension.linear/</guid><description>
 &lt;p&gt;Create a native linear dimension between two model-space point/corner picks.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/drawings/#authoring"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -520,7 +520,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>DrawingDimension.radial</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingDimension.radial/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingDimension.radial/</guid><description>
+&lt;/div&gt;</description></item><item><title>DrawingDimension.radial</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingDimension.radial/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingDimension.radial/</guid><description>
 &lt;p&gt;Create a native radial or diameter dimension from a circular model-edge pick.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/drawings/#authoring"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -564,7 +564,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>DrawingNote</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingNote/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingNote/</guid><description>
+&lt;/div&gt;</description></item><item><title>DrawingNote</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingNote/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingNote/</guid><description>
 &lt;p&gt;Author one native SolidCraft sheet note.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/drawings/#authoring"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -605,7 +605,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>DrawingRevision</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingRevision/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingRevision/</guid><description>
+&lt;/div&gt;</description></item><item><title>DrawingRevision</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingRevision/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingRevision/</guid><description>
 &lt;p&gt;Describe one native drawing revision row.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/drawings/#authoring"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -648,7 +648,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>DrawingView</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingView/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/DrawingView/</guid><description>
+&lt;/div&gt;</description></item><item><title>DrawingView</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingView/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/DrawingView/</guid><description>
 &lt;p&gt;Describe explicit paper placement, optional scale and qualified native display style for one standard drawing view.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/drawings/#authoring"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -688,7 +688,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Edges</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Edges/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Edges/</guid><description>
+&lt;/div&gt;</description></item><item><title>Edges</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Edges/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Edges/</guid><description>
 &lt;p&gt;Select edge topology for supported fillet and chamfer feature operations.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/features/#fillet"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="use-when"&gt;Use when&lt;span class="hx:absolute hx:-mt-20" id="use-when"&gt;&lt;/span&gt;
@@ -698,7 +698,7 @@ data-copied-label="Copied!"
 &lt;h2 data-hextra-search-id="members"&gt;Members&lt;span class="hx:absolute hx:-mt-20" id="members"&gt;&lt;/span&gt;
 &lt;a href="#members" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
 &lt;li&gt;&lt;code&gt;VERTICAL&lt;/code&gt; = &lt;code&gt;vertical&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;</description></item><item><title>execution-api</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/execution-api/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/execution-api/</guid><description>
+&lt;/ul&gt;</description></item><item><title>execution-api</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/execution-api/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/execution-api/</guid><description>
 &lt;p&gt;Lower-level entry points for compiling Shapes or trusted model source files.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/getting-started/#run"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="members"&gt;Members&lt;span class="hx:absolute hx:-mt-20" id="members"&gt;&lt;/span&gt;
@@ -731,7 +731,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Faces</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Faces/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Faces/</guid><description>
+&lt;/div&gt;</description></item><item><title>Faces</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Faces/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Faces/</guid><description>
 &lt;p&gt;Select world-cardinal planar faces consistently across within-component feature operations.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/features/#hole"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="use-when"&gt;Use when&lt;span class="hx:absolute hx:-mt-20" id="use-when"&gt;&lt;/span&gt;
@@ -746,7 +746,7 @@ data-copied-label="Copied!"
 &lt;li&gt;&lt;code&gt;RIGHT&lt;/code&gt; = &lt;code&gt;right&lt;/code&gt;&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;FRONT&lt;/code&gt; = &lt;code&gt;front&lt;/code&gt;&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;BACK&lt;/code&gt; = &lt;code&gt;back&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;</description></item><item><title>feature</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/feature/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/feature/</guid><description>
+&lt;/ul&gt;</description></item><item><title>feature</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/feature/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/feature/</guid><description>
 &lt;p&gt;Author and name exactly one suppressible CAD history feature.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
 &lt;a href="#signature" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
@@ -784,7 +784,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>feature-constructors</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/feature-constructors/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/feature-constructors/</guid><description>
+&lt;/div&gt;</description></item><item><title>feature-constructors</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/feature-constructors/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/feature-constructors/</guid><description>
 &lt;p&gt;Mechanical Hole-family and plastic-feature intent added to supported bodies.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/features/#features"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="members"&gt;Members&lt;span class="hx:absolute hx:-mt-20" id="members"&gt;&lt;/span&gt;
@@ -907,7 +907,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>geometry-constructors</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/geometry-constructors/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/geometry-constructors/</guid><description>
+&lt;/div&gt;</description></item><item><title>geometry-constructors</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/geometry-constructors/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/geometry-constructors/</guid><description>
 &lt;p&gt;Direct 3D primitives and 2D profile constructors.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/geometry/#solids"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="members"&gt;Members&lt;span class="hx:absolute hx:-mt-20" id="members"&gt;&lt;/span&gt;
@@ -1030,7 +1030,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Occurrence.attach</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Occurrence.attach/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Occurrence.attach/</guid><description>
+&lt;/div&gt;</description></item><item><title>Occurrence.attach</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Occurrence.attach/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Occurrence.attach/</guid><description>
 &lt;p&gt;Create a rigid, planar or explicit native revolute relationship from this occurrence to another component.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/assembly-basics/#relationship"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1079,7 +1079,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Occurrence.copy</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Occurrence.copy/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Occurrence.copy/</guid><description>
+&lt;/div&gt;</description></item><item><title>Occurrence.copy</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Occurrence.copy/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Occurrence.copy/</guid><description>
 &lt;p&gt;Create another occurrence of the same reusable definition.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/assembly-basics/#collection"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1118,7 +1118,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Occurrence.feature</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Occurrence.feature/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Occurrence.feature/</guid><description>
+&lt;/div&gt;</description></item><item><title>Occurrence.feature</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Occurrence.feature/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Occurrence.feature/</guid><description>
 &lt;p&gt;Reference one named feature exported by the reusable component definition.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/geometry/#configuration-tables"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1156,7 +1156,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Occurrence.group</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Occurrence.group/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Occurrence.group/</guid><description>
+&lt;/div&gt;</description></item><item><title>Occurrence.group</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Occurrence.group/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Occurrence.group/</guid><description>
 &lt;p&gt;Place this occurrence in a named native subassembly component.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/assembly-basics/#group"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1194,7 +1194,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Occurrence.with_drawing</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Occurrence.with_drawing/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Occurrence.with_drawing/</guid><description>
+&lt;/div&gt;</description></item><item><title>Occurrence.with_drawing</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Occurrence.with_drawing/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Occurrence.with_drawing/</guid><description>
 &lt;p&gt;Add a consumer-authored native SolidCraft engineering drawing for this standalone occurrence.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/drawings/#authoring"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1243,7 +1243,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>parameters-positioning</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/parameters-positioning/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/parameters-positioning/</guid><description>
+&lt;/div&gt;</description></item><item><title>parameters-positioning</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/parameters-positioning/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/parameters-positioning/</guid><description>
 &lt;p&gt;Keep dimensions symbolic and express readable offsets or parent-bound positions.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/model-objects/#parameter-intent"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="members"&gt;Members&lt;span class="hx:absolute hx:-mt-20" id="members"&gt;&lt;/span&gt;
@@ -1447,7 +1447,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Shape</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape/</guid><description>
+&lt;/div&gt;</description></item><item><title>Shape</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape/</guid><description>
 &lt;p&gt;Store Forge geometry and feature operations before SolidCraft executes them.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/model-objects/#shape"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1486,7 +1486,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Shape.at</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.at/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.at/</guid><description>
+&lt;/div&gt;</description></item><item><title>Shape.at</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.at/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.at/</guid><description>
 &lt;p&gt;Place a shape at absolute coordinates or align it to another Shape.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/geometry/#solids"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1529,7 +1529,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Shape.attach</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.attach/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.attach/</guid><description>
+&lt;/div&gt;</description></item><item><title>Shape.attach</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.attach/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.attach/</guid><description>
 &lt;p&gt;Anchor a supported feature explicitly to another Shape.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/features/#anchors"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1570,7 +1570,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Shape.chamfer</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.chamfer/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.chamfer/</guid><description>
+&lt;/div&gt;</description></item><item><title>Shape.chamfer</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.chamfer/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.chamfer/</guid><description>
 &lt;p&gt;Chamfer selected solid edges by one equal distance or two native face distances.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/features/#fillet"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1612,7 +1612,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Shape.circular_pattern</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.circular_pattern/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.circular_pattern/</guid><description>
+&lt;/div&gt;</description></item><item><title>Shape.circular_pattern</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.circular_pattern/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.circular_pattern/</guid><description>
 &lt;p&gt;Pattern an existing native history feature around a fixed axis.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/features/#feature-patterns"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1656,7 +1656,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Shape.contour_flange</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.contour_flange/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.contour_flange/</guid><description>
+&lt;/div&gt;</description></item><item><title>Shape.contour_flange</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.contour_flange/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.contour_flange/</guid><description>
 &lt;p&gt;Create a native contour-flange sheet from an open Sketch chain. The receiver must be the Shape returned by Sketch.chain(&amp;hellip;).finish(). Material dimensions define the sheet rule used by the new body; the contour feature itself receives only that rule name.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/sheet-metal/#contour-flange"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1676,7 +1676,7 @@ data-copied-label="Copied!"
 &lt;h2 data-hextra-search-id="use-when"&gt;Use when&lt;span class="hx:absolute hx:-mt-20" id="use-when"&gt;&lt;/span&gt;
 &lt;a href="#use-when" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Create a new native sheet-metal body from a finished open connected Sketch chain, using a positive flange distance and a shared SolidCraft sheet rule derived from the supplied material values.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="limits"&gt;Limits&lt;span class="hx:absolute hx:-mt-20" id="limits"&gt;&lt;/span&gt;
-&lt;a href="#limits" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The receiver must be the Shape returned by Sketch.chain(&amp;hellip;).finish(). Distance, thickness and bend radius must be positive; K-factor must be between 0 and 1. This API starts the sheet body from one open chain and exposes only rule name plus flip/reverse orientation controls.&lt;/p&gt;</description></item><item><title>Shape.export_feature</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.export_feature/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.export_feature/</guid><description>
+&lt;a href="#limits" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The receiver must be the Shape returned by Sketch.chain(&amp;hellip;).finish(). Distance, thickness and bend radius must be positive; K-factor must be between 0 and 1. This API starts the sheet body from one open chain and exposes only rule name plus flip/reverse orientation controls.&lt;/p&gt;</description></item><item><title>Shape.export_feature</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.export_feature/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.export_feature/</guid><description>
 &lt;p&gt;Export one already-authored Forge feature through a reusable component definition.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/geometry/#configuration-tables"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1714,7 +1714,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Shape.fillet</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.fillet/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.fillet/</guid><description>
+&lt;/div&gt;</description></item><item><title>Shape.fillet</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.fillet/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.fillet/</guid><description>
 &lt;p&gt;Round selected solid edges with one radius.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/features/#fillet"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1754,7 +1754,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Shape.flange</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.flange/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.flange/</guid><description>
+&lt;/div&gt;</description></item><item><title>Shape.flange</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.flange/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.flange/</guid><description>
 &lt;p&gt;Add a native edge flange to existing sheet material.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/sheet-metal/#edge-flange"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1783,7 +1783,7 @@ data-copied-label="Copied!"
 &lt;li&gt;&lt;code&gt;height_from&lt;/code&gt; — Optional native height datum: &amp;ldquo;outer&amp;rdquo;, &amp;ldquo;inner&amp;rdquo; or &amp;ldquo;tangent&amp;rdquo;.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;position&lt;/code&gt; — Optional native bend position: &amp;ldquo;inside&amp;rdquo;, &amp;ldquo;outside&amp;rdquo;, &amp;ldquo;middle&amp;rdquo;, &amp;ldquo;material_outside&amp;rdquo; or &amp;ldquo;tangent&amp;rdquo;.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;flip&lt;/code&gt; — Reverse the flange side when True. Defaults to False.&lt;/li&gt;
-&lt;/ul&gt;</description></item><item><title>Shape.fold</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.fold/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.fold/</guid><description>
+&lt;/ul&gt;</description></item><item><title>Shape.fold</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.fold/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.fold/</guid><description>
 &lt;p&gt;Fold existing sheet material along one straight line.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/sheet-metal/#fold"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1834,7 +1834,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Shape.hem</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.hem/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.hem/</guid><description>
+&lt;/div&gt;</description></item><item><title>Shape.hem</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.hem/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.hem/</guid><description>
 &lt;p&gt;Add a native hem to existing sheet material.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/sheet-metal/#hem"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1861,7 +1861,7 @@ data-copied-label="Copied!"
 &lt;li&gt;&lt;code&gt;length&lt;/code&gt; — Positive hem length in mm, measured to the outer face.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;gap&lt;/code&gt; — Optional positive clearance in mm between the returned leg and the face it folds over. When omitted, SolidCraft uses the sheet rule.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;flip&lt;/code&gt; — Reverse the hem side when True. Defaults to False.&lt;/li&gt;
-&lt;/ul&gt;</description></item><item><title>Shape.on</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.on/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.on/</guid><description>
+&lt;/ul&gt;</description></item><item><title>Shape.on</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.on/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.on/</guid><description>
 &lt;p&gt;Place a supported within-component feature on a target face.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/features/#hole"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1901,7 +1901,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Shape.path_flange</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.path_flange/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.path_flange/</guid><description>
+&lt;/div&gt;</description></item><item><title>Shape.path_flange</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.path_flange/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.path_flange/</guid><description>
 &lt;p&gt;Add a native path flange to existing sheet material.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/sheet-metal/#path-flange"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1927,7 +1927,7 @@ data-copied-label="Copied!"
 &lt;li&gt;&lt;code&gt;edge&lt;/code&gt; — Fixed XYZ pick point on the existing sheet edge.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;path&lt;/code&gt; — Finished open connected Sketch chain describing the flange path across that edge.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;radius&lt;/code&gt; — Optional positive bend radius in mm. When omitted, SolidCraft inherits the active sheet rule.&lt;/li&gt;
-&lt;/ul&gt;</description></item><item><title>Shape.perforate</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.perforate/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.perforate/</guid><description>
+&lt;/ul&gt;</description></item><item><title>Shape.perforate</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.perforate/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.perforate/</guid><description>
 &lt;p&gt;Add a native whole-sheet perforation field.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/sheet-metal/#perforation"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -1954,7 +1954,7 @@ data-copied-label="Copied!"
 &lt;li&gt;&lt;code&gt;pitch&lt;/code&gt; — Positive centre-to-centre perforation pitch in mm.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;margin&lt;/code&gt; — Optional positive clear margin in mm. When omitted, SolidCraft uses the perforation diameter.&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;pattern&lt;/code&gt; — Native perforation layout: &amp;ldquo;staggered&amp;rdquo; or &amp;ldquo;square&amp;rdquo;. Defaults to &amp;ldquo;staggered&amp;rdquo;.&lt;/li&gt;
-&lt;/ul&gt;</description></item><item><title>Shape.rectangular_pattern</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.rectangular_pattern/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.rectangular_pattern/</guid><description>
+&lt;/ul&gt;</description></item><item><title>Shape.rectangular_pattern</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.rectangular_pattern/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.rectangular_pattern/</guid><description>
 &lt;p&gt;Pattern an existing native history feature in one or two directions.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/features/#feature-patterns"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -2002,7 +2002,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Shape.shell</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.shell/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.shell/</guid><description>
+&lt;/div&gt;</description></item><item><title>Shape.shell</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.shell/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.shell/</guid><description>
 &lt;p&gt;Hollow a supported solid and leave selected Faces open.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/features/#shell"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;
@@ -2041,7 +2041,7 @@ data-copied-label="Copied!"
 &lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
 &lt;/button&gt;
 &lt;/div&gt;
-&lt;/div&gt;</description></item><item><title>Shape.with_appearance</title><link>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.with_appearance/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.solidcraft.forge/exp/reference/Shape.with_appearance/</guid><description>
+&lt;/div&gt;</description></item><item><title>Shape.with_appearance</title><link>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.with_appearance/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://brainboxemb.github.io/lib.py.cad.scpf/exp/reference/Shape.with_appearance/</guid><description>
 &lt;p&gt;Assign one fixed display color to the final body without changing physical material semantics.&lt;/p&gt;
 &lt;p&gt;&lt;a href="../../guide/features/#appearance"&gt;Related guide&lt;/a&gt;&lt;/p&gt;
 &lt;h2 data-hextra-search-id="signature"&gt;Signature&lt;span class="hx:absolute hx:-mt-20" id="signature"&gt;&lt;/span&gt;

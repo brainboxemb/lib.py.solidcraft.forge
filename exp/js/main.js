@@ -166,8 +166,8 @@ document.addEventListener('DOMContentLoaded', function () {
   const faviconDarkExists = "false" === "true";
 
   if (faviconEl && faviconDarkExists) {
-    const lightFavicon = '/lib.py.solidcraft.forge/exp/favicon.svg';
-    const darkFavicon = '/lib.py.solidcraft.forge/exp/favicon-dark.svg';
+    const lightFavicon = '/lib.py.cad.scpf/exp/favicon.svg';
+    const darkFavicon = '/lib.py.cad.scpf/exp/favicon-dark.svg';
 
     const darkModeQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
