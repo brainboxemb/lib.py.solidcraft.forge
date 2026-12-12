@@ -54,7 +54,7 @@ class LandingTests(unittest.TestCase):
         self.assertEqual(len(hero_models), 1)
         self.assertEqual(
             hero_models[0]["url"],
-            "https://brainboxemb.github.io/2026-011-02.cad.solidcraft/",
+            "https://brainboxemb.github.io/2026-011-02.cad.scpf.catalog/",
         )
         self.assertTrue(hero_models[0]["external"])
         self.assertNotIn(
@@ -73,7 +73,7 @@ class LandingTests(unittest.TestCase):
             "Examples",
             "Verification",
             "SolidCraft models",
-            "https://brainboxemb.github.io/2026-011-02.cad.solidcraft/",
+            "https://brainboxemb.github.io/2026-011-02.cad.scpf.catalog/",
             f"SCPF {metadata['package_version']}",
             f"Tested with SolidCraft {metadata['tested_solidcraft_version']}",
         ):
