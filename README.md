@@ -1,4 +1,4 @@
-# lib.py.solidcraft.forge
+# lib.py.cad.scpf
 
 Canonical repository for SolidCraft Forge / SCPF.
 

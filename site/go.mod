@@ -1,4 +1,4 @@
-module github.com/brainboxemb/lib.py.solidcraft.forge.NEW/site
+module github.com/brainboxemb/lib.py.cad.scpf/site
 
 go 1.25
 

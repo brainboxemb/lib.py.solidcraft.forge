@@ -1,6 +1,6 @@
 # Forge handoff
 
-Repository: `brainboxemb/lib.py.solidcraft.forge`.
+Repository: `brainboxemb/lib.py.cad.scpf`.
 
 This document is the easy-to-find handoff entrypoint for a new work session.
 It contains one copyable handoff message below.
@@ -18,7 +18,7 @@ Shared SolidCraft/CAD documentation conventions live in
 Copy the complete text block below into a new chat.
 
 ~~~text
-You are continuing work on brainboxemb/lib.py.solidcraft.forge.
+You are continuing work on brainboxemb/lib.py.cad.scpf.
 
 Repository role:
 
