@@ -10,6 +10,7 @@ from ...frontend.history import ExportedFeatureShape
 from ...frontend.modifiers import ChamferShape, FilletShape, ShellShape
 from ...frontend.operations import BooleanShape
 from ...frontend.placement import TranslationShape
+from ...frontend.presentation import AppearanceAssignmentShape, MaterialAssignmentShape
 from ...frontend.patterns import CircularPatternShape, RectangularPatternShape
 from ...frontend.shape import Shape
 from ..base import BodyIR
@@ -28,6 +29,7 @@ from ..configuration import (
 )
 from ..features import CircularPatternIR, HoleIR, PlasticFeatureIR, RectangularPatternIR
 from ..operations import ChamferIR, ExtrudeIR, FilletIR, RevolveIR
+from ..presentation import AppearanceAssignmentIR, MaterialAssignmentIR
 from .body import _normalize_node
 from .values import _parameter_ir
 
@@ -53,7 +55,10 @@ def resolve_feature_ref(root: IRNode, reference: FeatureRefIR) -> IRNode:
                 )
             node = node.target
             continue
-        if isinstance(node, (ChamferIR, FilletIR, ShellIR)) and segment == "base":
+        if isinstance(node, (
+            ChamferIR, FilletIR, ShellIR,
+            AppearanceAssignmentIR, MaterialAssignmentIR,
+        )) and segment == "base":
             node = node.base
             continue
         if (
@@ -146,6 +151,16 @@ def _pattern_authored_feature_ref(
             feature,
             path=path,
         )
+    if isinstance(root, (AppearanceAssignmentIR, MaterialAssignmentIR)):
+        if not isinstance(design, (AppearanceAssignmentShape, MaterialAssignmentShape)):
+            return None
+        return _pattern_authored_feature_ref(
+            design.source,
+            root.base,
+            feature,
+            path=(*path, "base"),
+        )
+
     if isinstance(root, (HoleIR, PlasticFeatureIR, ExtrudeIR, BooleanIR)):
         if isinstance(design, BooleanShape):
             target_shape, tool_shape = design.target, design.tool

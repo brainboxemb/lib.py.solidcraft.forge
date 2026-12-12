@@ -259,5 +259,60 @@ class NamedFeatureTests(unittest.TestCase):
         self.assertIn("feature_panel_pin_name", initial["params"]["features"][0])
 
 
+    def test_colored_reusable_revolve_feature_binds_the_original_cut(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "model.py"
+            path.write_text(
+                "from scpf import *\n"
+                "@component\n"
+                "class Coupler:\n"
+                "    def build(self):\n"
+                "        body = Box(40, 24, 20) + Cylinder(d=8, h=20).at(-10, 0, 0)\n"
+                "        with Sketch(name='Stepped passage', plane='XY', offset=3) as profile:\n"
+                "            Polygon2D([(8, -12), (10, -12), (10, 12), (8, 12)], plane='XY')\n"
+                "        with feature('panel_pin', suppressed=True):\n"
+                "            body = body - profile.revolve(axis=AxisLine(Axis.Y, origin=(8, 0, 3)))\n"
+                "        body = body - Cylinder(d=3, h=30).at(-8, 0, 0)\n"
+                "        return body.with_appearance('#B80D0A')\n"
+                "class Model:\n"
+                "    def build(self):\n"
+                "        child = Coupler()\n"
+                "        child.configure(active='Medium', columns=(child.feature('panel_pin'),),\n"
+                "                        rows={'Medium': (True,), 'Large': (False,)})\n"
+                "        return child\n"
+                "Model()\n",
+                encoding="utf-8",
+            )
+            commands = run_script(path)["commands"]
+
+        revolve = [c for c in commands if c["command"] == "solid.revolve"]
+        self.assertEqual(len(revolve), 1)
+        self.assertEqual(revolve[0]["params"]["operation"], "cut")
+        self.assertEqual(revolve[0]["bind"]["$config_name_1"], "name")
+        feature_names = [
+            key for key, value in revolve[0]["bind"].items()
+            if "feature_panel_pin_name" in key and value == "name"
+        ]
+        self.assertEqual(len(feature_names), 1)
+        self.assertEqual(
+            [c["params"] for c in commands if c["command"] == "timeline.suppress"],
+            [{"features": feature_names, "suppressed": True}],
+        )
+        self.assertEqual(
+            [c["params"]["color"] for c in commands if c["command"] == "appearance.assign"],
+            ["#B80D0A"],
+        )
+        self.assertTrue(any(
+            c["command"] == "config.row"
+            and c["params"].get("name") == "Large"
+            and c["params"].get("values") == {"suppress:$config_name_1": "false"}
+            for c in commands
+        ))
+        self.assertEqual(
+            [c["command"] for c in commands if "$config_name_1" in c.get("bind", {})],
+            ["solid.revolve"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
