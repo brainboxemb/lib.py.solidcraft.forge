@@ -16,6 +16,11 @@ concurrency:
 permissions:
   contents: read
 
+# The source checkout may predate a repository rename (notably EXP).
+# Hugo artifact URLs must always use the current repository identity.
+env:
+  HUGO_PARAMS_CADSOURCEREPOSITORY: ${{ github.repository }}
+
 jobs:
   verify:
     name: pages
