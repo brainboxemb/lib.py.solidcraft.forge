@@ -2,13 +2,55 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
-from cad_library_pages.build import build
+from cad_library_pages.build import build, configure_checkout_repository
+from cad_library_pages.models import _repository
 
 class BuildTests(unittest.TestCase):
-    def test_pages_workflow_uses_current_repository_for_all_scopes(self):
+    def test_pages_workflow_configures_repository_before_building_scopes(self):
         root = Path(__file__).resolve().parents[3]
         workflow = (root / ".github/workflows/pages.yml").read_text(encoding="utf-8")
-        self.assertIn("\nenv:\n  HUGO_PARAMS_CADSOURCEREPOSITORY: ${{ github.repository }}\n\njobs:", workflow)
+        self.assertIn('configure_checkout_repository(Path(sys.argv[1]), sys.argv[2])', workflow)
+        self.assertIn('for source in source-main source-dev source-exp; do', workflow)
+        self.assertLess(workflow.index("Configure current repository identity for all site checkouts"),
+                        workflow.index("Build stable site"))
+        self.assertNotIn("HUGO_PARAMS_CADSOURCEREPOSITORY", workflow)
+
+    def test_checkout_identity_is_shared_with_python_model_manifest(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = root / "site/config/_default/hugo.toml"
+            config.parent.mkdir(parents=True)
+            original = (
+                'baseURL = "https://example.org/historical/"\n'
+                '[params]\n'
+                'cadSourceRepository = "owner/old" # repository\n'
+                'historical = "owner/old.OLD"\n'
+            )
+            config.write_text(original, encoding="utf-8")
+            guide = root / "site/source/guide/verification.html"
+            guide.parent.mkdir(parents=True)
+            guide.write_text(
+                '<a href="https://github.com/owner/old/blob/main/scpf/docs/architecture.md">Architecture</a>'
+                '<a href="https://github.com/owner/old.OLD/blob/main/scpf/docs/architecture.md">Historical</a>',
+                encoding="utf-8",
+            )
+            self.assertEqual(_repository(root), "owner/old")
+            configure_checkout_repository(root, "owner/current")
+            self.assertEqual(_repository(root), "owner/current")
+            self.assertEqual(
+                config.read_text(encoding="utf-8"),
+                original.replace('cadSourceRepository = "owner/old"', 'cadSourceRepository = "owner/current"'),
+            )
+            self.assertIn("owner/current/blob/main/docs/architecture.md", guide.read_text(encoding="utf-8"))
+            self.assertIn("owner/old.OLD/blob/main/scpf/docs/architecture.md", guide.read_text(encoding="utf-8"))
+            first = (config.read_bytes(), guide.read_bytes())
+            configure_checkout_repository(root, "owner/current")
+            self.assertEqual((config.read_bytes(), guide.read_bytes()), first)
+
+    def test_checkout_identity_rejects_invalid_repository(self):
+        with TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "invalid repository identity"):
+                configure_checkout_repository(Path(tmp), 'owner/invalid"')
 
     def test_build_invokes_hugo_and_requires_index(self):
         with TemporaryDirectory() as tmp:
