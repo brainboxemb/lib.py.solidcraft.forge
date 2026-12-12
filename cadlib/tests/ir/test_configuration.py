@@ -68,6 +68,37 @@ class ConfigurationAuthoringIRTests(unittest.TestCase):
             self.assertNotIn(backend_word, rendered)
 
 
+    def test_presentation_preserves_named_cut_and_configuration_identity(self):
+        base = Box(40, 24, 20) + Cylinder(d=8, h=20).at(-10, 0, 0)
+        with Sketch(name="Stepped passage", plane="XY", offset=3) as profile:
+            Polygon2D([(8, -12), (10, -12), (10, 12), (8, 12)], plane="XY")
+        with feature("pass_through", suppressed=True) as passage:
+            cut = base - profile.revolve(axis=AxisLine(Axis.Y, origin=(8, 0, 3)))
+        final = (cut - Cylinder(d=3, h=30).at(-8, 0, 0)).with_material(
+            "test polymer", density_g_cm3=1.2,
+        ).with_appearance("#B80D0A")
+        final.configure(
+            active="Medium",
+            columns=(passage,),
+            rows={"Medium": (True,), "Large": (False,)},
+        )
+        model = normalize_model(final)
+        expected = FeatureRefIR(path=("root", "base", "base", "target"))
+        self.assertEqual(model.named_features[0].feature, expected)
+        self.assertEqual(model.configuration.columns[0].feature, expected)
+        self.assertIsInstance(resolve_feature_ref(model.root, expected), BooleanIR)
+        self.assertIsInstance(resolve_feature_ref(model.root, expected).tool, RevolveIR)
+
+    def test_presentation_does_not_accept_unrelated_suppression_source(self):
+        final = Box(20, 20, 10).with_appearance("#B80D0A")
+        final.configure(
+            active="Keep",
+            columns=(Cylinder(d=2, h=12),),
+            rows={"Keep": (True,)},
+        )
+        with self.assertRaisesRegex(ValueError, "already-applied feature"):
+            normalize_model(final)
+
     def test_parameter_drive_is_semantic_configuration_state(self):
         width = Parameter("width", 20)
         design = Box(width, 10, 5)

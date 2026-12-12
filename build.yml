@@ -1,7 +1,8 @@
 schema: 1
-branch: issue/1071-pages-checkout-identity
-modules: [pages]
-library: false
-models: []
-api_probes: []
+branch: issue/1076-presentation-feature-identity
+modules: []
+library: true
+library_tests: all
+models: [configuration-child-feature, shifted-axis-revolve, appearance-color]
+api_probes: [configuration-installed-feature]
 tasks: [test]
