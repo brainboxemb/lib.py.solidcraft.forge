@@ -5,6 +5,11 @@ from unittest.mock import patch
 from cad_library_pages.build import build
 
 class BuildTests(unittest.TestCase):
+    def test_pages_workflow_uses_current_repository_for_all_scopes(self):
+        root = Path(__file__).resolve().parents[3]
+        workflow = (root / ".github/workflows/pages.yml").read_text(encoding="utf-8")
+        self.assertIn("\nenv:\n  HUGO_PARAMS_CADSOURCEREPOSITORY: ${{ github.repository }}\n\njobs:", workflow)
+
     def test_build_invokes_hugo_and_requires_index(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
