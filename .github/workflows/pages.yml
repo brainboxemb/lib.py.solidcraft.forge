@@ -16,11 +16,6 @@ concurrency:
 permissions:
   contents: read
 
-# The source checkout may predate a repository rename (notably EXP).
-# Hugo artifact URLs must always use the current repository identity.
-env:
-  HUGO_PARAMS_CADSOURCEREPOSITORY: ${{ github.repository }}
-
 jobs:
   verify:
     name: pages
@@ -43,6 +38,10 @@ jobs:
           mkdir -p prepared-build
           git fetch --no-tags --depth=1 origin build
           git archive FETCH_HEAD | tar -x -C prepared-build
+      - name: Configure current repository identity
+        env:
+          PYTHONPATH: modules/pages/src
+        run: python -c 'import sys; from pathlib import Path; from cad_library_pages.build import configure_checkout_repository; configure_checkout_repository(Path(sys.argv[1]), sys.argv[2])' . "$GITHUB_REPOSITORY"
       - name: Build and verify site
         env:
           PYTHONPATH: modules/pages/src
@@ -134,6 +133,15 @@ jobs:
             status=$?
             test "$status" -eq 2
           fi
+      - name: Configure current repository identity for all site checkouts
+        env:
+          PYTHONPATH: source-main/modules/pages/src
+        run: |
+          for source in source-main source-dev source-exp; do
+            if [ -d "$source/site" ]; then
+              python -c 'import sys; from pathlib import Path; from cad_library_pages.build import configure_checkout_repository; configure_checkout_repository(Path(sys.argv[1]), sys.argv[2])' "$source" "$GITHUB_REPOSITORY"
+            fi
+          done
       - name: Build stable site
         env:
           PYTHONPATH: source-main/modules/pages/src

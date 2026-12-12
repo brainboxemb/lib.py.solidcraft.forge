@@ -1,9 +1,11 @@
 """Build the library site without executing CAD or library code."""
 import argparse
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
+import tomllib
 
 from .api_reference import prepare_api_reference
 from .cheatsheet import prepare_cheatsheet
@@ -14,6 +16,42 @@ from .implementation_reference import prepare_implementation_reference
 from .landing import prepare_landing
 from .models import prepare_models
 from .verification_special import prepare_verification_special
+
+
+def configure_checkout_repository(source_root: Path, repository: str) -> None:
+    """Set the live repository identity in a disposable Pages checkout.
+
+    Both the Python model manifest and Hugo read this TOML setting.
+    Historical branches keep their original source revisions.
+    """
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+        raise ValueError(f"invalid repository identity: {repository!r}")
+    config = source_root / "site/config/_default/hugo.toml"
+    content = config.read_text(encoding="utf-8")
+    previous = tomllib.loads(content).get("params", {}).get("cadSourceRepository")
+    if not isinstance(previous, str) or not previous:
+        raise ValueError(f"missing params.cadSourceRepository: {config}")
+    if previous != repository:
+        updated, count = re.subn(
+            r'^([ \t]*cadSourceRepository[ \t]*=[ \t]*)"[^"\r\n]+"([ \t]*(?:#[^\r\n]*)?)$',
+            lambda match: f'{match[1]}"{repository}"{match[2]}',
+            content,
+            flags=re.MULTILINE,
+        )
+        if count != 1 or tomllib.loads(updated)["params"]["cadSourceRepository"] != repository:
+            raise ValueError(f"cannot update repository identity: {config}")
+        config.write_text(updated, encoding="utf-8")
+
+    # An old guide links to the pre-migration path in the current repository.
+    # This is live navigation, not a historical source or evidence reference.
+    guide = source_root / "site/source/guide/verification.html"
+    if guide.is_file():
+        html = guide.read_text(encoding="utf-8")
+        old = f'https://github.com/{previous}/blob/main/scpf/docs/architecture.md'
+        new = f'https://github.com/{repository}/blob/main/docs/architecture.md'
+        updated = html.replace(f'href="{old}"', f'href="{new}"')
+        if updated != html:
+            guide.write_text(updated, encoding="utf-8")
 
 
 def build(*, source_root: Path, destination: Path, base_url: str, build_scope: Path | None = None, experimental: bool = False):
